@@ -32480,6 +32480,8 @@ const CSS_CUI_WB_EXTRA = `
     background: color-mix(in srgb, var(--cui-text) 5%, transparent);
   }
   .cui-waiting-list {
+    max-height: 320px;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -32487,6 +32489,7 @@ const CSS_CUI_WB_EXTRA = `
     min-width: 0;
   }
   .cui-waiting-item {
+    flex-shrink: 0;
     min-width: 0;
     border: 1px solid color-mix(in srgb, var(--cui-border) 78%, transparent);
     border-radius: 7px;
@@ -46637,156 +46640,157 @@ h('button', { type: 'button', title: '将当前筛选、排序和勾选保存为
 h('button', { type: 'button', onClick: () => accessResults('list') }, '作品库'))
 }
 // === [module: src/client/simple/team.js] ===
+// @ts-check
 
 const teamPrefix=/^(?:请|帮我|请帮我)?(?:(?:多智能体协作|协作制作|团队协作|并行协作|多智能体并行|分工协作)[：:，,\s]+|(?:让|用|安排)(?:多个智能体|多智能体|几个智能体|团队)(?:一起|并行|分工)?协作(?:帮我)?[：:，,\s]*)/u
 function teamIntent(v){
-return !!(v.sessionId&&v.chiefMeta?.sessionEnabled!==false&&!v.voiceModeActive&&
-(!v.secTarget||v.secTarget==='auto')&&!v.secQuoteTask&&!v.secImages?.length&&teamPrefix.test(String(v.secInput||'').trim()))
+  return !!(v.sessionId&&v.chiefMeta?.sessionEnabled!==false&&!v.voiceModeActive&&
+    (!v.secTarget||v.secTarget==='auto')&&!v.secQuoteTask&&!v.secImages?.length&&teamPrefix.test(String(v.secInput||'').trim()))
 }
 const teamRequests=new Map()
 async function syncTeam(action='read',answer,resumeId){
-const sid=store.sessionId,epoch=store.sessionEpoch
-if(!sid||store.uiExperienceMode==='expert'||store.chiefMeta?.sessionEnabled===false)return
-const previous=store.c4Team?.sid===sid?store.c4Team:null
-const input=String(store.secInput||'')
-const text=action==='start'?input.trim().replace(teamPrefix,'').trim():undefined
-if(action==='start'&&!text){focusSecInput();return}
-if(teamRequests.get(sid)?.action!=='read'&&teamRequests.has(sid))return
-const ptr={action}
-teamRequests.set(sid,ptr)
-const valid=()=>teamRequests.get(sid)===ptr&&sid===store.sessionId&&epoch===store.sessionEpoch&&store.uiExperienceMode!=='expert'&&store.chiefMeta?.sessionEnabled!==false
-try{
-const res=await callChiefAction(sid,'team_run',{team:{action,id:resumeId||previous?.run?.id,text,answer}})
-if(!valid()||!res?.ok)return
-if(action==='read'&&previous?.run?.id!==store.c4Team?.run?.id&&store.c4Team?.sid===sid)return
-const run=res.run
-if(action==='read'&&!previous?.error&&previous?.run?.updated===run?.updated&&previous?.run?.status===run?.status)return
-const finishing=run?.status==='done'&&previous?.run?.id===run.id&&previous.run.status==='running'
-patch({c4Team:{sid,run,expanded:!finishing&&(action==='start'||action==='resume'||action==='answer'||(previous?.expanded??run?.status==='running'))},
-...(action==='start'&&store.secInput===input?{secInput:''}:{})})
-const editingOpen=Boolean(store.c4Output&&(store.c4Output.direct||store.c4Output.edit))
-if(finishing&&!editingOpen&&!store.c4Shelf&&!store.c4Visual&&!store.secBusy&&!store.secInput&&!store.voiceModeActive)
-await accessResults('open',run.result,run.result.version)
-}catch(e){
-if(valid()&&(previous?.run||action!=='read'))patch({c4Team:{...previous,sid,error:e.message}})
-}finally{if(teamRequests.get(sid)===ptr)teamRequests.delete(sid)}
+  const sid=store.sessionId,epoch=store.sessionEpoch
+  if(!sid||store.uiExperienceMode==='expert'||store.chiefMeta?.sessionEnabled===false)return
+  const previous=store.c4Team?.sid===sid?store.c4Team:null
+  const input=String(store.secInput||'')
+  const text=action==='start'?input.trim().replace(teamPrefix,'').trim():undefined
+  if(action==='start'&&!text){focusSecInput();return}
+  if(teamRequests.get(sid)?.action!=='read'&&teamRequests.has(sid))return
+  const ptr={action}
+  teamRequests.set(sid,ptr)
+  const valid=()=>teamRequests.get(sid)===ptr&&sid===store.sessionId&&epoch===store.sessionEpoch&&store.uiExperienceMode!=='expert'&&store.chiefMeta?.sessionEnabled!==false
+  try{
+    const res=await callChiefAction(sid,'team_run',{team:{action,id:resumeId||previous?.run?.id,text,answer}})
+    if(!valid()||!res?.ok)return
+    if(action==='read'&&previous?.run?.id!==store.c4Team?.run?.id&&store.c4Team?.sid===sid)return
+    const run=res.run
+    if(action==='read'&&!previous?.error&&previous?.run?.updated===run?.updated&&previous?.run?.status===run?.status)return
+    const finishing=run?.status==='done'&&previous?.run?.id===run.id&&previous.run.status==='running'
+    patch({c4Team:{sid,run,expanded:!finishing&&(action==='start'||action==='resume'||action==='answer'||(previous?.expanded??run?.status==='running'))},
+      ...(action==='start'&&store.secInput===input?{secInput:''}:{})})
+    const editingOpen=Boolean(store.c4Output&&(store.c4Output.direct||store.c4Output.edit))
+    if(finishing&&!editingOpen&&!store.c4Shelf&&!store.c4Visual&&!store.secBusy&&!store.secInput&&!store.voiceModeActive)
+      await accessResults('open',run.result,run.result.version)
+  }catch(e){
+    if(valid()&&(previous?.run||action!=='read'))patch({c4Team:{...previous,sid,error:e.message}})
+  }finally{if(teamRequests.get(sid)===ptr)teamRequests.delete(sid)}
 }
 
 const phaseNames={plan:'拆分任务',worker:'并行执行',merge:'汇总',check:'本机核验',review:'顾问复核',repair:'返工',deliver:'交付',decision:'用户决定'}
 function teamSummary(run){
-const events=run.events
-const workers=events.filter(e=>e.kind==='worker')
-const active=events.filter(e=>e.status==='running')
-const last=active[0]||events.at(-1)
-const repaired=events.some(e=>e.kind==='repair')
-const state=({decision:'需要你决定',done:'已交付',failed:'未交付',interrupted:'已中断',stopped:'已停止'})[run.status]
-const label=state||(last?.kind==='worker'?(workers.length===1?'执行中 · ':'并行执行 · ')+workers.filter(e=>e.status==='done').length+'/'+workers.length+' 完成':last?.kind==='repair'?'返工 · '+last.title:last?.title||'正在拆分')
-return {label,workers,active,repaired,last}
+  const events=run.events
+  const workers=events.filter(e=>e.kind==='worker')
+  const active=events.filter(e=>e.status==='running')
+  const last=active[0]||events.at(-1)
+  const repaired=events.some(e=>e.kind==='repair')
+  const state=({decision:'需要你决定',done:'已交付',failed:'未交付',interrupted:'已中断',stopped:'已停止'})[run.status]
+  const label=state||(last?.kind==='worker'?(workers.length===1?'执行中 · ':'并行执行 · ')+workers.filter(e=>e.status==='done').length+'/'+workers.length+' 完成':last?.kind==='repair'?'返工 · '+last.title:last?.title||'正在拆分')
+  return {label,workers,active,repaired,last}
 }
 function teamButton(name,fn,props={}){
-return h('button',{type:'button',onClick:fn,...props},name)
+  return h('button',{type:'button',onClick:fn,...props},name)
 }
 function lane(event,now){
-const live=event.status==='running'
-const tag=live?'执行中':event.status==='failed'?'未完成':event.status==='stopped'?'已停止':event.status==='interrupted'?'中断':
-event.verdict==='revise'?'退回':event.verdict==='pass'?'通过':'完成'
-const duration=event.end||live?' · '+Math.max(0,Math.round(((event.end||now)-event.start)/1000))+' 秒':''
-return h('details',{key:event.kind+event.title+event.start,'data-kind':event.kind,'data-state':event.status},
-h('summary',null,h('span',null,event.kind==='repair'?'返工 · '+event.title:event.title),h('small',null,tag+duration)),
-event.constraints?.length>0&&h('div',null,'提取约束 · '+event.constraints.join('，')),
-event.goal&&event.goal!==event.detail&&h('div',null,event.goal),
-h('div',null,event.detail),event.childId&&h('small',{title:event.childId},'DSH 子会话 · '+event.name),event.model&&h('small',null,event.model))
+  const live=event.status==='running'
+  const tag=live?'执行中':event.status==='failed'?'未完成':event.status==='stopped'?'已停止':event.status==='interrupted'?'中断':
+    event.verdict==='revise'?'退回':event.verdict==='pass'?'通过':'完成'
+  const duration=event.end||live?' · '+Math.max(0,Math.round(((event.end||now)-event.start)/1000))+' 秒':''
+  return h('details',{key:event.kind+event.title+event.start,'data-kind':event.kind,'data-state':event.status},
+    h('summary',null,h('span',null,event.kind==='repair'?'返工 · '+event.title:event.title),h('small',null,tag+duration)),
+    event.constraints?.length>0&&h('div',null,'提取约束 · '+event.constraints.join('，')),
+    event.goal&&event.goal!==event.detail&&h('div',null,event.goal),
+    h('div',null,event.detail),event.childId&&h('small',{title:event.childId},'DSH 子会话 · '+event.name),event.model&&h('small',null,event.model))
 }
 function TeamTimeline({sid,team,hidden}){
-const run=team?.run
-const [now,tick]=React.useState(Date.now())
-React.useEffect(()=>{syncTeam()},[sid])
-React.useEffect(()=>{
-if(run?.status!=='running')return
-const timer=setInterval(()=>{tick(Date.now());if(!teamRequests.has(sid))syncTeam()},1100)
-return ()=>clearInterval(timer)
-},[sid,run?.id,run?.status])
-if(hidden||!team||(!run&&!team.error))return null
-if(!run)return h('div',{role:'status'},team.error,teamButton('关闭',()=>patch({c4Team:null})))
-const {label,active,repaired,last}=teamSummary(run)
-const deciding=run.status==='decision'
-const expanded=team.expanded||deciding
-const terminal=run.status!=='running'&&!deciding
-const steps=['plan',...(run.events.some(e=>e.kind==='worker')?['worker']:[]),'merge',...(run.events.some(e=>e.kind==='check')?['check']:[]),'review',...(repaired?['repair']:[]),'deliver']
-const events=run.events
-return h('section',{className:'c4-team','data-state':run.status},
-h('style',null,teamCss),
-h('div',{className:'team-row'},
-teamButton(label+(!deciding?(expanded?'　收起':'　展开'):''),()=>patch({c4Team:{...team,expanded:!expanded}}),{'aria-expanded':expanded}),
-h('span',{className:'team-name',title:run.brief},run.result?.title||run.brief),
-run.result&&teamButton('打开作品',()=>accessResults('open',run.result,run.result.version))),
-team.error&&h('div',null,team.error,teamButton('刷新',()=>syncTeam())),
-deciding&&h('div',{className:'team-choice',role:'status'},h('div',null,run.decision.question),
-run.decision.choices.map(v=>teamButton(v,()=>syncTeam('answer',v),{key:v}))),
-expanded&&h('div',{className:'team-inside'},
-terminal&&run.backlog?.length>0&&h('details',null,h('summary',null,'其他未完成任务 · '+run.backlog.length),
-run.backlog.map(item=>teamButton('继续 · '+item.brief.slice(0,30),()=>syncTeam('resume',undefined,item.id),{key:item.id,title:item.brief}))),
-last?.kind==='repair'&&last.status==='running'&&events.some(e=>e.verdict==='revise')&&h('div',{className:'team-reason'},events.filter(e=>e.verdict==='revise').at(-1)?.detail),
-h('div',{className:'team-path'},steps.map(k=>{
-const column=events.filter(e=>e.kind===k)
-const live=active.some(e=>e.kind===k)
-const rejected=k==='review'&&column.at(-1)?.verdict==='revise'
-return h('div',{key:k,'data-stage':live?'active':!rejected&&column.length&&column.every(e=>e.status==='done')?'done':'pending'},rejected?'已退回':k==='worker'&&column.length===1?'执行':phaseNames[k])
-})),
-teamLog(events,now),
-run.error&&h('div',null,run.error),
-h('div',{className:'team-row'},
-h('small',null,(terminal?'用时 ':'已用 ')+Math.max(0,Math.round(((terminal?run.updated:Math.max(now,run.updated))-run.started)/1000))+' 秒 · '+(run.cost?'模型步骤 '+run.cost.steps+'/'+run.cost.limit:events.filter(e=>e.status==='done'&&e.model).length+' 次模型返回')),
-!terminal&&teamButton('停止协作',()=>syncTeam('stop')),
-run.resumable&&teamButton('继续未完成部分',()=>syncTeam('resume')),
-terminal&&!run.result&&!run.resumable&&teamButton('放回草稿',()=>{patch({secInput:run.brief+(store.secInput?'\n'+store.secInput:'')});focusSecInput()}))))
+  const run=team?.run
+  const [now,tick]=React.useState(Date.now())
+  React.useEffect(()=>{syncTeam()},[sid])
+  React.useEffect(()=>{
+    if(run?.status!=='running')return
+    const timer=setInterval(()=>{tick(Date.now());if(!teamRequests.has(sid))syncTeam()},1100)
+    return ()=>clearInterval(timer)
+  },[sid,run?.id,run?.status])
+  if(hidden||!team||(!run&&!team.error))return null
+  if(!run)return h('div',{role:'status'},team.error,teamButton('关闭',()=>patch({c4Team:null})))
+  const {label,active,repaired,last}=teamSummary(run)
+  const deciding=run.status==='decision'
+  const expanded=team.expanded||deciding
+  const terminal=run.status!=='running'&&!deciding
+  const steps=['plan',...(run.events.some(e=>e.kind==='worker')?['worker']:[]),'merge',...(run.events.some(e=>e.kind==='check')?['check']:[]),'review',...(repaired?['repair']:[]),'deliver']
+  const events=run.events
+  return h('section',{className:'c4-team','data-state':run.status},
+    h('style',null,teamCss),
+    h('div',{className:'team-row'},
+      teamButton(label+(!deciding?(expanded?'　收起':'　展开'):''),()=>patch({c4Team:{...team,expanded:!expanded}}),{'aria-expanded':expanded}),
+      h('span',{className:'team-name',title:run.brief},run.result?.title||run.brief),
+      run.result&&teamButton('打开作品',()=>accessResults('open',run.result,run.result.version))),
+    team.error&&h('div',null,team.error,teamButton('刷新',()=>syncTeam())),
+    deciding&&h('div',{className:'team-choice',role:'status'},h('div',null,run.decision.question),
+      run.decision.choices.map(v=>teamButton(v,()=>syncTeam('answer',v),{key:v}))),
+    expanded&&h('div',{className:'team-inside'},
+      terminal&&run.backlog?.length>0&&h('details',null,h('summary',null,'其他未完成任务 · '+run.backlog.length),
+        run.backlog.map(item=>teamButton('继续 · '+item.brief.slice(0,30),()=>syncTeam('resume',undefined,item.id),{key:item.id,title:item.brief}))),
+      last?.kind==='repair'&&last.status==='running'&&events.some(e=>e.verdict==='revise')&&h('div',{className:'team-reason'},events.filter(e=>e.verdict==='revise').at(-1)?.detail),
+      h('div',{className:'team-path'},steps.map(k=>{
+        const column=events.filter(e=>e.kind===k)
+        const live=active.some(e=>e.kind===k)
+        const rejected=k==='review'&&column.at(-1)?.verdict==='revise'
+        return h('div',{key:k,'data-stage':live?'active':!rejected&&column.length&&column.every(e=>e.status==='done')?'done':'pending'},rejected?'已退回':k==='worker'&&column.length===1?'执行':phaseNames[k])
+      })),
+      teamLog(events,now),
+      run.error&&h('div',null,run.error),
+      h('div',{className:'team-row'},
+        h('small',null,(terminal?'用时 ':'已用 ')+Math.max(0,Math.round(((terminal?run.updated:Math.max(now,run.updated))-run.started)/1000))+' 秒 · '+(run.cost?'模型步骤 '+run.cost.steps+'/'+run.cost.limit:events.filter(e=>e.status==='done'&&e.model).length+' 次模型返回')),
+        !terminal&&teamButton('停止协作',()=>syncTeam('stop')),
+        run.resumable&&teamButton('继续未完成部分',()=>syncTeam('resume')),
+        terminal&&!run.result&&!run.resumable&&teamButton('放回草稿',()=>{patch({secInput:run.brief+(store.secInput?'\n'+store.secInput:'')});focusSecInput()}))))
 }
 
 function teamLog(events,now){
-const workers=events.filter(e=>e.kind==='worker')
-return h('div',{className:'team-log'},
-events.filter(e=>['plan','decision'].includes(e.kind)).map(e=>lane(e,now)),
-!!workers.length&&h('div',{className:'team-parallel'},workers.map(e=>lane(e,now))),
-events.filter(e=>!['plan','decision','worker'].includes(e.kind)).map(e=>lane(e,now)))
+  const workers=events.filter(e=>e.kind==='worker')
+  return h('div',{className:'team-log'},
+    events.filter(e=>['plan','decision'].includes(e.kind)).map(e=>lane(e,now)),
+    !!workers.length&&h('div',{className:'team-parallel'},workers.map(e=>lane(e,now))),
+    events.filter(e=>!['plan','decision','worker'].includes(e.kind)).map(e=>lane(e,now)))
 }
 function TeamHistory({events}){
-if(!events?.length)return null
-const passed=events.some(e=>e.kind==='review'&&e.verdict==='pass')
-return h('div',{className:'c4-history-badge'},
-h('span',{className:'c4-tag','data-tone':passed?'ok':'muted'},passed?'已核对通过':'已记录'))
+  if(!events?.length)return null
+  const passed=events.some(e=>e.kind==='review'&&e.verdict==='pass')
+  return h('div',{className:'c4-history-badge'},
+    h('span',{className:'c4-tag','data-tone':passed?'ok':'muted'},passed?'已核对通过':'已记录'))
 }
 
 function hostPhase(it){
-if(it.overallStatus==='accepted')return '已采纳'
-if(it.overallStatus==='unknown')return '状态待核实'
-if(it.singleWakeupOwner==='user')return '需要决定'
-if(it.nodes?.review_settled?.verdict==='block')return '复核未通过'
-if(it.singleWakeupOwner==='advisor')return '顾问复核'
-if(it.latestAttempt>1)return '再次执行'
-if(it.nodes?.worker_delivered?.artifactVersion>0)return '已回传'
-return it.overallStatus==='blocked'?'受阻':'执行中'
+  if(it.overallStatus==='accepted')return '已采纳'
+  if(it.overallStatus==='unknown')return '状态待核实'
+  if(it.singleWakeupOwner==='user')return '需要决定'
+  if(it.nodes?.review_settled?.verdict==='block')return '复核未通过'
+  if(it.singleWakeupOwner==='advisor')return '顾问复核'
+  if(it.latestAttempt>1)return '再次执行'
+  if(it.nodes?.worker_delivered?.artifactVersion>0)return '已回传'
+  return it.overallStatus==='blocked'?'受阻':'执行中'
 }
 function HostLanes({items,open}){
-const pending=items.filter(i=>['waiting','blocked','unknown'].includes(i.overallStatus))
-if(!pending.length)return null
-const choices=pending.filter(i=>i.singleWakeupOwner==='user')
-const accepted=items.filter(i=>i.overallStatus==='accepted').length
-const lanes=pending.map(i=>{
-const returned=i.nodes?.worker_delivered?.status==='delivered'||i.nodes?.worker_delivered?.artifactVersion>0
-const reviewed=['approve','advise'].includes(i.nodes?.review_settled?.verdict)
-return h('details',{key:i.delegationId},
-h('summary',null,hostPhase(i)+' · '+i.title),
-h('div',{className:'team-path'},
-h('div',{'data-stage':returned?'done':'active'},i.latestAttempt>1?'第 '+i.latestAttempt+' 轮':'执行'),
-h('div',{'data-stage':returned?'done':'pending'},'交回'),
-i.nodes?.review_settled?.applicable&&h('div',{'data-stage':reviewed?'done':i.singleWakeupOwner==='advisor'?'active':'pending'},'复核'),
-h('div',{'data-stage':i.singleWakeupOwner==='user'?'active':'pending'},'确认')),
-h('div',null,i.waitingReason),h('small',null,i.nextStep))
-})
-return h('section',{className:'c4-team'},
-h('style',null,teamCss),
-h('details',null,h('summary',null,'后台协作 · '+pending.length+' 项跟进中'+(accepted?' · 已采纳 '+accepted+' 项':'')),lanes),
-choices.length>0&&teamButton('需要你确认 · '+choices.length+' 项',open))
+  const pending=items.filter(i=>['waiting','blocked','unknown'].includes(i.overallStatus))
+  if(!pending.length)return null
+  const choices=pending.filter(i=>i.singleWakeupOwner==='user')
+  const accepted=items.filter(i=>i.overallStatus==='accepted').length
+  const lanes=pending.map(i=>{
+    const returned=i.nodes?.worker_delivered?.status==='delivered'||i.nodes?.worker_delivered?.artifactVersion>0
+    const reviewed=['approve','advise'].includes(i.nodes?.review_settled?.verdict)
+    return h('details',{key:i.delegationId},
+      h('summary',null,hostPhase(i)+' · '+i.title),
+      h('div',{className:'team-path'},
+        h('div',{'data-stage':returned?'done':'active'},i.latestAttempt>1?'第 '+i.latestAttempt+' 轮':'执行'),
+        h('div',{'data-stage':returned?'done':'pending'},'交回'),
+        i.nodes?.review_settled?.applicable&&h('div',{'data-stage':reviewed?'done':i.singleWakeupOwner==='advisor'?'active':'pending'},'复核'),
+        h('div',{'data-stage':i.singleWakeupOwner==='user'?'active':'pending'},'确认')),
+      h('div',null,i.waitingReason),h('small',null,i.nextStep))
+  })
+  return h('section',{className:'c4-team'},
+    h('style',null,teamCss),
+    h('details',null,h('summary',null,'后台协作 · '+pending.length+' 项跟进中'+(accepted?' · 已采纳 '+accepted+' 项':'')),lanes),
+    choices.length>0&&teamButton('需要你确认 · '+choices.length+' 项',open))
 }
 
 const teamCss='.c4-team{border:1px solid var(--c4-edge);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.55;flex:none;overflow:auto;max-height:42vh;overflow-wrap:anywhere;color:var(--c4-text,var(--cui-text))}.c4-team .team-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.c4-team .team-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c4-muted,var(--cui-muted))}.c4-team button{font:inherit;font-weight:500;background:var(--c4-wash);color:var(--c4-accent,var(--cui-accent));border:1px solid var(--c4-edge);border-radius:8px;padding:4px 8px;cursor:pointer}.c4-team .team-choice{padding:8px 0}.c4-team .team-choice button{margin:6px 6px 0 0}.c4-team .team-path{display:flex;gap:5px;text-align:center;font-size:12px;padding:10px 0 4px}.team-path div{flex:1;border-top:4px solid var(--c4-edge);padding-top:3px;color:var(--c4-muted,var(--cui-muted))}.team-path [data-stage=done],.team-path [data-stage=active]{border-color:var(--c4-accent,var(--cui-accent));color:var(--c4-accent,var(--cui-accent))}.team-path [data-stage=active]{border-top-style:dashed}.c4-team details{padding:4px 0}.c4-team small{font-size:12px;color:var(--c4-muted,var(--cui-muted))}.c4-team summary{cursor:pointer}.c4-team summary small{float:right}.c4-team details[data-state=running] summary{color:var(--c4-accent,var(--cui-accent))}.c4-team .team-parallel{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:6px}.team-parallel details{padding:6px;background:var(--c4-wash);border-radius:8px;min-width:0}.team-parallel summary small{display:block;float:none}.c4-team .team-log{margin-bottom:6px}.c4-team .team-row button{flex:none}'
@@ -79432,1532 +79436,1546 @@ h('strong', null, '规则冲突：'),
 )
 }
 // === [module: src/client/tabs/chief-composer.js] ===
+/**
+ * ChiefComposerBar component extracted from tabs/chief.js.
+ */
 
 const CUI_COMPOSER_DRAFTS_KEY = 'dsh-chief.composer-drafts.v1'
 const CUI_COMPOSER_AUTOSAVE_PREFIX = 'dsh-chief.composer-autosave.v1:'
 
 function cuiComposerReadDrafts() {
-try {
-if (typeof localStorage === 'undefined') return []
-const raw = localStorage.getItem(CUI_COMPOSER_DRAFTS_KEY)
-const parsed = raw ? JSON.parse(raw) : []
-return Array.isArray(parsed) ? parsed.filter(d => d && typeof d.text === 'string' && d.text.trim()) : []
-} catch {
-return []
-}
+  try {
+    if (typeof localStorage === 'undefined') return []
+    const raw = localStorage.getItem(CUI_COMPOSER_DRAFTS_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed.filter(d => d && typeof d.text === 'string' && d.text.trim()) : []
+  } catch {
+    return []
+  }
 }
 
 function cuiComposerWriteDrafts(list) {
-try {
-if (typeof localStorage === 'undefined') return
-localStorage.setItem(CUI_COMPOSER_DRAFTS_KEY, JSON.stringify((Array.isArray(list) ? list : []).slice(0, 6)))
-} catch {}
+  try {
+    if (typeof localStorage === 'undefined') return
+    localStorage.setItem(CUI_COMPOSER_DRAFTS_KEY, JSON.stringify((Array.isArray(list) ? list : []).slice(0, 6)))
+  } catch {}
 }
 
 function cuiComposerReadAutosave(sid) {
-try {
-if (typeof localStorage === 'undefined') return ''
-return String(localStorage.getItem(CUI_COMPOSER_AUTOSAVE_PREFIX + (sid || 'global')) || '')
-} catch {
-return ''
-}
+  try {
+    if (typeof localStorage === 'undefined') return ''
+    return String(localStorage.getItem(CUI_COMPOSER_AUTOSAVE_PREFIX + (sid || 'global')) || '')
+  } catch {
+    return ''
+  }
 }
 
 function cuiComposerWriteAutosave(sid, text) {
-try {
-if (typeof localStorage === 'undefined') return
-const key = CUI_COMPOSER_AUTOSAVE_PREFIX + (sid || 'global')
-const clean = String(text || '')
-if (clean.trim()) localStorage.setItem(key, clean.slice(0, 4000))
-else localStorage.removeItem(key)
-} catch {}
+  try {
+    if (typeof localStorage === 'undefined') return
+    const key = CUI_COMPOSER_AUTOSAVE_PREFIX + (sid || 'global')
+    const clean = String(text || '')
+    if (clean.trim()) localStorage.setItem(key, clean.slice(0, 4000))
+    else localStorage.removeItem(key)
+  } catch {}
 }
 
+// Only infer intent locally. Never turn raw task or assistant text into a command.
 function suggestChiefWish(view, board) {
-const input = String(view.secInput || '')
-if (!view.sessionId || view.secBusy || view.chiefMeta?.sessionEnabled === false ||
-view.secTarget && view.secTarget !== 'auto' || view.secImages?.length || view.secQuoteTask?.id ||
-view.voiceModeActive || ['recording', 'transcribing'].includes(view.voiceRecState) ||
-input.length > 48 || /[\r\n@/]/.test(input)) return ''
-const sec = view.secView || {}
-const tasks = Array.isArray(board?.tasks) ? board.tasks : []
-const chat = Array.isArray(sec.chat) ? sec.chat : []
-const last = chat[chat.length - 1]
-const reply = last?.role === 'chief' ? String(last.text || '').slice(-600) : ''
-const receipt = view.chiefMeta?.receipts?.latest
-const candidates = []
-const latest = view.secLatestReply
-if (latest?.sessionId === view.sessionId && latest.chatId && last?.id === latest.chatId &&
-last.role === 'chief' && typeof latest.nextQuestion === 'string' && latest.nextQuestion) {
-candidates.push(latest.nextQuestion)
-}
-if (sec.advisorHolds?.length || view.chiefMeta?.advisorConsults?.holds?.length) {
-candidates.push(bi('还需要补充哪些确认？', 'What still needs confirmation?'))
-}
-if (receipt?.testMutated || receipt?.status === 'failed') {
-candidates.push(bi('帮我查一下为什么没通过。', 'Why did the check fail?'))
-}
-if (normalizeCursorBlocked(board?.cursor?.blocked) || tasks.some(t => t?.status === 'blocked')) {
-candidates.push(bi('现在卡在哪，需要我决定什么？', 'What is blocked and what do I need to decide?'))
-}
-if (/方案|选项|取舍|options|alternatives/i.test(reply)) {
-candidates.push(bi('你推荐哪个方案，为什么？', 'Which option do you recommend and why?'))
-}
-if (/报错|失败|异常|failed|error/i.test(reply)) {
-candidates.push(bi('帮我定位原因，先别改文件。', 'Find the cause without editing files.'))
-}
-if ((tasks.length && tasks.every(t => t?.status === 'done')) || /已完成|已修复|已实现|fixed|completed/i.test(reply)) {
-candidates.push(bi('帮我检查还有哪些遗漏。', 'Check for anything we missed.'))
-}
-if (tasks.some(t => t?.status === 'doing')) candidates.push(bi('现在进展怎么样了？', 'How is the work progressing?'))
-if (reply || tasks.length || board?.objective) candidates.push(bi('下一步建议怎么做？', 'What should we do next?'))
-if (input) candidates.push(
-bi('帮我总结一下当前进度。', 'Summarize the progress so far.'),
-bi('帮我检查一下风险。', 'Check for risks.'),
-bi('还有哪些问题没解决？', 'What is still unresolved?'),
-bi('请用简单的话解释一下。', 'Please explain that in plain language.'),
-bi('继续检查剩下的任务。', 'Continue reviewing the remaining tasks.'))
-const match = candidates.find(text => text.length > input.length && text.toLowerCase().startsWith(input.toLowerCase()))
-return match ? input + match.slice(input.length) : ''
+  const input = String(view.secInput || '')
+  if (!view.sessionId || view.secBusy || view.chiefMeta?.sessionEnabled === false ||
+      view.secTarget && view.secTarget !== 'auto' || view.secImages?.length || view.secQuoteTask?.id ||
+      view.voiceModeActive || ['recording', 'transcribing'].includes(view.voiceRecState) ||
+      input.length > 48 || /[\r\n@/]/.test(input)) return ''
+  const sec = view.secView || {}
+  const tasks = Array.isArray(board?.tasks) ? board.tasks : []
+  const chat = Array.isArray(sec.chat) ? sec.chat : []
+  const last = chat[chat.length - 1]
+  const reply = last?.role === 'chief' ? String(last.text || '').slice(-600) : ''
+  const receipt = view.chiefMeta?.receipts?.latest
+  const candidates = []
+  const latest = view.secLatestReply
+  if (latest?.sessionId === view.sessionId && latest.chatId && last?.id === latest.chatId &&
+      last.role === 'chief' && typeof latest.nextQuestion === 'string' && latest.nextQuestion) {
+    candidates.push(latest.nextQuestion)
+  }
+  if (sec.advisorHolds?.length || view.chiefMeta?.advisorConsults?.holds?.length) {
+    candidates.push(bi('还需要补充哪些确认？', 'What still needs confirmation?'))
+  }
+  if (receipt?.testMutated || receipt?.status === 'failed') {
+    candidates.push(bi('帮我查一下为什么没通过。', 'Why did the check fail?'))
+  }
+  if (normalizeCursorBlocked(board?.cursor?.blocked) || tasks.some(t => t?.status === 'blocked')) {
+    candidates.push(bi('现在卡在哪，需要我决定什么？', 'What is blocked and what do I need to decide?'))
+  }
+  if (/方案|选项|取舍|options|alternatives/i.test(reply)) {
+    candidates.push(bi('你推荐哪个方案，为什么？', 'Which option do you recommend and why?'))
+  }
+  if (/报错|失败|异常|failed|error/i.test(reply)) {
+    candidates.push(bi('帮我定位原因，先别改文件。', 'Find the cause without editing files.'))
+  }
+  if ((tasks.length && tasks.every(t => t?.status === 'done')) || /已完成|已修复|已实现|fixed|completed/i.test(reply)) {
+    candidates.push(bi('帮我检查还有哪些遗漏。', 'Check for anything we missed.'))
+  }
+  if (tasks.some(t => t?.status === 'doing')) candidates.push(bi('现在进展怎么样了？', 'How is the work progressing?'))
+  if (reply || tasks.length || board?.objective) candidates.push(bi('下一步建议怎么做？', 'What should we do next?'))
+  if (input) candidates.push(
+    bi('帮我总结一下当前进度。', 'Summarize the progress so far.'),
+    bi('帮我检查一下风险。', 'Check for risks.'),
+    bi('还有哪些问题没解决？', 'What is still unresolved?'),
+    bi('请用简单的话解释一下。', 'Please explain that in plain language.'),
+    bi('继续检查剩下的任务。', 'Continue reviewing the remaining tasks.'))
+  const match = candidates.find(text => text.length > input.length && text.toLowerCase().startsWith(input.toLowerCase()))
+  return match ? input + match.slice(input.length) : ''
 }
 
 function ChiefComposerBar({ view, barRef, board = null, usageOpen = false, minimal = false, allowNewSession = false }) {
-const fileInputRef = React.useRef(null)
-const [composerFocused, setComposerFocused] = React.useState(false)
-const [atInputEnd, setAtInputEnd] = React.useState(false)
-const [composing, setComposing] = React.useState(false)
-const [dismissedWish, setDismissedWish] = React.useState('')
-const [composerMultiline, setComposerMultiline] = React.useState(false)
-const [postureMenuOpen, setPostureMenuOpen] = React.useState(false)
-const [draftMenuOpen, setDraftMenuOpen] = React.useState(false)
-const [draftList, setDraftList] = React.useState(() => cuiComposerReadDrafts())
-React.useEffect(() => {
-if (view?.secPermMenuOpen || usageOpen) setPostureMenuOpen(false)
-}, [Boolean(view?.secPermMenuOpen), usageOpen])
-React.useEffect(() => {
-if (!minimal || !postureMenuOpen || typeof document === 'undefined') return undefined
-const closePosture = e => {
-if (e.type === 'keydown' ? e.key === 'Escape' : !e.target.closest?.('[data-cui-posture-pop],[data-cui-simple-posture-btn]')) {
-setPostureMenuOpen(false)
-}
-}
-document.addEventListener('pointerdown', closePosture)
-document.addEventListener('keydown', closePosture)
-return () => {
-document.removeEventListener('pointerdown', closePosture)
-document.removeEventListener('keydown', closePosture)
-}
-}, [minimal, postureMenuOpen])
-const [,refreshDraft] = React.useState(0)
-const nativeSizing = minimal && typeof CSS !== 'undefined' && CSS.supports?.('field-sizing','content') && typeof ResizeObserver === 'function'
-const syncComposerHeight = React.useCallback(el => {
-if(nativeSizing)return
-if (!el || !el.style) return
-const MAX_COMPOSER_HEIGHT = 188
-el.style.height = 'auto'
-const sh = Number(el.scrollHeight) || 26
-const nextH = Math.min(Math.max(sh, 26), MAX_COMPOSER_HEIGHT)
-el.style.height = `${nextH}px`
-el.style.overflowY = sh > MAX_COMPOSER_HEIGHT ? 'auto' : 'hidden'
-const isMulti = String(el.value || '').includes('\n') || sh > 40
-setComposerMultiline(prev => (prev === isMulti ? prev : isMulti))
-}, [nativeSizing])
-const bindDraft=React.useCallback(el=>{
-runtimeRefs.secInputEl=el
-if(el)syncComposerHeight(el)
-},[syncComposerHeight])
-React.useLayoutEffect(() => {
-if(!nativeSizing)syncComposerHeight(runtimeRefs.secInputEl)
-}, [view.secInput, view.fontScale, syncComposerHeight])
-React.useEffect(() => {
-const el = runtimeRefs.secInputEl
-if (!el || typeof ResizeObserver !== 'function') return undefined
-const ro = new ResizeObserver(entries => {
-if(nativeSizing)setComposerMultiline(entries[0].contentRect.height>46)
-else syncComposerHeight(el)
-})
-ro.observe(el)
-return () => ro.disconnect()
-}, [syncComposerHeight])
-React.useEffect(() => {
-if (!draftMenuOpen || typeof document === 'undefined') return undefined
-const close = () => setDraftMenuOpen(false)
-const timer = setTimeout(() => document.addEventListener('click', close), 0)
-return () => {
-clearTimeout(timer)
-document.removeEventListener('click', close)
-}
-}, [draftMenuOpen])
-React.useEffect(() => {
-cuiComposerWriteAutosave(store.sessionId || 'global', view.secInput || '')
-}, [view.secInput])
-const secImages = Array.isArray(view.secImages) ? view.secImages : []
-const direct = minimal && !view.c4Shelf && !view.voiceModeActive && view.c4Output?.sid===view.sessionId && view.c4Output?.direct
-const conversion=minimal&&!direct&&transformTarget(view)
-const teamMode = false
-const locked = (direct && (direct.busy||direct.token||secImages.length||view.secQuoteTask||view.secTarget&&view.secTarget!=='auto')) || minimal && Boolean(view.sessionId && view.chiefMeta?.sessionEnabled === false)
-const canStartChat = minimal && allowNewSession && view.uiExperienceMode !== 'expert'
-const canSend = !locked && (!minimal || Boolean(view.sessionId) || canStartChat) && (Boolean((view.secInput || '').trim()) || secImages.length > 0) && !view.secBusy && view.voiceRecState !== 'transcribing'
-const peers = (view.secView && Array.isArray(view.secView.peers)) ? view.secView.peers : []
-const fallbackChildren = Array.isArray(view.subagents)
-? view.subagents.filter(a => a && a.name && a.name !== 'lead').map(a => ({
-key: a.name,
-name: a.name,
-kind: 'subagent',
-status: a.status,
-}))
-: []
-const rawTargetChips = peers.length
-? peers
-: [{ key: 'lead', name: '主对话', kind: 'lead', status: 'idle' }, ...fallbackChildren]
+  const fileInputRef = React.useRef(null)
+  const [composerFocused, setComposerFocused] = React.useState(false)
+  const [atInputEnd, setAtInputEnd] = React.useState(false)
+  const [composing, setComposing] = React.useState(false)
+  const [dismissedWish, setDismissedWish] = React.useState('')
+  const [composerMultiline, setComposerMultiline] = React.useState(false)
+  const [postureMenuOpen, setPostureMenuOpen] = React.useState(false)
+  const [draftMenuOpen, setDraftMenuOpen] = React.useState(false)
+  const [draftList, setDraftList] = React.useState(() => cuiComposerReadDrafts())
+  React.useEffect(() => {
+    if (view?.secPermMenuOpen || usageOpen) setPostureMenuOpen(false)
+  }, [Boolean(view?.secPermMenuOpen), usageOpen])
+  React.useEffect(() => {
+    if (!minimal || !postureMenuOpen || typeof document === 'undefined') return undefined
+    const closePosture = e => {
+      if (e.type === 'keydown' ? e.key === 'Escape' : !e.target.closest?.('[data-cui-posture-pop],[data-cui-simple-posture-btn]')) {
+        setPostureMenuOpen(false)
+      }
+    }
+    document.addEventListener('pointerdown', closePosture)
+    document.addEventListener('keydown', closePosture)
+    return () => {
+      document.removeEventListener('pointerdown', closePosture)
+      document.removeEventListener('keydown', closePosture)
+    }
+  }, [minimal, postureMenuOpen])
+  const [,refreshDraft] = React.useState(0)
+  const nativeSizing = minimal && typeof CSS !== 'undefined' && CSS.supports?.('field-sizing','content') && typeof ResizeObserver === 'function'
+  const syncComposerHeight = React.useCallback(el => {
+    if(nativeSizing)return
+    if (!el || !el.style) return
+    const MAX_COMPOSER_HEIGHT = 188
+    el.style.height = 'auto'
+    const sh = Number(el.scrollHeight) || 26
+    const nextH = Math.min(Math.max(sh, 26), MAX_COMPOSER_HEIGHT)
+    el.style.height = `${nextH}px`
+    el.style.overflowY = sh > MAX_COMPOSER_HEIGHT ? 'auto' : 'hidden'
+    const isMulti = String(el.value || '').includes('\n') || sh > 40
+    setComposerMultiline(prev => (prev === isMulti ? prev : isMulti))
+  }, [nativeSizing])
+  const bindDraft=React.useCallback(el=>{
+    runtimeRefs.secInputEl=el
+    if(el)syncComposerHeight(el)
+  },[syncComposerHeight])
+  React.useLayoutEffect(() => {
+    if(!nativeSizing)syncComposerHeight(runtimeRefs.secInputEl)
+  }, [view.secInput, view.fontScale, syncComposerHeight])
+  React.useEffect(() => {
+    const el = runtimeRefs.secInputEl
+    if (!el || typeof ResizeObserver !== 'function') return undefined
+    const ro = new ResizeObserver(entries => {
+      if(nativeSizing)setComposerMultiline(entries[0].contentRect.height>46)
+      else syncComposerHeight(el)
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [syncComposerHeight])
+  React.useEffect(() => {
+    if (!draftMenuOpen || typeof document === 'undefined') return undefined
+    const close = () => setDraftMenuOpen(false)
+    const timer = setTimeout(() => document.addEventListener('click', close), 0)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('click', close)
+    }
+  }, [draftMenuOpen])
+  React.useEffect(() => {
+    cuiComposerWriteAutosave(store.sessionId || 'global', view.secInput || '')
+  }, [view.secInput])
+  const secImages = Array.isArray(view.secImages) ? view.secImages : []
+  const direct = minimal && !view.c4Shelf && !view.voiceModeActive && view.c4Output?.sid===view.sessionId && view.c4Output?.direct
+  const conversion=minimal&&!direct&&transformTarget(view)
+  const teamMode = false
+  const locked = (direct && (direct.busy||direct.token||secImages.length||view.secQuoteTask||view.secTarget&&view.secTarget!=='auto')) || minimal && Boolean(view.sessionId && view.chiefMeta?.sessionEnabled === false)
+  const canStartChat = minimal && allowNewSession && view.uiExperienceMode !== 'expert'
+  const canSend = !locked && (!minimal || Boolean(view.sessionId) || canStartChat) && (Boolean((view.secInput || '').trim()) || secImages.length > 0) && !view.secBusy && view.voiceRecState !== 'transcribing'
+  const peers = (view.secView && Array.isArray(view.secView.peers)) ? view.secView.peers : []
+  const fallbackChildren = Array.isArray(view.subagents)
+    ? view.subagents.filter(a => a && a.name && a.name !== 'lead').map(a => ({
+        key: a.name,
+        name: a.name,
+        kind: 'subagent',
+        status: a.status,
+      }))
+    : []
+  const rawTargetChips = peers.length
+    ? peers
+    : [{ key: 'lead', name: '主对话', kind: 'lead', status: 'idle' }, ...fallbackChildren]
+  // Keep running & lead targets first, and hide idle internal mnemon probes so horizontal bar stays crisp
+  const targetChips = [...rawTargetChips]
+    .filter(p => p.key === 'lead' || p.status === 'running' || p.key === (view.secTarget || '') || !/^mnemon-review/i.test(String(p.name || p.key || '')))
+    .sort((a, b) => {
+      if (a.key === 'lead') return -1
+      if (b.key === 'lead') return 1
+      const ra = a.status === 'running' ? 1 : 0
+      const rb = b.status === 'running' ? 1 : 0
+      return rb - ra
+    })
 
-const targetChips = [...rawTargetChips]
-.filter(p => p.key === 'lead' || p.status === 'running' || p.key === (view.secTarget || '') || !/^mnemon-review/i.test(String(p.name || p.key || '')))
-.sort((a, b) => {
-if (a.key === 'lead') return -1
-if (b.key === 'lead') return 1
-const ra = a.status === 'running' ? 1 : 0
-const rb = b.status === 'running' ? 1 : 0
-return rb - ra
-})
+  const activeTarget = minimal ? 'auto' : (view.secTarget || 'auto')
+  const activePeer = targetChips.find(p => p.key === activeTarget) || null
+  const modeObj = RELAY_MODES.find(m => m.key === (view.secMode || 'steer')) || RELAY_MODES[0]
+  const meta = view.chiefMeta || {}
+  const tm = meta.tacticalModes || {}
+  const guard = meta.runtimeGuard || {}
+  const permMode = ['advisor', 'assistant', 'strategist', 'chief'].includes(meta.permissionMode)
+    ? meta.permissionMode
+    : 'advisor'
+  const PERM_OPTIONS = [
+    {
+      key: 'advisor',
+      tier: 'L0',
+      icon: '👁',
+      shortLabel: 'L0 只读',
+      title: 'L0 · 只读模式',
+      badgeText: '默认模式',
+      badgeTone: 'green',
+      bullets: [
+        '仅查看任务、看板与项目进展，提供分析与建议',
+        '不修改代码、看板或档案，不打断当前对话',
+      ],
+      footer: '只读起点：仅观察分析与建议，不执行任何写入操作。',
+    },
+    {
+      key: 'assistant',
+      tier: 'L1',
+      icon: '🧰',
+      shortLabel: 'L1 记事',
+      title: 'L1 · 记事模式',
+      badgeText: '',
+      badgeTone: '',
+      bullets: [
+        '包含 L0 全部只读分析与建议，并可整理看板、档案与记忆',
+        '不修改项目代码，不打断当前对话或自动压缩',
+      ],
+      footer: '包含 L0 全部能力：可维护看板与笔记，不改动项目代码。',
+    },
+    {
+      key: 'strategist',
+      tier: 'L2',
+      icon: '🛡️',
+      shortLabel: 'L2 确认',
+      title: 'L2 · 确认模式',
+      badgeText: '执行前确认',
+      badgeTone: 'blue',
+      bullets: [
+        '包含 L0–L1 全部能力；修改文件、执行命令、介入对话或压缩前均会弹窗确认',
+        '仅在你确认同意后执行，每一步均清晰可控',
+      ],
+      footer: '包含 L1 全部能力：涉及变更或介入前先请示，确认后再执行。',
+    },
+    {
+      key: 'chief',
+      tier: 'L3',
+      icon: '⚡',
+      shortLabel: 'L3 自主',
+      title: 'L3 · 自主模式',
+      badgeText: '需确认风险',
+      badgeTone: 'amber',
+      bullets: [
+        '包含 L0–L2 全部能力，可自主修改文件、推进任务、压缩与协调子代理',
+        '权限较高，开启前需阅读并确认风险提示（仍受硬性安全规则约束）',
+      ],
+      footer: '包含 L2 全部能力：允许自主推进执行，开启前需确认风险。',
+    },
+  ]
+  const activePermObj = PERM_OPTIONS.find(p => p.key === permMode) || PERM_OPTIONS[0]
+  const auditCount = Array.isArray(meta.auditLog) ? meta.auditLog.length : 0
+  const maxTurns = normalizeMaxTurnsVal(tm.maxInterventionTurns)
+  const isUnlimitedTurns = maxTurns === 0
+  const pct = Math.min(95, Math.max(10, Math.round(Number(tm.compactThresholdPct) || 80)))
+  const thresholdMode = tm.compactThresholdMode === 'tokens' ? 'tokens' : 'pct'
+  const thresholdTokensNum = Math.max(4000, Number(tm.compactThresholdTokens) || 64000)
+  const thresholdInputVal = view.compactInputDraft !== null && view.compactInputDraft !== undefined
+    ? String(view.compactInputDraft)
+    : String(tm.compactThresholdInput || '64K')
+  const isLowTokenThreshold = thresholdMode === 'tokens' && thresholdTokensNum < 32000
+  const isLowPctThreshold = thresholdMode === 'pct' && pct < 25
+  const pctPresetList = [
+    { val: 65, label: '65% 稳妥' },
+    { val: 80, label: '80% 推荐' },
+    { val: 90, label: '90% 极限' },
+  ]
+  const isCustomPct = ![65, 80, 90].includes(pct)
+  const isSmartCompact = Boolean(tm.smartCompact)
+  const globalSafetyOn = meta.globalSafetyGuardEnabled !== false
+  const sessionSafetyOn = meta.sessionSafetyGuardEnabled !== false
+  const effectiveSafetyOn = Boolean(globalSafetyOn && sessionSafetyOn && tm.safetyGuardEnabled !== false)
+  const customWallsList = Array.isArray(view.guardWalls) ? view.guardWalls : []
+  const activeWallCount = customWallsList.filter(w => w && w.activeNow).length
+  const totalWallCount = customWallsList.length
+  const activeChipsCount = (tm.intervention ? 1 : 0)
+    + (tm.autoCompact ? 1 : 0)
+    + (!effectiveSafetyOn ? 1 : 0)
+  const curRunMode = meta.stopped
+    ? 'off'
+    : (meta.runMode && ['off', 'patrol', 'managed'].includes(meta.runMode)
+        ? meta.runMode
+        : (meta.paceMode === 'auto' ? 'managed' : (meta.paceMode === 'smart' ? 'patrol' : 'off')))
+  const isManagedMode = curRunMode === 'managed' || Boolean(meta.autoPilot)
+  const isSimpleMode = (view.uiExperienceMode || store.uiExperienceMode || 'simple') !== 'expert'
+  const activePosture = (permMode === 'advisor' && curRunMode === 'off')
+    ? { id: 'observer', icon: '👁', labelZh: '只读旁观', labelEn: 'Observer', color: 'var(--dnb-sage)' }
+    : ((permMode === 'advisor' && curRunMode === 'patrol')
+        ? { id: 'observer', icon: '👁', labelZh: '只读旁观 · 异常提醒', labelEn: 'Observer · Alerts', color: 'var(--dnb-sage)' }
+        : ((permMode === 'strategist' && curRunMode === 'patrol')
+            ? { id: 'collab', icon: '🤝', labelZh: '日常协作', labelEn: 'Partner', color: 'var(--dnb-accent)' }
+            : ((permMode === 'chief' && curRunMode === 'managed')
+                ? { id: 'away', icon: '🚀', labelZh: '离桌托管', labelEn: 'Autopilot', color: 'var(--dnb-amber)' }
+                : { id: 'custom', icon: '🤝', labelZh: permMode === 'chief' ? '可自主修改' : (permMode === 'strategist' ? '修改前确认' : (permMode === 'advisor' ? '只读模式' : '看板和笔记')),
+                    labelEn: permMode === 'chief' ? 'Can edit' : (permMode === 'strategist' ? 'Ask first' : (permMode === 'advisor' ? 'Read only' : 'Board and notes')), color: 'var(--dnb-accent)' })))
+  const SIMPLE_COMPOSER_POSTURES = [
+    {
+      id: 'observer',
+      icon: '👁',
+      titleZh: '只读旁观',
+      titleEn: 'Quiet Observer',
+      tagZh: '默认',
+      tagEn: 'Default',
+      descZh: '只看不改、零后台消耗；你有问题随时问我',
+      descEn: 'Read-only & zero idle cost; replies when asked',
+    },
+    {
+      id: 'collab',
+      icon: '🤝',
+      titleZh: '日常协作',
+      titleEn: 'Active Partner',
+      tagZh: '推荐',
+      tagEn: 'Daily',
+      descZh: '报错或卡住自动盯；改文件前先弹窗确认',
+      descEn: 'Watches blockers; asks before editing files',
+    },
+    {
+      id: 'away',
+      icon: '🚀',
+      titleZh: '离桌托管',
+      titleEn: 'Autopilot',
+      tagZh: '离席',
+      tagEn: 'Auto',
+      descZh: '可自主修改文件，达到预算或空闲超时后停止',
+      descEn: 'Can edit files. Stops on idle timeout or budget limit.',
+    },
+  ]
+  const showGuardChip = !effectiveSafetyOn && !view.secView?.safetyGuardReminder?.disabled
+  const showUrgentStrip = Boolean(tm.intervention || isManagedMode || showGuardChip || guard.circuitBroken)
+  const commitTokenThresholdInput = (rawText) => {
+    const valStr = String(rawText ?? '').trim() || '64K'
+    void updateSecConfig({
+      tacticalModes: {
+        compactThresholdMode: 'tokens',
+        compactThresholdInput: valStr,
+      },
+    })
+  }
+  const toggleTacticalField = (key, val) => {
+    if (key === 'intervention' && val === true) {
+      patch({ tacticalMenuOpen: false, unlimitedTurnsModalOpen: false, interventionModalOpen: true, interventionAgreed: false })
+      return
+    }
+    if (key === 'maxInterventionTurns') {
+      if (val === 0 || val === '0') {
+        if (!isUnlimitedTurns) {
+          patch({ tacticalMenuOpen: false, unlimitedTurnsModalOpen: true })
+        }
+        return
+      }
+      const safeN = Math.min(30, Math.max(1, Math.round(Number(val) || 1)))
+      void updateSecConfig({ tacticalModes: { maxInterventionTurns: safeN } })
+      return
+    }
+    if (key === 'compactThresholdPct') {
+      const targetPct = Math.min(95, Math.max(10, Math.round(Number(val) || 80)))
+      void updateSecConfig({ tacticalModes: { compactThresholdMode: 'pct', compactThresholdPct: targetPct } })
+      return
+    }
+    if (key === 'compactThresholdMode') {
+      const nextM = val === 'tokens' ? 'tokens' : 'pct'
+      patch({ compactInputDraft: null })
+      void updateSecConfig({ tacticalModes: { compactThresholdMode: nextM } })
+      return
+    }
+    if (key === 'smartCompact') {
+      const nextSmart = Boolean(val)
+      void updateSecConfig({
+        tacticalModes: {
+          autoCompact: nextSmart,
+          smartCompact: nextSmart,
+        },
+      })
+      if (nextSmart && (permMode === 'advisor' || permMode === 'assistant')) {
+        patch({
+          notice: bi(
+            '已切至「✦ 智选压缩」，需 L2/L3 才会自动执行',
+            'Switched to "✦ Smart Compact" (active in L2/L3)',
+          ),
+        })
+      } else {
+        patch({
+          notice: nextSmart
+            ? bi('已切至「✦ 智选压缩」：事毕自动存档压缩并归档冷子代理', 'Switched to "✦ Smart Compact"')
+            : bi('已关闭自动压缩', 'Auto compaction turned off'),
+        })
+      }
+      return
+    }
+    if (key === 'thresholdCompact') {
+      void updateSecConfig({
+        tacticalModes: {
+          autoCompact: true,
+          smartCompact: false,
+        },
+      })
+      patch({
+        notice: bi(
+          `已切至「📏 定额压缩」：达 ${thresholdMode === 'tokens' ? thresholdInputVal : `${pct}%`} 时存档压缩并归档冷子代理`,
+          `Switched to "📏 Quota Compact" (${thresholdMode === 'tokens' ? thresholdInputVal : `${pct}%`})`,
+        ),
+      })
+      return
+    }
+    if (key === 'compactOff') {
+      void updateSecConfig({
+        tacticalModes: {
+          autoCompact: false,
+          smartCompact: false,
+        },
+      })
+      patch({
+        notice: bi('已关闭自动压缩', 'Auto compaction turned off'),
+      })
+      return
+    }
+    void updateSecConfig({ tacticalModes: { [key]: val } })
+  }
+  const getWakeNames = () => {
+    const customView = String((view && view.chiefMeta && view.chiefMeta.chiefName) || '').trim()
+    const customStore = String((store.chiefMeta && store.chiefMeta.chiefName) || '').trim()
+    const shortN = chiefShortName(view || store)
+    const dispN = chiefDisplayName(view || store)
+    return Array.from(new Set([customView, customStore, shortN, dispN, '助手', '小助手', '参谋长', '小参谋'].filter(Boolean)))
+  }
 
-const activeTarget = minimal ? 'auto' : (view.secTarget || 'auto')
-const activePeer = targetChips.find(p => p.key === activeTarget) || null
-const modeObj = RELAY_MODES.find(m => m.key === (view.secMode || 'steer')) || RELAY_MODES[0]
-const meta = view.chiefMeta || {}
-const tm = meta.tacticalModes || {}
-const guard = meta.runtimeGuard || {}
-const permMode = ['advisor', 'assistant', 'strategist', 'chief'].includes(meta.permissionMode)
-? meta.permissionMode
-: 'advisor'
-const PERM_OPTIONS = [
-{
-key: 'advisor',
-tier: 'L0',
-icon: '👁',
-shortLabel: 'L0 只读',
-title: 'L0 · 只读模式',
-badgeText: '默认模式',
-badgeTone: 'green',
-bullets: [
-'仅查看任务、看板与项目进展，提供分析与建议',
-'不修改代码、看板或档案，不打断当前对话',
-],
-footer: '只读起点：仅观察分析与建议，不执行任何写入操作。',
-},
-{
-key: 'assistant',
-tier: 'L1',
-icon: '🧰',
-shortLabel: 'L1 记事',
-title: 'L1 · 记事模式',
-badgeText: '',
-badgeTone: '',
-bullets: [
-'包含 L0 全部只读分析与建议，并可整理看板、档案与记忆',
-'不修改项目代码，不打断当前对话或自动压缩',
-],
-footer: '包含 L0 全部能力：可维护看板与笔记，不改动项目代码。',
-},
-{
-key: 'strategist',
-tier: 'L2',
-icon: '🛡️',
-shortLabel: 'L2 确认',
-title: 'L2 · 确认模式',
-badgeText: '执行前确认',
-badgeTone: 'blue',
-bullets: [
-'包含 L0–L1 全部能力；修改文件、执行命令、介入对话或压缩前均会弹窗确认',
-'仅在你确认同意后执行，每一步均清晰可控',
-],
-footer: '包含 L1 全部能力：涉及变更或介入前先请示，确认后再执行。',
-},
-{
-key: 'chief',
-tier: 'L3',
-icon: '⚡',
-shortLabel: 'L3 自主',
-title: 'L3 · 自主模式',
-badgeText: '需确认风险',
-badgeTone: 'amber',
-bullets: [
-'包含 L0–L2 全部能力，可自主修改文件、推进任务、压缩与协调子代理',
-'权限较高，开启前需阅读并确认风险提示（仍受硬性安全规则约束）',
-],
-footer: '包含 L2 全部能力：允许自主推进执行，开启前需确认风险。',
-},
-]
-const activePermObj = PERM_OPTIONS.find(p => p.key === permMode) || PERM_OPTIONS[0]
-const auditCount = Array.isArray(meta.auditLog) ? meta.auditLog.length : 0
-const maxTurns = normalizeMaxTurnsVal(tm.maxInterventionTurns)
-const isUnlimitedTurns = maxTurns === 0
-const pct = Math.min(95, Math.max(10, Math.round(Number(tm.compactThresholdPct) || 80)))
-const thresholdMode = tm.compactThresholdMode === 'tokens' ? 'tokens' : 'pct'
-const thresholdTokensNum = Math.max(4000, Number(tm.compactThresholdTokens) || 64000)
-const thresholdInputVal = view.compactInputDraft !== null && view.compactInputDraft !== undefined
-? String(view.compactInputDraft)
-: String(tm.compactThresholdInput || '64K')
-const isLowTokenThreshold = thresholdMode === 'tokens' && thresholdTokensNum < 32000
-const isLowPctThreshold = thresholdMode === 'pct' && pct < 25
-const pctPresetList = [
-{ val: 65, label: '65% 稳妥' },
-{ val: 80, label: '80% 推荐' },
-{ val: 90, label: '90% 极限' },
-]
-const isCustomPct = ![65, 80, 90].includes(pct)
-const isSmartCompact = Boolean(tm.smartCompact)
-const globalSafetyOn = meta.globalSafetyGuardEnabled !== false
-const sessionSafetyOn = meta.sessionSafetyGuardEnabled !== false
-const effectiveSafetyOn = Boolean(globalSafetyOn && sessionSafetyOn && tm.safetyGuardEnabled !== false)
-const customWallsList = Array.isArray(view.guardWalls) ? view.guardWalls : []
-const activeWallCount = customWallsList.filter(w => w && w.activeNow).length
-const totalWallCount = customWallsList.length
-const activeChipsCount = (tm.intervention ? 1 : 0)
-+ (tm.autoCompact ? 1 : 0)
-+ (!effectiveSafetyOn ? 1 : 0)
-const curRunMode = meta.stopped
-? 'off'
-: (meta.runMode && ['off', 'patrol', 'managed'].includes(meta.runMode)
-? meta.runMode
-: (meta.paceMode === 'auto' ? 'managed' : (meta.paceMode === 'smart' ? 'patrol' : 'off')))
-const isManagedMode = curRunMode === 'managed' || Boolean(meta.autoPilot)
-const isSimpleMode = (view.uiExperienceMode || store.uiExperienceMode || 'simple') !== 'expert'
-const activePosture = (permMode === 'advisor' && curRunMode === 'off')
-? { id: 'observer', icon: '👁', labelZh: '只读旁观', labelEn: 'Observer', color: 'var(--dnb-sage)' }
-: ((permMode === 'advisor' && curRunMode === 'patrol')
-? { id: 'observer', icon: '👁', labelZh: '只读旁观 · 异常提醒', labelEn: 'Observer · Alerts', color: 'var(--dnb-sage)' }
-: ((permMode === 'strategist' && curRunMode === 'patrol')
-? { id: 'collab', icon: '🤝', labelZh: '日常协作', labelEn: 'Partner', color: 'var(--dnb-accent)' }
-: ((permMode === 'chief' && curRunMode === 'managed')
-? { id: 'away', icon: '🚀', labelZh: '离桌托管', labelEn: 'Autopilot', color: 'var(--dnb-amber)' }
-: { id: 'custom', icon: '🤝', labelZh: permMode === 'chief' ? '可自主修改' : (permMode === 'strategist' ? '修改前确认' : (permMode === 'advisor' ? '只读模式' : '看板和笔记')),
-labelEn: permMode === 'chief' ? 'Can edit' : (permMode === 'strategist' ? 'Ask first' : (permMode === 'advisor' ? 'Read only' : 'Board and notes')), color: 'var(--dnb-accent)' })))
-const SIMPLE_COMPOSER_POSTURES = [
-{
-id: 'observer',
-icon: '👁',
-titleZh: '只读旁观',
-titleEn: 'Quiet Observer',
-tagZh: '默认',
-tagEn: 'Default',
-descZh: '只看不改、零后台消耗；你有问题随时问我',
-descEn: 'Read-only & zero idle cost; replies when asked',
-},
-{
-id: 'collab',
-icon: '🤝',
-titleZh: '日常协作',
-titleEn: 'Active Partner',
-tagZh: '推荐',
-tagEn: 'Daily',
-descZh: '报错或卡住自动盯；改文件前先弹窗确认',
-descEn: 'Watches blockers; asks before editing files',
-},
-{
-id: 'away',
-icon: '🚀',
-titleZh: '离桌托管',
-titleEn: 'Autopilot',
-tagZh: '离席',
-tagEn: 'Auto',
-descZh: '可自主修改文件，达到预算或空闲超时后停止',
-descEn: 'Can edit files. Stops on idle timeout or budget limit.',
-},
-]
-const showGuardChip = !effectiveSafetyOn && !view.secView?.safetyGuardReminder?.disabled
-const showUrgentStrip = Boolean(tm.intervention || isManagedMode || showGuardChip || guard.circuitBroken)
-const commitTokenThresholdInput = (rawText) => {
-const valStr = String(rawText ?? '').trim() || '64K'
-void updateSecConfig({
-tacticalModes: {
-compactThresholdMode: 'tokens',
-compactThresholdInput: valStr,
-},
-})
-}
-const toggleTacticalField = (key, val) => {
-if (key === 'intervention' && val === true) {
-patch({ tacticalMenuOpen: false, unlimitedTurnsModalOpen: false, interventionModalOpen: true, interventionAgreed: false })
-return
-}
-if (key === 'maxInterventionTurns') {
-if (val === 0 || val === '0') {
-if (!isUnlimitedTurns) {
-patch({ tacticalMenuOpen: false, unlimitedTurnsModalOpen: true })
-}
-return
-}
-const safeN = Math.min(30, Math.max(1, Math.round(Number(val) || 1)))
-void updateSecConfig({ tacticalModes: { maxInterventionTurns: safeN } })
-return
-}
-if (key === 'compactThresholdPct') {
-const targetPct = Math.min(95, Math.max(10, Math.round(Number(val) || 80)))
-void updateSecConfig({ tacticalModes: { compactThresholdMode: 'pct', compactThresholdPct: targetPct } })
-return
-}
-if (key === 'compactThresholdMode') {
-const nextM = val === 'tokens' ? 'tokens' : 'pct'
-patch({ compactInputDraft: null })
-void updateSecConfig({ tacticalModes: { compactThresholdMode: nextM } })
-return
-}
-if (key === 'smartCompact') {
-const nextSmart = Boolean(val)
-void updateSecConfig({
-tacticalModes: {
-autoCompact: nextSmart,
-smartCompact: nextSmart,
-},
-})
-if (nextSmart && (permMode === 'advisor' || permMode === 'assistant')) {
-patch({
-notice: bi(
-'已切至「✦ 智选压缩」，需 L2/L3 才会自动执行',
-'Switched to "✦ Smart Compact" (active in L2/L3)',
-),
-})
-} else {
-patch({
-notice: nextSmart
-? bi('已切至「✦ 智选压缩」：事毕自动存档压缩并归档冷子代理', 'Switched to "✦ Smart Compact"')
-: bi('已关闭自动压缩', 'Auto compaction turned off'),
-})
-}
-return
-}
-if (key === 'thresholdCompact') {
-void updateSecConfig({
-tacticalModes: {
-autoCompact: true,
-smartCompact: false,
-},
-})
-patch({
-notice: bi(
-`已切至「📏 定额压缩」：达 ${thresholdMode === 'tokens' ? thresholdInputVal : `${pct}%`} 时存档压缩并归档冷子代理`,
-`Switched to "📏 Quota Compact" (${thresholdMode === 'tokens' ? thresholdInputVal : `${pct}%`})`,
-),
-})
-return
-}
-if (key === 'compactOff') {
-void updateSecConfig({
-tacticalModes: {
-autoCompact: false,
-smartCompact: false,
-},
-})
-patch({
-notice: bi('已关闭自动压缩', 'Auto compaction turned off'),
-})
-return
-}
-void updateSecConfig({ tacticalModes: { [key]: val } })
-}
-const getWakeNames = () => {
-const customView = String((view && view.chiefMeta && view.chiefMeta.chiefName) || '').trim()
-const customStore = String((store.chiefMeta && store.chiefMeta.chiefName) || '').trim()
-const shortN = chiefShortName(view || store)
-const dispN = chiefDisplayName(view || store)
-return Array.from(new Set([customView, customStore, shortN, dispN, '助手', '小助手', '参谋长', '小参谋'].filter(Boolean)))
-}
+  const triggerVoiceAction = (purpose = 'dictation') => {
+    if (typeof runtimeRefs.triggerVoiceAction === 'function') {
+      return runtimeRefs.triggerVoiceAction(purpose)
+    }
+    return undefined
+  }
 
-const triggerVoiceAction = (purpose = 'dictation') => {
-if (typeof runtimeRefs.triggerVoiceAction === 'function') {
-return runtimeRefs.triggerVoiceAction(purpose)
-}
-return undefined
-}
+  const toggleVoiceMode = () => {
+    if (typeof runtimeRefs.toggleVoiceMode === 'function') {
+      return runtimeRefs.toggleVoiceMode()
+    }
+    patch({ voiceModeActive: !store.voiceModeActive, voiceStageMinimized: false, voiceHandsFreeStandby: false })
+    return undefined
+  }
 
-const toggleVoiceMode = () => {
-if (typeof runtimeRefs.toggleVoiceMode === 'function') {
-return runtimeRefs.toggleVoiceMode()
-}
-patch({ voiceModeActive: !store.voiceModeActive, voiceStageMinimized: false, voiceHandsFreeStandby: false })
-return undefined
-}
+  const exitVoiceModeAll = () => {
+    if (typeof runtimeRefs.exitVoiceMode === 'function') {
+      runtimeRefs.exitVoiceMode()
+      return
+    }
+    stopChiefSpeech()
+    patch({
+      voiceModeActive: false,
+      voiceStageMinimized: false,
+      voiceHandsFree: false,
+      voiceHandsFreeStandby: false,
+      voiceVadHeardSpeech: false,
+      voiceHandoffDraft: '',
+      voiceRecState: 'idle',
+      voiceRecPurpose: '',
+      voiceRecLevel: 0,
+      voiceRecElapsedMs: 0,
+      voiceInterimText: '',
+    })
+  }
 
-const exitVoiceModeAll = () => {
-if (typeof runtimeRefs.exitVoiceMode === 'function') {
-runtimeRefs.exitVoiceMode()
-return
-}
-stopChiefSpeech()
-patch({
-voiceModeActive: false,
-voiceStageMinimized: false,
-voiceHandsFree: false,
-voiceHandsFreeStandby: false,
-voiceVadHeardSpeech: false,
-voiceHandoffDraft: '',
-voiceRecState: 'idle',
-voiceRecPurpose: '',
-voiceRecLevel: 0,
-voiceRecElapsedMs: 0,
-voiceInterimText: '',
-})
-}
+  const cancelVoiceCapture = (opts = {}) => {
+    if (typeof runtimeRefs.cancelVoiceCapture === 'function') {
+      runtimeRefs.cancelVoiceCapture(opts)
+      return
+    }
+    patch({ voiceRecState: 'idle', voiceRecPurpose: '', voiceRecLevel: 0, voiceRecElapsedMs: 0, voiceInterimText: '', voiceHandsFreeStandby: false })
+  }
 
-const cancelVoiceCapture = (opts = {}) => {
-if (typeof runtimeRefs.cancelVoiceCapture === 'function') {
-runtimeRefs.cancelVoiceCapture(opts)
-return
-}
-patch({ voiceRecState: 'idle', voiceRecPurpose: '', voiceRecLevel: 0, voiceRecElapsedMs: 0, voiceInterimText: '', voiceHandsFreeStandby: false })
-}
+  const submitCurrentComposer = () => {
+    if (minimal && !canSend) return
+    if (direct) {
+      cuiComposerWriteAutosave(store.sessionId || 'global', '')
+      return sendDirectEdit(view.c4Output)
+    }
+    if (minimal && !teamMode && (conversion || followsWork(view))) {
+      cuiComposerWriteAutosave(store.sessionId || 'global','')
+      return followWork(view.c4Output,conversion)
+    }
+    if(teamMode){
+      cuiComposerWriteAutosave(store.sessionId || 'global', '')
+      return syncTeam('start')
+    }
+    const rawText = String(store.secInput || '').trim()
+    const imgs = Array.isArray(store.secImages) ? store.secImages : []
+    cuiComposerWriteAutosave(store.sessionId || 'global', '')
+    if (!view.voiceModeActive && !overrideHasExplicitTarget(activeTarget) && rawText && !imgs.length) {
+      const wakeHit = matchChiefWakeCall(rawText, getWakeNames())
+      if (wakeHit.matched && typeof runtimeRefs.activateVoiceByWakeCall === 'function') {
+        return runtimeRefs.activateVoiceByWakeCall(wakeHit, rawText, false)
+      }
+    }
+    if (view.voiceModeActive && !overrideHasExplicitTarget(activeTarget)) {
+      return submitChiefBar('', '', { voiceChat: true })
+    }
+    return minimal ? submitChiefBar('', '', { interactiveResult:true }) : submitChiefBar()
+  }
 
-const submitCurrentComposer = () => {
-if (minimal && !canSend) return
-if (direct) {
-cuiComposerWriteAutosave(store.sessionId || 'global', '')
-return sendDirectEdit(view.c4Output)
-}
-if (minimal && !teamMode && (conversion || followsWork(view))) {
-cuiComposerWriteAutosave(store.sessionId || 'global','')
-return followWork(view.c4Output,conversion)
-}
-if(teamMode){
-cuiComposerWriteAutosave(store.sessionId || 'global', '')
-return syncTeam('start')
-}
-const rawText = String(store.secInput || '').trim()
-const imgs = Array.isArray(store.secImages) ? store.secImages : []
-cuiComposerWriteAutosave(store.sessionId || 'global', '')
-if (!view.voiceModeActive && !overrideHasExplicitTarget(activeTarget) && rawText && !imgs.length) {
-const wakeHit = matchChiefWakeCall(rawText, getWakeNames())
-if (wakeHit.matched && typeof runtimeRefs.activateVoiceByWakeCall === 'function') {
-return runtimeRefs.activateVoiceByWakeCall(wakeHit, rawText, false)
-}
-}
-if (view.voiceModeActive && !overrideHasExplicitTarget(activeTarget)) {
-return submitChiefBar('', '', { voiceChat: true })
-}
-return minimal ? submitChiefBar('', '', { interactiveResult:true }) : submitChiefBar()
-}
+  const autosavedDraft = cuiComposerReadAutosave(store.sessionId || 'global')
+  const saveCurrentAsDraft = () => {
+    const txt = String(view.secInput || '').trim()
+    if (!txt) return
+    const next = [
+      { id: 'd-' + Date.now().toString(36), text: txt.slice(0, 4000), at: Date.now(), sessionId: store.sessionId || '' },
+      ...cuiComposerReadDrafts().filter(d => d.text !== txt),
+    ].slice(0, 6)
+    cuiComposerWriteDrafts(next)
+    setDraftList(next)
+    patch({ notice: bi('已暂存到草稿盒', 'Saved to draft box') })
+  }
+  const restoreDraftText = txt => {
+    patch({ secInput: String(txt || '') })
+    setDraftMenuOpen(false)
+    focusSecInput()
+  }
+  const deleteDraftEntry = id => {
+    const next = cuiComposerReadDrafts().filter(d => d.id !== id)
+    cuiComposerWriteDrafts(next)
+    setDraftList(next)
+  }
 
-const autosavedDraft = cuiComposerReadAutosave(store.sessionId || 'global')
-const saveCurrentAsDraft = () => {
-const txt = String(view.secInput || '').trim()
-if (!txt) return
-const next = [
-{ id: 'd-' + Date.now().toString(36), text: txt.slice(0, 4000), at: Date.now(), sessionId: store.sessionId || '' },
-...cuiComposerReadDrafts().filter(d => d.text !== txt),
-].slice(0, 6)
-cuiComposerWriteDrafts(next)
-setDraftList(next)
-patch({ notice: bi('已暂存到草稿盒', 'Saved to draft box') })
-}
-const restoreDraftText = txt => {
-patch({ secInput: String(txt || '') })
-setDraftMenuOpen(false)
-focusSecInput()
-}
-const deleteDraftEntry = id => {
-const next = cuiComposerReadDrafts().filter(d => d.id !== id)
-cuiComposerWriteDrafts(next)
-setDraftList(next)
-}
+  function overrideHasExplicitTarget(tgt) {
+    return tgt && tgt !== 'auto'
+  }
 
-function overrideHasExplicitTarget(tgt) {
-return tgt && tgt !== 'auto'
-}
+  const checkCaret = el => el.selectionStart === el.value.length && el.selectionEnd === el.value.length
+  const wish = atInputEnd && !composing && !composerMultiline && !draftMenuOpen && !postureMenuOpen &&
+    !view.secPermMenuOpen && !view.tacticalMenuOpen && !view.secModelMenuOpen
+    ? suggestChiefWish(view, board) : ''
+  const wishKey = JSON.stringify([view.sessionId, view.secInput || '', wish])
+  const showWish = Boolean(wish && dismissedWish !== wishKey)
+  const longWish = wish.replace(/[^\x00-\x7f]/g, 'xx').length > 40
+  const acceptWish = el => {
+    if (!showWish || !el || !checkCaret(el) || el.value !== (view.secInput || '') ||
+        el.value !== (store.secInput || '') || store.secTarget && store.secTarget !== 'auto' ||
+        view.sessionId !== store.sessionId || store.secBusy) return false
+    patch({ secInput: wish })
+    return true
+  }
+  const placeholder = direct ? '想怎么改'+direct.label+'？' : view.voiceModeActive
+    ? bi('语音模式：打字回车或点击开口…', 'Voice mode: type or tap talk…')
+    : (secImages.length > 0
+        ? bi('已放 ' + secImages.length + ' 张图，按回车发送或补充说明…', `${secImages.length} image(s) attached. Enter to send…`)
+        : (activeTarget === 'auto'
+            ? (isSimpleMode
+                ? minimal
+                    ? (!view.sessionId && canStartChat
+                        ? bi('直接输入需求，回车会自动新建对话并开工…', 'Describe your task and press Enter to start a new chat automatically…')
+                        : bi('说说你想完成的事…', 'What would you like to do?'))
+                    : bi(`问${chiefShortName(view)}…`, `Ask ${chiefShortName(view)} for progress or ideas…`)
+                : bi(`提问或布置任务…`, `Ask ${chiefShortName(view)} or assign a task (synced with active chat)…`))
+            : activeTarget === 'all'
+              ? bi('给所有人发消息（', 'Message everyone (') + modeObj.label + ')…'
+              : (bi('给 @', 'To @') + shortAgentName(activePeer ? activePeer.name : activeTarget, true) + ' ' + modeObj.label + '…')))
 
-const checkCaret = el => el.selectionStart === el.value.length && el.selectionEnd === el.value.length
-const wish = atInputEnd && !composing && !composerMultiline && !draftMenuOpen && !postureMenuOpen &&
-!view.secPermMenuOpen && !view.tacticalMenuOpen && !view.secModelMenuOpen
-? suggestChiefWish(view, board) : ''
-const wishKey = JSON.stringify([view.sessionId, view.secInput || '', wish])
-const showWish = Boolean(wish && dismissedWish !== wishKey)
-const longWish = wish.replace(/[^\x00-\x7f]/g, 'xx').length > 40
-const acceptWish = el => {
-if (!showWish || !el || !checkCaret(el) || el.value !== (view.secInput || '') ||
-el.value !== (store.secInput || '') || store.secTarget && store.secTarget !== 'auto' ||
-view.sessionId !== store.sessionId || store.secBusy) return false
-patch({ secInput: wish })
-return true
-}
-const placeholder = direct ? '想怎么改'+direct.label+'？' : view.voiceModeActive
-? bi('语音模式：打字回车或点击开口…', 'Voice mode: type or tap talk…')
-: (secImages.length > 0
-? bi('已放 ' + secImages.length + ' 张图，按回车发送或补充说明…', `${secImages.length} image(s) attached. Enter to send…`)
-: (activeTarget === 'auto'
-? (isSimpleMode
-? minimal
-? (!view.sessionId && canStartChat
-? bi('直接输入需求，回车会自动新建对话并开工…', 'Describe your task and press Enter to start a new chat automatically…')
-: bi('说说你想完成的事…', 'What would you like to do?'))
-: bi(`问${chiefShortName(view)}…`, `Ask ${chiefShortName(view)} for progress or ideas…`)
-: bi(`提问或布置任务…`, `Ask ${chiefShortName(view)} or assign a task (synced with active chat)…`))
-: activeTarget === 'all'
-? bi('给所有人发消息（', 'Message everyone (') + modeObj.label + ')…'
-: (bi('给 @', 'To @') + shortAgentName(activePeer ? activePeer.name : activeTarget, true) + ' ' + modeObj.label + '…')))
+  return h(
+    'div',
+    {
+      ref: barRef,
+      className: 'dnb-sec-bar',
+      'data-compact-target': minimal && activeTarget === 'auto' && !String(view.secInput || '').includes('@') ? '1' : undefined,
+      onFocusCapture: () => setComposerFocused(true),
+      onBlurCapture: e => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setComposerFocused(false)
+      },
+      'data-dragover': view.secDragOver ? '1' : '0',
+      onDragOver: e => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+          e.preventDefault()
+          if (!view.secDragOver) patch({ secDragOver: true })
+        }
+      },
+      onDragLeave: e => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          if (view.secDragOver) patch({ secDragOver: false })
+        }
+      },
+      onDrop: e => {
+        e.preventDefault()
+        patch({ secDragOver: false })
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          void ingestSecImageFiles(e.dataTransfer.files)
+        }
+      },
+    },
+    // Tactical Cockpit Popover (Anchored above `+` button)
+    view.tacticalMenuOpen
+      ? h(ChiefTacticalMenu, {
+          view,
+          meta,
+          tm,
+          permMode,
+          maxTurns,
+          isUnlimitedTurns,
+          pct,
+          thresholdMode,
+          thresholdInputVal,
+          isLowTokenThreshold,
+          isLowPctThreshold,
+          pctPresetList,
+          isCustomPct,
+          isSmartCompact,
+          globalSafetyOn,
+          sessionSafetyOn,
+          effectiveSafetyOn,
+          activeWallCount,
+          totalWallCount,
+          commitTokenThresholdInput,
+          toggleTacticalField,
+        })
+      : null,
 
-return h(
-'div',
-{
-ref: barRef,
-className: 'dnb-sec-bar',
-'data-compact-target': minimal && activeTarget === 'auto' && !String(view.secInput || '').includes('@') ? '1' : undefined,
-onFocusCapture: () => setComposerFocused(true),
-onBlurCapture: e => {
-if (!e.currentTarget.contains(e.relatedTarget)) setComposerFocused(false)
-},
-'data-dragover': view.secDragOver ? '1' : '0',
-onDragOver: e => {
-if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
-e.preventDefault()
-if (!view.secDragOver) patch({ secDragOver: true })
-}
-},
-onDragLeave: e => {
-if (!e.currentTarget.contains(e.relatedTarget)) {
-if (view.secDragOver) patch({ secDragOver: false })
-}
-},
-onDrop: e => {
-e.preventDefault()
-patch({ secDragOver: false })
-if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-void ingestSecImageFiles(e.dataTransfer.files)
-}
-},
-},
 
-view.tacticalMenuOpen
-? h(ChiefTacticalMenu, {
-view,
-meta,
-tm,
-permMode,
-maxTurns,
-isUnlimitedTurns,
-pct,
-thresholdMode,
-thresholdInputVal,
-isLowTokenThreshold,
-isLowPctThreshold,
-pctPresetList,
-isCustomPct,
-isSmartCompact,
-globalSafetyOn,
-sessionSafetyOn,
-effectiveSafetyOn,
-activeWallCount,
-totalWallCount,
-commitTokenThresholdInput,
-toggleTacticalField,
-})
-: null,
+    // Dismissible Structured Latest Reply Bubble
+    !usageOpen && view.secLatestReply &&
+    (!view.secLatestReply.sessionId || view.secLatestReply.sessionId === view.sessionId) &&
+    !findChiefHistoryReply(view)
+      ? h(
+          'div',
+          { className: 'dnb-sec-reply' },
+          h(
+            'div',
+            { style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 } },
+            h(
+              'div',
+              { style: { flex: 1, minWidth: 0 } },
+              renderStructuredText(view.secLatestReply.text),
+              !minimal && view.secLatestReply.memoryRecall && view.secLatestReply.memoryRecall.count
+                ? h('div', { style: { marginTop: 5, fontSize: 10.5, color: 'var(--dnb-text-3)' } },
+                    `🧠 ${bi(`已参考 ${view.secLatestReply.memoryRecall.count} 条外部记忆`, `Referenced ${view.secLatestReply.memoryRecall.count} external memor${view.secLatestReply.memoryRecall.count > 1 ? 'ies' : 'y'}`)}${view.secLatestReply.memoryRecall.provider ? ` (${view.secLatestReply.memoryRecall.provider})` : ''}${view.secLatestReply.moodBadge && view.secLatestReply.moodBadge.text ? ` · ${view.secLatestReply.moodBadge.glyph || '💫'} ${view.secLatestReply.moodBadge.text}` : ''}`)
+                : (!minimal && view.secLatestReply.moodBadge && view.secLatestReply.moodBadge.text
+                    ? h('div', { style: { marginTop: 5, fontSize: 10.5, color: 'var(--dnb-text-3)' } },
+                        `${view.secLatestReply.moodBadge.glyph || '💫'} ${view.secLatestReply.moodBadge.text}`)
+                    : null),
+              !minimal && Array.isArray(view.secLatestReply.actions) && view.secLatestReply.actions.length
+                ? h(
+                    'div',
+                    { style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 5 } },
+                    view.secLatestReply.actions.map((actStr, idx) =>
+                      h('span', { key: idx, className: 'dnb-tag', style: { color: 'var(--dnb-accent)', fontSize: 10.5 } }, actStr)),
+                  )
+                : null,
+            ),
+            h('button', {
+              type: 'button',
+              className: 'dnb-icon-btn',
+              style: { width: 20, height: 20, flexShrink: 0 },
+              'aria-label': bi('收起回复卡片', 'Dismiss reply'),
+              'data-cui-tip': bi('收起这条最新回复卡片', 'Dismiss latest reply card'),
+              onClick: () => patch({ secLatestReply: null }),
+            }, h(Icon, { name: 'x', size: 12 })),
+          ),
+        )
+      : null,
 
-!usageOpen && view.secLatestReply &&
-(!view.secLatestReply.sessionId || view.secLatestReply.sessionId === view.sessionId) &&
-!findChiefHistoryReply(view)
-? h(
-'div',
-{ className: 'dnb-sec-reply' },
-h(
-'div',
-{ style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 } },
-h(
-'div',
-{ style: { flex: 1, minWidth: 0 } },
-renderStructuredText(view.secLatestReply.text),
-!minimal && view.secLatestReply.memoryRecall && view.secLatestReply.memoryRecall.count
-? h('div', { style: { marginTop: 5, fontSize: 10.5, color: 'var(--dnb-text-3)' } },
-`🧠 ${bi(`已参考 ${view.secLatestReply.memoryRecall.count} 条外部记忆`, `Referenced ${view.secLatestReply.memoryRecall.count} external memor${view.secLatestReply.memoryRecall.count > 1 ? 'ies' : 'y'}`)}${view.secLatestReply.memoryRecall.provider ? ` (${view.secLatestReply.memoryRecall.provider})` : ''}${view.secLatestReply.moodBadge && view.secLatestReply.moodBadge.text ? ` · ${view.secLatestReply.moodBadge.glyph || '💫'} ${view.secLatestReply.moodBadge.text}` : ''}`)
-: (!minimal && view.secLatestReply.moodBadge && view.secLatestReply.moodBadge.text
-? h('div', { style: { marginTop: 5, fontSize: 10.5, color: 'var(--dnb-text-3)' } },
-`${view.secLatestReply.moodBadge.glyph || '💫'} ${view.secLatestReply.moodBadge.text}`)
-: null),
-!minimal && Array.isArray(view.secLatestReply.actions) && view.secLatestReply.actions.length
-? h(
-'div',
-{ style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 5 } },
-view.secLatestReply.actions.map((actStr, idx) =>
-h('span', { key: idx, className: 'dnb-tag', style: { color: 'var(--dnb-accent)', fontSize: 10.5 } }, actStr)),
-)
-: null,
-),
-h('button', {
-type: 'button',
-className: 'dnb-icon-btn',
-style: { width: 20, height: 20, flexShrink: 0 },
-'aria-label': bi('收起回复卡片', 'Dismiss reply'),
-'data-cui-tip': bi('收起这条最新回复卡片', 'Dismiss latest reply card'),
-onClick: () => patch({ secLatestReply: null }),
-}, h(Icon, { name: 'x', size: 12 })),
-),
-)
-: null,
+    // Active Tactical Mode Strip (shows urgent modes only: intervention, safety off, circuit broken)
+    !minimal && showUrgentStrip
+      ? h(
+          'div',
+          { className: 'dnb-tactical-strip' },
+          tm.intervention
+            ? h('button', {
+                type: 'button',
+                className: 'dnb-tac-chip',
+                'data-tone': 'amber',
+                onClick: () => patch({ tacticalMenuOpen: !view.tacticalMenuOpen }),
+              }, h(Icon, { name: 'zap', size: 11 }), `强介入 ${Number(guard.interventionTurns ?? guard.consecutiveInterventionTurns ?? 0)}/${isUnlimitedTurns ? '∞' : maxTurns}`)
+            : null,
+          isManagedMode
+            ? h('span', {
+                className: 'dnb-tac-chip',
+                'data-tone': 'accent',
+                'data-cui-tip': bi('当前处于自动托管模式，点击右侧「急停」可随时停止', 'Managed mode active — click Stop on the right anytime'),
+              }, h(Icon, { name: 'bolt', size: 11 }), bi('自动托管', 'Managed'))
+            : null,
+          showGuardChip
+            ? h('button', {
+                type: 'button',
+                className: 'dnb-tac-chip',
+                'data-tone': 'red',
+                onClick: () => patch({ tacticalMenuOpen: !view.tacticalMenuOpen }),
+                title: '当前环境配置已关闭安全拦截 · 点击打开控制面板可一键重新开启',
+              }, h(Icon, { name: 'shieldOff', size: 11 }), '安全拦截已关')
+            : null,
+          guard.circuitBroken
+            ? h('span', {
+                className: 'dnb-tac-chip',
+                style: { borderColor: 'var(--dnb-coral)', color: 'var(--dnb-coral)', background: 'var(--dnb-coral-soft)' },
+                title: guard.circuitReason || '连续出错太多次，已自动停下',
+              }, h(Icon, { name: 'alert', size: 11 }), '已停机')
+            : null,
+          (tm.intervention || isManagedMode)
+            ? h('button', {
+                type: 'button',
+                className: 'dnb-stop-btn',
+                title: '立即停止自动托管与连续推进，当前任务计划将保留',
+                onClick: () => void updateSecConfig({ emergencyStopIntervention: true }),
+              }, h(Icon, { name: 'stop', size: 10.5 }), '急停')
+            : null,
+        )
+      : null,
 
-!minimal && showUrgentStrip
-? h(
-'div',
-{ className: 'dnb-tactical-strip' },
-tm.intervention
-? h('button', {
-type: 'button',
-className: 'dnb-tac-chip',
-'data-tone': 'amber',
-onClick: () => patch({ tacticalMenuOpen: !view.tacticalMenuOpen }),
-}, h(Icon, { name: 'zap', size: 11 }), `强介入 ${Number(guard.interventionTurns ?? guard.consecutiveInterventionTurns ?? 0)}/${isUnlimitedTurns ? '∞' : maxTurns}`)
-: null,
-isManagedMode
-? h('span', {
-className: 'dnb-tac-chip',
-'data-tone': 'accent',
-'data-cui-tip': bi('当前处于自动托管模式，点击右侧「急停」可随时停止', 'Managed mode active — click Stop on the right anytime'),
-}, h(Icon, { name: 'bolt', size: 11 }), bi('自动托管', 'Managed'))
-: null,
-showGuardChip
-? h('button', {
-type: 'button',
-className: 'dnb-tac-chip',
-'data-tone': 'red',
-onClick: () => patch({ tacticalMenuOpen: !view.tacticalMenuOpen }),
-title: '当前环境配置已关闭安全拦截 · 点击打开控制面板可一键重新开启',
-}, h(Icon, { name: 'shieldOff', size: 11 }), '安全拦截已关')
-: null,
-guard.circuitBroken
-? h('span', {
-className: 'dnb-tac-chip',
-style: { borderColor: 'var(--dnb-coral)', color: 'var(--dnb-coral)', background: 'var(--dnb-coral-soft)' },
-title: guard.circuitReason || '连续出错太多次，已自动停下',
-}, h(Icon, { name: 'alert', size: 11 }), '已停机')
-: null,
-(tm.intervention || isManagedMode)
-? h('button', {
-type: 'button',
-className: 'dnb-stop-btn',
-title: '立即停止自动托管与连续推进，当前任务计划将保留',
-onClick: () => void updateSecConfig({ emergencyStopIntervention: true }),
-}, h(Icon, { name: 'stop', size: 10.5 }), '急停')
-: null,
-)
-: null,
+    // Permission Picker Popover (Fig 1: L0-L3 4-Tier Permission Cards + 6-Stage Pipeline & Audit)
+    view.secPermMenuOpen
+      ? h(
+          React.Fragment,
+          null,
+          h('div', {
+            style: { position: 'fixed', inset: 0, zIndex: 78 },
+            onClick: () => patch({ secPermMenuOpen: false }),
+          }),
+          h(
+            'div',
+            {
+              className: 'dnb-menu dnb-perm-pop',
+              style: { zIndex: 80 },
+              onClick: e => e.stopPropagation(),
+            },
+            h(
+              'div',
+              { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '2px 2px 2px' } },
+              h('span', { style: { fontSize: 12.5, fontWeight: 600, color: 'var(--dnb-text)' } }, '权限档位（只对当前对话有效）'),
+              h('button', {
+                type: 'button',
+                className: 'dnb-mini-btn',
+                title: '查看每次操作的安全检查记录',
+                onClick: () => patch({ secPermMenuOpen: false, auditLogModalOpen: true }),
+              }, h(Icon, { name: 'fileText', size: 11 }), `安全记录 (${auditCount})`),
+            ),
+            h(
+              'div',
+              {
+                'data-cui-perm-overview': '1',
+                style: { fontSize: 11, lineHeight: 1.45, color: 'var(--dnb-text-3)', padding: '0 2px 2px' },
+              },
+              '权限逐级包含（高档位自动带有低档位全部能力）；请顾问把关、提建议与只读查代码在四档都可用。',
+            ),
+            PERM_OPTIONS.map(opt => {
+              const active = permMode === opt.key
+              return h(
+                'div',
+                {
+                  key: opt.key,
+                  className: 'dnb-perm-card',
+                  'data-active': active ? '1' : '0',
+                  'data-tier': opt.key,
+                  onClick: () => {
+                    if (opt.key === 'chief') {
+                      if (permMode === 'chief') {
+                        patch({ secPermMenuOpen: false })
+                        return
+                      }
+                      patch({
+                        secPermMenuOpen: false,
+                        chiefRiskModalOpen: true,
+                        chiefRiskAgreed: false,
+                      })
+                      return
+                    }
+                    patch({ secPermMenuOpen: false })
+                    void updateSecConfig({ permissionMode: opt.key })
+                  },
+                },
+                h(
+                  'div',
+                  { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
+                  h('span', { style: { fontSize: 12.5, fontWeight: 600, color: opt.key === 'chief' ? 'var(--dnb-amber)' : 'var(--dnb-text)' } }, opt.title),
+                  h(
+                    'div',
+                    { style: { display: 'inline-flex', alignItems: 'center', gap: 5 } },
+                    opt.badgeText
+                      ? h('span', { className: 'dnb-perm-badge', 'data-tone': opt.badgeTone }, opt.badgeText)
+                      : null,
+                    active ? h(Icon, { name: 'check', size: 13, style: { color: opt.key === 'chief' ? 'var(--dnb-amber)' : 'var(--dnb-accent)' } }) : null,
+                  ),
+                ),
+                h(
+                  'ul',
+                  { className: 'dnb-perm-bullets' },
+                  opt.bullets.map((line, i) => h('li', { key: i }, line)),
+                ),
+                h('div', { className: 'dnb-perm-foot' }, opt.footer),
+              )
+            }),
+            (() => {
+              let mismatchTip = ''
+              if (permMode === 'advisor' && (meta.runMode === 'managed' || tm.intervention)) {
+                mismatchTip = 'L0 仅给建议不改文件也不督促主对话（理档案选 L1，自动推进选 L2/L3）。'
+              } else if (permMode === 'assistant' && (tm.autoCompact || tm.smartCompact)) {
+                mismatchTip = 'L1 不触发自动压缩（切 L2/L3 后生效）。'
+              }
+              return mismatchTip
+                ? h(
+                    'div',
+                    {
+                      'data-cui-perm-mismatch': '1',
+                      style: {
+                        fontSize: 10.5,
+                        lineHeight: 1.45,
+                        color: 'var(--dnb-amber)',
+                        padding: '6px 8px',
+                        borderRadius: 8,
+                        background: 'rgba(245, 158, 11, 0.10)',
+                        border: '1px solid rgba(245, 158, 11, 0.25)',
+                      },
+                    },
+                    mismatchTip,
+                  )
+                : null
+            })(),
+            h(
+              'details',
+              { className: 'dnb-pipe-details', onClick: e => e.stopPropagation() },
+              h('summary', null, bi('查看 6 步安全检查流程', 'View 6-step safety pipeline')),
+              h(
+                'div',
+                { className: 'dnb-pipe-bar', title: '每次操作都要经过这 6 道安全检查' },
+                h('span', { style: { fontWeight: 600, color: 'var(--dnb-text-2)', marginRight: 2 } }, '检查流程:'),
+                ['当前权限', '发起请求', '硬红线检查', '权限检查', '执行操作', '记入日志'].map((step, idx, arr) =>
+                  h(
+                    React.Fragment,
+                    { key: step },
+                    h('span', { className: 'dnb-pipe-node' }, step),
+                    idx < arr.length - 1 ? h('span', null, '→') : null,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        )
+      : null,
 
-view.secPermMenuOpen
-? h(
-React.Fragment,
-null,
-h('div', {
-style: { position: 'fixed', inset: 0, zIndex: 78 },
-onClick: () => patch({ secPermMenuOpen: false }),
-}),
-h(
-'div',
-{
-className: 'dnb-menu dnb-perm-pop',
-style: { zIndex: 80 },
-onClick: e => e.stopPropagation(),
-},
-h(
-'div',
-{ style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '2px 2px 2px' } },
-h('span', { style: { fontSize: 12.5, fontWeight: 600, color: 'var(--dnb-text)' } }, '权限档位（只对当前对话有效）'),
-h('button', {
-type: 'button',
-className: 'dnb-mini-btn',
-title: '查看每次操作的安全检查记录',
-onClick: () => patch({ secPermMenuOpen: false, auditLogModalOpen: true }),
-}, h(Icon, { name: 'fileText', size: 11 }), `安全记录 (${auditCount})`),
-),
-h(
-'div',
-{
-'data-cui-perm-overview': '1',
-style: { fontSize: 11, lineHeight: 1.45, color: 'var(--dnb-text-3)', padding: '0 2px 2px' },
-},
-'权限逐级包含（高档位自动带有低档位全部能力）；请顾问把关、提建议与只读查代码在四档都可用。',
-),
-PERM_OPTIONS.map(opt => {
-const active = permMode === opt.key
-return h(
-'div',
-{
-key: opt.key,
-className: 'dnb-perm-card',
-'data-active': active ? '1' : '0',
-'data-tier': opt.key,
-onClick: () => {
-if (opt.key === 'chief') {
-if (permMode === 'chief') {
-patch({ secPermMenuOpen: false })
-return
-}
-patch({
-secPermMenuOpen: false,
-chiefRiskModalOpen: true,
-chiefRiskAgreed: false,
-})
-return
-}
-patch({ secPermMenuOpen: false })
-void updateSecConfig({ permissionMode: opt.key })
-},
-},
-h(
-'div',
-{ style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
-h('span', { style: { fontSize: 12.5, fontWeight: 600, color: opt.key === 'chief' ? 'var(--dnb-amber)' : 'var(--dnb-text)' } }, opt.title),
-h(
-'div',
-{ style: { display: 'inline-flex', alignItems: 'center', gap: 5 } },
-opt.badgeText
-? h('span', { className: 'dnb-perm-badge', 'data-tone': opt.badgeTone }, opt.badgeText)
-: null,
-active ? h(Icon, { name: 'check', size: 13, style: { color: opt.key === 'chief' ? 'var(--dnb-amber)' : 'var(--dnb-accent)' } }) : null,
-),
-),
-h(
-'ul',
-{ className: 'dnb-perm-bullets' },
-opt.bullets.map((line, i) => h('li', { key: i }, line)),
-),
-h('div', { className: 'dnb-perm-foot' }, opt.footer),
-)
-}),
-(() => {
-let mismatchTip = ''
-if (permMode === 'advisor' && (meta.runMode === 'managed' || tm.intervention)) {
-mismatchTip = 'L0 仅给建议不改文件也不督促主对话（理档案选 L1，自动推进选 L2/L3）。'
-} else if (permMode === 'assistant' && (tm.autoCompact || tm.smartCompact)) {
-mismatchTip = 'L1 不触发自动压缩（切 L2/L3 后生效）。'
-}
-return mismatchTip
-? h(
-'div',
-{
-'data-cui-perm-mismatch': '1',
-style: {
-fontSize: 10.5,
-lineHeight: 1.45,
-color: 'var(--dnb-amber)',
-padding: '6px 8px',
-borderRadius: 8,
-background: 'rgba(245, 158, 11, 0.10)',
-border: '1px solid rgba(245, 158, 11, 0.25)',
-},
-},
-mismatchTip,
-)
-: null
-})(),
-h(
-'details',
-{ className: 'dnb-pipe-details', onClick: e => e.stopPropagation() },
-h('summary', null, bi('查看 6 步安全检查流程', 'View 6-step safety pipeline')),
-h(
-'div',
-{ className: 'dnb-pipe-bar', title: '每次操作都要经过这 6 道安全检查' },
-h('span', { style: { fontWeight: 600, color: 'var(--dnb-text-2)', marginRight: 2 } }, '检查流程:'),
-['当前权限', '发起请求', '硬红线检查', '权限检查', '执行操作', '记入日志'].map((step, idx, arr) =>
-h(
-React.Fragment,
-{ key: step },
-h('span', { className: 'dnb-pipe-node' }, step),
-idx < arr.length - 1 ? h('span', null, '→') : null,
-),
-),
-),
-),
-),
-)
-: null,
+    // Simple Mode 3-in-1 Posture Picker Popover (direct child of .dnb-sec-bar so overflow-x never clips it)
+    !minimal && isSimpleMode && postureMenuOpen && !view.secPermMenuOpen
+      ? h(
+          React.Fragment,
+          null,
+          !minimal && h('div', {
+            style: { position: 'fixed', inset: 0, zIndex: 78 },
+            onClick: () => setPostureMenuOpen(false),
+          }),
+          h(
+            'div',
+            {
+              className: 'dnb-menu cui-posture-pop',
+              style: { zIndex: 80 },
+              'data-cui-posture-pop': '1',
+              onClick: e => e.stopPropagation(),
+            },
+            h('div', { className: 'cui-posture-pop-hd' },
+              h('span', null, meta.sessionEnabled === false ? bi('选择后启用参谋长', 'Choose to enable Chief') : bi('选择参谋长工作方式', 'Choose work mode')),
+              h('span', { className: 'cui-posture-pop-scope' }, bi('当前对话', 'This Chat'))),
+            h('div', { className: 'cui-posture-list' },
+              SIMPLE_COMPOSER_POSTURES.map(opt => {
+                const isCur = meta.sessionEnabled !== false && activePosture.id === opt.id
+                return h(
+                  'button',
+                  {
+                    key: opt.id,
+                    type: 'button',
+                    className: 'cui-mode-opt cui-posture-card',
+                    'data-cui-posture-choice': opt.id,
+                    'data-active': isCur ? '1' : '0',
+                    onClick: () => {
+                      setPostureMenuOpen(false)
+                      void applyScenarioPreset(opt.id)
+                    },
+                  },
+                  h('div', { className: 'cui-mode-opt-top' },
+                    h('span', null, minimal ? bi(opt.titleZh, opt.titleEn) : `${opt.icon} ${bi(opt.titleZh, opt.titleEn)}`),
+                    isCur
+                      ? h('span', { className: 'cui-mode-opt-tag' }, bi('当前', 'Active'))
+                      : h('span', { className: 'cui-posture-hint' }, bi(opt.tagZh, opt.tagEn))),
+                  h('div', { className: 'cui-mode-opt-desc' }, bi(opt.descZh, opt.descEn)),
+                )
+              }),
+            ),
+            h('div', { className: 'cui-posture-pop-foot' },
+              h('button', {
+                type: 'button',
+                className: 'cui-posture-mode-link',
+                onClick: () => {
+                  setPostureMenuOpen(false)
+                  saveUiExperienceMode('expert')
+                },
+              }, bi('查看专家设置（不改变权限）', 'Expert settings (permissions unchanged)')),
+            ),
+          ),
+        )
+      : null,
 
-!minimal && isSimpleMode && postureMenuOpen && !view.secPermMenuOpen
-? h(
-React.Fragment,
-null,
-!minimal && h('div', {
-style: { position: 'fixed', inset: 0, zIndex: 78 },
-onClick: () => setPostureMenuOpen(false),
-}),
-h(
-'div',
-{
-className: 'dnb-menu cui-posture-pop',
-style: { zIndex: 80 },
-'data-cui-posture-pop': '1',
-onClick: e => e.stopPropagation(),
-},
-h('div', { className: 'cui-posture-pop-hd' },
-h('span', null, meta.sessionEnabled === false ? bi('选择后启用参谋长', 'Choose to enable Chief') : bi('选择参谋长工作方式', 'Choose work mode')),
-h('span', { className: 'cui-posture-pop-scope' }, bi('当前对话', 'This Chat'))),
-h('div', { className: 'cui-posture-list' },
-SIMPLE_COMPOSER_POSTURES.map(opt => {
-const isCur = meta.sessionEnabled !== false && activePosture.id === opt.id
-return h(
-'button',
-{
-key: opt.id,
-type: 'button',
-className: 'cui-mode-opt cui-posture-card',
-'data-cui-posture-choice': opt.id,
-'data-active': isCur ? '1' : '0',
-onClick: () => {
-setPostureMenuOpen(false)
-void applyScenarioPreset(opt.id)
-},
-},
-h('div', { className: 'cui-mode-opt-top' },
-h('span', null, minimal ? bi(opt.titleZh, opt.titleEn) : `${opt.icon} ${bi(opt.titleZh, opt.titleEn)}`),
-isCur
-? h('span', { className: 'cui-mode-opt-tag' }, bi('当前', 'Active'))
-: h('span', { className: 'cui-posture-hint' }, bi(opt.tagZh, opt.tagEn))),
-h('div', { className: 'cui-mode-opt-desc' }, bi(opt.descZh, opt.descEn)),
-)
-}),
-),
-h('div', { className: 'cui-posture-pop-foot' },
-h('button', {
-type: 'button',
-className: 'cui-posture-mode-link',
-onClick: () => {
-setPostureMenuOpen(false)
-saveUiExperienceMode('expert')
-},
-}, bi('查看专家设置（不改变权限）', 'Expert settings (permissions unchanged)')),
-),
-),
-)
-: null,
+    // Unified Blocker Queue Strip (circuit break, pending approval, elevation, blocked tasks)
+    !minimal && h(ChiefBlockerBar, { view, board: board || store.board }),
 
-!minimal && h(ChiefBlockerBar, { view, board: board || store.board }),
+    // Active TTS Speech Mini Now-Playing Bar (only when loading or playing)
+    (view.ttsPlayer && view.ttsPlayer.status !== 'idle')
+      ? h(
+          'div',
+          { className: 'dnb-tts-nowbar' },
+          h(
+            'div',
+            { className: 'dnb-tts-nowbar-left' },
+            h('span', { className: 'dnb-tts-wave', 'aria-hidden': true },
+              h('span', null),
+              h('span', null),
+              h('span', null),
+            ),
+            h('span', { className: 'dnb-tts-nowbar-label' },
+              view.ttsPlayer.status === 'loading'
+                ? bi('正在合成语音…', 'Synthesizing voice…')
+                : `${bi('正在播报', 'Speaking')}: ${view.ttsPlayer.label || bi('助手', 'Chief')}`),
+            view.ttsPlayer.provider
+              ? h('span', { className: 'dnb-tts-nowbar-tag' },
+                  view.ttsPlayer.provider === 'deepseek'
+                    ? 'DeepSeek'
+                    : (view.ttsPlayer.provider === 'openai-compat' ? 'OpenAI TTS' : bi('系统语音', 'System')))
+              : null,
+          ),
+          h('button', {
+            type: 'button',
+            className: 'dnb-mini-btn',
+            style: { flexShrink: 0, padding: '2px 8px' },
+            onClick: () => stopChiefSpeech(),
+          }, h(Icon, { name: 'stop', size: 10 }), bi('停止', 'Stop')),
+        )
+      : null,
 
-(view.ttsPlayer && view.ttsPlayer.status !== 'idle')
-? h(
-'div',
-{ className: 'dnb-tts-nowbar' },
-h(
-'div',
-{ className: 'dnb-tts-nowbar-left' },
-h('span', { className: 'dnb-tts-wave', 'aria-hidden': true },
-h('span', null),
-h('span', null),
-h('span', null),
-),
-h('span', { className: 'dnb-tts-nowbar-label' },
-view.ttsPlayer.status === 'loading'
-? bi('正在合成语音…', 'Synthesizing voice…')
-: `${bi('正在播报', 'Speaking')}: ${view.ttsPlayer.label || bi('助手', 'Chief')}`),
-view.ttsPlayer.provider
-? h('span', { className: 'dnb-tts-nowbar-tag' },
-view.ttsPlayer.provider === 'deepseek'
-? 'DeepSeek'
-: (view.ttsPlayer.provider === 'openai-compat' ? 'OpenAI TTS' : bi('系统语音', 'System')))
-: null,
-),
-h('button', {
-type: 'button',
-className: 'dnb-mini-btn',
-style: { flexShrink: 0, padding: '2px 8px' },
-onClick: () => stopChiefSpeech(),
-}, h(Icon, { name: 'stop', size: 10 }), bi('停止', 'Stop')),
-)
-: null,
+    (!minimal || direct) && h('div', {
+      className: 'dnb-sec-usage-note',
+      'data-quiet': (!direct && activeTarget === 'auto') ? '1' : '0',
+      style: {
+        fontSize: (!direct && activeTarget === 'auto') ? 10 : 11,
+        lineHeight: 1.25,
+        opacity: (!direct && activeTarget === 'auto') ? 0.72 : 1,
+        color: 'var(--dnb-text-2, var(--cui-muted))',
+        marginBottom: 2,
+      },
+    },
+      direct ? (direct.target.kind==='transform'?'成果转换 · 保留原版':'局部修改 · 确认后才保存')
+        : activeTarget === 'lead'
+        ? bi('主对话按宿主权限执行，可能修改文件并消耗模型额度。', 'The main chat uses host permissions and may edit files and consume model credits.')
+        : activeTarget === 'auto'
+          ? bi('提问消耗模型额度', 'Uses model credits')
+          : bi('接收方可能调用模型并按自身权限执行任务。', 'Recipients may use model credits and act with their own permissions.')),
+    // Compact Target, Permission & Posture Strip (Simple unified posture vs Expert full chips)
+    (() => {
+      if (minimal) return null
+      const hasRunningSubagent = targetChips.some(p => p.key !== 'lead' && p.status === 'running')
+      const showTargetChips = isSimpleMode
+        ? (activeTarget !== 'auto' || (!minimal && composerFocused) || String(view.secInput || '').includes('@'))
+        : (composerFocused || activeTarget !== 'auto' || hasRunningSubagent || String(view.secInput || '').includes('@'))
+      if (!minimal && isSimpleMode && !composerFocused && !postureMenuOpen && !showTargetChips && !view.secPermMenuOpen) {
+        return null
+      }
+      return h(
+        'div',
+        { className: 'dnb-sec-targets' },
+        isSimpleMode
+          ? h('button', {
+              type: 'button',
+              className: 'dnb-sec-chip',
+              'data-cui-simple-posture-btn': '1',
+              'data-active': postureMenuOpen ? '1' : '0',
+              'data-cui-tip-title': meta.sessionEnabled === false ? bi('工作方式', 'Work mode') : bi(activePosture.labelZh, activePosture.labelEn),
+              'data-cui-tip': bi('点击在「只读旁观 / 日常协作 / 离桌托管」三种工作方式间切换。', 'Click to switch between Quiet Observer, Active Partner, and Autopilot.'),
+              onClick: e => {
+                if (e && e.stopPropagation) e.stopPropagation()
+                patch({ secPermMenuOpen: false, tacticalMenuOpen: false, secModelMenuOpen: false, secPaceMenuOpen: false })
+                setPostureMenuOpen(v => !v)
+              },
+            },
+              h('span', {
+                style: {
+                  width: 6,
+                  height: 6,
+                  borderRadius: '50%',
+                  flexShrink: 0,
+                  background: activePosture.color,
+                },
+              }),
+              meta.sessionEnabled === false ? bi('工作方式', 'Work mode') : bi(activePosture.labelZh, activePosture.labelEn),
+              h('span', { style: { opacity: 0.65, fontSize: 10, marginLeft: 2 } }, '▾'),
+            )
+          : h(
+              React.Fragment,
+              null,
+              h('button', {
+                type: 'button',
+                className: 'dnb-sec-chip',
+                'data-active': view.secPermMenuOpen ? '1' : '0',
+                title: `${activePermObj.title} — ${activePermObj.footer}（点这里切权限）`,
+                onClick: () => patch({ secPermMenuOpen: !view.secPermMenuOpen, tacticalMenuOpen: false, secModelMenuOpen: false, secPaceMenuOpen: false }),
+              },
+                h('span', {
+                  style: {
+                    width: 6,
+                    height: 6,
+                    borderRadius: '50%',
+                    flexShrink: 0,
+                    background: permMode === 'chief'
+                      ? 'var(--dnb-amber)'
+                      : (permMode === 'strategist' ? 'var(--dnb-accent)' : (permMode === 'advisor' ? 'var(--dnb-sage)' : 'var(--dnb-text-3)')),
+                  },
+                }),
+                activePermObj.shortLabel,
+              ),
+              (() => {
+                const activePolicy = tm.autoCompact
+                  ? (isSmartCompact ? 'smart' : 'threshold')
+                  : 'off'
+                const smartWaitingTier = activePolicy === 'smart' && (permMode === 'advisor' || permMode === 'assistant')
+                const policyMeta = activePolicy === 'smart'
+                  ? COMPACT_MODES_META.smart
+                  : activePolicy === 'threshold'
+                    ? COMPACT_MODES_META.threshold
+                    : null
+                const dotColor = activePolicy === 'smart'
+                  ? (smartWaitingTier ? 'var(--dnb-amber)' : 'var(--dnb-sage, #63d1b0)')
+                  : activePolicy === 'threshold'
+                    ? 'var(--dnb-accent, #38bdf8)'
+                    : 'var(--dnb-text-3)'
+                const chipLabel = activePolicy === 'smart'
+                  ? bi('✦ 智选压缩', '✦ Smart')
+                  : activePolicy === 'threshold'
+                    ? bi(`📏 定额 ${thresholdMode === 'tokens' ? thresholdInputVal : `${pct}%`}`, `📏 ${thresholdMode === 'tokens' ? thresholdInputVal : `${pct}%`}`)
+                    : bi('自动压缩：关', 'Compact: Off')
+                const policyTip = policyMeta
+                  ? `${bi(policyMeta.tipZh, policyMeta.tipEn)} ${bi('点此打开控制面板调整。', 'Click to open Control Panel.')}`
+                  : bi('当前已关闭自动压缩（隔夜冷对话轻提醒在设置中独立开关）。点此打开控制面板开启智选或定额。', 'Auto compaction is OFF (idle reminder stays independent in Settings). Click to enable Smart or Quota.')
+                return h('button', {
+                  type: 'button',
+                  className: 'dnb-sec-chip',
+                  'data-cui-quick-smart-compact': '1',
+                  'data-active': activePolicy !== 'off' ? '1' : '0',
+                  'data-cui-tip-title': policyMeta ? bi(policyMeta.tipTitleZh, policyMeta.tipTitleEn) : bi('上下文自动压缩', 'Auto Context Compaction'),
+                  'data-cui-tip-meta': policyMeta ? bi(policyMeta.tipMetaZh, policyMeta.tipMetaEn) : bi('已关闭', 'Off'),
+                  'data-cui-tip': policyTip,
+                  onClick: () => patch({ tacticalMenuOpen: !view.tacticalMenuOpen, secPermMenuOpen: false, secModelMenuOpen: false, secPaceMenuOpen: false }),
+                },
+                  h('span', {
+                    style: {
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      flexShrink: 0,
+                      background: dotColor,
+                    },
+                  }),
+                  chipLabel,
+                  smartWaitingTier ? h('span', { style: { fontSize: 9.5, color: 'var(--dnb-amber)', marginLeft: 1 } }, bi('·待L2', '·L2+')) : null,
+                )
+              })(),
+            ),
+        showTargetChips
+          ? h(
+              React.Fragment,
+              null,
+              h('button', {
+                type: 'button',
+                className: 'dnb-sec-chip',
+                'data-active': activeTarget === 'auto' ? '1' : '0',
+                'data-cui-tip': bi(`发给${chiefDisplayName(view)}处理：它会自动查进度、协调子代理或转达消息`, `Send to ${chiefDisplayName(view)} to check progress, coordinate subagents, or pass messages`),
+                onClick: () => patch({ secTarget: 'auto' }),
+              }, h(Icon, { name: 'sparkles', size: 10.5 }), `${bi('找', '')}${chiefShortName(view)}`),
+              targetChips.map(p =>
+                h('button', {
+                  key: p.key,
+                  type: 'button',
+                  className: 'dnb-sec-chip',
+                  'data-active': activeTarget === p.key ? '1' : '0',
+                  'data-cui-tip': p.key === 'lead'
+                    ? bi('直接把消息递给当前主对话窗口处理', 'Send directly to the main chat window')
+                    : bi(`直接把消息递给子代理「${shortAgentName(p.name, true)}」`, `Send directly to subagent "${shortAgentName(p.name, true)}"`),
+                  onClick: () => patch({
+                    secTarget: activeTarget === p.key ? 'auto' : p.key,
+                    secMode: p.status === 'running' ? 'steer' : 'followup',
+                  }),
+                },
+                  p.status === 'running'
+                    ? h('span', { className: 'dnb-spin-ring', style: { '--dnb-spin-size': '7.5px', color: 'var(--dnb-accent)' } })
+                    : h(Icon, { name: p.key === 'lead' ? 'agentLead' : 'agentSub', size: 10.5 }),
+                  '@' + clampTitle(p.key === 'lead' ? '主对话' : shortAgentName(p.name, true), 9.5),
+                ),
+              ),
+              targetChips.length > 1
+                ? h('button', {
+                    type: 'button',
+                    className: 'dnb-sec-chip',
+                    'data-active': activeTarget === 'all' ? '1' : '0',
+                    'data-cui-tip': bi('同时广播给主对话和当前所有活跃子代理', 'Broadcast to main chat and all active subagents'),
+                    onClick: () => patch({ secTarget: activeTarget === 'all' ? 'auto' : 'all' }),
+                  }, bi('@全体', '@All'))
+                : null,
+              activeTarget !== 'auto'
+                ? h('button', {
+                    type: 'button',
+                    className: 'dnb-sec-chip',
+                    style: { marginLeft: 'auto', color: 'var(--dnb-text-2)', borderColor: 'var(--dnb-border-strong)' },
+                    'data-cui-tip': modeObj.hint + bi('（点此切换送达方式）', ' (Click to cycle delivery mode)'),
+                    onClick: () => {
+                      const idx = RELAY_MODES.findIndex(m => m.key === modeObj.key)
+                      const next = RELAY_MODES[(idx + 1) % RELAY_MODES.length]
+                      patch({ secMode: next.key })
+                    },
+                  }, modeObj.label + ' ↻')
+                : null,
+            )
+          : null,
+      )
+    })(),
 
-(!minimal || direct) && h('div', {
-className: 'dnb-sec-usage-note',
-'data-quiet': (!direct && activeTarget === 'auto') ? '1' : '0',
-style: {
-fontSize: (!direct && activeTarget === 'auto') ? 10 : 11,
-lineHeight: 1.25,
-opacity: (!direct && activeTarget === 'auto') ? 0.72 : 1,
-color: 'var(--dnb-text-2, var(--cui-muted))',
-marginBottom: 2,
-},
-},
-direct ? (direct.target.kind==='transform'?'成果转换 · 保留原版':'局部修改 · 确认后才保存')
-: activeTarget === 'lead'
-? bi('主对话按宿主权限执行，可能修改文件并消耗模型额度。', 'The main chat uses host permissions and may edit files and consume model credits.')
-: activeTarget === 'auto'
-? bi('提问消耗模型额度', 'Uses model credits')
-: bi('接收方可能调用模型并按自身权限执行任务。', 'Recipients may use model credits and act with their own permissions.')),
+    // Attached Image Preview Strip (only when attached)
+    secImages.length > 0
+      ? h(
+          'div',
+          { className: 'dnb-sec-img-strip' },
+          secImages.map(img =>
+            h(
+              'div',
+              { key: img.id, className: 'dnb-sec-img-thumb', title: img.name || '附图' },
+              h('img', {
+                src: img.previewUrl || ('data:' + img.mediaType + ';base64,' + img.data),
+                alt: img.name || '附图',
+              }),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dnb-sec-img-rm',
+                  title: '移除图片',
+                  onClick: () => {
+                    const next = (store.secImages || []).filter(item => item.id !== img.id)
+                    patch({ secImages: next })
+                  },
+                },
+                '×',
+              ),
+            ),
+          ),
+          h(
+            'span',
+            { style: { fontSize: 10.5, color: 'var(--dnb-text-3)', marginLeft: 'auto', alignSelf: 'center', flexShrink: 0 } },
+            '附图 ' + secImages.length + '/' + SEC_MAX_IMAGES,
+          ),
+        )
+      : null,
 
-(() => {
-if (minimal) return null
-const hasRunningSubagent = targetChips.some(p => p.key !== 'lead' && p.status === 'running')
-const showTargetChips = isSimpleMode
-? (activeTarget !== 'auto' || (!minimal && composerFocused) || String(view.secInput || '').includes('@'))
-: (composerFocused || activeTarget !== 'auto' || hasRunningSubagent || String(view.secInput || '').includes('@'))
-if (!minimal && isSimpleMode && !composerFocused && !postureMenuOpen && !showTargetChips && !view.secPermMenuOpen) {
-return null
-}
-return h(
-'div',
-{ className: 'dnb-sec-targets' },
-isSimpleMode
-? h('button', {
-type: 'button',
-className: 'dnb-sec-chip',
-'data-cui-simple-posture-btn': '1',
-'data-active': postureMenuOpen ? '1' : '0',
-'data-cui-tip-title': meta.sessionEnabled === false ? bi('工作方式', 'Work mode') : bi(activePosture.labelZh, activePosture.labelEn),
-'data-cui-tip': bi('点击在「只读旁观 / 日常协作 / 离桌托管」三种工作方式间切换。', 'Click to switch between Quiet Observer, Active Partner, and Autopilot.'),
-onClick: e => {
-if (e && e.stopPropagation) e.stopPropagation()
-patch({ secPermMenuOpen: false, tacticalMenuOpen: false, secModelMenuOpen: false, secPaceMenuOpen: false })
-setPostureMenuOpen(v => !v)
-},
-},
-h('span', {
-style: {
-width: 6,
-height: 6,
-borderRadius: '50%',
-flexShrink: 0,
-background: activePosture.color,
-},
-}),
-meta.sessionEnabled === false ? bi('工作方式', 'Work mode') : bi(activePosture.labelZh, activePosture.labelEn),
-h('span', { style: { opacity: 0.65, fontSize: 10, marginLeft: 2 } }, '▾'),
-)
-: h(
-React.Fragment,
-null,
-h('button', {
-type: 'button',
-className: 'dnb-sec-chip',
-'data-active': view.secPermMenuOpen ? '1' : '0',
-title: `${activePermObj.title} — ${activePermObj.footer}（点这里切权限）`,
-onClick: () => patch({ secPermMenuOpen: !view.secPermMenuOpen, tacticalMenuOpen: false, secModelMenuOpen: false, secPaceMenuOpen: false }),
-},
-h('span', {
-style: {
-width: 6,
-height: 6,
-borderRadius: '50%',
-flexShrink: 0,
-background: permMode === 'chief'
-? 'var(--dnb-amber)'
-: (permMode === 'strategist' ? 'var(--dnb-accent)' : (permMode === 'advisor' ? 'var(--dnb-sage)' : 'var(--dnb-text-3)')),
-},
-}),
-activePermObj.shortLabel,
-),
-(() => {
-const activePolicy = tm.autoCompact
-? (isSmartCompact ? 'smart' : 'threshold')
-: 'off'
-const smartWaitingTier = activePolicy === 'smart' && (permMode === 'advisor' || permMode === 'assistant')
-const policyMeta = activePolicy === 'smart'
-? COMPACT_MODES_META.smart
-: activePolicy === 'threshold'
-? COMPACT_MODES_META.threshold
-: null
-const dotColor = activePolicy === 'smart'
-? (smartWaitingTier ? 'var(--dnb-amber)' : 'var(--dnb-sage, #63d1b0)')
-: activePolicy === 'threshold'
-? 'var(--dnb-accent, #38bdf8)'
-: 'var(--dnb-text-3)'
-const chipLabel = activePolicy === 'smart'
-? bi('✦ 智选压缩', '✦ Smart')
-: activePolicy === 'threshold'
-? bi(`📏 定额 ${thresholdMode === 'tokens' ? thresholdInputVal : `${pct}%`}`, `📏 ${thresholdMode === 'tokens' ? thresholdInputVal : `${pct}%`}`)
-: bi('自动压缩：关', 'Compact: Off')
-const policyTip = policyMeta
-? `${bi(policyMeta.tipZh, policyMeta.tipEn)} ${bi('点此打开控制面板调整。', 'Click to open Control Panel.')}`
-: bi('当前已关闭自动压缩（隔夜冷对话轻提醒在设置中独立开关）。点此打开控制面板开启智选或定额。', 'Auto compaction is OFF (idle reminder stays independent in Settings). Click to enable Smart or Quota.')
-return h('button', {
-type: 'button',
-className: 'dnb-sec-chip',
-'data-cui-quick-smart-compact': '1',
-'data-active': activePolicy !== 'off' ? '1' : '0',
-'data-cui-tip-title': policyMeta ? bi(policyMeta.tipTitleZh, policyMeta.tipTitleEn) : bi('上下文自动压缩', 'Auto Context Compaction'),
-'data-cui-tip-meta': policyMeta ? bi(policyMeta.tipMetaZh, policyMeta.tipMetaEn) : bi('已关闭', 'Off'),
-'data-cui-tip': policyTip,
-onClick: () => patch({ tacticalMenuOpen: !view.tacticalMenuOpen, secPermMenuOpen: false, secModelMenuOpen: false, secPaceMenuOpen: false }),
-},
-h('span', {
-style: {
-width: 6,
-height: 6,
-borderRadius: '50%',
-flexShrink: 0,
-background: dotColor,
-},
-}),
-chipLabel,
-smartWaitingTier ? h('span', { style: { fontSize: 9.5, color: 'var(--dnb-amber)', marginLeft: 1 } }, bi('·待L2', '·L2+')) : null,
-)
-})(),
-),
-showTargetChips
-? h(
-React.Fragment,
-null,
-h('button', {
-type: 'button',
-className: 'dnb-sec-chip',
-'data-active': activeTarget === 'auto' ? '1' : '0',
-'data-cui-tip': bi(`发给${chiefDisplayName(view)}处理：它会自动查进度、协调子代理或转达消息`, `Send to ${chiefDisplayName(view)} to check progress, coordinate subagents, or pass messages`),
-onClick: () => patch({ secTarget: 'auto' }),
-}, h(Icon, { name: 'sparkles', size: 10.5 }), `${bi('找', '')}${chiefShortName(view)}`),
-targetChips.map(p =>
-h('button', {
-key: p.key,
-type: 'button',
-className: 'dnb-sec-chip',
-'data-active': activeTarget === p.key ? '1' : '0',
-'data-cui-tip': p.key === 'lead'
-? bi('直接把消息递给当前主对话窗口处理', 'Send directly to the main chat window')
-: bi(`直接把消息递给子代理「${shortAgentName(p.name, true)}」`, `Send directly to subagent "${shortAgentName(p.name, true)}"`),
-onClick: () => patch({
-secTarget: activeTarget === p.key ? 'auto' : p.key,
-secMode: p.status === 'running' ? 'steer' : 'followup',
-}),
-},
-p.status === 'running'
-? h('span', { className: 'dnb-spin-ring', style: { '--dnb-spin-size': '7.5px', color: 'var(--dnb-accent)' } })
-: h(Icon, { name: p.key === 'lead' ? 'agentLead' : 'agentSub', size: 10.5 }),
-'@' + clampTitle(p.key === 'lead' ? '主对话' : shortAgentName(p.name, true), 9.5),
-),
-),
-targetChips.length > 1
-? h('button', {
-type: 'button',
-className: 'dnb-sec-chip',
-'data-active': activeTarget === 'all' ? '1' : '0',
-'data-cui-tip': bi('同时广播给主对话和当前所有活跃子代理', 'Broadcast to main chat and all active subagents'),
-onClick: () => patch({ secTarget: activeTarget === 'all' ? 'auto' : 'all' }),
-}, bi('@全体', '@All'))
-: null,
-activeTarget !== 'auto'
-? h('button', {
-type: 'button',
-className: 'dnb-sec-chip',
-style: { marginLeft: 'auto', color: 'var(--dnb-text-2)', borderColor: 'var(--dnb-border-strong)' },
-'data-cui-tip': modeObj.hint + bi('（点此切换送达方式）', ' (Click to cycle delivery mode)'),
-onClick: () => {
-const idx = RELAY_MODES.findIndex(m => m.key === modeObj.key)
-const next = RELAY_MODES[(idx + 1) % RELAY_MODES.length]
-patch({ secMode: next.key })
-},
-}, modeObj.label + ' ↻')
-: null,
-)
-: null,
-)
-})(),
+    // Voice Capture Active Strip OR Minimized Voice Mode Dock
+    ((view.voiceRecState === 'recording' || view.voiceRecState === 'transcribing')
+      && !(view.voiceModeActive && !view.voiceStageMinimized && view.voiceRecPurpose === 'voice_chat'))
+      ? h(
+          'div',
+          { className: 'dnb-voice-rec-strip' },
+          h(
+            'div',
+            { style: { display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 } },
+            h('span', { className: 'dnb-tts-wave' }, h('span'), h('span'), h('span')),
+            h('span', { style: { fontWeight: 600 } },
+              view.voiceRecState === 'transcribing'
+                ? bi('正在转文字并存入语音手记…', 'Transcribing & saving to Voice Inbox…')
+                : (view.voiceRecPurpose === 'voice_chat'
+                    ? bi(`正在聆听唠嗑 ${Math.round((Number(view.voiceRecElapsedMs) || 0) / 1000)}s…`, `Listening ${Math.round((Number(view.voiceRecElapsedMs) || 0) / 1000)}s…`)
+                    : bi(`语音输入录音中 ${Math.round((Number(view.voiceRecElapsedMs) || 0) / 1000)}s…`, `Dictating ${Math.round((Number(view.voiceRecElapsedMs) || 0) / 1000)}s…`))),
+            view.voiceInterimText
+              ? h('span', { style: { color: 'var(--dnb-text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, view.voiceInterimText)
+              : null,
+          ),
+          h(
+            'div',
+            { style: { display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 } },
+            view.voiceRecState === 'recording'
+              ? h('button', {
+                  type: 'button',
+                  className: 'dnb-mini-btn',
+                  'data-tone': 'accent',
+                  onClick: () => void triggerVoiceAction(view.voiceRecPurpose || 'dictation'),
+                }, view.voiceRecPurpose === 'voice_chat' ? bi('✔ 说完发送', '✔ Send') : bi('✔ 完成转文字', '✔ Transcribe'))
+              : null,
+            h('button', {
+              type: 'button',
+              className: 'dnb-mini-btn',
+              onClick: () => cancelVoiceCapture({ enterStandby: false }),
+            }, bi('取消', 'Cancel')),
+          ),
+        )
+      : ((view.voiceModeActive && view.voiceStageMinimized)
+          ? h(
+              'div',
+              { className: 'dnb-voice-mode-dock' },
+              h(
+                'div',
+                { style: { display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 } },
+                h(Icon, { name: 'voiceSpark', size: 15, style: { color: 'var(--dnb-accent)', flexShrink: 0 } }),
+                h('div', { style: { minWidth: 0 } },
+                  h('div', { style: { fontWeight: minimal ? 500 : 600, fontSize: minimal ? 12 : 11.5 } },
+                    view.voiceHandsFreeStandby
+                      ? bi('语音免提静默待命中（喊名字即可继续）', 'Hands-Free Standby (Say Chief name to resume)')
+                      : bi('语音面聊模式已收起（极速口语 · 自动朗读）', 'Voice Mode Minimized (Fast Chat + TTS)')),
+                  h('div', { style: { fontSize: minimal ? 11 : 10.5, color: minimal ? 'var(--c4-muted)' : 'var(--dnb-text-3)' } },
+                    view.voiceHandsFreeStandby
+                      ? bi(`直接喊「${chiefShortName(view)} / 助手」或点「开口唠嗑」继续对话。`, `Say "${chiefShortName(view)}" or click Talk to resume.`)
+                      : bi('当前可直接打字或开麦，对话自动存入语音手记待梦境整理。', 'Type or speak anytime; queued for Dream Roam.')),
+                ),
+              ),
+              h(
+                'div',
+                { style: { display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 } },
+                h('button', {
+                  type: 'button',
+                  className: 'dnb-mini-btn',
+                  'data-tone': 'accent',
+                  disabled: Boolean(view.secBusy),
+                  onClick: () => void triggerVoiceAction('voice_chat'),
+                }, h(Icon, { name: 'mic', size: 11.5 }), bi('开口唠嗑', 'Talk')),
+                h('button', {
+                  type: 'button',
+                  className: 'dnb-mini-btn',
+                  onClick: () => patch({ voiceStageMinimized: false }),
+                }, minimal ? bi('展开语音舞台', 'Stage') : bi('✨ 展开模糊舞台', '✨ Stage')),
+                h('button', {
+                  type: 'button',
+                  className: 'dnb-mini-btn',
+                  onClick: exitVoiceModeAll,
+                }, bi('退出语音', 'Exit')),
+              ),
+            )
+          : null),
 
-secImages.length > 0
-? h(
-'div',
-{ className: 'dnb-sec-img-strip' },
-secImages.map(img =>
-h(
-'div',
-{ key: img.id, className: 'dnb-sec-img-thumb', title: img.name || '附图' },
-h('img', {
-src: img.previewUrl || ('data:' + img.mediaType + ';base64,' + img.data),
-alt: img.name || '附图',
-}),
-h(
-'button',
-{
-type: 'button',
-className: 'dnb-sec-img-rm',
-title: '移除图片',
-onClick: () => {
-const next = (store.secImages || []).filter(item => item.id !== img.id)
-patch({ secImages: next })
-},
-},
-'×',
-),
-),
-),
-h(
-'span',
-{ style: { fontSize: 10.5, color: 'var(--dnb-text-3)', marginLeft: 'auto', alignSelf: 'center', flexShrink: 0 } },
-'附图 ' + secImages.length + '/' + SEC_MAX_IMAGES,
-),
-)
-: null,
+    ((!view.voiceModeActive || view.voiceStageMinimized) && (view.voiceWakeEnabled || view.voiceHandsFreeStandby) && view.voiceWakeLastHeard)
+      ? h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 6,
+              padding: '4px 10px',
+              marginBottom: 4,
+              borderRadius: 99,
+              fontSize: minimal ? 11 : 10.5,
+              background: minimal ? 'var(--c4-soft)' : 'rgba(56, 189, 248, 0.08)',
+              border: minimal ? '1px solid var(--c4-edge)' : '1px solid rgba(56, 189, 248, 0.24)',
+              color: minimal ? 'var(--c4-muted)' : 'var(--dnb-text-2)',
+            },
+          },
+          h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+            minimal
+              ? bi(
+                  `待命中（喊「${chiefShortName(view)}」/「助手」唤醒）· 刚听到「${view.voiceWakeLastHeard}」`,
+                  `Wake listening ("${chiefShortName(view)}") · Heard "${view.voiceWakeLastHeard}"`,
+                )
+              : bi(
+                  `🎙️ 待命中（喊「${chiefShortName(view)}」/「助手」唤醒）· 刚听到「${view.voiceWakeLastHeard}」`,
+                  `🎙️ Wake listening ("${chiefShortName(view)}") · Heard "${view.voiceWakeLastHeard}"`,
+                )),
+        )
+      : null,
 
-((view.voiceRecState === 'recording' || view.voiceRecState === 'transcribing')
-&& !(view.voiceModeActive && !view.voiceStageMinimized && view.voiceRecPurpose === 'voice_chat'))
-? h(
-'div',
-{ className: 'dnb-voice-rec-strip' },
-h(
-'div',
-{ style: { display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 } },
-h('span', { className: 'dnb-tts-wave' }, h('span'), h('span'), h('span')),
-h('span', { style: { fontWeight: 600 } },
-view.voiceRecState === 'transcribing'
-? bi('正在转文字并存入语音手记…', 'Transcribing & saving to Voice Inbox…')
-: (view.voiceRecPurpose === 'voice_chat'
-? bi(`正在聆听唠嗑 ${Math.round((Number(view.voiceRecElapsedMs) || 0) / 1000)}s…`, `Listening ${Math.round((Number(view.voiceRecElapsedMs) || 0) / 1000)}s…`)
-: bi(`语音输入录音中 ${Math.round((Number(view.voiceRecElapsedMs) || 0) / 1000)}s…`, `Dictating ${Math.round((Number(view.voiceRecElapsedMs) || 0) / 1000)}s…`))),
-view.voiceInterimText
-? h('span', { style: { color: 'var(--dnb-text-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, view.voiceInterimText)
-: null,
-),
-h(
-'div',
-{ style: { display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 } },
-view.voiceRecState === 'recording'
-? h('button', {
-type: 'button',
-className: 'dnb-mini-btn',
-'data-tone': 'accent',
-onClick: () => void triggerVoiceAction(view.voiceRecPurpose || 'dictation'),
-}, view.voiceRecPurpose === 'voice_chat' ? bi('✔ 说完发送', '✔ Send') : bi('✔ 完成转文字', '✔ Transcribe'))
-: null,
-h('button', {
-type: 'button',
-className: 'dnb-mini-btn',
-onClick: () => cancelVoiceCapture({ enterStandby: false }),
-}, bi('取消', 'Cancel')),
-),
-)
-: ((view.voiceModeActive && view.voiceStageMinimized)
-? h(
-'div',
-{ className: 'dnb-voice-mode-dock' },
-h(
-'div',
-{ style: { display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 } },
-h(Icon, { name: 'voiceSpark', size: 15, style: { color: 'var(--dnb-accent)', flexShrink: 0 } }),
-h('div', { style: { minWidth: 0 } },
-h('div', { style: { fontWeight: minimal ? 500 : 600, fontSize: minimal ? 12 : 11.5 } },
-view.voiceHandsFreeStandby
-? bi('语音免提静默待命中（喊名字即可继续）', 'Hands-Free Standby (Say Chief name to resume)')
-: bi('语音面聊模式已收起（极速口语 · 自动朗读）', 'Voice Mode Minimized (Fast Chat + TTS)')),
-h('div', { style: { fontSize: minimal ? 11 : 10.5, color: minimal ? 'var(--c4-muted)' : 'var(--dnb-text-3)' } },
-view.voiceHandsFreeStandby
-? bi(`直接喊「${chiefShortName(view)} / 助手」或点「开口唠嗑」继续对话。`, `Say "${chiefShortName(view)}" or click Talk to resume.`)
-: bi('当前可直接打字或开麦，对话自动存入语音手记待梦境整理。', 'Type or speak anytime; queued for Dream Roam.')),
-),
-),
-h(
-'div',
-{ style: { display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 } },
-h('button', {
-type: 'button',
-className: 'dnb-mini-btn',
-'data-tone': 'accent',
-disabled: Boolean(view.secBusy),
-onClick: () => void triggerVoiceAction('voice_chat'),
-}, h(Icon, { name: 'mic', size: 11.5 }), bi('开口唠嗑', 'Talk')),
-h('button', {
-type: 'button',
-className: 'dnb-mini-btn',
-onClick: () => patch({ voiceStageMinimized: false }),
-}, minimal ? bi('展开语音舞台', 'Stage') : bi('✨ 展开模糊舞台', '✨ Stage')),
-h('button', {
-type: 'button',
-className: 'dnb-mini-btn',
-onClick: exitVoiceModeAll,
-}, bi('退出语音', 'Exit')),
-),
-)
-: null),
+    // Quote-to-Steer Active Task Capsule
+    view.secQuoteTask && view.secQuoteTask.id
+      ? (() => {
+          const qt = view.secQuoteTask
+          const qtStatusColor = STATUS_HEX[qt.status] || STATUS_HEX.todo
+          const hasDraftText = Boolean(String(view.secInput || '').trim())
+          const steerChips = [
+            { label: bi('改方向', 'Redirect'), prefill: bi('请调整方向：', 'Please redirect: ') },
+            { label: bi('先暂停', 'Pause'), prefill: bi('请先暂停此任务，', 'Please pause this task: ') },
+            { label: bi('查卡点', 'Diagnose'), prefill: bi('请排查当前卡点并给出恢复方案：', 'Diagnose blocker and propose next step: ') },
+          ]
+          return h(
+            'div',
+            { className: 'cui-quote-pill', 'data-cui-quote-pill': '1', 'data-status': qt.status || 'todo' },
+            h(
+              'div',
+              { className: 'cui-quote-pill-main' },
+              h(Icon, { name: 'reply', size: 12, style: { color: 'var(--cui-accent, var(--dnb-accent))', flexShrink: 0 } }),
+              h('span', { className: 'cui-quote-dot', style: { background: qtStatusColor } }),
+              h('span', { className: 'cui-quote-kicker' }, bi('引用任务', 'Quoted')),
+              h('span', { className: 'cui-quote-title', title: qt.title }, clampTitle(qt.title, 34)),
+              qt.agent
+                ? h('span', { className: 'cui-quote-agent' }, '@' + shortAgentName(qt.agent, true))
+                : null,
+            ),
+            h(
+              'div',
+              { className: 'cui-quote-pill-actions' },
+              !hasDraftText
+                ? steerChips.map(ch =>
+                    h('button', {
+                      key: ch.label,
+                      type: 'button',
+                      className: 'cui-quote-chip',
+                      'data-cui-tip': bi('点击将常用话术填入输入框（不会直接发送）', 'Fill template text into input (will not auto-send)'),
+                      onClick: () => {
+                        patch({ secInput: ch.prefill })
+                        focusSecInput()
+                      },
+                    }, ch.label),
+                  )
+                : null,
+              h('button', {
+                type: 'button',
+                className: 'dnb-icon-btn cui-quote-close',
+                'aria-label': bi('取消引用任务', 'Clear quoted task'),
+                'data-cui-tip': bi('取消引用任务 (Esc)', 'Clear quoted task (Esc)'),
+                onClick: () => clearQuotedTask(),
+              }, h(Icon, { name: 'x', size: 11 })),
+            ),
+          )
+        })()
+      : null,
 
-((!view.voiceModeActive || view.voiceStageMinimized) && (view.voiceWakeEnabled || view.voiceHandsFreeStandby) && view.voiceWakeLastHeard)
-? h(
-'div',
-{
-style: {
-display: 'flex',
-alignItems: 'center',
-justifyContent: 'space-between',
-gap: 6,
-padding: '4px 10px',
-marginBottom: 4,
-borderRadius: 99,
-fontSize: minimal ? 11 : 10.5,
-background: minimal ? 'var(--c4-soft)' : 'rgba(56, 189, 248, 0.08)',
-border: minimal ? '1px solid var(--c4-edge)' : '1px solid rgba(56, 189, 248, 0.24)',
-color: minimal ? 'var(--c4-muted)' : 'var(--dnb-text-2)',
-},
-},
-h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
-minimal
-? bi(
-`待命中（喊「${chiefShortName(view)}」/「助手」唤醒）· 刚听到「${view.voiceWakeLastHeard}」`,
-`Wake listening ("${chiefShortName(view)}") · Heard "${view.voiceWakeLastHeard}"`,
-)
-: bi(
-`🎙️ 待命中（喊「${chiefShortName(view)}」/「助手」唤醒）· 刚听到「${view.voiceWakeLastHeard}」`,
-`🎙️ Wake listening ("${chiefShortName(view)}") · Heard "${view.voiceWakeLastHeard}"`,
-)),
-)
-: null,
-
-view.secQuoteTask && view.secQuoteTask.id
-? (() => {
-const qt = view.secQuoteTask
-const qtStatusColor = STATUS_HEX[qt.status] || STATUS_HEX.todo
-const hasDraftText = Boolean(String(view.secInput || '').trim())
-const steerChips = [
-{ label: bi('改方向', 'Redirect'), prefill: bi('请调整方向：', 'Please redirect: ') },
-{ label: bi('先暂停', 'Pause'), prefill: bi('请先暂停此任务，', 'Please pause this task: ') },
-{ label: bi('查卡点', 'Diagnose'), prefill: bi('请排查当前卡点并给出恢复方案：', 'Diagnose blocker and propose next step: ') },
-]
-return h(
-'div',
-{ className: 'cui-quote-pill', 'data-cui-quote-pill': '1', 'data-status': qt.status || 'todo' },
-h(
-'div',
-{ className: 'cui-quote-pill-main' },
-h(Icon, { name: 'reply', size: 12, style: { color: 'var(--cui-accent, var(--dnb-accent))', flexShrink: 0 } }),
-h('span', { className: 'cui-quote-dot', style: { background: qtStatusColor } }),
-h('span', { className: 'cui-quote-kicker' }, bi('引用任务', 'Quoted')),
-h('span', { className: 'cui-quote-title', title: qt.title }, clampTitle(qt.title, 34)),
-qt.agent
-? h('span', { className: 'cui-quote-agent' }, '@' + shortAgentName(qt.agent, true))
-: null,
-),
-h(
-'div',
-{ className: 'cui-quote-pill-actions' },
-!hasDraftText
-? steerChips.map(ch =>
-h('button', {
-key: ch.label,
-type: 'button',
-className: 'cui-quote-chip',
-'data-cui-tip': bi('点击将常用话术填入输入框（不会直接发送）', 'Fill template text into input (will not auto-send)'),
-onClick: () => {
-patch({ secInput: ch.prefill })
-focusSecInput()
-},
-}, ch.label),
-)
-: null,
-h('button', {
-type: 'button',
-className: 'dnb-icon-btn cui-quote-close',
-'aria-label': bi('取消引用任务', 'Clear quoted task'),
-'data-cui-tip': bi('取消引用任务 (Esc)', 'Clear quoted task (Esc)'),
-onClick: () => clearQuotedTask(),
-}, h(Icon, { name: 'x', size: 11 })),
-),
-)
-})()
-: null,
-
-showWish && h('button', {
-className: 'cui-wish-preview', type: 'button', tabIndex: -1, 'data-long': longWish ? '1' : '0',
-onMouseDown: e => e.preventDefault(),
-onClick: () => acceptWish(runtimeRefs.secInputEl),
-}, h('span', null, wish), h('kbd', null, 'Tab')),
-
-h(
-'div',
-{
-className: 'dnb-sec-shell',
-'data-voice-mode': view.voiceModeActive ? '1' : '0',
-'data-multiline': composerMultiline ? '1' : '0',
-},
-!isSimpleMode
-? h('button', {
-type: 'button',
-className: 'dnb-plus-btn',
-'data-active': (view.tacticalMenuOpen || activeChipsCount > 0) ? '1' : '0',
-'data-danger': tm.intervention ? '1' : '0',
-title: '打开控制面板：可一键开关安全拦截、强介入、自动压缩和思考深度',
-onClick: () => patch({ tacticalMenuOpen: !view.tacticalMenuOpen, secPermMenuOpen: false, secModelMenuOpen: false, secPaceMenuOpen: false }),
-}, h(Icon, { name: view.tacticalMenuOpen ? 'x' : 'plus', size: 14, style: { display: 'block', verticalAlign: 0 } }))
-: null,
-h('input', {
-ref: fileInputRef,
-type: 'file',
-accept: 'image/png,image/jpeg,image/webp,image/gif',
-multiple: true,
-style: { display: 'none' },
-onChange: e => {
-const files = e.target && e.target.files
-if (files && files.length) void ingestSecImageFiles(files)
-if (e.target) e.target.value = ''
-},
-}),
-h(
-'button',
-{
-type: 'button',
-className: 'dnb-sec-attach',
-disabled: Boolean(view.secBusy) || secImages.length >= SEC_MAX_IMAGES,
-title: secImages.length >= SEC_MAX_IMAGES
-? `最多可附 ${SEC_MAX_IMAGES} 张图片`
-: '上传图片（可直接拖进来，或按 Ctrl+V 粘贴截图）',
-onClick: () => {
-if (fileInputRef.current) fileInputRef.current.click()
-},
-},
-h(Icon, { name: 'image', size: 15 }),
-secImages.length > 0
-? h('span', { className: 'dnb-sec-attach-badge' }, String(secImages.length))
-: null,
-),
-!minimal && h(
-'div',
-{ className: 'cui-voice-hub-wrap', onClick: e => e.stopPropagation() },
-h('button', {
-type: 'button',
-className: 'dnb-sec-attach',
-'data-cui-draft-box': '1',
-'data-active': (draftMenuOpen || draftList.length > 0) ? '1' : '0',
-title: bi('草稿暂存盒（切页或重连防丢失）', 'Draft box (localStorage persistence)'),
-onClick: () => {
-setDraftList(cuiComposerReadDrafts())
-setDraftMenuOpen(v => !v)
-},
-},
-h(Icon, { name: 'fileText', size: 14 }),
-draftList.length > 0 ? h('span', { className: 'dnb-sec-attach-badge' }, String(draftList.length)) : null,
-),
-draftMenuOpen
-? h(
-'div',
-{ className: 'cui-voice-menu', style: { minWidth: 230, maxWidth: 290, padding: 6 } },
-h('button', {
-type: 'button',
-className: 'dnb-more-item',
-disabled: !String(view.secInput || '').trim(),
-onClick: () => saveCurrentAsDraft(),
-}, h('span', null, bi('暂存当前输入内容', 'Save current input as draft'))),
-(!String(view.secInput || '').trim() && autosavedDraft.trim())
-? h('button', {
-type: 'button',
-className: 'dnb-more-item',
-onClick: () => restoreDraftText(autosavedDraft),
-}, h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
-bi('恢复未发送草稿：', 'Restore unsent: ') + autosavedDraft.trim().slice(0, 28)))
-: null,
-draftList.length > 0
-? draftList.map(d => h(
-'div',
-{ key: d.id, style: { display: 'flex', alignItems: 'center', gap: 4, padding: '3px 4px', borderTop: '1px solid var(--dnb-border)' } },
-h('button', {
-type: 'button',
-className: 'dnb-more-item',
-style: { flex: 1, minWidth: 0, textAlign: 'left', padding: '3px 4px' },
-title: d.text,
-onClick: () => restoreDraftText(d.text),
-}, h('span', { style: { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11 } }, d.text)),
-h('button', {
-type: 'button',
-className: 'dnb-mini-btn',
-style: { fontSize: 10, padding: '1px 5px', flexShrink: 0 },
-onClick: () => deleteDraftEntry(d.id),
-}, bi('删', 'Del')),
-))
-: h('div', { style: { fontSize: 11, color: 'var(--dnb-text-3)', padding: '6px 8px' } },
-bi('暂无手动保存的草稿', 'No saved drafts yet')),
-)
-: null,
-),
-h('div', { className: 'cui-wish-input', 'data-suggesting': showWish && !longWish ? '1' : '0' },
-h('textarea', {
-ref: minimal ? bindDraft : el => {
-runtimeRefs.secInputEl = el
-if (el) syncComposerHeight(el)
-},
-'data-natural':nativeSizing?'1':undefined,
-rows: 1,
-className: 'dnb-sec-input',
-'aria-label': placeholder,
-'aria-autocomplete': 'inline',
-'aria-description': showWish ? bi('按 Tab 填入建议，按 Esc 忽略。', 'Tab to complete, Escape to dismiss.') + wish : undefined,
-onFocus: e => { setAtInputEnd(checkCaret(e.currentTarget)); setDismissedWish('') },
-onBlur: () => { setAtInputEnd(false); setComposing(false) },
-onSelect: e => setAtInputEnd(checkCaret(e.currentTarget)),
-onCompositionStart: () => setComposing(true),
-onCompositionEnd: e => { setComposing(false); setAtInputEnd(checkCaret(e.currentTarget)) },
-placeholder: view.secBusy ? bi(`${chiefShortName(view)}正在处理…`, `${chiefShortName(view)} is thinking…`) : placeholder,
-disabled: view.secBusy,
-value: view.secInput || '',
-onChange: e => {
-setDismissedWish('')
-setAtInputEnd(checkCaret(e.target))
-const value=e.target.value
-if(minimal && view===store && Boolean(value)===Boolean(store.secInput)){
-store.secInput=value
-refreshDraft(n=>n+1)
-}else patch({secInput:value})
-if(!minimal)syncComposerHeight(e.target)
-},
-onPaste: e => {
-const items = (e.clipboardData && e.clipboardData.items) ? Array.from(e.clipboardData.items) : []
-let imgFiles = items
-.filter(it => it && it.kind === 'file' && String(it.type || '').startsWith('image/'))
-.map(it => it.getAsFile())
-.filter(Boolean)
-if (!imgFiles.length && e.clipboardData && e.clipboardData.files) {
-imgFiles = Array.from(e.clipboardData.files).filter(f => f && String(f.type || '').startsWith('image/'))
-}
-if (imgFiles.length) {
-e.preventDefault()
-void ingestSecImageFiles(imgFiles)
-}
-},
-onKeyDown: e => {
-if (composing || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return
-if (showWish && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
-if (e.key === 'Escape' || (e.key === 'Tab' && acceptWish(e.currentTarget))) {
-e.preventDefault()
-e.stopPropagation()
-setDismissedWish(wishKey)
-return
-}
-}
-if (e.key === 'Enter' && !e.shiftKey) {
-e.preventDefault()
-void submitCurrentComposer()
-}
-},
-}),
-showWish && !longWish && h('div', { className: 'cui-wish-ghost', 'aria-hidden': 'true' },
-h('span', null, h('span', { style: { visibility: 'hidden' } }, view.secInput || ''), wish.slice((view.secInput || '').length)),
-h('kbd', null, 'Tab')),
-),
-h('button', {
-type: 'button',
-className: 'dnb-voice-btn',
-'data-cui-voice-dictate': '1',
-disabled: Boolean(view.secBusy) || view.voiceRecState === 'transcribing',
-'data-recording': (view.voiceRecState === 'recording' && (view.voiceRecPurpose || 'dictation') !== 'voice_chat') ? '1' : '0',
-'aria-label': bi('录制音频（语音转文字）', 'Record audio (voice to text)'),
-title: (view.voiceRecState === 'recording' && (view.voiceRecPurpose || 'dictation') !== 'voice_chat')
-? bi('点击完成录音并转文字', 'Click to finish dictation')
-: bi('录制音频（语音转文字入框）', 'Record audio (dictate into composer)'),
-onClick: () => void triggerVoiceAction('dictation'),
-}, h(Icon, { name: 'mic', size: 15 })),
-h('button', {
-type: 'button',
-className: 'dnb-voice-btn',
-'data-cui-voice-mode': '1',
-'data-cui-voice-hub': '1',
-disabled: Boolean(view.secBusy) && !view.voiceModeActive,
-'data-active': view.voiceModeActive ? '1' : '0',
-'data-wake': view.voiceWakeListening ? '1' : '0',
-'aria-label': bi('语音模式（与参谋语音聊天）', 'Voice mode (chat with Chief)'),
-title: view.voiceModeActive
-? bi('退出语音模式 (Alt+V)', 'Exit Voice Mode (Alt+V)')
-: bi('语音模式（与参谋聊天 · Alt+V）', 'Voice Mode (Chat with Chief · Alt+V)'),
-onClick: () => void toggleVoiceMode(),
-}, h(Icon, { name: 'waves', size: 15 })),
-minimal && renderMinimalModelStrip(view),
-h('button', {
-type: 'button',
-className: 'dnb-sec-send',
-'aria-label': bi('发送', 'Send'),
-disabled: !canSend,
-title: bi(`发给 ${chiefDisplayName(view)}`, `Send to ${chiefDisplayName(view)}`),
-onClick: () => void submitCurrentComposer(),
-},
-view.secBusy
-? h(Icon, { name: 'refresh', size: 13, style: { animation: 'dnb-spin 0.9s linear infinite' } })
-: h(Icon, { name: 'arrowUp', size: 15 }),
-),
-),
-)
+    showWish && h('button', {
+      className: 'cui-wish-preview', type: 'button', tabIndex: -1, 'data-long': longWish ? '1' : '0',
+      onMouseDown: e => e.preventDefault(),
+      onClick: () => acceptWish(runtimeRefs.secInputEl),
+    }, h('span', null, wish), h('kbd', null, 'Tab')),
+    // DS-Bot Style Rounded Pill Input + Centered `+` Tactical Button + Attach Image + Voice Input + Voice Mode + Up-Arrow Send Button
+    h(
+      'div',
+      {
+        className: 'dnb-sec-shell',
+        'data-voice-mode': view.voiceModeActive ? '1' : '0',
+        'data-multiline': composerMultiline ? '1' : '0',
+      },
+      !isSimpleMode
+        ? h('button', {
+            type: 'button',
+            className: 'dnb-plus-btn',
+            'data-active': (view.tacticalMenuOpen || activeChipsCount > 0) ? '1' : '0',
+            'data-danger': tm.intervention ? '1' : '0',
+            title: '打开控制面板：可一键开关安全拦截、强介入、自动压缩和思考深度',
+            onClick: () => patch({ tacticalMenuOpen: !view.tacticalMenuOpen, secPermMenuOpen: false, secModelMenuOpen: false, secPaceMenuOpen: false }),
+          }, h(Icon, { name: view.tacticalMenuOpen ? 'x' : 'plus', size: 14, style: { display: 'block', verticalAlign: 0 } }))
+        : null,
+      h('input', {
+        ref: fileInputRef,
+        type: 'file',
+        accept: 'image/png,image/jpeg,image/webp,image/gif',
+        multiple: true,
+        style: { display: 'none' },
+        onChange: e => {
+          const files = e.target && e.target.files
+          if (files && files.length) void ingestSecImageFiles(files)
+          if (e.target) e.target.value = ''
+        },
+      }),
+      h(
+        'button',
+        {
+          type: 'button',
+          className: 'dnb-sec-attach',
+          disabled: Boolean(view.secBusy) || secImages.length >= SEC_MAX_IMAGES,
+          title: secImages.length >= SEC_MAX_IMAGES
+            ? `最多可附 ${SEC_MAX_IMAGES} 张图片`
+            : '上传图片（可直接拖进来，或按 Ctrl+V 粘贴截图）',
+          onClick: () => {
+            if (fileInputRef.current) fileInputRef.current.click()
+          },
+        },
+        h(Icon, { name: 'image', size: 15 }),
+        secImages.length > 0
+          ? h('span', { className: 'dnb-sec-attach-badge' }, String(secImages.length))
+          : null,
+      ),
+      !minimal && h(
+        'div',
+        { className: 'cui-voice-hub-wrap', onClick: e => e.stopPropagation() },
+        h('button', {
+          type: 'button',
+          className: 'dnb-sec-attach',
+          'data-cui-draft-box': '1',
+          'data-active': (draftMenuOpen || draftList.length > 0) ? '1' : '0',
+          title: bi('草稿暂存盒（切页或重连防丢失）', 'Draft box (localStorage persistence)'),
+          onClick: () => {
+            setDraftList(cuiComposerReadDrafts())
+            setDraftMenuOpen(v => !v)
+          },
+        },
+          h(Icon, { name: 'fileText', size: 14 }),
+          draftList.length > 0 ? h('span', { className: 'dnb-sec-attach-badge' }, String(draftList.length)) : null,
+        ),
+        draftMenuOpen
+          ? h(
+              'div',
+              { className: 'cui-voice-menu', style: { minWidth: 230, maxWidth: 290, padding: 6 } },
+              h('button', {
+                type: 'button',
+                className: 'dnb-more-item',
+                disabled: !String(view.secInput || '').trim(),
+                onClick: () => saveCurrentAsDraft(),
+              }, h('span', null, bi('暂存当前输入内容', 'Save current input as draft'))),
+              (!String(view.secInput || '').trim() && autosavedDraft.trim())
+                ? h('button', {
+                    type: 'button',
+                    className: 'dnb-more-item',
+                    onClick: () => restoreDraftText(autosavedDraft),
+                  }, h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+                    bi('恢复未发送草稿：', 'Restore unsent: ') + autosavedDraft.trim().slice(0, 28)))
+                : null,
+              draftList.length > 0
+                ? draftList.map(d => h(
+                    'div',
+                    { key: d.id, style: { display: 'flex', alignItems: 'center', gap: 4, padding: '3px 4px', borderTop: '1px solid var(--dnb-border)' } },
+                    h('button', {
+                      type: 'button',
+                      className: 'dnb-more-item',
+                      style: { flex: 1, minWidth: 0, textAlign: 'left', padding: '3px 4px' },
+                      title: d.text,
+                      onClick: () => restoreDraftText(d.text),
+                    }, h('span', { style: { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11 } }, d.text)),
+                    h('button', {
+                      type: 'button',
+                      className: 'dnb-mini-btn',
+                      style: { fontSize: 10, padding: '1px 5px', flexShrink: 0 },
+                      onClick: () => deleteDraftEntry(d.id),
+                    }, bi('删', 'Del')),
+                  ))
+                : h('div', { style: { fontSize: 11, color: 'var(--dnb-text-3)', padding: '6px 8px' } },
+                    bi('暂无手动保存的草稿', 'No saved drafts yet')),
+            )
+          : null,
+      ),
+      h('div', { className: 'cui-wish-input', 'data-suggesting': showWish && !longWish ? '1' : '0' },
+        h('textarea', {
+          ref: minimal ? bindDraft : el => {
+            runtimeRefs.secInputEl = el
+            if (el) syncComposerHeight(el)
+          },
+          'data-natural':nativeSizing?'1':undefined,
+          rows: 1,
+          className: 'dnb-sec-input',
+          'aria-label': placeholder,
+          'aria-autocomplete': 'inline',
+          'aria-description': showWish ? bi('按 Tab 填入建议，按 Esc 忽略。', 'Tab to complete, Escape to dismiss.') + wish : undefined,
+          onFocus: e => { setAtInputEnd(checkCaret(e.currentTarget)); setDismissedWish('') },
+          onBlur: () => { setAtInputEnd(false); setComposing(false) },
+          onSelect: e => setAtInputEnd(checkCaret(e.currentTarget)),
+          onCompositionStart: () => setComposing(true),
+          onCompositionEnd: e => { setComposing(false); setAtInputEnd(checkCaret(e.currentTarget)) },
+          placeholder: view.secBusy ? bi(`${chiefShortName(view)}正在处理…`, `${chiefShortName(view)} is thinking…`) : placeholder,
+          disabled: view.secBusy,
+          value: view.secInput || '',
+          onChange: e => {
+            setDismissedWish('')
+            setAtInputEnd(checkCaret(e.target))
+            const value=e.target.value
+            if(minimal && view===store && Boolean(value)===Boolean(store.secInput)){
+              store.secInput=value
+              refreshDraft(n=>n+1)
+            }else patch({secInput:value})
+            if(!minimal)syncComposerHeight(e.target)
+          },
+          onPaste: e => {
+            const items = (e.clipboardData && e.clipboardData.items) ? Array.from(e.clipboardData.items) : []
+            let imgFiles = items
+              .filter(it => it && it.kind === 'file' && String(it.type || '').startsWith('image/'))
+              .map(it => it.getAsFile())
+              .filter(Boolean)
+            if (!imgFiles.length && e.clipboardData && e.clipboardData.files) {
+              imgFiles = Array.from(e.clipboardData.files).filter(f => f && String(f.type || '').startsWith('image/'))
+            }
+            if (imgFiles.length) {
+              e.preventDefault()
+              void ingestSecImageFiles(imgFiles)
+            }
+          },
+          onKeyDown: e => {
+            if (composing || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return
+            if (showWish && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+              if (e.key === 'Escape' || (e.key === 'Tab' && acceptWish(e.currentTarget))) {
+                e.preventDefault()
+                e.stopPropagation()
+                setDismissedWish(wishKey)
+                return
+              }
+            }
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault()
+              void submitCurrentComposer()
+            }
+          },
+        }),
+        showWish && !longWish && h('div', { className: 'cui-wish-ghost', 'aria-hidden': 'true' },
+          h('span', null, h('span', { style: { visibility: 'hidden' } }, view.secInput || ''), wish.slice((view.secInput || '').length)),
+          h('kbd', null, 'Tab')),
+      ),
+      h('button', {
+        type: 'button',
+        className: 'dnb-voice-btn',
+        'data-cui-voice-dictate': '1',
+        disabled: Boolean(view.secBusy) || view.voiceRecState === 'transcribing',
+        'data-recording': (view.voiceRecState === 'recording' && (view.voiceRecPurpose || 'dictation') !== 'voice_chat') ? '1' : '0',
+        'aria-label': bi('录制音频（语音转文字）', 'Record audio (voice to text)'),
+        title: (view.voiceRecState === 'recording' && (view.voiceRecPurpose || 'dictation') !== 'voice_chat')
+          ? bi('点击完成录音并转文字', 'Click to finish dictation')
+          : bi('录制音频（语音转文字入框）', 'Record audio (dictate into composer)'),
+        onClick: () => void triggerVoiceAction('dictation'),
+      }, h(Icon, { name: 'mic', size: 15 })),
+      h('button', {
+        type: 'button',
+        className: 'dnb-voice-btn',
+        'data-cui-voice-mode': '1',
+        'data-cui-voice-hub': '1',
+        disabled: Boolean(view.secBusy) && !view.voiceModeActive,
+        'data-active': view.voiceModeActive ? '1' : '0',
+        'data-wake': view.voiceWakeListening ? '1' : '0',
+        'aria-label': bi('语音模式（与参谋语音聊天）', 'Voice mode (chat with Chief)'),
+        title: view.voiceModeActive
+          ? bi('退出语音模式 (Alt+V)', 'Exit Voice Mode (Alt+V)')
+          : bi('语音模式（与参谋聊天 · Alt+V）', 'Voice Mode (Chat with Chief · Alt+V)'),
+        onClick: () => void toggleVoiceMode(),
+      }, h(Icon, { name: 'waves', size: 15 })),
+      minimal && renderMinimalModelStrip(view),
+      h('button', {
+        type: 'button',
+        className: 'dnb-sec-send',
+        'aria-label': bi('发送', 'Send'),
+        disabled: !canSend,
+        title: bi(`发给 ${chiefDisplayName(view)}`, `Send to ${chiefDisplayName(view)}`),
+        onClick: () => void submitCurrentComposer(),
+      },
+        view.secBusy
+          ? h(Icon, { name: 'refresh', size: 13, style: { animation: 'dnb-spin 0.9s linear infinite' } })
+          : h(Icon, { name: 'arrowUp', size: 15 }),
+      ),
+    ),
+  )
 }
 // === [module: src/client/tabs/chief/desk-and-header.js] ===
 
@@ -84025,11 +84043,15 @@ reminderKey: item.reminderKey,
 delegationId: item.delegationId,
 }),
 })
-if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter)
+if (sid !== store.sessionId) return
+if (!out?.ok || !out.waitingCenter) throw new Error('waiting_update_failed')
+applyUpdatedWaiting(out.waitingCenter)
 setNotice('')
 } catch {
-setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
-} finally { setBusyId('') }
+if (sid === store.sessionId) setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
+} finally {
+if (sid === store.sessionId) setBusyId('')
+}
 }
 
 const renderItem = (item) => {
@@ -86809,6 +86831,7 @@ h('div', null, title, note ? h('div', null, note) : null),
 )),
 ) : null,
 h(CuiWaitingCenter, {
+key: selfRootId,
 sessionId: view.sessionId,
 waitingCenter: (view.secView && view.secView.waitingCenter) || (view.chiefMeta && view.chiefMeta.waitingCenter) || null,
 stopped: Boolean(view.secView && view.secView.config && (view.secView.config.stopped || view.secView.config.paceMode === 'stopped')),
@@ -87598,1333 +87621,1377 @@ if (!EXTMEM_STOP_TOKENS.has(tri)) tokens.add(tri)
 return [...tokens]
 }
 // === [module: src/client/tabs/extmem-starfield-2d.js] ===
+/**
+ * 2D Canvas renderer for the external-memory Starfield atlas.
+ */
+
+
+/* ============================================================================
+ * High-DPI 2D Starfield Canvas Renderer
+ * ============================================================================ */
 
 function extMemCreate2DRenderer() {
-const st = {
-viewport: { ox: 0, oy: 0, scale: 1 },
-width: 680,
-height: 460,
-dpr: 1,
-bgCanvas: null,
-bgKey: '',
-paletteCache: null,
-paletteTs: 0,
-themeSig: '',
-labelGrid: new Map(),
-widthCache: new Map(),
-drawnNodes: [],
-particleOffsets: new Map(),
-fixedOffsets: new Map(),
-}
+  const st = {
+    viewport: { ox: 0, oy: 0, scale: 1 },
+    width: 680,
+    height: 460,
+    dpr: 1,
+    bgCanvas: null,
+    bgKey: '',
+    paletteCache: null,
+    paletteTs: 0,
+    themeSig: '',
+    labelGrid: new Map(),
+    widthCache: new Map(),
+    drawnNodes: [],
+    particleOffsets: new Map(),
+    fixedOffsets: new Map(),
+  }
 
-const getTilePeriod = (palette, step) => {
-const pat = palette.pattern || 'blueprint'
-if (pat === 'blueprint') {
-return { tx: step * 5, ty: step * 5 }
-}
-return { tx: step, ty: step }
-}
+  const getTilePeriod = (palette, step) => {
+    const pat = palette.pattern || 'blueprint'
+    if (pat === 'blueprint') {
+      return { tx: step * 5, ty: step * 5 }
+    }
+    return { tx: step, ty: step }
+  }
 
-const rebuildBg = (palette, step) => {
-const { tx, ty } = getTilePeriod(palette, step)
-const w = Math.ceil(st.width + tx)
-const h = Math.ceil(st.height + ty)
-if (!st.bgCanvas && typeof document !== 'undefined') {
-st.bgCanvas = document.createElement('canvas')
-}
-if (!st.bgCanvas) return
-st.bgCanvas.width = w
-st.bgCanvas.height = h
-const bctx = st.bgCanvas.getContext('2d')
-if (!bctx) return
+  const rebuildBg = (palette, step) => {
+    const { tx, ty } = getTilePeriod(palette, step)
+    const w = Math.ceil(st.width + tx)
+    const h = Math.ceil(st.height + ty)
+    if (!st.bgCanvas && typeof document !== 'undefined') {
+      st.bgCanvas = document.createElement('canvas')
+    }
+    if (!st.bgCanvas) return
+    st.bgCanvas.width = w
+    st.bgCanvas.height = h
+    const bctx = st.bgCanvas.getContext('2d')
+    if (!bctx) return
 
-bctx.clearRect(0, 0, w, h)
-if (palette.surfaceAlpha >= 0.99) {
-bctx.fillStyle = palette.surface
-bctx.fillRect(0, 0, w, h)
-}
+    bctx.clearRect(0, 0, w, h)
+    if (palette.surfaceAlpha >= 0.99) {
+      bctx.fillStyle = palette.surface
+      bctx.fillRect(0, 0, w, h)
+    }
 
-const pat = palette.pattern || 'blueprint'
-if (pat !== 'blueprint') {
-return
-}
+    const pat = palette.pattern || 'blueprint'
+    if (pat !== 'blueprint') {
+      return
+    }
 
-bctx.strokeStyle = extMemColorToRgba(palette.line, palette.dark ? 0.055 : 0.065)
-bctx.lineWidth = 1
-for (let x = 0; x <= w; x += step) {
-bctx.beginPath()
-bctx.moveTo(x + 0.5, 0)
-bctx.lineTo(x + 0.5, h)
-bctx.stroke()
-}
-for (let y = 0; y <= h; y += step) {
-bctx.beginPath()
-bctx.moveTo(0, y + 0.5)
-bctx.lineTo(w, y + 0.5)
-bctx.stroke()
-}
-const major = step * 5
-bctx.strokeStyle = extMemColorToRgba(palette.line, palette.dark ? 0.145 : 0.155)
-for (let mx = 0; mx <= w; mx += major) {
-bctx.beginPath()
-bctx.moveTo(mx + 0.5, 0)
-bctx.lineTo(mx + 0.5, h)
-bctx.stroke()
-}
-for (let my = 0; my <= h; my += major) {
-bctx.beginPath()
-bctx.moveTo(0, my + 0.5)
-bctx.lineTo(w, my + 0.5)
-bctx.stroke()
-}
-}
+    // Smooth Blueprint drafting lines only (continuous hairlines + major frame lines, ZERO dots)
+    bctx.strokeStyle = extMemColorToRgba(palette.line, palette.dark ? 0.055 : 0.065)
+    bctx.lineWidth = 1
+    for (let x = 0; x <= w; x += step) {
+      bctx.beginPath()
+      bctx.moveTo(x + 0.5, 0)
+      bctx.lineTo(x + 0.5, h)
+      bctx.stroke()
+    }
+    for (let y = 0; y <= h; y += step) {
+      bctx.beginPath()
+      bctx.moveTo(0, y + 0.5)
+      bctx.lineTo(w, y + 0.5)
+      bctx.stroke()
+    }
+    const major = step * 5
+    bctx.strokeStyle = extMemColorToRgba(palette.line, palette.dark ? 0.145 : 0.155)
+    for (let mx = 0; mx <= w; mx += major) {
+      bctx.beginPath()
+      bctx.moveTo(mx + 0.5, 0)
+      bctx.lineTo(mx + 0.5, h)
+      bctx.stroke()
+    }
+    for (let my = 0; my <= h; my += major) {
+      bctx.beginPath()
+      bctx.moveTo(0, my + 0.5)
+      bctx.lineTo(w, my + 0.5)
+      bctx.stroke()
+    }
+  }
 
-const worldToScreen = (wx, wy) => ({
-x: (wx + st.viewport.ox) * st.viewport.scale + st.width / 2,
-y: (wy + st.viewport.oy) * st.viewport.scale + st.height / 2,
-})
+  const worldToScreen = (wx, wy) => ({
+    x: (wx + st.viewport.ox) * st.viewport.scale + st.width / 2,
+    y: (wy + st.viewport.oy) * st.viewport.scale + st.height / 2,
+  })
 
-const screenToWorld = (sx, sy) => ({
-x: (sx - st.width / 2) / st.viewport.scale - st.viewport.ox,
-y: (sy - st.height / 2) / st.viewport.scale - st.viewport.oy,
-})
+  const screenToWorld = (sx, sy) => ({
+    x: (sx - st.width / 2) / st.viewport.scale - st.viewport.ox,
+    y: (sy - st.height / 2) / st.viewport.scale - st.viewport.oy,
+  })
 
-const fitViewport = (graph, w, h, focusNodeId = '') => {
-st.width = Math.max(200, w)
-st.height = Math.max(200, h)
-if (!graph || !graph.nodes.length) {
-st.viewport = { ox: 0, oy: 0, scale: 1 }
-return
-}
-let minX = Infinity
-let maxX = -Infinity
-let minY = Infinity
-let maxY = -Infinity
-for (const n of graph.nodes) {
-if (!n.visible) continue
-const pad = n.r + 34
-const lblPad = (n.isHub || n.pinned) ? 68 : 16
-minX = Math.min(minX, n.wx - pad)
-maxX = Math.max(maxX, n.wx + pad + lblPad)
-minY = Math.min(minY, n.wy - pad)
-maxY = Math.max(maxY, n.wy + pad)
-}
-if (!Number.isFinite(minX)) return
-const boundsW = Math.max(120, maxX - minX)
-const boundsH = Math.max(100, maxY - minY)
-const fitScale = Math.min((st.width * 0.88) / boundsW, (st.height * 0.82) / boundsH)
-const scale = extMemClamp(fitScale, 0.25, 1.55)
-let cx = (minX + maxX) / 2
-let cy = (minY + maxY) / 2
-if (focusNodeId) {
-const fn = graph.nodeById.get(focusNodeId)
-if (fn) {
-const pos = st.fixedOffsets.get(fn.id) || { wx: fn.wx, wy: fn.wy }
-cx = pos.wx
-cy = pos.wy
-}
-}
-st.viewport.scale = scale
-st.viewport.ox = -cx
-st.viewport.oy = -cy
-}
+  const fitViewport = (graph, w, h, focusNodeId = '') => {
+    st.width = Math.max(200, w)
+    st.height = Math.max(200, h)
+    if (!graph || !graph.nodes.length) {
+      st.viewport = { ox: 0, oy: 0, scale: 1 }
+      return
+    }
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+    for (const n of graph.nodes) {
+      if (!n.visible) continue
+      const pad = n.r + 34
+      const lblPad = (n.isHub || n.pinned) ? 68 : 16
+      minX = Math.min(minX, n.wx - pad)
+      maxX = Math.max(maxX, n.wx + pad + lblPad)
+      minY = Math.min(minY, n.wy - pad)
+      maxY = Math.max(maxY, n.wy + pad)
+    }
+    if (!Number.isFinite(minX)) return
+    const boundsW = Math.max(120, maxX - minX)
+    const boundsH = Math.max(100, maxY - minY)
+    const fitScale = Math.min((st.width * 0.88) / boundsW, (st.height * 0.82) / boundsH)
+    const scale = extMemClamp(fitScale, 0.25, 1.55)
+    let cx = (minX + maxX) / 2
+    let cy = (minY + maxY) / 2
+    if (focusNodeId) {
+      const fn = graph.nodeById.get(focusNodeId)
+      if (fn) {
+        const pos = st.fixedOffsets.get(fn.id) || { wx: fn.wx, wy: fn.wy }
+        cx = pos.wx
+        cy = pos.wy
+      }
+    }
+    st.viewport.scale = scale
+    st.viewport.ox = -cx
+    st.viewport.oy = -cy
+  }
 
-const labelIntersects = box => {
-const cell = 120
-const x1 = Math.floor(box.x1 / cell)
-const x2 = Math.floor(box.x2 / cell)
-const y1 = Math.floor(box.y1 / cell)
-const y2 = Math.floor(box.y2 / cell)
-for (let gx = x1; gx <= x2; gx += 1) {
-for (let gy = y1; gy <= y2; gy += 1) {
-const bucket = st.labelGrid.get(`${gx}:${gy}`)
-if (!bucket) continue
-for (const o of bucket) {
-if (box.x1 <= o.x2 && box.x2 >= o.x1 && box.y1 <= o.y2 && box.y2 >= o.y1) return true
-}
-}
-}
-return false
-}
+  const labelIntersects = box => {
+    const cell = 120
+    const x1 = Math.floor(box.x1 / cell)
+    const x2 = Math.floor(box.x2 / cell)
+    const y1 = Math.floor(box.y1 / cell)
+    const y2 = Math.floor(box.y2 / cell)
+    for (let gx = x1; gx <= x2; gx += 1) {
+      for (let gy = y1; gy <= y2; gy += 1) {
+        const bucket = st.labelGrid.get(`${gx}:${gy}`)
+        if (!bucket) continue
+        for (const o of bucket) {
+          if (box.x1 <= o.x2 && box.x2 >= o.x1 && box.y1 <= o.y2 && box.y2 >= o.y1) return true
+        }
+      }
+    }
+    return false
+  }
 
-const insertLabelGrid = box => {
-const cell = 120
-const x1 = Math.floor(box.x1 / cell)
-const x2 = Math.floor(box.x2 / cell)
-const y1 = Math.floor(box.y1 / cell)
-const y2 = Math.floor(box.y2 / cell)
-for (let gx = x1; gx <= x2; gx += 1) {
-for (let gy = y1; gy <= y2; gy += 1) {
-const key = `${gx}:${gy}`
-let bucket = st.labelGrid.get(key)
-if (!bucket) {
-bucket = []
-st.labelGrid.set(key, bucket)
-}
-bucket.push(box)
-}
-}
-}
+  const insertLabelGrid = box => {
+    const cell = 120
+    const x1 = Math.floor(box.x1 / cell)
+    const x2 = Math.floor(box.x2 / cell)
+    const y1 = Math.floor(box.y1 / cell)
+    const y2 = Math.floor(box.y2 / cell)
+    for (let gx = x1; gx <= x2; gx += 1) {
+      for (let gy = y1; gy <= y2; gy += 1) {
+        const key = `${gx}:${gy}`
+        let bucket = st.labelGrid.get(key)
+        if (!bucket) {
+          bucket = []
+          st.labelGrid.set(key, bucket)
+        }
+        bucket.push(box)
+      }
+    }
+  }
 
-const draw = (canvas, graph, opts) => {
-if (!canvas || !graph) return
-const ctx = canvas.getContext('2d')
-if (!ctx) return
-const w = canvas.clientWidth || 680
-const hPx = canvas.clientHeight || 460
-const dpr = Math.max(1, Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1))
-if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(hPx * dpr)) {
-canvas.width = Math.round(w * dpr)
-canvas.height = Math.round(hPx * dpr)
-}
-st.width = w
-st.height = hPx
-st.dpr = dpr
-ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  const draw = (canvas, graph, opts) => {
+    if (!canvas || !graph) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const w = canvas.clientWidth || 680
+    const hPx = canvas.clientHeight || 460
+    const dpr = Math.max(1, Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1))
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(hPx * dpr)) {
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(hPx * dpr)
+    }
+    st.width = w
+    st.height = hPx
+    st.dpr = dpr
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-const hostPanel = typeof canvas.closest === 'function' ? canvas.closest('.dnb-panel') : null
-const themeSig = `${isHostLightTheme() ? 'L' : 'D'}:${hostPanel ? hostPanel.getAttribute('data-cui-theme') : ''}:${hostPanel ? hostPanel.getAttribute('data-dnb-skin') : ''}:${hostPanel ? hostPanel.getAttribute('data-cui-host-glass') : ''}`
-const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now()
-if (!st.paletteCache || st.themeSig !== themeSig || nowMs - st.paletteTs > 220) {
-st.paletteCache = extMemResolve2DPalette(canvas)
-st.themeSig = themeSig
-st.paletteTs = nowMs
-}
-const palette = st.paletteCache
-const scale = st.viewport.scale
-const {
-selectedId = '',
-hoverId = '',
-focusNeighbors = new Set(),
-showLines = true,
-motionEnabled = true,
-clock = 0,
-hasSelectionDrawer = false,
-labelZhFn = (zh, en) => zh,
-} = opts || {}
+    const hostPanel = typeof canvas.closest === 'function' ? canvas.closest('.dnb-panel') : null
+    const themeSig = `${isHostLightTheme() ? 'L' : 'D'}:${hostPanel ? hostPanel.getAttribute('data-cui-theme') : ''}:${hostPanel ? hostPanel.getAttribute('data-dnb-skin') : ''}:${hostPanel ? hostPanel.getAttribute('data-cui-host-glass') : ''}`
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    if (!st.paletteCache || st.themeSig !== themeSig || nowMs - st.paletteTs > 220) {
+      st.paletteCache = extMemResolve2DPalette(canvas)
+      st.themeSig = themeSig
+      st.paletteTs = nowMs
+    }
+    const palette = st.paletteCache
+    const scale = st.viewport.scale
+    const {
+      selectedId = '',
+      hoverId = '',
+      focusNeighbors = new Set(),
+      showLines = true,
+      motionEnabled = true,
+      clock = 0,
+      hasSelectionDrawer = false,
+      labelZhFn = (zh, en) => zh,
+    } = opts || {}
 
-const focusId = hoverId || selectedId
-const hasFocus = Boolean(focusId)
+    const focusId = hoverId || selectedId
+    const hasFocus = Boolean(focusId)
 
-const step = extMemClamp(30 * scale, 22, 42)
-const { tx: tileW, ty: tileH } = getTilePeriod(palette, step)
-const ox = ((st.viewport.ox * scale) % tileW + tileW) % tileW
-const oy = ((st.viewport.oy * scale) % tileH + tileH) % tileH
-const bgKey = `${w}x${hPx}:s${step.toFixed(1)}:${palette.pattern}:${palette.surfaceAlpha}:${palette.surface}:${palette.line}:${palette.focus}`
-if (st.bgKey !== bgKey) {
-st.bgKey = bgKey
-rebuildBg(palette, step)
-}
-ctx.clearRect(0, 0, w, hPx)
-if (palette.surfaceAlpha >= 0.99 && !st.bgCanvas) {
-ctx.fillStyle = palette.surface
-ctx.fillRect(0, 0, w, hPx)
-}
-if (st.bgCanvas) {
-ctx.drawImage(st.bgCanvas, ox - tileW, oy - tileH)
-}
-if (palette.pattern === 'blueprint') {
-ctx.save()
-const bpWash = ctx.createLinearGradient(0, 0, w, hPx)
-bpWash.addColorStop(0, palette.dark ? 'rgba(47, 124, 246, 0.10)' : 'rgba(236, 244, 254, 0.18)')
-bpWash.addColorStop(0.55, 'rgba(0, 0, 0, 0)')
-bpWash.addColorStop(1, palette.dark ? 'rgba(56, 189, 248, 0.07)' : 'rgba(30, 99, 230, 0.07)')
-ctx.fillStyle = bpWash
-ctx.fillRect(0, 0, w, hPx)
-const inset = 10.5
-const arm = 12
-ctx.strokeStyle = extMemColorToRgba(palette.focus, palette.dark ? 0.34 : 0.30)
-ctx.lineWidth = 1.2
-ctx.beginPath()
-ctx.moveTo(inset, inset + arm)
-ctx.lineTo(inset, inset)
-ctx.lineTo(inset + arm, inset)
-ctx.moveTo(w - inset - arm, inset)
-ctx.lineTo(w - inset, inset)
-ctx.lineTo(w - inset, inset + arm)
-ctx.moveTo(inset, hPx - inset - arm)
-ctx.lineTo(inset, hPx - inset)
-ctx.lineTo(inset + arm, hPx - inset)
-ctx.moveTo(w - inset - arm, hPx - inset)
-ctx.lineTo(w - inset, hPx - inset)
-ctx.lineTo(w - inset, hPx - inset - arm)
-ctx.stroke()
-ctx.restore()
-} else if (palette.pattern === 'ledger') {
-ctx.save()
-const paperWash = ctx.createLinearGradient(0, 0, w, hPx)
-paperWash.addColorStop(0, palette.dark ? 'rgba(235, 198, 164, 0.055)' : 'rgba(250, 241, 228, 0.42)')
-paperWash.addColorStop(0.55, 'rgba(0, 0, 0, 0)')
-paperWash.addColorStop(1, palette.dark ? 'rgba(10, 8, 6, 0.22)' : 'rgba(182, 158, 122, 0.14)')
-ctx.fillStyle = paperWash
-ctx.fillRect(0, 0, w, hPx)
-const rad = Math.max(w, hPx) * 0.72
-const vig = ctx.createRadialGradient(w * 0.5, hPx * 0.46, rad * 0.35, w * 0.5, hPx * 0.46, rad)
-vig.addColorStop(0, 'rgba(0, 0, 0, 0)')
-vig.addColorStop(1, palette.dark ? 'rgba(8, 6, 4, 0.24)' : 'rgba(138, 112, 76, 0.05)')
-ctx.fillStyle = vig
-ctx.fillRect(0, 0, w, hPx)
-ctx.strokeStyle = extMemColorToRgba(palette.line, palette.dark ? 0.15 : 0.17)
-ctx.lineWidth = 1
-ctx.strokeRect(9.5, 9.5, Math.max(0, w - 19), Math.max(0, hPx - 19))
-ctx.restore()
-} else if (palette.pattern === 'mica' || palette.surfaceAlpha < 0.99) {
-ctx.save()
-if (palette.surfaceAlpha < 0.99) {
-ctx.fillStyle = extMemColorToRgba(palette.surface, palette.surfaceAlpha * 0.55)
-ctx.fillRect(0, 0, w, hPx)
-}
-const radA = Math.max(w, hPx) * 0.65
-const gA = ctx.createRadialGradient(w * 0.14, hPx * 0.12, 0, w * 0.14, hPx * 0.12, radA)
-gA.addColorStop(0, palette.glowA)
-gA.addColorStop(1, 'rgba(0,0,0,0)')
-ctx.fillStyle = gA
-ctx.fillRect(0, 0, w, hPx)
-const radB = Math.max(w, hPx) * 0.60
-const gB = ctx.createRadialGradient(w * 0.86, hPx * 0.88, 0, w * 0.86, hPx * 0.88, radB)
-gB.addColorStop(0, palette.glowB)
-gB.addColorStop(1, 'rgba(0,0,0,0)')
-ctx.fillStyle = gB
-ctx.fillRect(0, 0, w, hPx)
-const sheen = ctx.createLinearGradient(0, 0, w * 0.78, hPx * 0.72)
-sheen.addColorStop(0, palette.dark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(238, 248, 242, 0.40)')
-sheen.addColorStop(0.34, palette.dark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(238, 248, 242, 0.22)')
-sheen.addColorStop(0.45, palette.dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(238, 248, 242, 0.28)')
-sheen.addColorStop(0.62, palette.dark ? 'rgba(45, 212, 168, 0.035)' : 'rgba(180, 222, 200, 0.12)')
-sheen.addColorStop(1, 'rgba(255, 255, 255, 0)')
-ctx.fillStyle = sheen
-ctx.fillRect(0, 0, w, hPx)
-ctx.strokeStyle = palette.dark ? 'rgba(255, 255, 255, 0.20)' : 'rgba(240, 250, 244, 0.60)'
-ctx.lineWidth = 1.25
-ctx.beginPath()
-ctx.moveTo(0, 0.6)
-ctx.lineTo(w, 0.6)
-ctx.stroke()
-ctx.restore()
-} else if (palette.pattern === 'prism') {
-ctx.save()
-const radA = Math.max(w, hPx) * 0.62
-const gA = ctx.createRadialGradient(w * 0.14, hPx * 0.14, 0, w * 0.14, hPx * 0.14, radA)
-gA.addColorStop(0, palette.glowA)
-gA.addColorStop(1, 'rgba(0,0,0,0)')
-ctx.fillStyle = gA
-ctx.fillRect(0, 0, w, hPx)
-const radB = Math.max(w, hPx) * 0.58
-const gB = ctx.createRadialGradient(w * 0.86, hPx * 0.86, 0, w * 0.86, hPx * 0.86, radB)
-gB.addColorStop(0, palette.glowB)
-gB.addColorStop(1, 'rgba(0,0,0,0)')
-ctx.fillStyle = gB
-ctx.fillRect(0, 0, w, hPx)
-const prismBand = ctx.createLinearGradient(0, 0, w, hPx * 0.55)
-prismBand.addColorStop(0.16, palette.dark ? 'rgba(61, 155, 255, 0)' : 'rgba(75, 121, 214, 0)')
-prismBand.addColorStop(0.32, palette.dark ? 'rgba(61, 155, 255, 0.11)' : 'rgba(75, 121, 214, 0.08)')
-prismBand.addColorStop(0.46, palette.dark ? 'rgba(160, 107, 255, 0.13)' : 'rgba(107, 76, 199, 0.09)')
-prismBand.addColorStop(0.60, palette.dark ? 'rgba(255, 95, 162, 0.09)' : 'rgba(217, 101, 112, 0.07)')
-prismBand.addColorStop(0.72, palette.dark ? 'rgba(255, 194, 75, 0.055)' : 'rgba(242, 184, 75, 0.05)')
-prismBand.addColorStop(0.86, palette.dark ? 'rgba(255, 194, 75, 0)' : 'rgba(242, 184, 75, 0)')
-ctx.fillStyle = prismBand
-ctx.fillRect(0, 0, w, hPx)
-const rim = ctx.createLinearGradient(0, 0, w, 0)
-rim.addColorStop(0, palette.dark ? 'rgba(61, 155, 255, 0)' : 'rgba(75, 121, 214, 0)')
-rim.addColorStop(0.15, palette.dark ? 'rgba(61, 155, 255, 0.80)' : 'rgba(75, 121, 214, 0.68)')
-rim.addColorStop(0.40, palette.dark ? 'rgba(160, 107, 255, 0.85)' : 'rgba(107, 76, 199, 0.72)')
-rim.addColorStop(0.65, palette.dark ? 'rgba(255, 95, 162, 0.78)' : 'rgba(194, 70, 91, 0.64)')
-rim.addColorStop(0.85, palette.dark ? 'rgba(255, 194, 75, 0.70)' : 'rgba(181, 119, 26, 0.56)')
-rim.addColorStop(1, palette.dark ? 'rgba(255, 194, 75, 0)' : 'rgba(181, 119, 26, 0)')
-ctx.fillStyle = rim
-ctx.fillRect(0, 0, w, 1.5)
-ctx.restore()
-}
+    // 1. Theme-aware background surface + smooth material overlays (blueprint / paper / glass / prism)
+    const step = extMemClamp(30 * scale, 22, 42)
+    const { tx: tileW, ty: tileH } = getTilePeriod(palette, step)
+    const ox = ((st.viewport.ox * scale) % tileW + tileW) % tileW
+    const oy = ((st.viewport.oy * scale) % tileH + tileH) % tileH
+    const bgKey = `${w}x${hPx}:s${step.toFixed(1)}:${palette.pattern}:${palette.surfaceAlpha}:${palette.surface}:${palette.line}:${palette.focus}`
+    if (st.bgKey !== bgKey) {
+      st.bgKey = bgKey
+      rebuildBg(palette, step)
+    }
+    ctx.clearRect(0, 0, w, hPx)
+    if (palette.surfaceAlpha >= 0.99 && !st.bgCanvas) {
+      ctx.fillStyle = palette.surface
+      ctx.fillRect(0, 0, w, hPx)
+    }
+    if (st.bgCanvas) {
+      ctx.drawImage(st.bgCanvas, ox - tileW, oy - tileH)
+    }
+    if (palette.pattern === 'blueprint') {
+      ctx.save()
+      const bpWash = ctx.createLinearGradient(0, 0, w, hPx)
+      bpWash.addColorStop(0, palette.dark ? 'rgba(47, 124, 246, 0.10)' : 'rgba(236, 244, 254, 0.18)')
+      bpWash.addColorStop(0.55, 'rgba(0, 0, 0, 0)')
+      bpWash.addColorStop(1, palette.dark ? 'rgba(56, 189, 248, 0.07)' : 'rgba(30, 99, 230, 0.07)')
+      ctx.fillStyle = bpWash
+      ctx.fillRect(0, 0, w, hPx)
+      const inset = 10.5
+      const arm = 12
+      ctx.strokeStyle = extMemColorToRgba(palette.focus, palette.dark ? 0.34 : 0.30)
+      ctx.lineWidth = 1.2
+      ctx.beginPath()
+      ctx.moveTo(inset, inset + arm)
+      ctx.lineTo(inset, inset)
+      ctx.lineTo(inset + arm, inset)
+      ctx.moveTo(w - inset - arm, inset)
+      ctx.lineTo(w - inset, inset)
+      ctx.lineTo(w - inset, inset + arm)
+      ctx.moveTo(inset, hPx - inset - arm)
+      ctx.lineTo(inset, hPx - inset)
+      ctx.lineTo(inset + arm, hPx - inset)
+      ctx.moveTo(w - inset - arm, hPx - inset)
+      ctx.lineTo(w - inset, hPx - inset)
+      ctx.lineTo(w - inset, hPx - inset - arm)
+      ctx.stroke()
+      ctx.restore()
+    } else if (palette.pattern === 'ledger') {
+      ctx.save()
+      const paperWash = ctx.createLinearGradient(0, 0, w, hPx)
+      paperWash.addColorStop(0, palette.dark ? 'rgba(235, 198, 164, 0.055)' : 'rgba(250, 241, 228, 0.42)')
+      paperWash.addColorStop(0.55, 'rgba(0, 0, 0, 0)')
+      paperWash.addColorStop(1, palette.dark ? 'rgba(10, 8, 6, 0.22)' : 'rgba(182, 158, 122, 0.14)')
+      ctx.fillStyle = paperWash
+      ctx.fillRect(0, 0, w, hPx)
+      const rad = Math.max(w, hPx) * 0.72
+      const vig = ctx.createRadialGradient(w * 0.5, hPx * 0.46, rad * 0.35, w * 0.5, hPx * 0.46, rad)
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)')
+      vig.addColorStop(1, palette.dark ? 'rgba(8, 6, 4, 0.24)' : 'rgba(138, 112, 76, 0.05)')
+      ctx.fillStyle = vig
+      ctx.fillRect(0, 0, w, hPx)
+      ctx.strokeStyle = extMemColorToRgba(palette.line, palette.dark ? 0.15 : 0.17)
+      ctx.lineWidth = 1
+      ctx.strokeRect(9.5, 9.5, Math.max(0, w - 19), Math.max(0, hPx - 19))
+      ctx.restore()
+    } else if (palette.pattern === 'mica' || palette.surfaceAlpha < 0.99) {
+      ctx.save()
+      if (palette.surfaceAlpha < 0.99) {
+        ctx.fillStyle = extMemColorToRgba(palette.surface, palette.surfaceAlpha * 0.55)
+        ctx.fillRect(0, 0, w, hPx)
+      }
+      const radA = Math.max(w, hPx) * 0.65
+      const gA = ctx.createRadialGradient(w * 0.14, hPx * 0.12, 0, w * 0.14, hPx * 0.12, radA)
+      gA.addColorStop(0, palette.glowA)
+      gA.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.fillStyle = gA
+      ctx.fillRect(0, 0, w, hPx)
+      const radB = Math.max(w, hPx) * 0.60
+      const gB = ctx.createRadialGradient(w * 0.86, hPx * 0.88, 0, w * 0.86, hPx * 0.88, radB)
+      gB.addColorStop(0, palette.glowB)
+      gB.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.fillStyle = gB
+      ctx.fillRect(0, 0, w, hPx)
+      const sheen = ctx.createLinearGradient(0, 0, w * 0.78, hPx * 0.72)
+      sheen.addColorStop(0, palette.dark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(238, 248, 242, 0.40)')
+      sheen.addColorStop(0.34, palette.dark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(238, 248, 242, 0.22)')
+      sheen.addColorStop(0.45, palette.dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(238, 248, 242, 0.28)')
+      sheen.addColorStop(0.62, palette.dark ? 'rgba(45, 212, 168, 0.035)' : 'rgba(180, 222, 200, 0.12)')
+      sheen.addColorStop(1, 'rgba(255, 255, 255, 0)')
+      ctx.fillStyle = sheen
+      ctx.fillRect(0, 0, w, hPx)
+      ctx.strokeStyle = palette.dark ? 'rgba(255, 255, 255, 0.20)' : 'rgba(240, 250, 244, 0.60)'
+      ctx.lineWidth = 1.25
+      ctx.beginPath()
+      ctx.moveTo(0, 0.6)
+      ctx.lineTo(w, 0.6)
+      ctx.stroke()
+      ctx.restore()
+    } else if (palette.pattern === 'prism') {
+      ctx.save()
+      const radA = Math.max(w, hPx) * 0.62
+      const gA = ctx.createRadialGradient(w * 0.14, hPx * 0.14, 0, w * 0.14, hPx * 0.14, radA)
+      gA.addColorStop(0, palette.glowA)
+      gA.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.fillStyle = gA
+      ctx.fillRect(0, 0, w, hPx)
+      const radB = Math.max(w, hPx) * 0.58
+      const gB = ctx.createRadialGradient(w * 0.86, hPx * 0.86, 0, w * 0.86, hPx * 0.86, radB)
+      gB.addColorStop(0, palette.glowB)
+      gB.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.fillStyle = gB
+      ctx.fillRect(0, 0, w, hPx)
+      const prismBand = ctx.createLinearGradient(0, 0, w, hPx * 0.55)
+      prismBand.addColorStop(0.16, palette.dark ? 'rgba(61, 155, 255, 0)' : 'rgba(75, 121, 214, 0)')
+      prismBand.addColorStop(0.32, palette.dark ? 'rgba(61, 155, 255, 0.11)' : 'rgba(75, 121, 214, 0.08)')
+      prismBand.addColorStop(0.46, palette.dark ? 'rgba(160, 107, 255, 0.13)' : 'rgba(107, 76, 199, 0.09)')
+      prismBand.addColorStop(0.60, palette.dark ? 'rgba(255, 95, 162, 0.09)' : 'rgba(217, 101, 112, 0.07)')
+      prismBand.addColorStop(0.72, palette.dark ? 'rgba(255, 194, 75, 0.055)' : 'rgba(242, 184, 75, 0.05)')
+      prismBand.addColorStop(0.86, palette.dark ? 'rgba(255, 194, 75, 0)' : 'rgba(242, 184, 75, 0)')
+      ctx.fillStyle = prismBand
+      ctx.fillRect(0, 0, w, hPx)
+      const rim = ctx.createLinearGradient(0, 0, w, 0)
+      rim.addColorStop(0, palette.dark ? 'rgba(61, 155, 255, 0)' : 'rgba(75, 121, 214, 0)')
+      rim.addColorStop(0.15, palette.dark ? 'rgba(61, 155, 255, 0.80)' : 'rgba(75, 121, 214, 0.68)')
+      rim.addColorStop(0.40, palette.dark ? 'rgba(160, 107, 255, 0.85)' : 'rgba(107, 76, 199, 0.72)')
+      rim.addColorStop(0.65, palette.dark ? 'rgba(255, 95, 162, 0.78)' : 'rgba(194, 70, 91, 0.64)')
+      rim.addColorStop(0.85, palette.dark ? 'rgba(255, 194, 75, 0.70)' : 'rgba(181, 119, 26, 0.56)')
+      rim.addColorStop(1, palette.dark ? 'rgba(255, 194, 75, 0)' : 'rgba(181, 119, 26, 0)')
+      ctx.fillStyle = rim
+      ctx.fillRect(0, 0, w, 1.5)
+      ctx.restore()
+    }
 
-const shouldFloat = motionEnabled && !hasFocus && scale <= 1.32 && graph.nodes.length > 0
-const nodePos = new Map()
-for (const n of graph.nodes) {
-if (!n.visible) continue
-const fixed = st.fixedOffsets.get(n.id)
-let wx = fixed ? fixed.wx : n.wx
-let wy = fixed ? fixed.wy : n.wy
-if (shouldFloat && !fixed) {
-const amp = n.isHub ? 1.1 : (2.0 + Math.sqrt(n.degree) * 0.4)
-const phase = (extMemHash32(n.id) % 19) * 0.34
-wx += Math.sin(clock * 0.62 + phase) * amp
-wy += Math.cos(clock * 0.54 + phase) * amp
-}
-nodePos.set(n.id, worldToScreen(wx, wy))
-}
+    // 2. Ambient floating motion (pauses automatically on hover, selection, zoomed-in reading, or user pause)
+    const shouldFloat = motionEnabled && !hasFocus && scale <= 1.32 && graph.nodes.length > 0
+    const nodePos = new Map()
+    for (const n of graph.nodes) {
+      if (!n.visible) continue
+      const fixed = st.fixedOffsets.get(n.id)
+      let wx = fixed ? fixed.wx : n.wx
+      let wy = fixed ? fixed.wy : n.wy
+      if (shouldFloat && !fixed) {
+        const amp = n.isHub ? 1.1 : (2.0 + Math.sqrt(n.degree) * 0.4)
+        const phase = (extMemHash32(n.id) % 19) * 0.34
+        wx += Math.sin(clock * 0.62 + phase) * amp
+        wy += Math.cos(clock * 0.54 + phase) * amp
+      }
+      nodePos.set(n.id, worldToScreen(wx, wy))
+    }
 
-const groupPts = new Map()
-for (const n of graph.nodes) {
-if (!n.visible) continue
-const sp = nodePos.get(n.id)
-if (!sp) continue
-if (!groupPts.has(n.cat)) groupPts.set(n.cat, [])
-groupPts.get(n.cat).push(sp)
-}
+    // 3. Neutral Dashed Community Boundaries + Micro Tags
+    const groupPts = new Map()
+    for (const n of graph.nodes) {
+      if (!n.visible) continue
+      const sp = nodePos.get(n.id)
+      if (!sp) continue
+      if (!groupPts.has(n.cat)) groupPts.set(n.cat, [])
+      groupPts.get(n.cat).push(sp)
+    }
 
-ctx.save()
-for (const cl of graph.clusters) {
-const pts = groupPts.get(cl.cat)
-if (!pts || pts.length < 2) continue
-let minX = Infinity
-let maxX = -Infinity
-let minY = Infinity
-let maxY = -Infinity
-for (const p of pts) {
-minX = Math.min(minX, p.x)
-maxX = Math.max(maxX, p.x)
-minY = Math.min(minY, p.y)
-maxY = Math.max(maxY, p.y)
-}
-const ecx = (minX + maxX) / 2
-const ecy = (minY + maxY) / 2
-const rx = Math.max(36, (maxX - minX) / 2 + 28 * Math.min(1.25, Math.max(0.75, scale)))
-const ry = Math.max(28, (maxY - minY) / 2 + 24 * Math.min(1.25, Math.max(0.75, scale)))
+    ctx.save()
+    for (const cl of graph.clusters) {
+      const pts = groupPts.get(cl.cat)
+      if (!pts || pts.length < 2) continue
+      let minX = Infinity
+      let maxX = -Infinity
+      let minY = Infinity
+      let maxY = -Infinity
+      for (const p of pts) {
+        minX = Math.min(minX, p.x)
+        maxX = Math.max(maxX, p.x)
+        minY = Math.min(minY, p.y)
+        maxY = Math.max(maxY, p.y)
+      }
+      const ecx = (minX + maxX) / 2
+      const ecy = (minY + maxY) / 2
+      const rx = Math.max(36, (maxX - minX) / 2 + 28 * Math.min(1.25, Math.max(0.75, scale)))
+      const ry = Math.max(28, (maxY - minY) / 2 + 24 * Math.min(1.25, Math.max(0.75, scale)))
 
-const commOp = (cl.dimmed || hasFocus) ? 0.34 : 1
-ctx.save()
-ctx.globalAlpha = commOp
-ctx.setLineDash([5, 8])
-ctx.beginPath()
-ctx.ellipse(ecx, ecy, rx, ry, 0, 0, Math.PI * 2)
-ctx.fillStyle = extMemHexToRgba(palette.line, palette.dark ? 0.045 : 0.04)
-ctx.strokeStyle = extMemHexToRgba(palette.line, palette.dark ? 0.26 : 0.28)
-ctx.lineWidth = 1
-ctx.fill()
-ctx.stroke()
+      const commOp = (cl.dimmed || hasFocus) ? 0.34 : 1
+      ctx.save()
+      ctx.globalAlpha = commOp
+      ctx.setLineDash([5, 8])
+      ctx.beginPath()
+      ctx.ellipse(ecx, ecy, rx, ry, 0, 0, Math.PI * 2)
+      ctx.fillStyle = extMemHexToRgba(palette.line, palette.dark ? 0.045 : 0.04)
+      ctx.strokeStyle = extMemHexToRgba(palette.line, palette.dark ? 0.26 : 0.28)
+      ctx.lineWidth = 1
+      ctx.fill()
+      ctx.stroke()
 
-ctx.setLineDash([])
-const tag = `${labelZhFn(cl.labelZh, cl.labelEn)} · ${cl.count}`
-ctx.font = '550 10px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif'
-ctx.textAlign = 'center'
-ctx.textBaseline = 'bottom'
-ctx.fillStyle = extMemHexToRgba(palette.labelMeta, palette.dark ? 0.85 : 0.88)
-const tagY = Math.max(58, ecy - ry - 5)
-if (tagY < hPx - 30) {
-ctx.fillText(tag, ecx, tagY)
-}
-ctx.restore()
-}
-ctx.restore()
+      // Subtle community title above top of ellipse
+      ctx.setLineDash([])
+      const tag = `${labelZhFn(cl.labelZh, cl.labelEn)} · ${cl.count}`
+      ctx.font = '550 10px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'bottom'
+      ctx.fillStyle = extMemHexToRgba(palette.labelMeta, palette.dark ? 0.85 : 0.88)
+      const tagY = Math.max(58, ecy - ry - 5)
+      if (tagY < hPx - 30) {
+        ctx.fillText(tag, ecx, tagY)
+      }
+      ctx.restore()
+    }
+    ctx.restore()
 
-const drawnEdges = []
-if (showLines) {
-ctx.save()
-ctx.lineCap = 'round'
-for (const e of graph.edges) {
-const ssp = nodePos.get(e.a)
-const tsp = nodePos.get(e.b)
-if (!ssp || !tsp) continue
-const dx = tsp.x - ssp.x
-const dy = tsp.y - ssp.y
-const len = Math.hypot(dx, dy) || 1
-const isFocusEdge = hasFocus && (e.a === focusId || e.b === focusId)
-const na = graph.nodeById.get(e.a)
-const nb = graph.nodeById.get(e.b)
-const anyDim = (na && na.dimmed) || (nb && nb.dimmed)
-if (hasFocus && !isFocusEdge) continue
-if (anyDim && !isFocusEdge) continue
+    // 4. Curved Bezier Edges + Flowing Signal Particles
+    const drawnEdges = []
+    if (showLines) {
+      ctx.save()
+      ctx.lineCap = 'round'
+      for (const e of graph.edges) {
+        const ssp = nodePos.get(e.a)
+        const tsp = nodePos.get(e.b)
+        if (!ssp || !tsp) continue
+        const dx = tsp.x - ssp.x
+        const dy = tsp.y - ssp.y
+        const len = Math.hypot(dx, dy) || 1
+        const isFocusEdge = hasFocus && (e.a === focusId || e.b === focusId)
+        const na = graph.nodeById.get(e.a)
+        const nb = graph.nodeById.get(e.b)
+        const anyDim = (na && na.dimmed) || (nb && nb.dimmed)
+        if (hasFocus && !isFocusEdge) continue
+        if (anyDim && !isFocusEdge) continue
 
-const sameCat = e.kind === 'cluster'
-const bend = e.bendSign * Math.min(26, len * 0.075) * (sameCat ? 1 : 0.42)
-const cpx = (ssp.x + tsp.x) / 2 - (dy / len) * bend
-const cpy = (ssp.y + tsp.y) / 2 + (dx / len) * bend
+        const sameCat = e.kind === 'cluster'
+        const bend = e.bendSign * Math.min(26, len * 0.075) * (sameCat ? 1 : 0.42)
+        const cpx = (ssp.x + tsp.x) / 2 - (dy / len) * bend
+        const cpy = (ssp.y + tsp.y) / 2 + (dx / len) * bend
 
-const isPrismLight = palette.pattern === 'prism' && !palette.dark
-let opacity = isFocusEdge ? 0.82 : (e.kind === 'cluster' ? (palette.dark ? 0.34 : (isPrismLight ? 0.36 : 0.28)) : (e.kind === 'keyword' ? (palette.dark ? 0.22 : (isPrismLight ? 0.25 : 0.18)) : (isPrismLight ? 0.17 : 0.12)))
-let width = isFocusEdge ? 1.85 : (e.kind === 'keyword' ? 1.05 : 0.85)
+        const isPrismLight = palette.pattern === 'prism' && !palette.dark
+        let opacity = isFocusEdge ? 0.82 : (e.kind === 'cluster' ? (palette.dark ? 0.34 : (isPrismLight ? 0.36 : 0.28)) : (e.kind === 'keyword' ? (palette.dark ? 0.22 : (isPrismLight ? 0.25 : 0.18)) : (isPrismLight ? 0.17 : 0.12)))
+        let width = isFocusEdge ? 1.85 : (e.kind === 'keyword' ? 1.05 : 0.85)
 
-ctx.beginPath()
-ctx.moveTo(ssp.x, ssp.y)
-ctx.quadraticCurveTo(cpx, cpy, tsp.x, tsp.y)
-ctx.strokeStyle = extMemHexToRgba(isFocusEdge ? palette.focus : palette.line, opacity)
-ctx.lineWidth = width
-ctx.stroke()
+        ctx.beginPath()
+        ctx.moveTo(ssp.x, ssp.y)
+        ctx.quadraticCurveTo(cpx, cpy, tsp.x, tsp.y)
+        ctx.strokeStyle = extMemHexToRgba(isFocusEdge ? palette.focus : palette.line, opacity)
+        ctx.lineWidth = width
+        ctx.stroke()
 
-drawnEdges.push({ edge: e, sx: ssp.x, sy: ssp.y, tx: tsp.x, ty: tsp.y, cx: cpx, cy: cpy, isFocusEdge })
-}
-ctx.restore()
+        drawnEdges.push({ edge: e, sx: ssp.x, sy: ssp.y, tx: tsp.x, ty: tsp.y, cx: cpx, cy: cpy, isFocusEdge })
+      }
+      ctx.restore()
 
-if (motionEnabled || hasFocus) {
-ctx.save()
-for (const de of drawnEdges) {
-if (de.edge.kind === 'bridge' && !de.isFocusEdge) continue
-const count = de.isFocusEdge ? 3 : (de.edge.kind === 'keyword' ? 2 : 1)
-if (!st.particleOffsets.has(de.edge.id)) {
-st.particleOffsets.set(de.edge.id, extMemHashUnit(de.edge.id, 91))
-}
-const baseOff = st.particleOffsets.get(de.edge.id)
-for (let i = 0; i < count; i += 1) {
-const t = ((clock * 0.12 + baseOff + i / count) % 1 + 1) % 1
-const mt = 1 - t
-const px = mt * mt * de.sx + 2 * mt * t * de.cx + t * t * de.tx
-const py = mt * mt * de.sy + 2 * mt * t * de.cy + t * t * de.ty
-ctx.beginPath()
-ctx.arc(px, py, de.isFocusEdge ? 2.1 : 1.35, 0, Math.PI * 2)
-ctx.fillStyle = extMemHexToRgba(de.isFocusEdge ? palette.focus : palette.line, de.isFocusEdge ? 0.86 : 0.38)
-ctx.fill()
-}
-}
-ctx.restore()
-}
+      // Flowing particles along active/highlighted edges (paused when zoom > 1.32 or paused)
+      if (motionEnabled || hasFocus) {
+        ctx.save()
+        for (const de of drawnEdges) {
+          if (de.edge.kind === 'bridge' && !de.isFocusEdge) continue
+          const count = de.isFocusEdge ? 3 : (de.edge.kind === 'keyword' ? 2 : 1)
+          if (!st.particleOffsets.has(de.edge.id)) {
+            st.particleOffsets.set(de.edge.id, extMemHashUnit(de.edge.id, 91))
+          }
+          const baseOff = st.particleOffsets.get(de.edge.id)
+          for (let i = 0; i < count; i += 1) {
+            const t = ((clock * 0.12 + baseOff + i / count) % 1 + 1) % 1
+            const mt = 1 - t
+            const px = mt * mt * de.sx + 2 * mt * t * de.cx + t * t * de.tx
+            const py = mt * mt * de.sy + 2 * mt * t * de.cy + t * t * de.ty
+            ctx.beginPath()
+            ctx.arc(px, py, de.isFocusEdge ? 2.1 : 1.35, 0, Math.PI * 2)
+            ctx.fillStyle = extMemHexToRgba(de.isFocusEdge ? palette.focus : palette.line, de.isFocusEdge ? 0.86 : 0.38)
+            ctx.fill()
+          }
+        }
+        ctx.restore()
+      }
 
-if (hasFocus) {
-ctx.save()
-ctx.font = '500 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif'
-ctx.textAlign = 'center'
-ctx.textBaseline = 'middle'
-for (const de of drawnEdges) {
-if (!de.isFocusEdge || !de.edge.label) continue
-const mx = 0.25 * de.sx + 0.5 * de.cx + 0.25 * de.tx
-const my = 0.25 * de.sy + 0.5 * de.cy + 0.25 * de.ty
-const kw = de.edge.label
-const tw = ctx.measureText(kw).width + 10
-ctx.fillStyle = extMemColorToRgba(palette.surface, 0.90)
-ctx.strokeStyle = extMemColorToRgba(palette.focus, 0.52)
-ctx.lineWidth = 0.8
-ctx.beginPath()
-if (ctx.roundRect) ctx.roundRect(mx - tw / 2, my - 8, tw, 16, 8)
-else ctx.rect(mx - tw / 2, my - 8, tw, 16)
-ctx.fill()
-ctx.stroke()
-ctx.fillStyle = palette.focus
-ctx.fillText(kw, mx, my + 0.5)
-}
-ctx.restore()
-}
-}
+      // Keyword badge at curve midpoint when hovering/selecting cross-cluster keyword link
+      if (hasFocus) {
+        ctx.save()
+        ctx.font = '500 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        for (const de of drawnEdges) {
+          if (!de.isFocusEdge || !de.edge.label) continue
+          const mx = 0.25 * de.sx + 0.5 * de.cx + 0.25 * de.tx
+          const my = 0.25 * de.sy + 0.5 * de.cy + 0.25 * de.ty
+          const kw = de.edge.label
+          const tw = ctx.measureText(kw).width + 10
+          ctx.fillStyle = extMemColorToRgba(palette.surface, 0.90)
+          ctx.strokeStyle = extMemColorToRgba(palette.focus, 0.52)
+          ctx.lineWidth = 0.8
+          ctx.beginPath()
+          if (ctx.roundRect) ctx.roundRect(mx - tw / 2, my - 8, tw, 16, 8)
+          else ctx.rect(mx - tw / 2, my - 8, tw, 16)
+          ctx.fill()
+          ctx.stroke()
+          ctx.fillStyle = palette.focus
+          ctx.fillText(kw, mx, my + 0.5)
+        }
+        ctx.restore()
+      }
+    }
 
-st.drawnNodes = []
-st.labelGrid.clear()
-const labelCandidates = []
-const margin = 36
+    // 5. Nodes
+    st.drawnNodes = []
+    st.labelGrid.clear()
+    const labelCandidates = []
+    const margin = 36
 
-ctx.save()
-for (const n of graph.nodes) {
-if (!n.visible) continue
-const sp = nodePos.get(n.id)
-if (!sp) continue
-if (sp.x < -margin || sp.x > w + margin || sp.y < -margin || sp.y > hPx + margin) continue
+    ctx.save()
+    for (const n of graph.nodes) {
+      if (!n.visible) continue
+      const sp = nodePos.get(n.id)
+      if (!sp) continue
+      if (sp.x < -margin || sp.x > w + margin || sp.y < -margin || sp.y > hPx + margin) continue
 
-const isSelected = n.id === selectedId
-const isHovered = n.id === hoverId
-const isFocused = !hasFocus || focusNeighbors.has(n.id)
-const isMuted = n.dimmed || !isFocused
-const sr = extMemClamp(n.r * Math.pow(scale, 0.72), 2.8, 15) + (isSelected ? 1.8 : (isHovered ? 1.2 : 0))
-const nodeColor = n.isSuperseded ? palette.superseded : (palette.nodes[n.cat] || n.color)
+      const isSelected = n.id === selectedId
+      const isHovered = n.id === hoverId
+      const isFocused = !hasFocus || focusNeighbors.has(n.id)
+      const isMuted = n.dimmed || !isFocused
+      const sr = extMemClamp(n.r * Math.pow(scale, 0.72), 2.8, 15) + (isSelected ? 1.8 : (isHovered ? 1.2 : 0))
+      const nodeColor = n.isSuperseded ? palette.superseded : (palette.nodes[n.cat] || n.color)
 
-const drawInfo = {
-node: n,
-sx: sp.x,
-sy: sp.y,
-sr,
-color: nodeColor,
-isSelected,
-isHovered,
-isMuted,
-hasFocus,
-}
-st.drawnNodes.push(drawInfo)
+      const drawInfo = {
+        node: n,
+        sx: sp.x,
+        sy: sp.y,
+        sr,
+        color: nodeColor,
+        isSelected,
+        isHovered,
+        isMuted,
+        hasFocus,
+      }
+      st.drawnNodes.push(drawInfo)
 
-if (isMuted) {
-ctx.globalAlpha = 0.20
-ctx.beginPath()
-ctx.arc(sp.x, sp.y, Math.max(2.2, sr * 0.65), 0, Math.PI * 2)
-ctx.fillStyle = palette.line
-ctx.fill()
-ctx.globalAlpha = 1
-continue
-}
+      if (isMuted) {
+        ctx.globalAlpha = 0.20
+        ctx.beginPath()
+        ctx.arc(sp.x, sp.y, Math.max(2.2, sr * 0.65), 0, Math.PI * 2)
+        ctx.fillStyle = palette.line
+        ctx.fill()
+        ctx.globalAlpha = 1
+        continue
+      }
 
-const pulse = 0.5 + 0.5 * Math.sin(clock * 2.1 + (extMemHash32(n.id) % 31) * 0.4)
-if (palette.pattern === 'prism') {
-const bloomR = isSelected ? sr * 2.8 : (isHovered ? sr * 2.5 : (n.isHub || n.pinned ? sr * 2.5 : sr * 2.2))
-const bloomA = isSelected
-? (palette.dark ? 0.36 : 0.26)
-: (isHovered
-? (palette.dark ? 0.30 : 0.22)
-: (n.isHub || n.pinned
-? (palette.dark ? 0.26 + pulse * 0.06 : 0.19 + pulse * 0.04)
-: (palette.dark ? 0.16 : 0.13)))
-const bloomGrad = ctx.createRadialGradient(sp.x, sp.y, sr * 0.35, sp.x, sp.y, bloomR)
-bloomGrad.addColorStop(0, extMemHexToRgba(nodeColor, bloomA))
-bloomGrad.addColorStop(1, extMemHexToRgba(nodeColor, 0))
-ctx.beginPath()
-ctx.arc(sp.x, sp.y, bloomR, 0, Math.PI * 2)
-ctx.fillStyle = bloomGrad
-ctx.fill()
-} else {
-const haloR = isSelected ? sr + 8 : (isHovered ? sr + 6 : (n.isHub ? sr + 4 + pulse * 1.6 : (n.pinned ? sr + 2.5 : 0)))
-if (haloR > 0) {
-ctx.beginPath()
-ctx.arc(sp.x, sp.y, haloR, 0, Math.PI * 2)
-ctx.fillStyle = extMemHexToRgba(nodeColor, isSelected ? 0.22 : (isHovered ? 0.18 : (0.07 + pulse * 0.04)))
-ctx.fill()
-}
-}
+      // Soft outer halo for prominent/active stars (soft radial bloom for prism theme)
+      const pulse = 0.5 + 0.5 * Math.sin(clock * 2.1 + (extMemHash32(n.id) % 31) * 0.4)
+      if (palette.pattern === 'prism') {
+        const bloomR = isSelected ? sr * 2.8 : (isHovered ? sr * 2.5 : (n.isHub || n.pinned ? sr * 2.5 : sr * 2.2))
+        const bloomA = isSelected
+          ? (palette.dark ? 0.36 : 0.26)
+          : (isHovered
+              ? (palette.dark ? 0.30 : 0.22)
+              : (n.isHub || n.pinned
+                  ? (palette.dark ? 0.26 + pulse * 0.06 : 0.19 + pulse * 0.04)
+                  : (palette.dark ? 0.16 : 0.13)))
+        const bloomGrad = ctx.createRadialGradient(sp.x, sp.y, sr * 0.35, sp.x, sp.y, bloomR)
+        bloomGrad.addColorStop(0, extMemHexToRgba(nodeColor, bloomA))
+        bloomGrad.addColorStop(1, extMemHexToRgba(nodeColor, 0))
+        ctx.beginPath()
+        ctx.arc(sp.x, sp.y, bloomR, 0, Math.PI * 2)
+        ctx.fillStyle = bloomGrad
+        ctx.fill()
+      } else {
+        const haloR = isSelected ? sr + 8 : (isHovered ? sr + 6 : (n.isHub ? sr + 4 + pulse * 1.6 : (n.pinned ? sr + 2.5 : 0)))
+        if (haloR > 0) {
+          ctx.beginPath()
+          ctx.arc(sp.x, sp.y, haloR, 0, Math.PI * 2)
+          ctx.fillStyle = extMemHexToRgba(nodeColor, isSelected ? 0.22 : (isHovered ? 0.18 : (0.07 + pulse * 0.04)))
+          ctx.fill()
+        }
+      }
 
-ctx.globalAlpha = n.isSuperseded ? 0.58 : (0.62 + (n.vitality / 100) * 0.38)
-ctx.beginPath()
-ctx.arc(sp.x, sp.y, sr, 0, Math.PI * 2)
-ctx.fillStyle = nodeColor
-ctx.fill()
+      // Core disk
+      ctx.globalAlpha = n.isSuperseded ? 0.58 : (0.62 + (n.vitality / 100) * 0.38)
+      ctx.beginPath()
+      ctx.arc(sp.x, sp.y, sr, 0, Math.PI * 2)
+      ctx.fillStyle = nodeColor
+      ctx.fill()
 
-ctx.globalAlpha = 1
-ctx.lineWidth = isSelected ? 2 : (isHovered || n.isHub ? 1.5 : 1)
-ctx.strokeStyle = isSelected ? (palette.dark ? '#ffffff' : palette.label) : (isHovered || n.isHub ? nodeColor : extMemColorToRgba(palette.surface, 0.96))
-ctx.stroke()
+      // Crisp border against background surface (prevents edge line bleed)
+      ctx.globalAlpha = 1
+      ctx.lineWidth = isSelected ? 2 : (isHovered || n.isHub ? 1.5 : 1)
+      ctx.strokeStyle = isSelected ? (palette.dark ? '#ffffff' : palette.label) : (isHovered || n.isHub ? nodeColor : extMemColorToRgba(palette.surface, 0.96))
+      ctx.stroke()
 
-if (n.pinned && !n.isSuperseded) {
-ctx.beginPath()
-ctx.arc(sp.x, sp.y, sr + 3.2, 0, Math.PI * 2)
-ctx.strokeStyle = palette.pinnedRing
-ctx.lineWidth = 1.15
-ctx.stroke()
-}
-if (n.isSuperseded) {
-ctx.save()
-ctx.setLineDash([2, 2])
-ctx.beginPath()
-ctx.arc(sp.x, sp.y, sr + 2.6, 0, Math.PI * 2)
-ctx.strokeStyle = palette.superseded
-ctx.lineWidth = 0.9
-ctx.stroke()
-ctx.restore()
-}
+      if (n.pinned && !n.isSuperseded) {
+        ctx.beginPath()
+        ctx.arc(sp.x, sp.y, sr + 3.2, 0, Math.PI * 2)
+        ctx.strokeStyle = palette.pinnedRing
+        ctx.lineWidth = 1.15
+        ctx.stroke()
+      }
+      if (n.isSuperseded) {
+        ctx.save()
+        ctx.setLineDash([2, 2])
+        ctx.beginPath()
+        ctx.arc(sp.x, sp.y, sr + 2.6, 0, Math.PI * 2)
+        ctx.strokeStyle = palette.superseded
+        ctx.lineWidth = 0.9
+        ctx.stroke()
+        ctx.restore()
+      }
 
-const prominent = n.isHub || n.pinned || n.degree >= 2 || scale >= 1.1
-if (isHovered || isSelected || (!hasFocus && scale > 0.34 && prominent) || (hasFocus && focusNeighbors.has(n.id))) {
-labelCandidates.push(drawInfo)
-}
-}
+      const prominent = n.isHub || n.pinned || n.degree >= 2 || scale >= 1.1
+      if (isHovered || isSelected || (!hasFocus && scale > 0.34 && prominent) || (hasFocus && focusNeighbors.has(n.id))) {
+        labelCandidates.push(drawInfo)
+      }
+    }
 
-labelCandidates.sort((a, b) => {
-const pa = (a.isHovered ? 8 : 0) + (a.isSelected ? 4 : 0) + (a.node.isHub ? 2 : 0) + (a.node.pinned ? 1 : 0)
-const pb = (b.isHovered ? 8 : 0) + (b.isSelected ? 4 : 0) + (b.node.isHub ? 2 : 0) + (b.node.pinned ? 1 : 0)
-return pb - pa || b.node.labelScore - a.node.labelScore || a.node.id.localeCompare(b.node.id)
-})
+    // 6. Priority-sorted non-overlapping Labels (checks label-label & label-node collisions, auto-flips near right edge)
+    labelCandidates.sort((a, b) => {
+      const pa = (a.isHovered ? 8 : 0) + (a.isSelected ? 4 : 0) + (a.node.isHub ? 2 : 0) + (a.node.pinned ? 1 : 0)
+      const pb = (b.isHovered ? 8 : 0) + (b.isSelected ? 4 : 0) + (b.node.isHub ? 2 : 0) + (b.node.pinned ? 1 : 0)
+      return pb - pa || b.node.labelScore - a.node.labelScore || a.node.id.localeCompare(b.node.id)
+    })
 
-const drawerLeftEdge = hasSelectionDrawer && w >= 520 ? (w - 252) : w
-const fontSize = Math.round(extMemClamp(11 * Math.pow(scale, 0.28), 10.5, 13.5))
-const metaFs = Math.max(9, fontSize - 2)
+    const drawerLeftEdge = hasSelectionDrawer && w >= 520 ? (w - 252) : w
+    const fontSize = Math.round(extMemClamp(11 * Math.pow(scale, 0.28), 10.5, 13.5))
+    const metaFs = Math.max(9, fontSize - 2)
 
-const hitsOtherNode = (box, selfId) => {
-for (const other of st.drawnNodes) {
-if (other.node.id === selfId || other.isMuted) continue
-const rPad = other.sr + 3
-if (other.sx + rPad >= box.x1 && other.sx - rPad <= box.x2 && other.sy + rPad >= box.y1 && other.sy - rPad <= box.y2) {
-return true
-}
-}
-return false
-}
+    const hitsOtherNode = (box, selfId) => {
+      for (const other of st.drawnNodes) {
+        if (other.node.id === selfId || other.isMuted) continue
+        const rPad = other.sr + 3
+        if (other.sx + rPad >= box.x1 && other.sx - rPad <= box.x2 && other.sy + rPad >= box.y1 && other.sy - rPad <= box.y2) {
+          return true
+        }
+      }
+      return false
+    }
 
-for (const dn of labelCandidates) {
-const n = dn.node
-const force = dn.isHovered || dn.isSelected
-const font = `${(dn.isSelected || dn.isHovered || n.isHub) ? 600 : 500} ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif`
-ctx.font = font
-const label = n.shortLabel
-const widthKey = `${font}|${label}`
-let textW = st.widthCache.get(widthKey)
-if (textW == null) {
-textW = ctx.measureText(label).width
-if (st.widthCache.size > 2000) st.widthCache.clear()
-st.widthCache.set(widthKey, textW)
-}
-const hasMeta = dn.isHovered || dn.isSelected
-const metaText = hasMeta
-? `${n.pinned ? '常驻' : `活力 ${n.vitality}%`} · ${n.degree} 关联`
-: ''
-let boxW = textW
-if (hasMeta) {
-ctx.font = `${metaFs}px ui-monospace, Consolas, monospace`
-boxW = Math.max(boxW, ctx.measureText(metaText).width)
-}
-const gap = extMemClamp(7 * scale, 5, 10)
-const rightX = dn.sx + dn.sr + gap
-const leftX = dn.sx - dn.sr - gap
-const flipLeft = rightX + boxW + 10 > drawerLeftEdge && leftX - boxW >= 8
-const x1 = flipLeft ? (leftX - boxW - 4) : (rightX - 4)
-const x2 = flipLeft ? (leftX + 4) : (rightX + boxW + 6)
-const box = {
-x1,
-y1: dn.sy - (fontSize + 4) / 2 - 2,
-x2,
-y2: hasMeta ? (dn.sy + fontSize / 2 + metaFs + 6) : (dn.sy + (fontSize + 4) / 2 + 2),
-}
-const inBounds = box.x1 >= 6 && box.x2 <= drawerLeftEdge - 8 && box.y1 >= 54 && box.y2 <= hPx - 50
-if (!force && (!inBounds || labelIntersects(box) || hitsOtherNode(box, n.id))) continue
+    for (const dn of labelCandidates) {
+      const n = dn.node
+      const force = dn.isHovered || dn.isSelected
+      const font = `${(dn.isSelected || dn.isHovered || n.isHub) ? 600 : 500} ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif`
+      ctx.font = font
+      const label = n.shortLabel
+      const widthKey = `${font}|${label}`
+      let textW = st.widthCache.get(widthKey)
+      if (textW == null) {
+        textW = ctx.measureText(label).width
+        if (st.widthCache.size > 2000) st.widthCache.clear()
+        st.widthCache.set(widthKey, textW)
+      }
+      const hasMeta = dn.isHovered || dn.isSelected
+      const metaText = hasMeta
+        ? `${n.pinned ? '常驻' : `活力 ${n.vitality}%`} · ${n.degree} 关联`
+        : ''
+      let boxW = textW
+      if (hasMeta) {
+        ctx.font = `${metaFs}px ui-monospace, Consolas, monospace`
+        boxW = Math.max(boxW, ctx.measureText(metaText).width)
+      }
+      const gap = extMemClamp(7 * scale, 5, 10)
+      const rightX = dn.sx + dn.sr + gap
+      const leftX = dn.sx - dn.sr - gap
+      const flipLeft = rightX + boxW + 10 > drawerLeftEdge && leftX - boxW >= 8
+      const x1 = flipLeft ? (leftX - boxW - 4) : (rightX - 4)
+      const x2 = flipLeft ? (leftX + 4) : (rightX + boxW + 6)
+      const box = {
+        x1,
+        y1: dn.sy - (fontSize + 4) / 2 - 2,
+        x2,
+        y2: hasMeta ? (dn.sy + fontSize / 2 + metaFs + 6) : (dn.sy + (fontSize + 4) / 2 + 2),
+      }
+      const inBounds = box.x1 >= 6 && box.x2 <= drawerLeftEdge - 8 && box.y1 >= 54 && box.y2 <= hPx - 50
+      if (!force && (!inBounds || labelIntersects(box) || hitsOtherNode(box, n.id))) continue
 
-insertLabelGrid(box)
+      insertLabelGrid(box)
 
-if (dn.isHovered || dn.isSelected) {
-ctx.fillStyle = extMemColorToRgba(palette.surface, 0.92)
-ctx.beginPath()
-if (ctx.roundRect) ctx.roundRect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1, 5)
-else ctx.rect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1)
-ctx.fill()
-}
+      // Readable soft pill/halo behind label
+      if (dn.isHovered || dn.isSelected) {
+        ctx.fillStyle = extMemColorToRgba(palette.surface, 0.92)
+        ctx.beginPath()
+        if (ctx.roundRect) ctx.roundRect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1, 5)
+        else ctx.rect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1)
+        ctx.fill()
+      }
 
-const drawX = flipLeft ? leftX : rightX
-ctx.font = font
-ctx.textAlign = flipLeft ? 'right' : 'left'
-ctx.textBaseline = 'middle'
-ctx.lineJoin = 'round'
-ctx.lineWidth = 3.6
-ctx.strokeStyle = extMemColorToRgba(palette.surface, 0.92)
-ctx.strokeText(label, drawX, dn.sy)
-ctx.fillStyle = (dn.isHovered || dn.isSelected || n.isHub) ? palette.label : extMemColorToRgba(palette.label, 0.92)
-ctx.fillText(label, drawX, dn.sy)
+      const drawX = flipLeft ? leftX : rightX
+      ctx.font = font
+      ctx.textAlign = flipLeft ? 'right' : 'left'
+      ctx.textBaseline = 'middle'
+      ctx.lineJoin = 'round'
+      ctx.lineWidth = 3.6
+      ctx.strokeStyle = extMemColorToRgba(palette.surface, 0.92)
+      ctx.strokeText(label, drawX, dn.sy)
+      ctx.fillStyle = (dn.isHovered || dn.isSelected || n.isHub) ? palette.label : extMemColorToRgba(palette.label, 0.92)
+      ctx.fillText(label, drawX, dn.sy)
 
-if (hasMeta) {
-ctx.font = `${metaFs}px ui-monospace, Consolas, monospace`
-ctx.textBaseline = 'top'
-ctx.fillStyle = palette.labelMeta
-ctx.fillText(metaText, drawX, dn.sy + fontSize / 2 + 3)
-}
-}
-ctx.restore()
-}
+      if (hasMeta) {
+        ctx.font = `${metaFs}px ui-monospace, Consolas, monospace`
+        ctx.textBaseline = 'top'
+        ctx.fillStyle = palette.labelMeta
+        ctx.fillText(metaText, drawX, dn.sy + fontSize / 2 + 3)
+      }
+    }
+    ctx.restore()
+  }
 
-const hitTest = (sx, sy) => {
-let best = ''
-let bestD = Infinity
-for (let i = st.drawnNodes.length - 1; i >= 0; i -= 1) {
-const dn = st.drawnNodes[i]
-if (dn.isMuted) continue
-const d = Math.hypot(sx - dn.sx, sy - dn.sy)
-if (d <= dn.sr + 9 && d < bestD) {
-bestD = d
-best = dn.node.id
-}
-}
-return best
-}
+  const hitTest = (sx, sy) => {
+    let best = ''
+    let bestD = Infinity
+    for (let i = st.drawnNodes.length - 1; i >= 0; i -= 1) {
+      const dn = st.drawnNodes[i]
+      if (dn.isMuted) continue
+      const d = Math.hypot(sx - dn.sx, sy - dn.sy)
+      if (d <= dn.sr + 9 && d < bestD) {
+        bestD = d
+        best = dn.node.id
+      }
+    }
+    return best
+  }
 
-const zoomAt = (sx, sy, factor) => {
-const before = screenToWorld(sx, sy)
-st.viewport.scale = extMemClamp(st.viewport.scale * factor, 0.35, 3.6)
-const after = screenToWorld(sx, sy)
-st.viewport.ox += after.x - before.x
-st.viewport.oy += after.y - before.y
-return st.viewport.scale
-}
+  const zoomAt = (sx, sy, factor) => {
+    const before = screenToWorld(sx, sy)
+    st.viewport.scale = extMemClamp(st.viewport.scale * factor, 0.35, 3.6)
+    const after = screenToWorld(sx, sy)
+    st.viewport.ox += after.x - before.x
+    st.viewport.oy += after.y - before.y
+    return st.viewport.scale
+  }
 
-return {
-state: st,
-draw,
-hitTest,
-fitViewport,
-screenToWorld,
-worldToScreen,
-zoomAt,
-setFixedNodePos: (id, wx, wy) => st.fixedOffsets.set(id, { wx, wy }),
-clearFixedNodes: () => st.fixedOffsets.clear(),
-}
+  return {
+    state: st,
+    draw,
+    hitTest,
+    fitViewport,
+    screenToWorld,
+    worldToScreen,
+    zoomAt,
+    setFixedNodePos: (id, wx, wy) => st.fixedOffsets.set(id, { wx, wy }),
+    clearFixedNodes: () => st.fixedOffsets.clear(),
+  }
 }
 // === [module: src/client/tabs/extmem-starfield-3d.js] ===
+/**
+ * Interactive 3D orbital projection engine for the external-memory Starfield atlas.
+ */
+
+
+/* ============================================================================
+ * Zero-Dependency Deep-Space 3D Starfield Canvas Renderer
+ * ============================================================================ */
 
 function extMemCreate3DEngine() {
-const st = {
-cam: { yaw: 0.36, pitch: 0.20, dist: 560, tx: 0, ty: 0, tz: 0, offX: 0, offY: 0 },
-home: { yaw: 0.36, pitch: 0.20, dist: 560, tx: 0, ty: 0, tz: 0, offX: 0, offY: 0 },
-flight: null,
-sprites: null,
-bgStars: null,
-projected: [],
-projById: new Map(),
-communityAngles: [],
-communityPositions: [],
-labelPool: [],
-}
+  const st = {
+    cam: { yaw: 0.36, pitch: 0.20, dist: 560, tx: 0, ty: 0, tz: 0, offX: 0, offY: 0 },
+    home: { yaw: 0.36, pitch: 0.20, dist: 560, tx: 0, ty: 0, tz: 0, offX: 0, offY: 0 },
+    flight: null,
+    sprites: null,
+    bgStars: null,
+    projected: [],
+    projById: new Map(),
+    communityAngles: [],
+    communityPositions: [],
+    labelPool: [],
+  }
 
-const buildSprites = () => {
-if (st.sprites || typeof document === 'undefined') return
-const mk = (size, drawFn) => {
-const c = document.createElement('canvas')
-c.width = size
-c.height = size
-const g = c.getContext('2d')
-if (g) drawFn(g, size)
-return c
-}
-const glow = mk(64, (g, s) => {
-const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2)
-grad.addColorStop(0, 'rgba(255,255,255,1)')
-grad.addColorStop(0.18, 'rgba(255,255,255,0.75)')
-grad.addColorStop(0.45, 'rgba(255,255,255,0.22)')
-grad.addColorStop(1, 'rgba(255,255,255,0)')
-g.fillStyle = grad
-g.fillRect(0, 0, s, s)
-})
-const mist = mk(64, (g, s) => {
-const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2)
-grad.addColorStop(0, 'rgba(255,255,255,0.34)')
-grad.addColorStop(0.5, 'rgba(255,255,255,0.12)')
-grad.addColorStop(1, 'rgba(255,255,255,0)')
-g.fillStyle = grad
-g.fillRect(0, 0, s, s)
-})
-const spike = mk(96, (g, s) => {
-const h = s / 2
-g.translate(h, h)
-const drawRay = angle => {
-g.save()
-g.rotate(angle)
-const gr = g.createLinearGradient(-h, 0, h, 0)
-gr.addColorStop(0, 'rgba(255,255,255,0)')
-gr.addColorStop(0.35, 'rgba(255,255,255,0.22)')
-gr.addColorStop(0.5, 'rgba(255,255,255,0.95)')
-gr.addColorStop(0.65, 'rgba(255,255,255,0.22)')
-gr.addColorStop(1, 'rgba(255,255,255,0)')
-g.fillStyle = gr
-g.beginPath()
-g.moveTo(-h, 0)
-g.quadraticCurveTo(0, -1.6, h, 0)
-g.quadraticCurveTo(0, 1.6, -h, 0)
-g.fill()
-g.restore()
-}
-drawRay(0)
-drawRay(Math.PI / 2)
-})
-st.sprites = { glow, mist, spike }
-}
+  const buildSprites = () => {
+    if (st.sprites || typeof document === 'undefined') return
+    const mk = (size, drawFn) => {
+      const c = document.createElement('canvas')
+      c.width = size
+      c.height = size
+      const g = c.getContext('2d')
+      if (g) drawFn(g, size)
+      return c
+    }
+    const glow = mk(64, (g, s) => {
+      const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2)
+      grad.addColorStop(0, 'rgba(255,255,255,1)')
+      grad.addColorStop(0.18, 'rgba(255,255,255,0.75)')
+      grad.addColorStop(0.45, 'rgba(255,255,255,0.22)')
+      grad.addColorStop(1, 'rgba(255,255,255,0)')
+      g.fillStyle = grad
+      g.fillRect(0, 0, s, s)
+    })
+    const mist = mk(64, (g, s) => {
+      const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2)
+      grad.addColorStop(0, 'rgba(255,255,255,0.34)')
+      grad.addColorStop(0.5, 'rgba(255,255,255,0.12)')
+      grad.addColorStop(1, 'rgba(255,255,255,0)')
+      g.fillStyle = grad
+      g.fillRect(0, 0, s, s)
+    })
+    const spike = mk(96, (g, s) => {
+      const h = s / 2
+      g.translate(h, h)
+      const drawRay = angle => {
+        g.save()
+        g.rotate(angle)
+        const gr = g.createLinearGradient(-h, 0, h, 0)
+        gr.addColorStop(0, 'rgba(255,255,255,0)')
+        gr.addColorStop(0.35, 'rgba(255,255,255,0.22)')
+        gr.addColorStop(0.5, 'rgba(255,255,255,0.95)')
+        gr.addColorStop(0.65, 'rgba(255,255,255,0.22)')
+        gr.addColorStop(1, 'rgba(255,255,255,0)')
+        g.fillStyle = gr
+        g.beginPath()
+        g.moveTo(-h, 0)
+        g.quadraticCurveTo(0, -1.6, h, 0)
+        g.quadraticCurveTo(0, 1.6, -h, 0)
+        g.fill()
+        g.restore()
+      }
+      drawRay(0)
+      drawRay(Math.PI / 2)
+    })
+    st.sprites = { glow, mist, spike }
+  }
 
-const ensureBgStars = () => {
-if (st.bgStars) return st.bgStars
-const stars = []
-const colors = ['#ffffff', '#eef4ff', '#dde8fb', '#cfdcf2']
-const count = 240
-for (let i = 0; i < count; i += 1) {
-const ang = i * EXTMEM_GOLDEN_ANGLE
-const hVal = 1 - (2 * (i + 0.5)) / count
-const seed = (i * 0.61803398875) % 1
-const rad = 1100 + (i % 23) * 85
-const circ = Math.sqrt(Math.max(0, 1 - hVal * hVal))
-stars.push({
-x: Math.cos(ang) * circ * rad,
-y: hVal * rad,
-z: Math.sin(ang) * circ * rad,
-size: 0.9 + seed * 1.5,
-alpha: 0.24 + seed * 0.38,
-color: colors[i % colors.length],
-isWisp: false,
-})
-}
-st.bgStars = stars
-return stars
-}
+  const ensureBgStars = () => {
+    if (st.bgStars) return st.bgStars
+    const stars = []
+    const colors = ['#ffffff', '#eef4ff', '#dde8fb', '#cfdcf2']
+    const count = 240
+    for (let i = 0; i < count; i += 1) {
+      const ang = i * EXTMEM_GOLDEN_ANGLE
+      const hVal = 1 - (2 * (i + 0.5)) / count
+      const seed = (i * 0.61803398875) % 1
+      const rad = 1100 + (i % 23) * 85
+      const circ = Math.sqrt(Math.max(0, 1 - hVal * hVal))
+      stars.push({
+        x: Math.cos(ang) * circ * rad,
+        y: hVal * rad,
+        z: Math.sin(ang) * circ * rad,
+        size: 0.9 + seed * 1.5,
+        alpha: 0.24 + seed * 0.38,
+        color: colors[i % colors.length],
+        isWisp: false,
+      })
+    }
+    st.bgStars = stars
+    return stars
+  }
 
-const computeHome = (graph, w, h) => {
-if (!graph || !graph.nodes.length) {
-st.home = { yaw: 0.36, pitch: 0.20, dist: 520, tx: 0, ty: 0, tz: 0, offX: 0, offY: 0 }
-return st.home
-}
-let minX = Infinity
-let maxX = -Infinity
-let minY = Infinity
-let maxY = -Infinity
-let minZ = Infinity
-let maxZ = -Infinity
-for (const n of graph.nodes) {
-minX = Math.min(minX, n.homeX)
-maxX = Math.max(maxX, n.homeX)
-minY = Math.min(minY, n.homeY)
-maxY = Math.max(maxY, n.homeY)
-minZ = Math.min(minZ, n.homeZ)
-maxZ = Math.max(maxZ, n.homeZ)
-}
-const tx = (minX + maxX) / 2
-const ty = (minY + maxY) / 2
-const tz = (minZ + maxZ) / 2
-let radius = 80
-for (const gal of graph.galaxyCommunities) {
-const d = Math.hypot(gal.x - tx, gal.y - ty, gal.z - tz) + gal.radius
-if (d > radius) radius = d
-}
-const aspect = Math.max(0.6, w / Math.max(200, h))
-const fov = (46 * Math.PI) / 180
-const halfTan = Math.min(Math.tan(fov / 2), Math.tan(fov / 2) * aspect)
-const dist = extMemClamp((radius / Math.max(0.25, halfTan)) * 1.12, 260, 2200)
-st.home = { yaw: 0.36, pitch: 0.20, dist, tx, ty, tz, offX: 0, offY: 0 }
-return st.home
-}
+  const computeHome = (graph, w, h) => {
+    if (!graph || !graph.nodes.length) {
+      st.home = { yaw: 0.36, pitch: 0.20, dist: 520, tx: 0, ty: 0, tz: 0, offX: 0, offY: 0 }
+      return st.home
+    }
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+    let minZ = Infinity
+    let maxZ = -Infinity
+    for (const n of graph.nodes) {
+      minX = Math.min(minX, n.homeX)
+      maxX = Math.max(maxX, n.homeX)
+      minY = Math.min(minY, n.homeY)
+      maxY = Math.max(maxY, n.homeY)
+      minZ = Math.min(minZ, n.homeZ)
+      maxZ = Math.max(maxZ, n.homeZ)
+    }
+    const tx = (minX + maxX) / 2
+    const ty = (minY + maxY) / 2
+    const tz = (minZ + maxZ) / 2
+    let radius = 80
+    for (const gal of graph.galaxyCommunities) {
+      const d = Math.hypot(gal.x - tx, gal.y - ty, gal.z - tz) + gal.radius
+      if (d > radius) radius = d
+    }
+    const aspect = Math.max(0.6, w / Math.max(200, h))
+    const fov = (46 * Math.PI) / 180
+    const halfTan = Math.min(Math.tan(fov / 2), Math.tan(fov / 2) * aspect)
+    const dist = extMemClamp((radius / Math.max(0.25, halfTan)) * 1.12, 260, 2200)
+    st.home = { yaw: 0.36, pitch: 0.20, dist, tx, ty, tz, offX: 0, offY: 0 }
+    return st.home
+  }
 
-const snapHome = (graph, w, h) => {
-const hm = computeHome(graph, w, h)
-st.cam = { ...hm }
-st.flight = null
-}
+  const snapHome = (graph, w, h) => {
+    const hm = computeHome(graph, w, h)
+    st.cam = { ...hm }
+    st.flight = null
+  }
 
-const flyToNode = (graph, nodeId, w, h, hasDrawer) => {
-const n = graph && graph.nodeById.get(nodeId)
-if (!n) return
-const hm = computeHome(graph, w, h)
-const targetDist = Math.max(150, Math.min(hm.dist * 0.52, 290))
-const offX = hasDrawer ? (w < 520 ? 0 : Math.min(126, w * 0.21)) : 0
-const offY = hasDrawer && w < 520 ? -Math.min(76, h * 0.14) : 0
-st.flight = {
-from: { ...st.cam },
-to: { yaw: st.cam.yaw, pitch: st.cam.pitch, dist: targetDist, tx: n.x3, ty: n.y3, tz: n.z3, offX, offY },
-start: typeof performance !== 'undefined' ? performance.now() : Date.now(),
-duration: 700,
-}
-}
+  const flyToNode = (graph, nodeId, w, h, hasDrawer) => {
+    const n = graph && graph.nodeById.get(nodeId)
+    if (!n) return
+    const hm = computeHome(graph, w, h)
+    const targetDist = Math.max(150, Math.min(hm.dist * 0.52, 290))
+    const offX = hasDrawer ? (w < 520 ? 0 : Math.min(126, w * 0.21)) : 0
+    const offY = hasDrawer && w < 520 ? -Math.min(76, h * 0.14) : 0
+    st.flight = {
+      from: { ...st.cam },
+      to: { yaw: st.cam.yaw, pitch: st.cam.pitch, dist: targetDist, tx: n.x3, ty: n.y3, tz: n.z3, offX, offY },
+      start: typeof performance !== 'undefined' ? performance.now() : Date.now(),
+      duration: 700,
+    }
+  }
 
-const flyHome = (graph, w, h) => {
-const hm = computeHome(graph, w, h)
-st.flight = {
-from: { ...st.cam },
-to: { yaw: st.cam.yaw, pitch: hm.pitch, dist: hm.dist, tx: hm.tx, ty: hm.ty, tz: hm.tz, offX: 0, offY: 0 },
-start: typeof performance !== 'undefined' ? performance.now() : Date.now(),
-duration: 720,
-}
-}
+  const flyHome = (graph, w, h) => {
+    const hm = computeHome(graph, w, h)
+    st.flight = {
+      from: { ...st.cam },
+      to: { yaw: st.cam.yaw, pitch: hm.pitch, dist: hm.dist, tx: hm.tx, ty: hm.ty, tz: hm.tz, offX: 0, offY: 0 },
+      start: typeof performance !== 'undefined' ? performance.now() : Date.now(),
+      duration: 720,
+    }
+  }
 
-const rotateAroundAxis = (px, py, pz, cx, cy, cz, ax, ay, az, angle) => {
-if (!angle) return { x: px, y: py, z: pz }
-const rx = px - cx
-const ry = py - cy
-const rz = pz - cz
-const c = Math.cos(angle)
-const s = Math.sin(angle)
-const dot = ax * rx + ay * ry + az * rz
-return {
-x: cx + rx * c + (ay * rz - az * ry) * s + ax * dot * (1 - c),
-y: cy + ry * c + (az * rx - ax * rz) * s + ay * dot * (1 - c),
-z: cz + rz * c + (ax * ry - ay * rx) * s + az * dot * (1 - c),
-}
-}
+  const rotateAroundAxis = (px, py, pz, cx, cy, cz, ax, ay, az, angle) => {
+    if (!angle) return { x: px, y: py, z: pz }
+    const rx = px - cx
+    const ry = py - cy
+    const rz = pz - cz
+    const c = Math.cos(angle)
+    const s = Math.sin(angle)
+    const dot = ax * rx + ay * ry + az * rz
+    return {
+      x: cx + rx * c + (ay * rz - az * ry) * s + ax * dot * (1 - c),
+      y: cy + ry * c + (az * rx - ax * rz) * s + ay * dot * (1 - c),
+      z: cz + rz * c + (ax * ry - ay * rx) * s + az * dot * (1 - c),
+    }
+  }
 
-const drawFrame = (canvas, labelLayerEl, graph, opts) => {
-if (!canvas || !graph) return
-buildSprites()
-const ctx = canvas.getContext('2d')
-if (!ctx) return
-const w = canvas.clientWidth || 680
-const hPx = canvas.clientHeight || 480
-const dpr = Math.max(1, Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1))
-if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(hPx * dpr)) {
-canvas.width = Math.round(w * dpr)
-canvas.height = Math.round(hPx * dpr)
-}
-ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-ctx.clearRect(0, 0, w, hPx)
+  const drawFrame = (canvas, labelLayerEl, graph, opts) => {
+    if (!canvas || !graph) return
+    buildSprites()
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const w = canvas.clientWidth || 680
+    const hPx = canvas.clientHeight || 480
+    const dpr = Math.max(1, Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1))
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(hPx * dpr)) {
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(hPx * dpr)
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, w, hPx)
 
-const {
-selectedId = '',
-hoverId = '',
-focusNeighbors = new Set(),
-showAllRelations = false,
-showLines = true,
-motionEnabled = true,
-dt = 0.016,
-pulseClock = 0,
-labelZhFn = zh => zh,
-} = opts || {}
+    const {
+      selectedId = '',
+      hoverId = '',
+      focusNeighbors = new Set(),
+      showAllRelations = false,
+      showLines = true,
+      motionEnabled = true,
+      dt = 0.016,
+      pulseClock = 0,
+      labelZhFn = zh => zh,
+    } = opts || {}
 
-const focusId = hoverId || selectedId
-const hasFocus = Boolean(focusId)
-const focusNode = focusId ? graph.nodeById.get(focusId) : null
-const heldCommunity = focusNode ? focusNode.communityIndex : -1
+    const focusId = hoverId || selectedId
+    const hasFocus = Boolean(focusId)
+    const focusNode = focusId ? graph.nodeById.get(focusId) : null
+    const heldCommunity = focusNode ? focusNode.communityIndex : -1
 
-if (st.flight) {
-const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
-const rawT = extMemClamp((now - st.flight.start) / st.flight.duration, 0, 1)
-const eased = rawT < 0.5 ? 16 * (rawT ** 5) : 1 - ((-2 * rawT + 2) ** 5) / 2
-for (const k of ['yaw', 'pitch', 'dist', 'tx', 'ty', 'tz', 'offX', 'offY']) {
-st.cam[k] = extMemLerp(st.flight.from[k], st.flight.to[k], eased)
-}
-if (rawT >= 1) st.flight = null
-}
+    // Advance camera flight
+    if (st.flight) {
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+      const rawT = extMemClamp((now - st.flight.start) / st.flight.duration, 0, 1)
+      const eased = rawT < 0.5 ? 16 * (rawT ** 5) : 1 - ((-2 * rawT + 2) ** 5) / 2
+      for (const k of ['yaw', 'pitch', 'dist', 'tx', 'ty', 'tz', 'offX', 'offY']) {
+        st.cam[k] = extMemLerp(st.flight.from[k], st.flight.to[k], eased)
+      }
+      if (rawT >= 1) st.flight = null
+    }
 
-const gals = graph.galaxyCommunities || []
-while (st.communityAngles.length < gals.length) st.communityAngles.push(0)
-if (motionEnabled) {
-for (let gi = 0; gi < gals.length; gi += 1) {
-if (gi === heldCommunity) continue
-const spinSpeed = 0.048 + 0.016 / (1 + gals[gi].radius / 180)
-st.communityAngles[gi] += dt * spinSpeed
-}
-if (!hasFocus && !opts?.isDragging) {
-st.cam.yaw += dt * 0.032
-}
-}
+    // Advance per-galaxy orbital rotation (holds focused/hovered galaxy still while siblings spin)
+    const gals = graph.galaxyCommunities || []
+    while (st.communityAngles.length < gals.length) st.communityAngles.push(0)
+    if (motionEnabled) {
+      for (let gi = 0; gi < gals.length; gi += 1) {
+        if (gi === heldCommunity) continue
+        const spinSpeed = 0.048 + 0.016 / (1 + gals[gi].radius / 180)
+        st.communityAngles[gi] += dt * spinSpeed
+      }
+      if (!hasFocus && !opts?.isDragging) {
+        st.cam.yaw += dt * 0.032
+      }
+    }
 
-const cam = st.cam
-const cosY = Math.cos(cam.yaw)
-const sinY = Math.sin(cam.yaw)
-const cosP = Math.cos(cam.pitch)
-const sinP = Math.sin(cam.pitch)
-const fovLen = (hPx * 0.5) / Math.tan((23 * Math.PI) / 180)
+    // Build camera projection matrix
+    const cam = st.cam
+    const cosY = Math.cos(cam.yaw)
+    const sinY = Math.sin(cam.yaw)
+    const cosP = Math.cos(cam.pitch)
+    const sinP = Math.sin(cam.pitch)
+    const fovLen = (hPx * 0.5) / Math.tan((23 * Math.PI) / 180)
 
-const project = (wx, wy, wz) => {
-const dx = wx - cam.tx
-const dy = wy - cam.ty
-const dz = wz - cam.tz
-const rx = dx * cosY - dz * sinY
-const rz1 = dx * sinY + dz * cosY
-const ry = dy * cosP - rz1 * sinP
-const rz2 = dy * sinP + rz1 * cosP
-const zCam = cam.dist + rz2
-if (zCam <= 18) return null
-const scale = fovLen / zCam
-return {
-sx: w / 2 - cam.offX + rx * scale,
-sy: hPx / 2 - cam.offY - ry * scale,
-scale,
-depth: zCam,
-}
-}
+    const project = (wx, wy, wz) => {
+      const dx = wx - cam.tx
+      const dy = wy - cam.ty
+      const dz = wz - cam.tz
+      const rx = dx * cosY - dz * sinY
+      const rz1 = dx * sinY + dz * cosY
+      const ry = dy * cosP - rz1 * sinP
+      const rz2 = dy * sinP + rz1 * cosP
+      const zCam = cam.dist + rz2
+      if (zCam <= 18) return null
+      const scale = fovLen / zCam
+      return {
+        sx: w / 2 - cam.offX + rx * scale,
+        sy: hPx / 2 - cam.offY - ry * scale,
+        scale,
+        depth: zCam,
+      }
+    }
 
-const bgStars = ensureBgStars()
-ctx.save()
-ctx.globalCompositeOperation = 'lighter'
-for (const s of bgStars) {
-const p = project(s.x + cam.tx * 0.15, s.y + cam.ty * 0.15, s.z + cam.tz * 0.15)
-if (!p || p.sx < -40 || p.sx > w + 40 || p.sy < -40 || p.sy > hPx + 40) continue
-const r = extMemClamp(s.size * 0.50, 0.45, 1.05)
-ctx.globalAlpha = s.alpha * 0.58
-ctx.fillStyle = s.color
-ctx.beginPath()
-ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2)
-ctx.fill()
-}
-ctx.restore()
+    // 1. Background Distant Starfield (strictly razor-sharp cool star pinpoints for deep-space clarity)
+    const bgStars = ensureBgStars()
+    ctx.save()
+    ctx.globalCompositeOperation = 'lighter'
+    for (const s of bgStars) {
+      const p = project(s.x + cam.tx * 0.15, s.y + cam.ty * 0.15, s.z + cam.tz * 0.15)
+      if (!p || p.sx < -40 || p.sx > w + 40 || p.sy < -40 || p.sy > hPx + 40) continue
+      const r = extMemClamp(s.size * 0.50, 0.45, 1.05)
+      ctx.globalAlpha = s.alpha * 0.58
+      ctx.fillStyle = s.color
+      ctx.beginPath()
+      ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.restore()
 
-const dustOp = hasFocus ? 0.40 : 1.0
-const zoomFade = extMemClamp((cam.dist - 190) / 260, 0.08, 1)
-ctx.save()
-ctx.globalCompositeOperation = 'lighter'
-for (const mote of graph.galaxyDust || []) {
-const gal = gals[mote.community]
-if (!gal) continue
-const ang = st.communityAngles[mote.community] || 0
-const f = gal.frame
-const pos = rotateAroundAxis(mote.bx, mote.by, mote.bz, gal.x, gal.y, gal.z, f[6], f[7], f[8], ang)
-const p = project(pos.x, pos.y, pos.z)
-if (!p || p.sx < -48 || p.sx > w + 48 || p.sy < -48 || p.sy > hPx + 48) continue
-const fade = 1 - extMemClamp((p.depth / cam.dist - 1.35) / 2.2, 0, 0.85)
-if (fade <= 0.02) continue
-const microR = extMemClamp(0.45 + (mote.size - 0.70) * 0.38, 0.45, 0.95)
-ctx.globalAlpha = mote.alpha * dustOp * fade * zoomFade * 0.28
-ctx.fillStyle = `rgb(${mote.rgb})`
-ctx.beginPath()
-ctx.arc(p.sx, p.sy, microR, 0, Math.PI * 2)
-ctx.fill()
-}
-ctx.restore()
+    // 2. Galaxy Star Dust (fine starlight silver-white pinpoints, zero cloudy haze circles)
+    const dustOp = hasFocus ? 0.40 : 1.0
+    const zoomFade = extMemClamp((cam.dist - 190) / 260, 0.08, 1)
+    ctx.save()
+    ctx.globalCompositeOperation = 'lighter'
+    for (const mote of graph.galaxyDust || []) {
+      const gal = gals[mote.community]
+      if (!gal) continue
+      const ang = st.communityAngles[mote.community] || 0
+      const f = gal.frame
+      const pos = rotateAroundAxis(mote.bx, mote.by, mote.bz, gal.x, gal.y, gal.z, f[6], f[7], f[8], ang)
+      const p = project(pos.x, pos.y, pos.z)
+      if (!p || p.sx < -48 || p.sx > w + 48 || p.sy < -48 || p.sy > hPx + 48) continue
+      const fade = 1 - extMemClamp((p.depth / cam.dist - 1.35) / 2.2, 0, 0.85)
+      if (fade <= 0.02) continue
+      const microR = extMemClamp(0.45 + (mote.size - 0.70) * 0.38, 0.45, 0.95)
+      ctx.globalAlpha = mote.alpha * dustOp * fade * zoomFade * 0.28
+      ctx.fillStyle = `rgb(${mote.rgb})`
+      ctx.beginPath()
+      ctx.arc(p.sx, p.sy, microR, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.restore()
 
-if (showLines && !showAllRelations) {
-ctx.save()
-const streamOp = hasFocus ? 0.12 : 0.30
-ctx.lineWidth = 1.0
-for (const stream of graph.galaxyStreams || []) {
-const pts = stream.pts
-for (let i = 0; i < pts.length - 1; i += 1) {
-const pa = project(pts[i].x, pts[i].y, pts[i].z)
-const pb = project(pts[i + 1].x, pts[i + 1].y, pts[i + 1].z)
-if (!pa || !pb) continue
-const arcFade = 0.3 + 0.7 * Math.sin(Math.PI * ((pts[i].t + pts[i + 1].t) * 0.5))
-ctx.strokeStyle = `rgba(218, 230, 248, ${(streamOp * arcFade).toFixed(3)})`
-ctx.beginPath()
-ctx.moveTo(pa.sx, pa.sy)
-ctx.lineTo(pb.sx, pb.sy)
-ctx.stroke()
-}
-ctx.globalCompositeOperation = 'lighter'
-for (const m of stream.streamMotes) {
-const pm = project(m.x, m.y, m.z)
-if (!pm) continue
-const mFade = Math.sin(Math.PI * m.t)
-const microStreamR = extMemClamp(0.45 + m.size * 0.20, 0.45, 0.92)
-ctx.globalAlpha = (hasFocus ? 0.06 : 0.16) * mFade * zoomFade
-ctx.fillStyle = m.t > 0.35 && m.t < 0.65 ? '#eef4ff' : '#d6e4fa'
-ctx.beginPath()
-ctx.arc(pm.sx, pm.sy, microStreamR, 0, Math.PI * 2)
-ctx.fill()
-}
-ctx.globalCompositeOperation = 'source-over'
-}
-ctx.restore()
-}
+    // 3. Cross-Galaxy Cosmic Filaments & Silver Star Streams
+    if (showLines && !showAllRelations) {
+      ctx.save()
+      const streamOp = hasFocus ? 0.12 : 0.30
+      ctx.lineWidth = 1.0
+      for (const stream of graph.galaxyStreams || []) {
+        const pts = stream.pts
+        for (let i = 0; i < pts.length - 1; i += 1) {
+          const pa = project(pts[i].x, pts[i].y, pts[i].z)
+          const pb = project(pts[i + 1].x, pts[i + 1].y, pts[i + 1].z)
+          if (!pa || !pb) continue
+          const arcFade = 0.3 + 0.7 * Math.sin(Math.PI * ((pts[i].t + pts[i + 1].t) * 0.5))
+          ctx.strokeStyle = `rgba(218, 230, 248, ${(streamOp * arcFade).toFixed(3)})`
+          ctx.beginPath()
+          ctx.moveTo(pa.sx, pa.sy)
+          ctx.lineTo(pb.sx, pb.sy)
+          ctx.stroke()
+        }
+        ctx.globalCompositeOperation = 'lighter'
+        for (const m of stream.streamMotes) {
+          const pm = project(m.x, m.y, m.z)
+          if (!pm) continue
+          const mFade = Math.sin(Math.PI * m.t)
+          const microStreamR = extMemClamp(0.45 + m.size * 0.20, 0.45, 0.92)
+          ctx.globalAlpha = (hasFocus ? 0.06 : 0.16) * mFade * zoomFade
+          ctx.fillStyle = m.t > 0.35 && m.t < 0.65 ? '#eef4ff' : '#d6e4fa'
+          ctx.beginPath()
+          ctx.arc(pm.sx, pm.sy, microStreamR, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.globalCompositeOperation = 'source-over'
+      }
+      ctx.restore()
+    }
 
-const projected = []
-const projById = new Map()
-for (const n of graph.nodes) {
-if (!n.visible) continue
-const gal = gals[n.communityIndex]
-const ang = gal ? (st.communityAngles[n.communityIndex] || 0) : 0
-let wx = n.homeX
-let wy = n.homeY
-let wz = n.homeZ
-if (gal && ang) {
-const f = gal.frame
-const rot = rotateAroundAxis(n.homeX, n.homeY, n.homeZ, gal.x, gal.y, gal.z, f[6], f[7], f[8], ang)
-wx = rot.x
-wy = rot.y
-wz = rot.z
-}
-n.x3 = wx
-n.y3 = wy
-n.z3 = wz
-const p = project(wx, wy, wz)
-if (!p) continue
-const sr = extMemClamp(n.r * p.scale * 1.15, 2.6, 20)
-const entry = { node: n, ...p, sr }
-projected.push(entry)
-projById.set(n.id, entry)
-}
+    // 4. Update Live 3D Node Positions (galaxy rotation + subtle local drift) & Project
+    const projected = []
+    const projById = new Map()
+    for (const n of graph.nodes) {
+      if (!n.visible) continue
+      const gal = gals[n.communityIndex]
+      const ang = gal ? (st.communityAngles[n.communityIndex] || 0) : 0
+      let wx = n.homeX
+      let wy = n.homeY
+      let wz = n.homeZ
+      if (gal && ang) {
+        const f = gal.frame
+        const rot = rotateAroundAxis(n.homeX, n.homeY, n.homeZ, gal.x, gal.y, gal.z, f[6], f[7], f[8], ang)
+        wx = rot.x
+        wy = rot.y
+        wz = rot.z
+      }
+      n.x3 = wx
+      n.y3 = wy
+      n.z3 = wz
+      const p = project(wx, wy, wz)
+      if (!p) continue
+      const sr = extMemClamp(n.r * p.scale * 1.15, 2.6, 20)
+      const entry = { node: n, ...p, sr }
+      projected.push(entry)
+      projById.set(n.id, entry)
+    }
 
-if (showLines) {
-ctx.save()
-for (const e of graph.edges) {
-const pa = projById.get(e.a)
-const pb = projById.get(e.b)
-if (!pa || !pb) continue
-const isFocusEdge = hasFocus && (e.a === focusId || e.b === focusId)
-if (hasFocus && !isFocusEdge) continue
-if (!hasFocus && !showAllRelations && e.kind === 'bridge') continue
+    // 5. Progressive Star Links (overview backbone vs All Relations vs Focus Highlight)
+    if (showLines) {
+      ctx.save()
+      for (const e of graph.edges) {
+        const pa = projById.get(e.a)
+        const pb = projById.get(e.b)
+        if (!pa || !pb) continue
+        const isFocusEdge = hasFocus && (e.a === focusId || e.b === focusId)
+        if (hasFocus && !isFocusEdge) continue
+        if (!hasFocus && !showAllRelations && e.kind === 'bridge') continue
 
-ctx.beginPath()
-ctx.moveTo(pa.sx, pa.sy)
-const midX = (pa.sx + pb.sx) / 2
-const midY = (pa.sy + pb.sy) / 2 - 14
-ctx.quadraticCurveTo(midX, midY, pb.sx, pb.sy)
-if (isFocusEdge) {
-const farTop = Math.min(pa.sy, pb.sy) < 76
-const farOther = Math.max(pa.sy, pb.sy) > hPx - 36 || Math.min(pa.sx, pb.sx) < 12 || Math.max(pa.sx, pb.sx) > w - 12
-const grad = ctx.createLinearGradient(pa.sx, pa.sy, pb.sx, pb.sy)
-const endAlpha = farTop ? 0.04 : (farOther ? 0.12 : 0.68)
-const aFocus = e.a === focusId
-if (aFocus) {
-grad.addColorStop(0, 'rgba(244, 248, 255, 0.78)')
-if (farTop) grad.addColorStop(0.55, 'rgba(244, 248, 255, 0.20)')
-grad.addColorStop(1, `rgba(244, 248, 255, ${endAlpha.toFixed(2)})`)
-} else {
-grad.addColorStop(0, `rgba(244, 248, 255, ${endAlpha.toFixed(2)})`)
-if (farTop) grad.addColorStop(0.45, 'rgba(244, 248, 255, 0.20)')
-grad.addColorStop(1, 'rgba(244, 248, 255, 0.78)')
-}
-ctx.strokeStyle = grad
-ctx.lineWidth = 1.25
-} else if (showAllRelations) {
-ctx.strokeStyle = e.kind === 'cluster' ? 'rgba(214, 226, 246, 0.20)' : 'rgba(214, 226, 246, 0.12)'
-ctx.lineWidth = 0.85
-} else {
-ctx.strokeStyle = 'rgba(214, 226, 246, 0.12)'
-ctx.lineWidth = 0.75
-}
-ctx.stroke()
-}
-ctx.restore()
-}
+        ctx.beginPath()
+        ctx.moveTo(pa.sx, pa.sy)
+        const midX = (pa.sx + pb.sx) / 2
+        const midY = (pa.sy + pb.sy) / 2 - 14
+        ctx.quadraticCurveTo(midX, midY, pb.sx, pb.sy)
+        if (isFocusEdge) {
+          const farTop = Math.min(pa.sy, pb.sy) < 76
+          const farOther = Math.max(pa.sy, pb.sy) > hPx - 36 || Math.min(pa.sx, pb.sx) < 12 || Math.max(pa.sx, pb.sx) > w - 12
+          const grad = ctx.createLinearGradient(pa.sx, pa.sy, pb.sx, pb.sy)
+          const endAlpha = farTop ? 0.04 : (farOther ? 0.12 : 0.68)
+          const aFocus = e.a === focusId
+          if (aFocus) {
+            grad.addColorStop(0, 'rgba(244, 248, 255, 0.78)')
+            if (farTop) grad.addColorStop(0.55, 'rgba(244, 248, 255, 0.20)')
+            grad.addColorStop(1, `rgba(244, 248, 255, ${endAlpha.toFixed(2)})`)
+          } else {
+            grad.addColorStop(0, `rgba(244, 248, 255, ${endAlpha.toFixed(2)})`)
+            if (farTop) grad.addColorStop(0.45, 'rgba(244, 248, 255, 0.20)')
+            grad.addColorStop(1, 'rgba(244, 248, 255, 0.78)')
+          }
+          ctx.strokeStyle = grad
+          ctx.lineWidth = 1.25
+        } else if (showAllRelations) {
+          ctx.strokeStyle = e.kind === 'cluster' ? 'rgba(214, 226, 246, 0.20)' : 'rgba(214, 226, 246, 0.12)'
+          ctx.lineWidth = 0.85
+        } else {
+          ctx.strokeStyle = 'rgba(214, 226, 246, 0.12)'
+          ctx.lineWidth = 0.75
+        }
+        ctx.stroke()
+      }
+      ctx.restore()
+    }
 
-projected.sort((a, b) => b.depth - a.depth)
-st.projected = projected
-st.projById = projById
+    // 6. Depth-Sorted Star Nodes with Restrained Starlight Corona & Crisp 4-Point Spikes
+    projected.sort((a, b) => b.depth - a.depth)
+    st.projected = projected
+    st.projById = projById
 
-ctx.save()
-for (const p of projected) {
-const n = p.node
-const isSel = n.id === selectedId
-const isHov = n.id === hoverId
-const isNeighbor = !hasFocus || focusNeighbors.has(n.id)
-const dimmed = n.dimmed || !isNeighbor
-const baseColor = n.isSuperseded ? EXTMEM_PALETTE_3D_SPACE.superseded : (EXTMEM_PALETTE_3D_SPACE.nodes[n.cat] || n.spaceColor)
+    ctx.save()
+    for (const p of projected) {
+      const n = p.node
+      const isSel = n.id === selectedId
+      const isHov = n.id === hoverId
+      const isNeighbor = !hasFocus || focusNeighbors.has(n.id)
+      const dimmed = n.dimmed || !isNeighbor
+      const baseColor = n.isSuperseded ? EXTMEM_PALETTE_3D_SPACE.superseded : (EXTMEM_PALETTE_3D_SPACE.nodes[n.cat] || n.spaceColor)
 
-const alpha = dimmed ? 0.14 : (n.isSuperseded ? 0.36 : 1)
-const sr = isSel ? p.sr * 1.35 : (isHov ? p.sr * 1.18 : p.sr)
+      const alpha = dimmed ? 0.14 : (n.isSuperseded ? 0.36 : 1)
+      const sr = isSel ? p.sr * 1.35 : (isHov ? p.sr * 1.18 : p.sr)
 
-ctx.save()
-ctx.globalCompositeOperation = 'lighter'
-if (!dimmed) {
-const coronaR = sr * (isSel || isHov ? 2.8 : (n.isHub ? 2.4 : 1.85))
-const cGrad = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, coronaR)
-cGrad.addColorStop(0, extMemHexToRgba(baseColor, (isSel || isHov) ? 0.56 : 0.40))
-cGrad.addColorStop(0.38, extMemHexToRgba(baseColor, (isSel || isHov) ? 0.24 : 0.16))
-cGrad.addColorStop(1, extMemHexToRgba(baseColor, 0))
-ctx.globalAlpha = 1
-ctx.fillStyle = cGrad
-ctx.beginPath()
-ctx.arc(p.sx, p.sy, coronaR, 0, Math.PI * 2)
-ctx.fill()
+      // Crisp category-tinted starlight corona (clear deep-space clarity, vivid category hue without whiteout)
+      ctx.save()
+      ctx.globalCompositeOperation = 'lighter'
+      if (!dimmed) {
+        const coronaR = sr * (isSel || isHov ? 2.8 : (n.isHub ? 2.4 : 1.85))
+        const cGrad = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, coronaR)
+        cGrad.addColorStop(0, extMemHexToRgba(baseColor, (isSel || isHov) ? 0.56 : 0.40))
+        cGrad.addColorStop(0.38, extMemHexToRgba(baseColor, (isSel || isHov) ? 0.24 : 0.16))
+        cGrad.addColorStop(1, extMemHexToRgba(baseColor, 0))
+        ctx.globalAlpha = 1
+        ctx.fillStyle = cGrad
+        ctx.beginPath()
+        ctx.arc(p.sx, p.sy, coronaR, 0, Math.PI * 2)
+        ctx.fill()
 
-if (st.sprites) {
-const pinGlowR = sr * (isSel || isHov ? 1.54 : (n.isHub ? 1.32 : 0.94))
-ctx.globalAlpha = (isSel || isHov) ? 0.18 : (n.isHub ? 0.12 : 0.10)
-ctx.drawImage(st.sprites.glow, p.sx - pinGlowR, p.sy - pinGlowR, pinGlowR * 2, pinGlowR * 2)
-}
+        if (st.sprites) {
+          const pinGlowR = sr * (isSel || isHov ? 1.54 : (n.isHub ? 1.32 : 0.94))
+          ctx.globalAlpha = (isSel || isHov) ? 0.18 : (n.isHub ? 0.12 : 0.10)
+          ctx.drawImage(st.sprites.glow, p.sx - pinGlowR, p.sy - pinGlowR, pinGlowR * 2, pinGlowR * 2)
+        }
 
-if ((n.isHub || isSel || isHov || n.pinned) && !n.isSuperseded) {
-const armLen = sr * (isSel || isHov ? 3.5 : (n.isHub ? 2.9 : 2.0))
-const armThick = isSel || isHov ? 1.35 : 0.95
-const spAlpha = (isSel || isHov ? 0.88 : (n.isHub ? 0.65 : 0.34)) * (0.9 + 0.1 * Math.sin(pulseClock * 1.5 + n.idx))
-ctx.save()
-ctx.translate(p.sx, p.sy)
-ctx.globalAlpha = spAlpha
-for (let ray = 0; ray < 2; ray += 1) {
-if (ray === 1) ctx.rotate(Math.PI / 2)
-const rGrad = ctx.createLinearGradient(-armLen, 0, armLen, 0)
-rGrad.addColorStop(0, extMemHexToRgba(baseColor, 0))
-rGrad.addColorStop(0.32, extMemHexToRgba(baseColor, 0.60))
-rGrad.addColorStop(0.5, 'rgba(255,255,255,0.92)')
-rGrad.addColorStop(0.68, extMemHexToRgba(baseColor, 0.60))
-rGrad.addColorStop(1, extMemHexToRgba(baseColor, 0))
-ctx.fillStyle = rGrad
-ctx.beginPath()
-ctx.moveTo(-armLen, 0)
-ctx.quadraticCurveTo(0, -armThick, armLen, 0)
-ctx.quadraticCurveTo(0, armThick, -armLen, 0)
-ctx.fill()
-}
-ctx.restore()
-}
+        // Crisp 4-point diffraction spikes tinted with category hue
+        if ((n.isHub || isSel || isHov || n.pinned) && !n.isSuperseded) {
+          const armLen = sr * (isSel || isHov ? 3.5 : (n.isHub ? 2.9 : 2.0))
+          const armThick = isSel || isHov ? 1.35 : 0.95
+          const spAlpha = (isSel || isHov ? 0.88 : (n.isHub ? 0.65 : 0.34)) * (0.9 + 0.1 * Math.sin(pulseClock * 1.5 + n.idx))
+          ctx.save()
+          ctx.translate(p.sx, p.sy)
+          ctx.globalAlpha = spAlpha
+          for (let ray = 0; ray < 2; ray += 1) {
+            if (ray === 1) ctx.rotate(Math.PI / 2)
+            const rGrad = ctx.createLinearGradient(-armLen, 0, armLen, 0)
+            rGrad.addColorStop(0, extMemHexToRgba(baseColor, 0))
+            rGrad.addColorStop(0.32, extMemHexToRgba(baseColor, 0.60))
+            rGrad.addColorStop(0.5, 'rgba(255,255,255,0.92)')
+            rGrad.addColorStop(0.68, extMemHexToRgba(baseColor, 0.60))
+            rGrad.addColorStop(1, extMemHexToRgba(baseColor, 0))
+            ctx.fillStyle = rGrad
+            ctx.beginPath()
+            ctx.moveTo(-armLen, 0)
+            ctx.quadraticCurveTo(0, -armThick, armLen, 0)
+            ctx.quadraticCurveTo(0, armThick, -armLen, 0)
+            ctx.fill()
+          }
+          ctx.restore()
+        }
 
-if (n.pulsar >= 0.8 && (n.isHub || isSel) && !n.isSuperseded) {
-const ringPhase = (pulseClock * 0.26 + extMemHashUnit(n.id, 3)) % 1
-const ringR = sr * (1.2 + ringPhase * 2.6)
-ctx.globalAlpha = (1 - ringPhase) * 0.26
-ctx.strokeStyle = baseColor
-ctx.lineWidth = 1.0
-ctx.beginPath()
-ctx.arc(p.sx, p.sy, ringR, 0, Math.PI * 2)
-ctx.stroke()
-}
-}
-ctx.restore()
+        // Expanding subtle pulsar ring for high-importance / pinned hubs
+        if (n.pulsar >= 0.8 && (n.isHub || isSel) && !n.isSuperseded) {
+          const ringPhase = (pulseClock * 0.26 + extMemHashUnit(n.id, 3)) % 1
+          const ringR = sr * (1.2 + ringPhase * 2.6)
+          ctx.globalAlpha = (1 - ringPhase) * 0.26
+          ctx.strokeStyle = baseColor
+          ctx.lineWidth = 1.0
+          ctx.beginPath()
+          ctx.arc(p.sx, p.sy, ringR, 0, Math.PI * 2)
+          ctx.stroke()
+        }
+      }
+      ctx.restore()
 
-ctx.save()
-ctx.globalAlpha = alpha
-const coreR = Math.max(1.85, sr * 0.80)
-const coreGrad = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, coreR)
-if (isSel) {
-coreGrad.addColorStop(0, '#ffffff')
-coreGrad.addColorStop(0.30, extMemHexToRgba(baseColor, 0.96))
-coreGrad.addColorStop(0.68, baseColor)
-coreGrad.addColorStop(1, baseColor)
-} else {
-coreGrad.addColorStop(0, '#ffffff')
-coreGrad.addColorStop(0.24, extMemHexToRgba(baseColor, 0.94))
-coreGrad.addColorStop(0.55, baseColor)
-coreGrad.addColorStop(1, baseColor)
-}
-ctx.fillStyle = coreGrad
-ctx.beginPath()
-ctx.arc(p.sx, p.sy, coreR, 0, Math.PI * 2)
-ctx.fill()
+      // Crystal-clear incandescent star core preserving rich category hue around pinpoint hot center
+      ctx.save()
+      ctx.globalAlpha = alpha
+      const coreR = Math.max(1.85, sr * 0.80)
+      const coreGrad = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, coreR)
+      if (isSel) {
+        coreGrad.addColorStop(0, '#ffffff')
+        coreGrad.addColorStop(0.30, extMemHexToRgba(baseColor, 0.96))
+        coreGrad.addColorStop(0.68, baseColor)
+        coreGrad.addColorStop(1, baseColor)
+      } else {
+        coreGrad.addColorStop(0, '#ffffff')
+        coreGrad.addColorStop(0.24, extMemHexToRgba(baseColor, 0.94))
+        coreGrad.addColorStop(0.55, baseColor)
+        coreGrad.addColorStop(1, baseColor)
+      }
+      ctx.fillStyle = coreGrad
+      ctx.beginPath()
+      ctx.arc(p.sx, p.sy, coreR, 0, Math.PI * 2)
+      ctx.fill()
 
-if (n.pinned && !n.isSuperseded && !dimmed) {
-ctx.strokeStyle = 'rgba(245, 198, 102, 0.85)'
-ctx.lineWidth = 1.0
-ctx.beginPath()
-ctx.arc(p.sx, p.sy, sr + 2.4, 0, Math.PI * 2)
-ctx.stroke()
-}
-ctx.restore()
-}
-ctx.restore()
+      if (n.pinned && !n.isSuperseded && !dimmed) {
+        ctx.strokeStyle = 'rgba(245, 198, 102, 0.85)'
+        ctx.lineWidth = 1.0
+        ctx.beginPath()
+        ctx.arc(p.sx, p.sy, sr + 2.4, 0, Math.PI * 2)
+        ctx.stroke()
+      }
+      ctx.restore()
+    }
+    ctx.restore()
 
-if (labelLayerEl && typeof document !== 'undefined') {
-const focusSet = new Set()
-if (selectedId) focusSet.add(selectedId)
-if (hoverId) focusSet.add(hoverId)
-const candidates = []
-const seenIds = new Set()
-const pushCand = (p, role) => {
-if (!p || seenIds.has(p.node.id) || p.node.dimmed) return
-seenIds.add(p.node.id)
-candidates.push({ p, role })
-}
-if (hoverId) pushCand(projById.get(hoverId), 'focus')
-if (selectedId) pushCand(projById.get(selectedId), 'focus')
-if (hasFocus) {
-for (const nid of focusNeighbors) pushCand(projById.get(nid), focusSet.has(nid) ? 'focus' : 'neighbor')
-}
-const byImportance = projected
-.filter(p => !p.node.dimmed && (p.node.isHub || p.node.pinned))
-.sort((a, b) => ((b.node.isHub ? 100 : 0) + b.node.labelScore) - ((a.node.isHub ? 100 : 0) + a.node.labelScore))
-const maxCands = hasFocus ? 10 : 8
-for (const p of byImportance) {
-if (candidates.length >= maxCands) break
-pushCand(p, p.node.isHub ? 'hub' : '')
-}
+    // 7. DOM Frosted Capsule Space Labels (pooled, 0 React re-renders, AABB overlap culling)
+    if (labelLayerEl && typeof document !== 'undefined') {
+      const focusSet = new Set()
+      if (selectedId) focusSet.add(selectedId)
+      if (hoverId) focusSet.add(hoverId)
+      const candidates = []
+      const seenIds = new Set()
+      const pushCand = (p, role) => {
+        if (!p || seenIds.has(p.node.id) || p.node.dimmed) return
+        seenIds.add(p.node.id)
+        candidates.push({ p, role })
+      }
+      if (hoverId) pushCand(projById.get(hoverId), 'focus')
+      if (selectedId) pushCand(projById.get(selectedId), 'focus')
+      if (hasFocus) {
+        for (const nid of focusNeighbors) pushCand(projById.get(nid), focusSet.has(nid) ? 'focus' : 'neighbor')
+      }
+      const byImportance = projected
+        .filter(p => !p.node.dimmed && (p.node.isHub || p.node.pinned))
+        .sort((a, b) => ((b.node.isHub ? 100 : 0) + b.node.labelScore) - ((a.node.isHub ? 100 : 0) + a.node.labelScore))
+      const maxCands = hasFocus ? 10 : 8
+      for (const p of byImportance) {
+        if (candidates.length >= maxCands) break
+        pushCand(p, p.node.isHub ? 'hub' : '')
+      }
 
-while (st.labelPool.length < 12) {
-const el = document.createElement('span')
-el.className = 'dnb-extmem-space-label'
-el.hidden = true
-labelLayerEl.appendChild(el)
-st.labelPool.push(el)
-}
+      while (st.labelPool.length < 12) {
+        const el = document.createElement('span')
+        el.className = 'dnb-extmem-space-label'
+        el.hidden = true
+        labelLayerEl.appendChild(el)
+        st.labelPool.push(el)
+      }
 
-const placedBoxes = []
-let usedIdx = 0
-const drawerCutoff = (selectedId && w >= 520) ? (w - 252) : w
+      const placedBoxes = []
+      let usedIdx = 0
+      const drawerCutoff = (selectedId && w >= 520) ? (w - 252) : w
 
-for (const { p, role } of candidates) {
-if (usedIdx >= st.labelPool.length) break
-const force = role === 'focus'
-if (!force && (p.sx < 14 || p.sx > drawerCutoff - 14 || p.sy < 50 || p.sy > hPx - 44)) continue
+      for (const { p, role } of candidates) {
+        if (usedIdx >= st.labelPool.length) break
+        const force = role === 'focus'
+        if (!force && (p.sx < 14 || p.sx > drawerCutoff - 14 || p.sy < 50 || p.sy > hPx - 44)) continue
 
-const label = p.node.shortLabel || labelZhFn('未命名', 'Untitled')
-const bw = Math.min(164, label.length * 11.5 + 28)
-const bh = 21
-const maxSafeY = (selectedId && w < 520) ? Math.max(70, Math.round(hPx * 0.50) - 32) : (hPx - 58)
-const sx = extMemClamp(p.sx, bw / 2 + 10, drawerCutoff - bw / 2 - 10)
-const sy = extMemClamp(p.sy + p.sr + 10, 56, maxSafeY)
-const box = { x: sx - bw / 2 - 4, y: sy - 3, w: bw + 8, h: bh + 6 }
-const overlaps = placedBoxes.some(o => box.x < o.x + o.w && box.x + box.w > o.x && box.y < o.y + o.h && box.y + box.h > o.y)
-if (!force && overlaps) continue
+        const label = p.node.shortLabel || labelZhFn('未命名', 'Untitled')
+        const bw = Math.min(164, label.length * 11.5 + 28)
+        const bh = 21
+        const maxSafeY = (selectedId && w < 520) ? Math.max(70, Math.round(hPx * 0.50) - 32) : (hPx - 58)
+        const sx = extMemClamp(p.sx, bw / 2 + 10, drawerCutoff - bw / 2 - 10)
+        const sy = extMemClamp(p.sy + p.sr + 10, 56, maxSafeY)
+        const box = { x: sx - bw / 2 - 4, y: sy - 3, w: bw + 8, h: bh + 6 }
+        const overlaps = placedBoxes.some(o => box.x < o.x + o.w && box.x + box.w > o.x && box.y < o.y + o.h && box.y + box.h > o.y)
+        if (!force && overlaps) continue
 
-placedBoxes.push(box)
-const el = st.labelPool[usedIdx]
-usedIdx += 1
-el.hidden = false
-el.dataset.cat = p.node.cat
-el.className = `dnb-extmem-space-label${role === 'focus' ? ' is-focus' : (role === 'hub' ? ' is-hub' : '')}`
-if (el.textContent !== label) el.textContent = label
-el.style.transform = `translate(${Math.round(sx)}px,${Math.round(sy)}px) translateX(-50%)`
-}
-for (let i = usedIdx; i < st.labelPool.length; i += 1) {
-st.labelPool[i].hidden = true
-}
-}
-}
+        placedBoxes.push(box)
+        const el = st.labelPool[usedIdx]
+        usedIdx += 1
+        el.hidden = false
+        el.dataset.cat = p.node.cat
+        el.className = `dnb-extmem-space-label${role === 'focus' ? ' is-focus' : (role === 'hub' ? ' is-hub' : '')}`
+        if (el.textContent !== label) el.textContent = label
+        el.style.transform = `translate(${Math.round(sx)}px,${Math.round(sy)}px) translateX(-50%)`
+      }
+      for (let i = usedIdx; i < st.labelPool.length; i += 1) {
+        st.labelPool[i].hidden = true
+      }
+    }
+  }
 
-const hitTest = (lx, ly, radius = 10) => {
-let best = ''
-let bestD = Infinity
-let bestDepth = Infinity
-for (let i = st.projected.length - 1; i >= 0; i -= 1) {
-const p = st.projected[i]
-if (p.node.dimmed) continue
-const d = Math.hypot(p.sx - lx, p.sy - ly)
-const thr = Math.max(radius, p.sr + 6)
-if (d <= thr && (d < bestD - 2 || (Math.abs(d - bestD) <= 2 && p.depth < bestDepth))) {
-bestD = d
-bestDepth = p.depth
-best = p.node.id
-}
-}
-return best
-}
+  const hitTest = (lx, ly, radius = 10) => {
+    let best = ''
+    let bestD = Infinity
+    let bestDepth = Infinity
+    for (let i = st.projected.length - 1; i >= 0; i -= 1) {
+      const p = st.projected[i]
+      if (p.node.dimmed) continue
+      const d = Math.hypot(p.sx - lx, p.sy - ly)
+      const thr = Math.max(radius, p.sr + 6)
+      if (d <= thr && (d < bestD - 2 || (Math.abs(d - bestD) <= 2 && p.depth < bestDepth))) {
+        bestD = d
+        bestDepth = p.depth
+        best = p.node.id
+      }
+    }
+    return best
+  }
 
-const clearLabels = () => {
-for (const el of st.labelPool) el.hidden = true
-}
+  const clearLabels = () => {
+    for (const el of st.labelPool) el.hidden = true
+  }
 
-return {
-state: st,
-snapHome,
-flyToNode,
-flyHome,
-drawFrame,
-hitTest,
-clearLabels,
-resetFlight: () => { st.flight = null },
-}
+  return {
+    state: st,
+    snapHome,
+    flyToNode,
+    flyHome,
+    drawFrame,
+    hitTest,
+    clearLabels,
+    resetFlight: () => { st.flight = null },
+  }
 }
 // === [module: src/client/tabs/extmem-starfield-engine.js] ===
 

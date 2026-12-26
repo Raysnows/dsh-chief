@@ -227,11 +227,15 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
           delegationId: item.delegationId,
         }),
       })
-      if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter)
+      if (sid !== store.sessionId) return
+      if (!out?.ok || !out.waitingCenter) throw new Error('waiting_update_failed')
+      applyUpdatedWaiting(out.waitingCenter)
       setNotice('')
     } catch {
-      setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
-    } finally { setBusyId('') }
+      if (sid === store.sessionId) setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
+    } finally {
+      if (sid === store.sessionId) setBusyId('')
+    }
   }
 
   const renderItem = (item) => {

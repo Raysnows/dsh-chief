@@ -81,20 +81,23 @@ export async function handleMissions(ctx, req, res) {
       if (op === 'waiting.remind') {
         const action = typeof body.action === 'string' ? body.action.trim().toLowerCase() : 'check'
         const delegationId = typeof body.delegationId === 'string' ? body.delegationId.trim() : ''
-        if ((action === 'mute' || action === 'unmute') && delegationId) {
-          wc.recordEvent(rootSid, {
-            type: 'delegation_mute',
-            delegationId,
-            muted: action === 'mute',
-          })
+        const ackKey = body.reminderKey
+        if (action === 'ack' && (typeof ackKey !== 'string' || !/^[a-f0-9]{64}$/.test(ackKey))) {
+          sendJson(res, 400, { ok: false, error: 'invalid_reminder_key' })
+          return
         }
-        if (action === 'ack') {
-          const ackKey = body.reminderKey
-          if (typeof ackKey !== 'string' || !/^[a-f0-9]{64}$/.test(ackKey)) {
-            sendJson(res, 400, { ok: false, error: 'invalid_reminder_key' })
-            return
+        try {
+          if ((action === 'mute' || action === 'unmute') && delegationId) {
+            const saved = wc.recordEvent(rootSid, {
+              type: 'delegation_mute', delegationId, muted: action === 'mute',
+            })
+            if (!saved?.ok) throw new Error('persist_failed')
+          } else if (action === 'ack') {
+            wc.evaluateReminders(rootSid, { config: cfgNow, stopped, presenceDnd, ackKey })
           }
-          wc.evaluateReminders(rootSid, { config: cfgNow, stopped, presenceDnd, ackKey })
+        } catch {
+          sendJson(res, 503, { ok: false, error: 'persist_failed' })
+          return
         }
         const waitingCenter = wc.getViewSummary(rootSid, { hostJobs, subagents, config: cfgNow, stopped, presenceDnd, includeEmpty: true })
         sendJson(res, 200, { ok: true, reminders: waitingCenter?.reminders || [], waitingCenter })

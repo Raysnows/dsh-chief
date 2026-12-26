@@ -484,6 +484,8 @@ export const CSS_CUI_WB_EXTRA = `
     background: color-mix(in srgb, var(--cui-text) 5%, transparent);
   }
   .cui-waiting-list {
+    max-height: 320px;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -491,6 +493,7 @@ export const CSS_CUI_WB_EXTRA = `
     min-width: 0;
   }
   .cui-waiting-item {
+    flex-shrink: 0;
     min-width: 0;
     border: 1px solid color-mix(in srgb, var(--cui-border) 78%, transparent);
     border-radius: 7px;

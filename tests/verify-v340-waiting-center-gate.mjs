@@ -350,9 +350,10 @@ async function main() {
     // 未启用会话 0 字节隔离
     const { activateChiefSession, updateChiefConfig } = await import('../src/server/core/chief-state.js')
     const bindingsFile = path.join(tmpDir, 'missions.json')
+    let failWrite = false
     const wcDisk = createWaitingCenter({
       missionBindingsFile: () => bindingsFile,
-      withBoardLock: (_f, fn) => fn(),
+      withBoardLock: (_f, fn) => failWrite ? { ok: false } : fn(),
       isWaitingSessionEnabled: (sid) => sid === 'enabled-sid',
     })
     const offRes = wcDisk.recordDelegationStarted('disabled-sid', { delegationId: 'x1' })
@@ -406,7 +407,14 @@ async function main() {
     assert.ok(pending?.reminderKey)
     assert.equal((await remind('ack')).statusCode, 400)
     assert.equal((await remind('check')).payload.reminders[0].reminderKey, pending.reminderKey)
+    failWrite = true
+    const failedAck = await remind('ack', pending.reminderKey)
+    assert.equal(failedAck.statusCode, 503)
+    assert.equal(failedAck.payload.error, 'persist_failed')
+    failWrite = false
+    assert.equal((await remind('check')).payload.reminders[0].reminderKey, pending.reminderKey)
     assert.equal((await remind('ack', pending.reminderKey)).payload.reminders.length, 0)
+    assert.equal((await remind('ack', pending.reminderKey)).statusCode, 200)
     assert.equal((await remind('check')).payload.reminders.length, 0)
 
     // 校验前端产物包含等待中心组件与样式

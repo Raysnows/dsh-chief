@@ -877,7 +877,7 @@ export async function consultChiefAdvisor(deps, {
     } else if (!superseded && existing && existing.consultId === priorHold?.consultId && proof && verdict === 'approve' && !request && cleanStage === 'before_done') {
       holds.splice(holds.indexOf(existing), 1)
     }
-    review.blocked = verdict === 'block' || holds.some(h => h.taskId === reviewTask)
+    review.blocked = review.verdict === 'block' || holds.some(h => h.taskId === reviewTask)
     const rw = ensureMissionWorkspace(s, rootId)
     rw.chat.push({
       id: nextId('chat'),
@@ -931,9 +931,9 @@ export async function consultChiefAdvisor(deps, {
         delegationId: reviewTask,
         ...waitingTarget,
         consultId,
-        verdict: verdict === 'unverified' ? 'unknown' : verdict,
+        verdict: review.verdict === 'unverified' ? 'unknown' : review.verdict,
         evidence: String(cleanAdvice || '').slice(0, 200),
-        proofRequest: verdict === 'block' ? String(cleanAdvice || '').slice(0, 200) : '',
+        proofRequest: review.verdict === 'block' ? String(cleanAdvice || '').slice(0, 200) : '',
       })
     } catch {}
   }

@@ -208,6 +208,27 @@ try {
   assert.equal(cOut.available, true)
   assert.ok(promptCalls.some(c => c.reasonKind === 'advisor_final_gate' && c.prompt.includes('验收脚本变更红牌审计')), 'H2: before_done consult prompt must inject test-mutation red card')
 
+  // A late BLOCK must not block a replacement delivery or ask it for proof.
+  let version = 1
+  let settled
+  const late = await consultChiefAdvisor({
+    ...consultDeps,
+    waitingCenter: {
+      deliveryTarget: () => ({ attempt: 1, artifactVersion: version }),
+      recordReviewSettled: (_sid, event) => { settled = event },
+    },
+    callLlmOverride: async () => {
+      version = 2
+      return { ok: true, text: 'REVIEW BLOCK\nOld delivery incomplete', modelRef: 'mock/advisor' }
+    },
+  }, { sessionId: sidH2, stage: 'before_done', taskId: 'late-block', question: 'Check v1', bypassThrottle: true })
+  assert.equal(version, 2)
+  assert.equal(late.review.verdict, 'unverified')
+  assert.equal(late.review.blocked, false)
+  assert.equal(settled.artifactVersion, 1)
+  assert.equal(settled.verdict, 'unknown')
+  assert.equal(settled.proofRequest, '')
+
   // Codex P0-02 counterexamples: Pelican compound assertions, strict> to >=, conjoining, apply_patch, nested dirs, 21st high-risk survival & compound gate safety
   assert.equal(
     analyzeThresholdMutation('hs.std > 0.15 && hs.uniqueColors > 5000', 'hs.std > 0.15 && hs.uniqueColors > 3000').thresholdWeakened,

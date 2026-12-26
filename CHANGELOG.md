@@ -12,8 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 交付复核与等待中心
 
 - 顾问限频时仅复用同一任务、同一次尝试、同一交付版本的批准，会话级复核单独匹配。
-- 展开后可查看全部未结项和状态未知项。开启超时提醒后，刷新保留提示，点击「知道了」只确认当前一条。
-- 客户端构建保留模板行尾空白、跨行字符串缩进及正则表达式后模板的内容。
+- 展开后可查看全部未结项和状态未知项。长列表可滚动。开启超时提醒后，专家模式协同页刷新保留提示，点击「知道了」只确认当前一条。写入失败时可重试。
+- 复核期间换版后，旧版阻断意见不再误报为新版阻断。旧格式提醒按事件当时的交付版本回放。
+- 客户端构建保留模板行尾空白、跨行字符串缩进及正则表达式后模板的内容。右括号或右花括号后的斜杠存在正则歧义时，保留该模块原文。
 
 ### 📐 一、自动化文档指标门禁（告别手工同步）
 - **新增 `scripts/sync-doc-metrics.mjs`（`npm run sync:docs` / `npm run check:docs`）**：直接从源码计算版本号、前后端模块数、目录分布、同源 API 路由数、模型工具数与 `verify-*.mjs` 测试总量，通过显式锚点自动同步 `README.md`、`README.en.md`、`docs/ARCHITECTURE.md`、`docs/EVOLUTION.md`、`docs/EVOLUTION.en.md`、`CONTRIBUTING.md` 与 `docs/visual-guide.html`。

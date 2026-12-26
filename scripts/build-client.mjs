@@ -412,6 +412,7 @@ if (hasReactRuntime) {
  * - Strips leading indentation whitespace only on lines outside open template literals and collapses blank runs.
  */
 function compactModuleBody(code) {
+  code = code.replace(/\r\n/g, '\n')
   let out = ''
   // Positions in the emitted text, after removing comments. Whitespace on
   // either side of these newlines belongs to a literal, including continuations.
@@ -530,9 +531,19 @@ function compactModuleBody(code) {
         continue
       }
     }
+    if ((ch === '+' || ch === '-') && next === ch) {
+      out += ch + next
+      recordTokenChar('punc', ch + next)
+      i += 2
+      continue
+    }
     if (ch === '/') {
+      // A regex must close on this line. After ')' or '}' the preceding
+      // statement may have ended. Preserve ambiguous modules verbatim.
+      if (lastSigType === 'punc' && (lastSigVal === ')' || lastSigVal === '}') &&
+          /^[^\r\n/]*\//.test(code.slice(i + 1))) return code
       const canBeRegex = !lastSigType
-        || (lastSigType === 'punc' && !')]}'.includes(lastSigVal))
+        || (lastSigType === 'punc' && ![')', ']', '}', '++', '--'].includes(lastSigVal))
         || (lastSigType === 'id' && /^(return|case|throw|in|of|typeof|void|delete|new|else|do|yield|await)$/.test(lastSigVal))
       if (canBeRegex) {
         out += '/'

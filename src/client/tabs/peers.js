@@ -705,6 +705,7 @@ export function PeersTab({ view, themeId = '' }) {
             )),
           ) : null,
         h(CuiWaitingCenter, {
+          key: selfRootId,
           sessionId: view.sessionId,
           waitingCenter: (view.secView && view.secView.waitingCenter) || (view.chiefMeta && view.chiefMeta.waitingCenter) || null,
           stopped: Boolean(view.secView && view.secView.config && (view.secView.config.stopped || view.secView.config.paceMode === 'stopped')),

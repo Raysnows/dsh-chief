@@ -37,6 +37,7 @@ const REMINDER_COOLDOWN_MS = 5 * 60_000
 const MAX_STALE_ARCHIVE = 20
 const MAX_LATE_AUDIT = 20
 const SUMMARY_HISTORY_LIMIT = 24
+const REMINDER_PREVIEW_LIMIT = 10
 const MAX_EVENTS_PER_FILE = 1200
 const MAX_CACHE_ENTRIES = 64
 const MAX_DELIVERY_KEYS = 64
@@ -643,7 +644,10 @@ export function reduceWaitingTimeline(events = [], opts = {}) {
       continue
     }
     if (type === 'reminder_emitted') {
-      const rKey = sanitizeField(ev.reminderKey || '', 160)
+      // Old journals omitted the delivery version. Bind at the event's
+      // position in the timeline, before a newer delivery can replace it.
+      const rawKey = sanitizeField(ev.reminderKey || '', 160)
+      const rKey = rawKey.includes('|') ? legacyReminderKey(rawKey, item.nodes.worker_delivered.artifactVersion) : rawKey
       if (rKey && !item.remindedKeys.includes(rKey)) {
         item.remindedKeys.push(rKey)
         if (item.remindedKeys.length > 16) item.remindedKeys.shift()
@@ -913,6 +917,10 @@ export function reduceWaitingTimeline(events = [], opts = {}) {
       lateEventsIsolated,
     },
   }
+}
+
+function legacyReminderKey(key, version) {
+  return version ? version + ':' + key : key
 }
 
 export function createWaitingCenter(deps = {}) {
@@ -1373,7 +1381,7 @@ export function createWaitingCenter(deps = {}) {
     for (const item of state.items) {
       if (!item.singleWakeupOwner || !item.isTimedOut) continue
       if (item.muted || mutedIds.has(item.delegationId)) continue
-      const legacyKey = `${b.mid}|${item.delegationId}|${item.latestAttempt}|${item.singleWakeupOwner}`
+      const legacyKey = legacyReminderKey(`${b.mid}|${item.delegationId}|${item.latestAttempt}|${item.singleWakeupOwner}`, item.nodes.worker_delivered.artifactVersion)
       const rKey = crypto.createHash('sha256').update(JSON.stringify([
         b.mid, item.delegationId, item.latestAttempt, item.nodes.worker_delivered.artifactVersion, item.singleWakeupOwner,
       ])).digest('hex')
@@ -1390,7 +1398,10 @@ export function createWaitingCenter(deps = {}) {
           reminderKey: rKey,
           at: now,
         })
-        if (!saved.ok) continue
+        if (!saved?.ok) {
+          if (opts.ackKey !== undefined) throw new Error('persist_failed')
+          continue
+        }
         reminderCooldown.set(rKey, now)
         if (reminderCooldown.size > 256) {
           reminderCooldown.delete(reminderCooldown.keys().next().value)
@@ -1483,7 +1494,8 @@ export function createWaitingCenter(deps = {}) {
       available: true,
       counts: reduced.counts,
       items: reduced.items.filter((item, i) => !item.terminalState || i < SUMMARY_HISTORY_LIMIT),
-      reminders,
+      reminders: reminders.slice(0, REMINDER_PREVIEW_LIMIT),
+      reminderTotal: reminders.length,
       reminderEnabled: cfg.waitingReminderEnabled === true,
       silenced: stopped || presenceDnd,
       silencedReason: stopped ? 'stopped' : (presenceDnd ? 'dnd' : ''),

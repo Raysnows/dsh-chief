@@ -89,6 +89,18 @@ test('v4.0.3: compaction preserves literal values across lines', () => {
   const end = source.indexOf('for (const modPath of topoOrder)', start)
   assert.ok(start >= 0 && end > start)
   const compact = runInNewContext(source.slice(start, end) + ';compactModuleBody', {}, { timeout: 1000 })
+  const probes = [
+    "let r = false; if (true) /a[/*]b/.test('a*b'); r = true; r",
+    "if (true) /`/.test('`'); const s = `a  \n  b`; s",
+    "{ let ok = 2 } /`/.test('`'); const t = `a  \n  b`; t",
+    "let a = 4; const b = a++ / 2; const s = `x  \n  y`; b + s",
+    "let a = 4; const b = a-- / 2; const s = `x  \n  y`; b + s",
+    "'x\\\r\n  y'",
+  ]
+  for (const probe of probes) {
+    const run = code => runInNewContext(code, {}, { timeout: 1000 })
+    assert.equal(run(compact(probe)), run(probe), probe)
+  }
   const cases = [
     ["template spaces", "const a = `x  \ny`"],
     ["string continuation", "const a='x\\\n  y'"],
@@ -130,20 +142,55 @@ test('v4.0.3: all pending items remain accessible and reads never consume remind
   const read = () => wc.getViewSummary('s', opts)
   assert.equal(read().items.length, 30)
   const [first] = read().reminders
-  assert.equal(read().reminders.length, 30)
+  assert.equal(read().reminderTotal, 30)
   const ack = { ...opts, ackKey: first.reminderKey }
   assert.equal(wc.evaluateReminders('s', { ...ack, stopped: true }).length, 0)
   assert.equal(wc.evaluateReminders('s', { ...ack, presenceDnd: true }).length, 0)
   assert.equal(wc.evaluateReminders('s', ack).length, 1)
   assert.equal(wc.evaluateReminders('s', ack).length, 0)
-  assert.equal(read().reminders.length, 29)
+  assert.equal(read().reminderTotal, 29)
   const later = wc.getViewSummary('s', { ...opts, now: now + 360000 })
-  assert.equal(later.reminders.length, 29, 'ack survives cooldown expiry')
+  assert.equal(later.reminderTotal, 29, 'ack survives cooldown expiry')
   wc.recordDelegationStarted('s', { delegationId: first.delegationId, attempt: 2, at: now - 90000 })
   assert.equal(wc.evaluateReminders('s', ack).length, 0)
-  assert.equal(read().reminders.length, 30)
+  assert.equal(read().reminderTotal, 30)
   wc.reconcile('s', { restarted: true, subagents: [], hostJobs: [] })
   const lost = wc.getViewSummary('s', { ...opts, autoReconcile: false })
   assert.equal(lost.counts.unknown, 30)
   assert.equal(lost.items.length, 30)
+})
+
+test('v4.0.3: bound reminder previews without hiding pending work', async () => {
+  const { createWaitingCenter } = await import('../src/server/board/waiting-center.js')
+  const wc = createWaitingCenter({ bypassSessionCheck: true, memoryOnly: true })
+  const now = Date.now()
+  const opts = { now, config: { waitingReminderEnabled: true, waitingTimeoutMin: 1 } }
+  for (let i = 0; i < 200; i++) {
+    wc.recordDelegationStarted('s', { delegationId: 'd' + i, at: now - 125000 + i })
+  }
+  const view = wc.getViewSummary('s', opts)
+  assert.equal(view.counts.waiting, 200)
+  assert.equal(view.items.length, 200)
+  assert.equal(view.reminders.length, 10)
+  assert.equal(view.reminderTotal, 200)
+  wc.evaluateReminders('s', { ...opts, ackKey: view.reminders[0].reminderKey })
+  const next = wc.getViewSummary('s', opts)
+  assert.equal(next.reminderTotal, 199)
+  assert.ok(next.reminders.some(r => !view.reminders.some(old => old.reminderKey === r.reminderKey)))
+})
+
+test('v4.0.3: legacy reminder suppresses only the delivery active at replay', async () => {
+  const { createWaitingCenter } = await import('../src/server/board/waiting-center.js')
+  const wc = createWaitingCenter({ bypassSessionCheck: true, memoryOnly: true })
+  const now = Date.now()
+  const opts = { now, config: { waitingReminderEnabled: true, waitingTimeoutMin: 1 } }
+  const delegationId = 'd'
+  const read = () => wc.getViewSummary('s', opts).reminders
+  wc.recordDelegationStarted('s', { delegationId, reviewApplicable: false, at: now - 200000 })
+  wc.recordWorkerDelivered('s', { delegationId, artifactVersion: 1, at: now - 180000 })
+  assert.equal(read()[0].singleWakeupOwner, 'user')
+  wc.recordEvent('s', { type: 'reminder_emitted', delegationId, attempt: 1, reminderKey: 's|d|1|user', at: now - 110000 })
+  assert.equal(read().length, 0)
+  wc.recordWorkerDelivered('s', { delegationId, artifactVersion: 2, at: now - 90000 })
+  assert.equal(read().length, 1)
 })
