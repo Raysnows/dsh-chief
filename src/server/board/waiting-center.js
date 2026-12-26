@@ -232,7 +232,7 @@ function normalizeVerdict(raw) {
 function mapJobStatus(eventType, rawStatus, exitCode) {
   const et = String(eventType || '').trim().toLowerCase().replace('.', '/')
   const st = String(rawStatus || '').trim().toLowerCase()
-  if (et === 'job/registered' || et === 'job/progress') return 'running'
+  if (et === 'job/registered' || et === 'job/progress' || et === 'job/detached') return 'running'
   if (et === 'job/stopping') return 'stopping'
   if (et === 'job/removed') return 'removed'
   if (et === 'job/settled' || st === 'settled' || st === 'completed' || st === 'failed' || st === 'killed' || st === 'cancelled') {

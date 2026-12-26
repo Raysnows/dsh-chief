@@ -976,7 +976,8 @@ export async function submitChiefBar(overrideText = '', quickTag = '', extraOpts
       try {
         const wsSvc = service('workspaces')
         const snap = wsSvc && wsSvc.list && typeof wsSvc.list.getSnapshot === 'function' ? wsSvc.list.getSnapshot() : null
-        const activeWs = snap && (snap.activeWorkspaceId || snap.currentWorkspaceId || (Array.isArray(snap.workspaces) ? (snap.workspaces.find(w => w && w.active)?.id || snap.workspaces[0]?.id) : ''))
+        const wsList = snap && (Array.isArray(snap.workspaces) ? snap.workspaces : (Array.isArray(snap.items) ? snap.items : null))
+        const activeWs = snap && (snap.activeWorkspaceId || snap.currentWorkspaceId || (wsList ? (wsList.find(w => w && w.active)?.id || wsList[0]?.id) : ''))
         if (activeWs) preferredWorkspaceId = String(activeWs).trim()
       } catch {}
       const created = await call('chief/ask', {
@@ -1552,7 +1553,8 @@ export async function ensureSimpleSession({ openInHost = true } = {}) {
   try {
     const wsSvc = service('workspaces')
     const snap = wsSvc && wsSvc.list && typeof wsSvc.list.getSnapshot === 'function' ? wsSvc.list.getSnapshot() : null
-    const activeWs = snap && (snap.activeWorkspaceId || snap.currentWorkspaceId || (Array.isArray(snap.workspaces) ? (snap.workspaces.find(w => w && w.active)?.id || snap.workspaces[0]?.id) : ''))
+    const wsList = snap && (Array.isArray(snap.workspaces) ? snap.workspaces : (Array.isArray(snap.items) ? snap.items : null))
+    const activeWs = snap && (snap.activeWorkspaceId || snap.currentWorkspaceId || (wsList ? (wsList.find(w => w && w.active)?.id || wsList[0]?.id) : ''))
     if (activeWs) preferredWorkspaceId = String(activeWs).trim()
   } catch {}
   const created = await call('chief/ask', {

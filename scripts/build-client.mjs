@@ -132,6 +132,9 @@ for (const modPath of topoOrder) {
   }
 }
 
+const ID_START_RE = /[\p{ID_Start}$_]/u
+const ID_CONT_RE = /[\p{ID_Continue}$\u200C\u200D]/u
+
 // Per-module ESM unbound cross-module identifier checker (catches imports masked by flat bundling)
 function extractCodeTokens(code) {
   const tokens = []
@@ -216,11 +219,13 @@ function extractCodeTokens(code) {
         continue
       }
     }
-    if (/[A-Za-z_$]/.test(ch)) {
+    if (ID_START_RE.test(ch)) {
       const s = i
       i += 1
-      while (i < len && /[A-Za-z0-9_$]/.test(code[i])) i += 1
-      tokens.push({ type: 'id', val: code.slice(s, i) })
+      while (i < len && ID_CONT_RE.test(code[i])) i += 1
+      const prev = tokens[tokens.length - 1]
+      const isProp = Boolean(prev && (prev.val === '.' || prev.val === '?.'))
+      tokens.push({ type: isProp ? 'prop' : 'id', val: code.slice(s, i) })
       continue
     }
     if (/[0-9]/.test(ch)) {
@@ -412,6 +417,8 @@ if (hasReactRuntime) {
  * - Strips leading indentation whitespace only on lines outside open template literals and collapses blank runs.
  */
 function compactModuleBody(code) {
+  const ID_START_RE = /[\p{ID_Start}$_]/u
+  const ID_CONT_RE = /[\p{ID_Continue}$\u200C\u200D]/u
   code = code.replace(/\r\n/g, '\n')
   let out = ''
   // Positions in the emitted text, after removing comments. Whitespace on
@@ -421,7 +428,7 @@ function compactModuleBody(code) {
   const len = code.length
   const tplStack = [] // stack of open brace depths inside `${...}`
   let inTplText = false
-  let lastSigType = '' // 'id' | 'punc' | 'str' | 'num' | 're' | ''
+  let lastSigType = '' // 'id' | 'prop' | 'punc' | 'str' | 'num' | 're' | ''
   let lastSigVal = ''
 
   const recordTokenChar = (type, val) => {
@@ -431,7 +438,7 @@ function compactModuleBody(code) {
 
   const updateSigFromChar = (ch) => {
     if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') return
-    if (/[A-Za-z0-9_$]/.test(ch)) return
+    if (ID_CONT_RE.test(ch)) return
     recordTokenChar('punc', ch)
   }
 
@@ -573,13 +580,14 @@ function compactModuleBody(code) {
         continue
       }
     }
-    if (/[A-Za-z_$]/.test(ch)) {
+    if (ID_START_RE.test(ch)) {
       const s = i
       i += 1
-      while (i < len && /[A-Za-z0-9_$]/.test(code[i])) i += 1
+      while (i < len && ID_CONT_RE.test(code[i])) i += 1
       const word = code.slice(s, i)
       out += word
-      recordTokenChar('id', word)
+      const isProp = lastSigType === 'punc' && lastSigVal === '.'
+      recordTokenChar(isProp ? 'prop' : 'id', word)
       continue
     }
     if (/[0-9]/.test(ch)) {

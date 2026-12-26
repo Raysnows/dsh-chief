@@ -903,12 +903,59 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
     return /[\\/]\.dsh[\\/]+profiles(?:$|[\\/])/i.test(String(dirPath || '').trim())
   }
 
-  function listWorkspaceRows(runtime) {
+  function getWorkspaceRegistry(runtime) {
     const rt = runtime || deps.hostState.activeRuntime
-    if (!rt) return []
+    if (!rt || typeof rt.get !== 'function') return null
+    try { return rt.get('workspaceRegistry') || null } catch { return null }
+  }
+
+  function resolveWorkspaceDirs(reg, w) {
+    const out = []
+    const seen = new Set()
+    const pushDir = (raw) => {
+      if (typeof raw !== 'string') return
+      const clean = raw.trim()
+      if (!clean) return
+      const key = process.platform === 'win32' ? path.resolve(clean).toLowerCase() : path.resolve(clean)
+      if (seen.has(key)) return
+      seen.add(key)
+      out.push(clean)
+    }
+    if (!w || typeof w !== 'object') return out
+    const envId = typeof w.defaultEnvironmentId === 'string' ? w.defaultEnvironmentId.trim() : ''
+    if (envId && reg && reg.environments) {
+      try {
+        if (typeof reg.environments.mainDirectory === 'function') {
+          pushDir(reg.environments.mainDirectory(envId))
+        }
+      } catch {}
+      try {
+        const env = typeof reg.environments.get === 'function' ? reg.environments.get(envId) : null
+        const resources = env && Array.isArray(env.resources) ? env.resources : []
+        for (const r of resources) {
+          if (r && r.kind === 'dir') pushDir(r.path)
+        }
+      } catch {}
+    }
+    const inlineResources = w.environment && Array.isArray(w.environment.resources) ? w.environment.resources : []
+    for (const r of inlineResources) {
+      if (r && r.kind === 'dir') pushDir(r.path)
+    }
+    pushDir(w.path)
+    pushDir(w.cwd)
+    return out
+  }
+
+  function resolveWorkspaceMainDir(reg, w) {
+    const dirs = resolveWorkspaceDirs(reg, w)
+    return dirs.length > 0 ? dirs[0] : ''
+  }
+
+  function listWorkspaceRows(runtime) {
+    const reg = getWorkspaceRegistry(runtime)
+    if (!reg) return []
     try {
-      const reg = rt.get('workspaceRegistry')
-      const rawList = reg && typeof reg.list === 'function' ? reg.list() : []
+      const rawList = typeof reg.list === 'function' ? reg.list() : []
       return Array.isArray(rawList)
         ? rawList
         : (Array.isArray(rawList && rawList.workspaces) ? rawList.workspaces : (Array.isArray(rawList && rawList.items) ? rawList.items : []))
@@ -920,8 +967,9 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
   function resolveWorkspaceIdForSession(runtime, sessionId) {
     const sid = String(sessionId || '').trim()
     const rootId = sid ? (resolveRootSessionId(sid) || sid) : ''
+    const reg = getWorkspaceRegistry(runtime)
     const rows = listWorkspaceRows(runtime)
-    if (!rows.length) return ''
+    if (!rows.length && !reg) return ''
     const bySid = rows.find((w) => {
       if (!w) return false
       const sids = Array.isArray(w.sessionIds) ? w.sessionIds : []
@@ -932,11 +980,20 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
     }
     const cwd = getSessionCwd(runtime, sid || rootId)
     if (cwd && !isInternalProfileCwd(cwd)) {
+      if (reg && typeof reg.resolveByPath === 'function') {
+        try {
+          const hit = reg.resolveByPath(cwd)
+          const hitId = typeof hit === 'string' ? hit : (hit && (hit.workspaceId || hit.id))
+          if (hitId) return String(hitId).trim()
+        } catch {}
+      }
       const normCwd = process.platform === 'win32' ? path.resolve(cwd).toLowerCase() : path.resolve(cwd)
       const byPath = rows.find((w) => {
-        if (!w || typeof w.path !== 'string' || !w.path.trim()) return false
-        const wNorm = process.platform === 'win32' ? path.resolve(w.path).toLowerCase() : path.resolve(w.path)
-        return wNorm === normCwd
+        if (!w) return false
+        return resolveWorkspaceDirs(reg, w).some((dir) => {
+          const wNorm = process.platform === 'win32' ? path.resolve(dir).toLowerCase() : path.resolve(dir)
+          return wNorm === normCwd
+        })
       })
       if (byPath && (byPath.workspaceId || byPath.id)) {
         return String(byPath.workspaceId || byPath.id).trim()
@@ -973,19 +1030,20 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
       } catch {}
     }
     {
+      const reg = getWorkspaceRegistry(rt)
       const rows = listWorkspaceRows(rt)
       if (rows.length) {
-        const matched = rows.find((w) => {
-          if (!w || typeof w.path !== 'string' || !w.path.trim()) return false
-          const sids = Array.isArray(w.sessionIds) ? w.sessionIds : []
+        const rowsWithDir = rows.map(w => ({ w, dir: resolveWorkspaceMainDir(reg, w) })).filter(x => x.dir)
+        const matched = rowsWithDir.find(({ w }) => {
+          const sids = Array.isArray(w && w.sessionIds) ? w.sessionIds : []
           return (sid && sids.includes(sid)) || (rootId && sids.includes(rootId))
         })
-        if (matched) return matched.path.trim()
-        const sorted = rows
-          .filter(w => w && typeof w.path === 'string' && w.path.trim() && !isInternalProfileCwd(w.path))
+        if (matched) return matched.dir
+        const sorted = rowsWithDir
+          .filter(x => !isInternalProfileCwd(x.dir))
           .slice()
-          .sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0))
-        if (sorted[0]) return sorted[0].path.trim()
+          .sort((a, b) => Number((b.w && (b.w.updatedAt || b.w.createdAt)) || 0) - Number((a.w && (a.w.updatedAt || a.w.createdAt)) || 0))
+        if (sorted[0]) return sorted[0].dir
       }
     }
     try {

@@ -2,8 +2,8 @@
  * host-jobs-monitor.js — DSH 原生 Monitor (`ctx.jobs`) 轻量协同接入（W-0）
  *
  * 【核心职责】
- *   1. 可选订阅宿主 Cordis `ctx.jobs` 服务与 5 类结构化生命周期事件：
- *      `job/registered`、`job/progress`、`job/stopping`、`job/settled`、`job/removed`；
+ *   1. 可选订阅宿主 Cordis `ctx.jobs` 服务与 6 类结构化生命周期事件：
+ *      `job/registered`、`job/detached`、`job/progress`、`job/stopping`、`job/settled`、`job/removed`；
  *   2. 严格遵循 R2 铁律（0 新增 `child_process`），且**严禁存储或注入 `stdout/stderr` 等原始流式日志**；
  *   3. 为 `idle-guard` 提供 `hasActiveJobs(rootId)` 外部等待锚点，并只记录终态，唤醒由宿主负责；
  *   4. 对未启用 Chief 的普通会话保持严格 0 字节隔离，宿主无 `ctx.jobs` 时静默优雅降级。
@@ -13,6 +13,7 @@ import { redactSecretString } from './portability-redactor.js'
 
 const JOB_EVENT_TYPES = [
   'job/registered',
+  'job/detached',
   'job/progress',
   'job/stopping',
   'job/settled',
@@ -59,6 +60,7 @@ function pickJobPayload(raw) {
     if (m && Number.isFinite(Number(m[1]))) exitCode = Math.round(Number(m[1]))
   }
   const rawStatus = clampStr(String(job.status || src.status || ''), 24).toLowerCase()
+  const attached = Boolean(job.attached === true || (job.attached === undefined && src.attached === true))
   return {
     jobId,
     sessionId,
@@ -72,6 +74,7 @@ function pickJobPayload(raw) {
     progressText,
     exitCode,
     rawStatus,
+    attached,
   }
 }
 
@@ -175,6 +178,9 @@ export function createHostJobsMonitor({
     }
 
     const prev = bucket.get(parsed.jobId) || null
+    if (parsed.attached === true && !prev) {
+      return { ok: true, ignored: true, reason: 'attached_foreground' }
+    }
     if (prev && prev.sessionId !== parsed.sessionId) return { ok: false, ignored: true }
     if (prev && prev.settledAt && normType !== 'job/removed') {
       if (!snapshot && normType === 'job/settled' && !prev.settledNotified && typeof onJobSettled === 'function') {
@@ -183,11 +189,13 @@ export function createHostJobsMonitor({
       }
       return { ok: true, ignored: true }
     }
-    if (prev?.status === 'stopping' && (normType === 'job/progress' || normType === 'job/registered')) {
+    if (prev?.status === 'stopping' && (normType === 'job/progress' || normType === 'job/registered' || normType === 'job/detached')) {
       return { ok: true, ignored: true }
     }
     let nextStatus = prev ? prev.status : 'running'
     if (normType === 'job/registered') {
+      nextStatus = 'running'
+    } else if (normType === 'job/detached') {
       nextStatus = 'running'
     } else if (normType === 'job/progress') {
       nextStatus = 'running'
@@ -276,7 +284,7 @@ export function createHostJobsMonitor({
             if (Array.isArray(rows)) {
               synced = true
               for (const job of rows) {
-                if (!job || job.owner !== owner || !job.id) continue
+                if (!job || job.owner !== owner || !job.id || job.attached === true) continue
                 const type = job.status === 'running' ? 'registered' : job.status === 'stopping' ? 'stopping'
                   : TERMINAL_JOB_STATUSES.has(job.status) ? 'settled' : ''
                 if (!type) continue

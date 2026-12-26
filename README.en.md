@@ -120,7 +120,7 @@ Continue a task across DeepSeek Harness (DSH) chats. The main chat executes the 
 
 | DeepSeek Harness (DSH) Version | Panel / Board / Vaults / Safety Gate | Named Subagent Tree (`task.dispatch` / `team.*`) | Notes |
 | :--- | :---: | :---: | :--- |
-| **`>= 0.2.2-rc.5` (incl. `0.2.3+` / `0.3.x`, tested on `0.3.0-rc.4`)** | Full support | Full support | Adapted for Cordis 4.2, 3-generation fail-closed HTTP guards, reload-safe sidebar tabs, native dialogs |
+| **`>= 0.2.2-rc.5` (incl. `0.2.3+` / `0.3.x` / `0.4.0-rc.1`)** | Full support | Full support | Adapted for Cordis 4.2/4.3 (`:` service keys), Workspace v3 environments, `job/detached` & attached foreground filtering, 3-generation fail-closed HTTP guards, reload-safe sidebar tabs, native dialogs |
 | `0.2.2-rc.2 ~ 0.2.2-rc.4` | Full support | Full support | Native subagent name resolution and `tools/pre-execute` hooks |
 | `0.2.0 ~ 0.2.2-rc.1` | Panel works | Upgrade notice | Safely restricts unsafe `team.*` calls and prompts host upgrade |
 

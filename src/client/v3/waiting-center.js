@@ -97,6 +97,18 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
   const [showUnknownList, setShowUnknownList] = React.useState(false)
   const [notice, setNotice] = React.useState('')
 
+  const sid = sessionId || ''
+  const aliveRef = React.useRef(true)
+  const reqGenRef = React.useRef(0)
+  React.useEffect(() => {
+    aliveRef.current = true
+    reqGenRef.current += 1
+    return () => {
+      aliveRef.current = false
+      reqGenRef.current += 1
+    }
+  }, [sid])
+
   const data = waitingCenter || null
   const allItems = Array.isArray(data?.items) ? data.items : []
   const activeItems = allItems.filter(it => it && !['accepted', 'cancelled', 'stopped'].includes(it.overallStatus))
@@ -106,11 +118,11 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
   const openCount = Number(counts.waiting || 0) + Number(counts.blocked || 0)
   const unknownCount = Number(counts.unknown || 0)
   const timedOutCount = Number(counts.timedOut || 0)
-  const sid = sessionId || ''
 
   if (!data || (!activeItems.length && !notice)) return null
 
-  const applyUpdatedWaiting = (nextWc) => {
+  const applyUpdatedWaiting = (nextWc, reqGen) => {
+    if (!aliveRef.current || (reqGen !== undefined && reqGen !== reqGenRef.current)) return
     if (!nextWc || sid !== store.sessionId) return
     const nextPatch = {}
     if (store.secView && typeof store.secView === 'object') {
@@ -124,6 +136,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
 
   const runReconcile = async () => {
     if (reconciling || !sid) return
+    const reqGen = reqGenRef.current
     setReconciling(true)
     setNotice('')
     try {
@@ -132,7 +145,8 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ session: sid, op: 'waiting.reconcile' }),
       })
-      if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter)
+      if (!aliveRef.current || reqGen !== reqGenRef.current) return
+      if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter, reqGen)
       const archived = Array.isArray(out?.reconcile?.autoArchived) ? out.reconcile.autoArchived.length : 0
       const marked = Array.isArray(out?.reconcile?.markedUnknown) ? out.reconcile.markedUnknown.length : 0
       if (archived > 0) {
@@ -143,14 +157,17 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         setNotice(bi('对账完成，当前状态已刷新', 'Reconciled and refreshed'))
       }
     } catch {
-      setNotice(bi('对账请求失败，请稍后重试', 'Reconcile failed, please retry'))
+      if (aliveRef.current && reqGen === reqGenRef.current) {
+        setNotice(bi('对账请求失败，请稍后重试', 'Reconcile failed, please retry'))
+      }
     } finally {
-      setReconciling(false)
+      if (aliveRef.current && reqGen === reqGenRef.current) setReconciling(false)
     }
   }
 
   const runDismiss = async (scope = 'unknown', delegationId = '') => {
     if (dismissing || busyId || !sid) return
+    const reqGen = reqGenRef.current
     setDismissing(true)
     setNotice('')
     try {
@@ -165,21 +182,25 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
           reason: delegationId ? bi('用户忽略此项', 'Dismissed by user') : bi('一键清理未知残留', 'Bulk dismissed unknown items'),
         }),
       })
-      if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter)
+      if (!aliveRef.current || reqGen !== reqGenRef.current) return
+      if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter, reqGen)
       const n = Number(out?.dismissed?.dismissed || 0)
       if (scope === 'unknown') setShowUnknownList(false)
       setNotice(n > 0
         ? bi(`已清理 ${n} 项`, `Dismissed ${n} item${n > 1 ? 's' : ''}`)
         : bi('没有可清理的项目', 'Nothing to dismiss'))
     } catch {
-      setNotice(bi('清理失败，请稍后重试', 'Dismiss failed, please retry'))
+      if (aliveRef.current && reqGen === reqGenRef.current) {
+        setNotice(bi('清理失败，请稍后重试', 'Dismiss failed, please retry'))
+      }
     } finally {
-      setDismissing(false)
+      if (aliveRef.current && reqGen === reqGenRef.current) setDismissing(false)
     }
   }
 
   const submitDecision = async (item, decision) => {
     if (busyId || !sid || stopped) return
+    const reqGen = reqGenRef.current
     const reason = decision === 'reject' ? String(rejectDrafts[item.delegationId] || '').trim() : ''
     setBusyId(item.delegationId)
     setNotice('')
@@ -197,23 +218,27 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
           artifactVersion: item.latestArtifactVersion || 0,
         }),
       })
+      if (!aliveRef.current || reqGen !== reqGenRef.current) return
       if (!out?.ok) throw new Error(out?.error || 'failed')
-      if (out.waitingCenter) applyUpdatedWaiting(out.waitingCenter)
+      if (out.waitingCenter) applyUpdatedWaiting(out.waitingCenter, reqGen)
       setRejectOpenId('')
       setRejectDrafts(prev => ({ ...prev, [item.delegationId]: '' }))
       setNotice(decision === 'accept'
         ? bi(`已采纳 #${item.delegationId}`, `Accepted #${item.delegationId}`)
         : bi(`已退回 #${item.delegationId}`, `Returned #${item.delegationId}`))
     } catch {
-      setNotice(bi('操作未成功，请刷新核对当前版本', 'Decision failed, refresh to verify version'))
+      if (aliveRef.current && reqGen === reqGenRef.current) {
+        setNotice(bi('操作未成功，请刷新核对当前版本', 'Decision failed, refresh to verify version'))
+      }
     } finally {
-      setBusyId('')
+      if (aliveRef.current && reqGen === reqGenRef.current) setBusyId('')
     }
   }
 
   const reminder = !stopped && !data.silenced && data.reminders?.[0]
   const updateReminder = async (item, action) => {
     if (busyId || !sid) return
+    const reqGen = reqGenRef.current
     setBusyId(item.delegationId)
     try {
       const out = await call('missions', {
@@ -227,14 +252,16 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
           delegationId: item.delegationId,
         }),
       })
-      if (sid !== store.sessionId) return
+      if (!aliveRef.current || reqGen !== reqGenRef.current || sid !== store.sessionId) return
       if (!out?.ok || !out.waitingCenter) throw new Error('waiting_update_failed')
-      applyUpdatedWaiting(out.waitingCenter)
+      applyUpdatedWaiting(out.waitingCenter, reqGen)
       setNotice('')
     } catch {
-      if (sid === store.sessionId) setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
+      if (aliveRef.current && reqGen === reqGenRef.current && sid === store.sessionId) {
+        setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
+      }
     } finally {
-      if (sid === store.sessionId) setBusyId('')
+      if (aliveRef.current && reqGen === reqGenRef.current && sid === store.sessionId) setBusyId('')
     }
   }
 

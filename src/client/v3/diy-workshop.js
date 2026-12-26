@@ -134,7 +134,7 @@ function cuiResolveHostPluginSurfaces() {
     const ctx = runtimeRefs && runtimeRefs.hostCtx
     const pm = (runtimeRefs && runtimeRefs.pluginManager)
       || (ctx && typeof ctx.get === 'function'
-        ? (ctx.get('remote.pluginManager') || (ctx.get('remote') && ctx.get('remote').pluginManager))
+        ? (ctx.get('remote:pluginManager') || ctx.get('remote.pluginManager') || (ctx.get('remote') && ctx.get('remote').pluginManager))
         : (ctx && ctx.remote && ctx.remote.pluginManager))
       || null
     const nav = (runtimeRefs && runtimeRefs.pluginNavigation)

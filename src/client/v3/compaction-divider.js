@@ -742,7 +742,7 @@ export async function cuiCmpLoadRemoteSummary(ctx, sessionId, summarySeq, signal
     if (cached) return { ok: true, text: cached }
   }
   const remoteSvc = cuiCmpGetService(ctx, 'remote')
-  const remoteSession = cuiCmpGetService(ctx, 'remote.session') || (remoteSvc && remoteSvc.session) || null
+  const remoteSession = cuiCmpGetService(ctx, 'remote:session') || cuiCmpGetService(ctx, 'remote.session') || (remoteSvc && remoteSvc.session) || null
   const fetchEvents = remoteSession && typeof remoteSession.events === 'function'
     ? remoteSession.events
     : null

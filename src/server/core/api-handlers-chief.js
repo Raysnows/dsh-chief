@@ -212,27 +212,53 @@ export async function handleChiefAsk(ctx, req, res) {
         })
       }
       const isInternalProfile = (p) => /[\\/]\.dsh[\\/]+profiles(?:$|[\\/])/i.test(String(p || '').trim())
+      const resolveWsMainDir = (regObj, w) => {
+        if (!w || typeof w !== 'object') return ''
+        const envId = typeof w.defaultEnvironmentId === 'string' ? w.defaultEnvironmentId.trim() : ''
+        if (envId && regObj && regObj.environments) {
+          try {
+            if (typeof regObj.environments.mainDirectory === 'function') {
+              const mainDir = regObj.environments.mainDirectory(envId)
+              if (typeof mainDir === 'string' && mainDir.trim()) return mainDir.trim()
+            }
+          } catch {}
+          try {
+            const env = typeof regObj.environments.get === 'function' ? regObj.environments.get(envId) : null
+            const resources = env && Array.isArray(env.resources) ? env.resources : []
+            const firstDir = resources.find(r => r && r.kind === 'dir' && typeof r.path === 'string' && r.path.trim())
+            if (firstDir) return firstDir.path.trim()
+          } catch {}
+        }
+        const inlineResources = w.environment && Array.isArray(w.environment.resources) ? w.environment.resources : []
+        const inlineDir = inlineResources.find(r => r && r.kind === 'dir' && typeof r.path === 'string' && r.path.trim())
+        if (inlineDir) return inlineDir.path.trim()
+        return typeof w.path === 'string' && w.path.trim() ? w.path.trim() : (typeof w.cwd === 'string' ? w.cwd.trim() : '')
+      }
       let preferredWsId = typeof body.workspaceId === 'string' ? body.workspaceId.trim() : ''
       let preferredCwd = typeof body.cwd === 'string' ? body.cwd.trim() : ''
       if (isInternalProfile(preferredCwd)) preferredCwd = ''
+      let reg = null
       let wsRows = []
       try {
-        const reg = runtime.get('workspaceRegistry')
+        reg = runtime.get('workspaceRegistry')
         const rawList = reg && typeof reg.list === 'function' ? reg.list() : []
         wsRows = Array.isArray(rawList)
           ? rawList
           : (Array.isArray(rawList && rawList.workspaces) ? rawList.workspaces : (Array.isArray(rawList && rawList.items) ? rawList.items : []))
       } catch {}
-      const validRows = wsRows.filter(w => w && !isInternalProfile(w.path || w.cwd))
+      const validRows = wsRows
+        .filter(Boolean)
+        .map(w => ({ w, dir: resolveWsMainDir(reg, w) }))
+        .filter(x => !isInternalProfile(x.dir))
       if (!preferredWsId && !preferredCwd && validRows.length > 0) {
-        const picked = validRows.find(w => w.active === true || w.isDefault === true || w.current === true) || validRows[0]
-        preferredWsId = String(picked.workspaceId || picked.id || '').trim()
-        preferredCwd = String(picked.path || picked.cwd || '').trim()
+        const picked = validRows.find(({ w }) => w.active === true || w.isDefault === true || w.current === true) || validRows[0]
+        preferredWsId = String(picked.w.workspaceId || picked.w.id || '').trim()
+        preferredCwd = picked.dir
         if (isInternalProfile(preferredCwd)) preferredCwd = ''
       } else if (preferredWsId && !preferredCwd && validRows.length > 0) {
-        const matched = validRows.find(w => String(w.workspaceId || w.id || '').trim() === preferredWsId)
+        const matched = validRows.find(({ w }) => String(w.workspaceId || w.id || '').trim() === preferredWsId)
         if (matched) {
-          preferredCwd = String(matched.path || matched.cwd || '').trim()
+          preferredCwd = matched.dir
           if (isInternalProfile(preferredCwd)) preferredCwd = ''
         }
       }

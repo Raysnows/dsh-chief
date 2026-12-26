@@ -361,7 +361,7 @@ Looking back across the evolution from `v1.0` to `v4.0`, four engineering princi
 
 ## Current Release (`v4.0.3`)
 
-`v4.0.3` keeps zero data migration and zero external runtime dependencies: `154` client JS modules, `121` server JS modules, `38` same-origin loopback routes, `6` model tools, and `54` `verify-*.mjs` automated gates (including automated doc-metrics verification).
+`v4.0.3` keeps zero data migration and zero external runtime dependencies: `154` client JS modules, `121` server JS modules, `38` same-origin loopback routes, `6` model tools, and `55` `verify-*.mjs` automated gates (including automated doc-metrics verification).
 
 <!-- /auto:metrics:evo-en-current -->
 

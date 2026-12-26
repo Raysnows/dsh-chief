@@ -3445,10 +3445,9 @@ updatedAt: Number(skin.updatedAt) || Date.now(),
 
 function bridgeOptionalHostPluginFaces(ctx) {
 if (!ctx || typeof ctx.inject !== 'function') return
-try {
-ctx.inject(['remote.pluginManager'], sub => {
+const bindPluginManager = (sub) => {
 const pm = (sub && sub.remote && sub.remote.pluginManager)
-|| (sub && typeof sub.get === 'function' && sub.get('remote.pluginManager'))
+|| (sub && typeof sub.get === 'function' && (sub.get('remote:pluginManager') || sub.get('remote.pluginManager')))
 || null
 if (pm && typeof pm.installBundle === 'function') {
 runtimeRefs.pluginManager = pm
@@ -3458,6 +3457,13 @@ if (runtimeRefs.pluginManager === pm) runtimeRefs.pluginManager = null
 })
 }
 }
+}
+try {
+ctx.inject(['remote:pluginManager'], bindPluginManager)
+} catch {}
+try {
+ctx.inject(['remote'], sub => {
+if (!runtimeRefs.pluginManager) bindPluginManager(sub)
 })
 } catch {}
 try {
@@ -9789,7 +9795,8 @@ let preferredWorkspaceId = ''
 try {
 const wsSvc = service('workspaces')
 const snap = wsSvc && wsSvc.list && typeof wsSvc.list.getSnapshot === 'function' ? wsSvc.list.getSnapshot() : null
-const activeWs = snap && (snap.activeWorkspaceId || snap.currentWorkspaceId || (Array.isArray(snap.workspaces) ? (snap.workspaces.find(w => w && w.active)?.id || snap.workspaces[0]?.id) : ''))
+const wsList = snap && (Array.isArray(snap.workspaces) ? snap.workspaces : (Array.isArray(snap.items) ? snap.items : null))
+const activeWs = snap && (snap.activeWorkspaceId || snap.currentWorkspaceId || (wsList ? (wsList.find(w => w && w.active)?.id || wsList[0]?.id) : ''))
 if (activeWs) preferredWorkspaceId = String(activeWs).trim()
 } catch {}
 const created = await call('chief/ask', {
@@ -10365,7 +10372,8 @@ let preferredWorkspaceId = ''
 try {
 const wsSvc = service('workspaces')
 const snap = wsSvc && wsSvc.list && typeof wsSvc.list.getSnapshot === 'function' ? wsSvc.list.getSnapshot() : null
-const activeWs = snap && (snap.activeWorkspaceId || snap.currentWorkspaceId || (Array.isArray(snap.workspaces) ? (snap.workspaces.find(w => w && w.active)?.id || snap.workspaces[0]?.id) : ''))
+const wsList = snap && (Array.isArray(snap.workspaces) ? snap.workspaces : (Array.isArray(snap.items) ? snap.items : null))
+const activeWs = snap && (snap.activeWorkspaceId || snap.currentWorkspaceId || (wsList ? (wsList.find(w => w && w.active)?.id || wsList[0]?.id) : ''))
 if (activeWs) preferredWorkspaceId = String(activeWs).trim()
 } catch {}
 const created = await call('chief/ask', {
@@ -83913,6 +83921,18 @@ const [showAllPrimary, setShowAllPrimary] = React.useState(false)
 const [showUnknownList, setShowUnknownList] = React.useState(false)
 const [notice, setNotice] = React.useState('')
 
+const sid = sessionId || ''
+const aliveRef = React.useRef(true)
+const reqGenRef = React.useRef(0)
+React.useEffect(() => {
+aliveRef.current = true
+reqGenRef.current += 1
+return () => {
+aliveRef.current = false
+reqGenRef.current += 1
+}
+}, [sid])
+
 const data = waitingCenter || null
 const allItems = Array.isArray(data?.items) ? data.items : []
 const activeItems = allItems.filter(it => it && !['accepted', 'cancelled', 'stopped'].includes(it.overallStatus))
@@ -83922,11 +83942,11 @@ const counts = data?.counts || { total: 0, waiting: 0, blocked: 0, unknown: 0, t
 const openCount = Number(counts.waiting || 0) + Number(counts.blocked || 0)
 const unknownCount = Number(counts.unknown || 0)
 const timedOutCount = Number(counts.timedOut || 0)
-const sid = sessionId || ''
 
 if (!data || (!activeItems.length && !notice)) return null
 
-const applyUpdatedWaiting = (nextWc) => {
+const applyUpdatedWaiting = (nextWc, reqGen) => {
+if (!aliveRef.current || (reqGen !== undefined && reqGen !== reqGenRef.current)) return
 if (!nextWc || sid !== store.sessionId) return
 const nextPatch = {}
 if (store.secView && typeof store.secView === 'object') {
@@ -83940,6 +83960,7 @@ if (Object.keys(nextPatch).length) patch(nextPatch)
 
 const runReconcile = async () => {
 if (reconciling || !sid) return
+const reqGen = reqGenRef.current
 setReconciling(true)
 setNotice('')
 try {
@@ -83948,7 +83969,8 @@ method: 'POST',
 headers: { 'content-type': 'application/json' },
 body: JSON.stringify({ session: sid, op: 'waiting.reconcile' }),
 })
-if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter)
+if (!aliveRef.current || reqGen !== reqGenRef.current) return
+if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter, reqGen)
 const archived = Array.isArray(out?.reconcile?.autoArchived) ? out.reconcile.autoArchived.length : 0
 const marked = Array.isArray(out?.reconcile?.markedUnknown) ? out.reconcile.markedUnknown.length : 0
 if (archived > 0) {
@@ -83959,14 +83981,17 @@ setNotice(bi(`对账完成：${marked} 项状态未知，可展开或清理`, `R
 setNotice(bi('对账完成，当前状态已刷新', 'Reconciled and refreshed'))
 }
 } catch {
+if (aliveRef.current && reqGen === reqGenRef.current) {
 setNotice(bi('对账请求失败，请稍后重试', 'Reconcile failed, please retry'))
+}
 } finally {
-setReconciling(false)
+if (aliveRef.current && reqGen === reqGenRef.current) setReconciling(false)
 }
 }
 
 const runDismiss = async (scope = 'unknown', delegationId = '') => {
 if (dismissing || busyId || !sid) return
+const reqGen = reqGenRef.current
 setDismissing(true)
 setNotice('')
 try {
@@ -83981,21 +84006,25 @@ scope,
 reason: delegationId ? bi('用户忽略此项', 'Dismissed by user') : bi('一键清理未知残留', 'Bulk dismissed unknown items'),
 }),
 })
-if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter)
+if (!aliveRef.current || reqGen !== reqGenRef.current) return
+if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter, reqGen)
 const n = Number(out?.dismissed?.dismissed || 0)
 if (scope === 'unknown') setShowUnknownList(false)
 setNotice(n > 0
 ? bi(`已清理 ${n} 项`, `Dismissed ${n} item${n > 1 ? 's' : ''}`)
 : bi('没有可清理的项目', 'Nothing to dismiss'))
 } catch {
+if (aliveRef.current && reqGen === reqGenRef.current) {
 setNotice(bi('清理失败，请稍后重试', 'Dismiss failed, please retry'))
+}
 } finally {
-setDismissing(false)
+if (aliveRef.current && reqGen === reqGenRef.current) setDismissing(false)
 }
 }
 
 const submitDecision = async (item, decision) => {
 if (busyId || !sid || stopped) return
+const reqGen = reqGenRef.current
 const reason = decision === 'reject' ? String(rejectDrafts[item.delegationId] || '').trim() : ''
 setBusyId(item.delegationId)
 setNotice('')
@@ -84013,23 +84042,27 @@ attempt: item.latestAttempt || 1,
 artifactVersion: item.latestArtifactVersion || 0,
 }),
 })
+if (!aliveRef.current || reqGen !== reqGenRef.current) return
 if (!out?.ok) throw new Error(out?.error || 'failed')
-if (out.waitingCenter) applyUpdatedWaiting(out.waitingCenter)
+if (out.waitingCenter) applyUpdatedWaiting(out.waitingCenter, reqGen)
 setRejectOpenId('')
 setRejectDrafts(prev => ({ ...prev, [item.delegationId]: '' }))
 setNotice(decision === 'accept'
 ? bi(`已采纳 #${item.delegationId}`, `Accepted #${item.delegationId}`)
 : bi(`已退回 #${item.delegationId}`, `Returned #${item.delegationId}`))
 } catch {
+if (aliveRef.current && reqGen === reqGenRef.current) {
 setNotice(bi('操作未成功，请刷新核对当前版本', 'Decision failed, refresh to verify version'))
+}
 } finally {
-setBusyId('')
+if (aliveRef.current && reqGen === reqGenRef.current) setBusyId('')
 }
 }
 
 const reminder = !stopped && !data.silenced && data.reminders?.[0]
 const updateReminder = async (item, action) => {
 if (busyId || !sid) return
+const reqGen = reqGenRef.current
 setBusyId(item.delegationId)
 try {
 const out = await call('missions', {
@@ -84043,14 +84076,16 @@ reminderKey: item.reminderKey,
 delegationId: item.delegationId,
 }),
 })
-if (sid !== store.sessionId) return
+if (!aliveRef.current || reqGen !== reqGenRef.current || sid !== store.sessionId) return
 if (!out?.ok || !out.waitingCenter) throw new Error('waiting_update_failed')
-applyUpdatedWaiting(out.waitingCenter)
+applyUpdatedWaiting(out.waitingCenter, reqGen)
 setNotice('')
 } catch {
-if (sid === store.sessionId) setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
+if (aliveRef.current && reqGen === reqGenRef.current && sid === store.sessionId) {
+setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
+}
 } finally {
-if (sid === store.sessionId) setBusyId('')
+if (aliveRef.current && reqGen === reqGenRef.current && sid === store.sessionId) setBusyId('')
 }
 }
 
@@ -100254,7 +100289,7 @@ try {
 const ctx = runtimeRefs && runtimeRefs.hostCtx
 const pm = (runtimeRefs && runtimeRefs.pluginManager)
 || (ctx && typeof ctx.get === 'function'
-? (ctx.get('remote.pluginManager') || (ctx.get('remote') && ctx.get('remote').pluginManager))
+? (ctx.get('remote:pluginManager') || ctx.get('remote.pluginManager') || (ctx.get('remote') && ctx.get('remote').pluginManager))
 : (ctx && ctx.remote && ctx.remote.pluginManager))
 || null
 const nav = (runtimeRefs && runtimeRefs.pluginNavigation)
@@ -110250,7 +110285,7 @@ const cached = _cuiCmpSummaryCache.get(cacheKey)
 if (cached) return { ok: true, text: cached }
 }
 const remoteSvc = cuiCmpGetService(ctx, 'remote')
-const remoteSession = cuiCmpGetService(ctx, 'remote.session') || (remoteSvc && remoteSvc.session) || null
+const remoteSession = cuiCmpGetService(ctx, 'remote:session') || cuiCmpGetService(ctx, 'remote.session') || (remoteSvc && remoteSvc.session) || null
 const fetchEvents = remoteSession && typeof remoteSession.events === 'function'
 ? remoteSession.events
 : null

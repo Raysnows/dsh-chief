@@ -1330,19 +1330,25 @@ export function buildServerSafeCustomSkin(skin) {
 
 export function bridgeOptionalHostPluginFaces(ctx) {
   if (!ctx || typeof ctx.inject !== 'function') return
-  try {
-    ctx.inject(['remote.pluginManager'], sub => {
-      const pm = (sub && sub.remote && sub.remote.pluginManager)
-        || (sub && typeof sub.get === 'function' && sub.get('remote.pluginManager'))
-        || null
-      if (pm && typeof pm.installBundle === 'function') {
-        runtimeRefs.pluginManager = pm
-        if (typeof sub.effect === 'function') {
-          sub.effect(() => () => {
-            if (runtimeRefs.pluginManager === pm) runtimeRefs.pluginManager = null
-          })
-        }
+  const bindPluginManager = (sub) => {
+    const pm = (sub && sub.remote && sub.remote.pluginManager)
+      || (sub && typeof sub.get === 'function' && (sub.get('remote:pluginManager') || sub.get('remote.pluginManager')))
+      || null
+    if (pm && typeof pm.installBundle === 'function') {
+      runtimeRefs.pluginManager = pm
+      if (typeof sub.effect === 'function') {
+        sub.effect(() => () => {
+          if (runtimeRefs.pluginManager === pm) runtimeRefs.pluginManager = null
+        })
       }
+    }
+  }
+  try {
+    ctx.inject(['remote:pluginManager'], bindPluginManager)
+  } catch {}
+  try {
+    ctx.inject(['remote'], sub => {
+      if (!runtimeRefs.pluginManager) bindPluginManager(sub)
     })
   } catch {}
   try {
