@@ -215,10 +215,9 @@ export const CSS_BASE = `
     min-height: 0;
     overflow: hidden;
     color: var(--dsw-alias-label-primary);
-    background: var(--dsw-alias-bg-base, transparent);
+    background: var(--cui-panel, var(--dsw-alias-bg-base, #0E0E11));
   }
-  .dnb-page:has(.dnb-panel.cui-v3-host[data-cui-host-glass="1"]),
-  .dnb-page:has(.dnb-panel.cui-v3-host:not([data-dnb-skin="custom"])) {
+  .dnb-page:has(.dnb-panel.cui-v3-host[data-cui-host-glass="1"]) {
     background: transparent;
   }
 
@@ -227,39 +226,71 @@ export const CSS_BASE = `
   }
 
   .dnb-conv-page {
+    position: relative;
+    z-index: 2;
+    isolation: isolate;
+    width: 100%;
     height: 100%;
-    height: calc(var(--dsh-conversation-viewport-height, 100%) - var(--dsh-composer-height, 0px));
     max-height: 100%;
+    min-width: 0;
     min-height: 0;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    background: var(--cui-panel, var(--dsw-alias-bg-base, #0E0E11));
+  }
+  .dnb-conv-page:has(.dnb-panel.cui-v3-host[data-cui-host-glass="1"]) {
     background: transparent;
   }
 
-  /* Main-page Chief view takes over the conversation scroll viewport and hides the host composer seat */
+  /* Main-page Chief view takes over the conversation scroll viewport and hides host composer & width handles.
+     Dual-channel selectors support DSH 0.4.0+ imperative marks ([data-dnb-chief-conv-active="1"]) and :has() first-paint fallback. */
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"],
   [data-conversation-scroll]:has([data-dnb-conv-view="1"]) {
+    position: relative !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
+    margin-right: 0 !important;
+    padding-inline-end: 0 !important;
     scrollbar-gutter: auto !important;
+    overscroll-behavior-y: none !important;
+    overflow-anchor: none !important;
   }
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] > [data-composer-seat],
   [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > [data-composer-seat] {
     display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
   }
-  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > :not([data-composer-seat]),
-  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > [data-slot="conversation.session"] > * {
+  [data-conversation-content][data-dnb-chief-conv-active="1"] > [data-width-handle],
+  [data-conversation-content]:has([data-dnb-conv-view="1"]) > [data-width-handle] {
+    display: none !important;
+    pointer-events: none !important;
+  }
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] > :not([data-composer-seat]):not([data-slot]):not([data-slot-factory-children]),
+  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > :not([data-composer-seat]):not([data-slot]):not([data-slot-factory-children]),
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] [data-slot="conversation.session"] > :not([data-slot]):not([data-slot-item]):not([data-slot-factory-children]),
+  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) [data-slot="conversation.session"] > :not([data-slot]):not([data-slot-item]):not([data-slot-factory-children]) {
+    position: relative !important;
+    z-index: 2 !important;
+    isolation: isolate !important;
     flex: 1 1 0 !important;
     min-height: 0 !important;
     height: 100% !important;
+    max-height: 100% !important;
+    width: 100% !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
   }
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] .dnb-conv-page,
   [data-conversation-scroll]:has([data-dnb-conv-view="1"]) .dnb-conv-page {
-    height: var(--dsh-conversation-viewport-height, 100%);
-    max-height: 100%;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
   }
 
   .dnb-dock {

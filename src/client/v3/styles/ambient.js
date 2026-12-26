@@ -22,6 +22,7 @@ export const CSS_CUI_AMBIENT = `
   left: 0;
   display: block;
   pointer-events: none;
+  transition: opacity 260ms ease;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 56px, black 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, black 56px, black 100%);
 }

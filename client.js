@@ -11838,10 +11838,9 @@ const CSS_BASE = `
     min-height: 0;
     overflow: hidden;
     color: var(--dsw-alias-label-primary);
-    background: var(--dsw-alias-bg-base, transparent);
+    background: var(--cui-panel, var(--dsw-alias-bg-base, #0E0E11));
   }
-  .dnb-page:has(.dnb-panel.cui-v3-host[data-cui-host-glass="1"]),
-  .dnb-page:has(.dnb-panel.cui-v3-host:not([data-dnb-skin="custom"])) {
+  .dnb-page:has(.dnb-panel.cui-v3-host[data-cui-host-glass="1"]) {
     background: transparent;
   }
 
@@ -11850,39 +11849,71 @@ const CSS_BASE = `
   }
 
   .dnb-conv-page {
+    position: relative;
+    z-index: 2;
+    isolation: isolate;
+    width: 100%;
     height: 100%;
-    height: calc(var(--dsh-conversation-viewport-height, 100%) - var(--dsh-composer-height, 0px));
     max-height: 100%;
+    min-width: 0;
     min-height: 0;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    background: var(--cui-panel, var(--dsw-alias-bg-base, #0E0E11));
+  }
+  .dnb-conv-page:has(.dnb-panel.cui-v3-host[data-cui-host-glass="1"]) {
     background: transparent;
   }
 
-  /* Main-page Chief view takes over the conversation scroll viewport and hides the host composer seat */
+  /* Main-page Chief view takes over the conversation scroll viewport and hides host composer & width handles.
+     Dual-channel selectors support DSH 0.4.0+ imperative marks ([data-dnb-chief-conv-active="1"]) and :has() first-paint fallback. */
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"],
   [data-conversation-scroll]:has([data-dnb-conv-view="1"]) {
+    position: relative !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
+    margin-right: 0 !important;
+    padding-inline-end: 0 !important;
     scrollbar-gutter: auto !important;
+    overscroll-behavior-y: none !important;
+    overflow-anchor: none !important;
   }
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] > [data-composer-seat],
   [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > [data-composer-seat] {
     display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
   }
-  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > :not([data-composer-seat]),
-  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > [data-slot="conversation.session"] > * {
+  [data-conversation-content][data-dnb-chief-conv-active="1"] > [data-width-handle],
+  [data-conversation-content]:has([data-dnb-conv-view="1"]) > [data-width-handle] {
+    display: none !important;
+    pointer-events: none !important;
+  }
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] > :not([data-composer-seat]):not([data-slot]):not([data-slot-factory-children]),
+  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > :not([data-composer-seat]):not([data-slot]):not([data-slot-factory-children]),
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] [data-slot="conversation.session"] > :not([data-slot]):not([data-slot-item]):not([data-slot-factory-children]),
+  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) [data-slot="conversation.session"] > :not([data-slot]):not([data-slot-item]):not([data-slot-factory-children]) {
+    position: relative !important;
+    z-index: 2 !important;
+    isolation: isolate !important;
     flex: 1 1 0 !important;
     min-height: 0 !important;
     height: 100% !important;
+    max-height: 100% !important;
+    width: 100% !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
   }
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] .dnb-conv-page,
   [data-conversation-scroll]:has([data-dnb-conv-view="1"]) .dnb-conv-page {
-    height: var(--dsh-conversation-viewport-height, 100%);
-    max-height: 100%;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
   }
 
   .dnb-dock {
@@ -28697,6 +28728,7 @@ const CSS_CUI_AMBIENT = `
   left: 0;
   display: block;
   pointer-events: none;
+  transition: opacity 260ms ease;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 56px, black 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, black 56px, black 100%);
 }
@@ -53001,22 +53033,28 @@ const isAwayNow = c4CollabIsAwayManaged(view)
 React.useLayoutEffect(() => {
 const root = flowRef.current?.closest('.c4-root')
 if (!root || typeof requestAnimationFrame !== 'function') return undefined
-let frame, timeout, settleTimer, recoverTimer, last = -Infinity, retries = 0, disposed = false
+let frame, timeout, settleTimer, recoverTimer, last = -Infinity, retries = 0, badStreak = 0, disposed = false
 const stop = () => { cancelAnimationFrame(frame); clearTimeout(timeout) }
 const sample = () => {
-if (disposed) return
+if (disposed || document.hidden) return
 stop()
 clearTimeout(recoverTimer)
 last = performance.now()
-if (document.hidden) { root.dataset.motion = 'still'; return }
 let prev, good = 0, count = 0
 const finish = smooth => {
 if (disposed) return
 stop()
-root.dataset.motion = smooth ? 'smooth' : 'still'
 if (smooth) {
+badStreak = 0
 retries = 0
-} else if (retries < 3 && !document.hidden) {
+if (root.dataset.motion !== 'smooth') root.dataset.motion = 'smooth'
+return
+}
+badStreak += 1
+if (badStreak >= 2) {
+root.dataset.motion = 'still'
+}
+if (retries < 3 && !document.hidden) {
 retries += 1
 recoverTimer = setTimeout(sample, 3500)
 }
@@ -53032,14 +53070,21 @@ frame = requestAnimationFrame(step)
 frame = requestAnimationFrame(step)
 timeout = setTimeout(() => finish(false), 650)
 }
-const retry = () => { if (performance.now() - last > 8000) sample() }
-if (!document.hidden) {
-root.dataset.motion = 'smooth'
-settleTimer = setTimeout(sample, 450)
-} else {
-root.dataset.motion = 'still'
+const retry = () => {
+if (document.hidden || root.dataset.motion !== 'still') return
+if (performance.now() - last > 8000) sample()
 }
-document.addEventListener('visibilitychange', sample)
+const onVisibility = () => {
+if (document.hidden) {
+stop()
+clearTimeout(recoverTimer)
+return
+}
+if (root.dataset.motion === 'still') sample()
+}
+root.dataset.motion = 'smooth'
+if (!document.hidden) settleTimer = setTimeout(sample, 450)
+document.addEventListener('visibilitychange', onVisibility)
 window.addEventListener('focus', retry)
 root.addEventListener('pointerdown', retry, true)
 return () => {
@@ -53047,7 +53092,7 @@ disposed = true
 stop()
 clearTimeout(settleTimer)
 clearTimeout(recoverTimer)
-document.removeEventListener('visibilitychange', sample)
+document.removeEventListener('visibilitychange', onVisibility)
 window.removeEventListener('focus', retry)
 root.removeEventListener('pointerdown', retry, true)
 delete root.dataset.motion
@@ -102911,6 +102956,10 @@ height = 0
 return
 }
 const nextDpr = Math.min(window.devicePixelRatio || 1, MAX_CANVAS_DPR)
+if (width > 0 && height > 0 && nextDpr === dpr && Math.abs(w - width) <= 1 && Math.abs(hgt - height) <= 1) {
+syncOffset()
+return
+}
 if (w !== width || hgt !== height || nextDpr !== dpr) {
 const sizeChanged = w !== width || hgt !== height
 width = w
@@ -103294,10 +103343,16 @@ windowFocused = false
 }
 const onReducedChange = () => wakeLoop()
 
+let resizeRafId = 0
 const resizeObs = typeof ResizeObserver === 'function'
 ? new ResizeObserver(() => {
+if (disposed || resizeRafId) return
+resizeRafId = requestAnimationFrame(() => {
+resizeRafId = 0
+if (disposed) return
 syncSize()
 drawFrame(performance.now(), isMotionPaused())
+})
 })
 : null
 if (resizeObs) resizeObs.observe(stage)
@@ -103354,6 +103409,10 @@ prismHaloSprites[i].height = 0
 prismHaloSprites = []
 if (rootHost && rootHost.getAttribute('data-cui-holiday') === 'xmas') {
 rootHost.removeAttribute('data-cui-holiday')
+}
+if (resizeRafId) {
+cancelAnimationFrame(resizeRafId)
+resizeRafId = 0
 }
 if (resizeObs) resizeObs.disconnect()
 if (mutObs) mutObs.disconnect()
@@ -108370,6 +108429,37 @@ const inputActions = props ? props.inputActions : null
 const openView = props && typeof props.openView === 'function' ? props.openView : null
 const isSubagent = useIsSubagentSession(sessionId)
 const [allowSubPreview, setAllowSubPreview] = React.useState(false)
+const convRootRef = React.useRef(null)
+const hideSub = (view.placementPref && view.placementPref.hideInSubagent) !== false
+
+React.useLayoutEffect(() => {
+const el = convRootRef.current
+if (!el || typeof el.closest !== 'function') return undefined
+const scroller = el.closest('[data-conversation-scroll]')
+const content = el.closest('[data-conversation-content]')
+const prevOverscroll = scroller ? scroller.getAttribute('data-conversation-overscroll') : null
+const prevAnchor = scroller ? scroller.getAttribute('data-conversation-scroll-anchor') : null
+if (scroller) {
+scroller.setAttribute('data-conversation-overscroll', 'none')
+scroller.setAttribute('data-conversation-scroll-anchor', 'none')
+scroller.setAttribute('data-dnb-chief-conv-active', '1')
+}
+if (content) {
+content.setAttribute('data-dnb-chief-conv-active', '1')
+}
+return () => {
+if (scroller) {
+scroller.removeAttribute('data-dnb-chief-conv-active')
+if (prevOverscroll === null) scroller.removeAttribute('data-conversation-overscroll')
+else scroller.setAttribute('data-conversation-overscroll', prevOverscroll)
+if (prevAnchor === null) scroller.removeAttribute('data-conversation-scroll-anchor')
+else scroller.setAttribute('data-conversation-scroll-anchor', prevAnchor)
+}
+if (content) {
+content.removeAttribute('data-dnb-chief-conv-active')
+}
+}
+}, [isSubagent, hideSub, allowSubPreview])
 
 React.useEffect(() => {
 runtimeRefs.convViewOpenView = openView
@@ -108389,11 +108479,11 @@ adoptSession('conv-view', sessionId, inputActions)
 return () => adoptSession('conv-view', '')
 }, [sessionId, inputActions, isSubagent])
 
-const hideSub = (view.placementPref && view.placementPref.hideInSubagent) !== false
 if (isSubagent && hideSub && !allowSubPreview) {
 return h(
 'div',
 {
+ref: convRootRef,
 className: 'dnb-page dnb-conv-page',
 'data-conversation-composer-overlay': '',
 'data-dnb-conv-view': '1',
@@ -108433,6 +108523,7 @@ onClick: () => setAllowSubPreview(true),
 return h(
 'div',
 {
+ref: convRootRef,
 className: 'dnb-page dnb-conv-page',
 'data-conversation-composer-overlay': '',
 'data-dnb-conv-view': '1',

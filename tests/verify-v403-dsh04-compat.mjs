@@ -305,3 +305,258 @@ test('R2 polish: waiting-center aliveRef/reqGenRef & build-client prop/Unicode d
     assert.equal(run(compact(probe)), run(probe), probe)
   }
 })
+
+test('DSH 0.4.0-rc.1: conversation-scroll-marks contract & canvas anti-flicker hardening', () => {
+  const panelSrc = fs.readFileSync(path.join(PKG, 'src/client/components/Panel.js'), 'utf8')
+  const baseCss = fs.readFileSync(path.join(PKG, 'src/client/styles/base.js'), 'utf8')
+  const homeSrc = fs.readFileSync(path.join(PKG, 'src/client/simple/home.js'), 'utf8')
+  const ambientSrc = fs.readFileSync(path.join(PKG, 'src/client/v3/styles/ambient.js'), 'utf8')
+  const waveSrc = fs.readFileSync(path.join(PKG, 'src/client/v3/wave-field.js'), 'utf8')
+
+  // Imperative DSH 0.4.0 scroll marks + cleanup
+  assert.ok(panelSrc.includes("scroller.setAttribute('data-conversation-overscroll', 'none')"))
+  assert.ok(panelSrc.includes("scroller.setAttribute('data-conversation-scroll-anchor', 'none')"))
+  assert.ok(panelSrc.includes("scroller.setAttribute('data-dnb-chief-conv-active', '1')"))
+  assert.ok(panelSrc.includes("content.setAttribute('data-dnb-chief-conv-active', '1')"))
+  assert.ok(panelSrc.includes("scroller.removeAttribute('data-dnb-chief-conv-active')"))
+  assert.ok(panelSrc.includes("content.removeAttribute('data-dnb-chief-conv-active')"))
+
+  // Dual-channel CSS hides composer seat and width handles, keeps non-glass opaque
+  assert.ok(baseCss.includes('[data-width-handle]'))
+  assert.ok(baseCss.includes('[data-composer-seat]'))
+  assert.ok(baseCss.includes('data-dnb-chief-conv-active="1"'))
+  assert.equal(baseCss.includes('.dnb-page:has(.dnb-panel.cui-v3-host:not([data-dnb-skin="custom"]))'), false)
+  assert.equal(baseCss.includes('height: calc(var(--dsh-conversation-viewport-height, 100%) - var(--dsh-composer-height, 0px))'), false)
+
+  // Anti-flicker canvas hardening
+  assert.ok(homeSrc.includes('badStreak >= 2'))
+  assert.ok(ambientSrc.includes('transition: opacity 260ms ease'))
+  assert.ok(waveSrc.includes('Math.abs(w - width) <= 1 && Math.abs(hgt - height) <= 1'))
+  assert.ok(waveSrc.includes('resizeRafId = requestAnimationFrame'))
+})
+
+test('DSH 0.4.0-rc.1: real Chromium layout, stacking & hit-test gate for ConversationChiefView', async (t) => {
+  const os = await import('node:os')
+  const { spawn } = await import('node:child_process')
+  const browserCandidates = [
+    process.env.CHROME_PATH,
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  ].filter(Boolean)
+  const browserPath = browserCandidates.find(p => fs.existsSync(p))
+  if (!browserPath) {
+    t.skip('No local Chromium/Edge binary found')
+    return
+  }
+
+  const { expandLightThemeSelectors } = await import('../src/client/styles/theme.js')
+  const { CSS_BASE } = await import('../src/client/styles/base.js')
+  const { CSS_CUI_V3 } = await import('../src/client/v3/styles.js')
+
+  const host04Css = `
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    .dsh-root { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+    .dsh-header { height: 76px; flex: none; background: #14161b; }
+    .dsh-body {
+      position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0;
+      --dsh-chat-content-width: 760px;
+      --dsh-chat-end-inset: 348px;
+      --dsh-composer-height: 152px;
+      --dsh-conversation-viewport-height: 644px;
+    }
+    .dsh-scroll {
+      display: flex; flex: 1; flex-direction: column; min-height: 0;
+      margin-right: 2px; padding-inline-end: var(--dsh-chat-end-inset);
+      overflow-y: auto; scrollbar-gutter: stable;
+    }
+    .dsh-view-area { display: flex; flex: 1 0 auto; flex-direction: column; min-height: auto; }
+    .dsh-composer-seat {
+      display: flex; flex: none; flex-direction: column;
+      position: sticky; bottom: 0; margin-top: auto; z-index: 9;
+      will-change: transform; height: 152px; background: #1b1d24;
+    }
+    .dsh-width-handle { position: absolute; top: 0; bottom: 0; z-index: 0; width: 10px; }
+    .dsh-width-handle[data-side="left"] { left: 200px; }
+    .dsh-width-handle[data-side="right"] { right: 200px; }
+  `
+
+  const chiefCss = [
+    '@layer dsh-base, dsh-v3;',
+    '@layer dsh-base {\n' + expandLightThemeSelectors(CSS_BASE) + '\n}',
+    '@layer dsh-v3 {\n' + expandLightThemeSelectors(CSS_CUI_V3) + '\n}',
+  ].join('\n')
+
+  const html = `<!doctype html><html data-ds-theme-source="dark"><head><meta charset="utf-8">
+    <style>${host04Css}</style>
+    <style>${chiefCss}</style>
+  </head><body>
+    <div class="dsh-root" data-phase="active">
+      <div class="dsh-header"></div>
+      <div class="dsh-body" data-conversation-content="" data-dnb-chief-conv-active="1">
+        <div class="dsh-scroll" data-conversation-scroll="" data-dnb-chief-conv-active="1" data-conversation-overscroll="none" data-conversation-scroll-anchor="none">
+          <div data-slot-factory-children="conversation.content:views" style="display:contents">
+            <div data-slot="conversation.session" style="display:contents">
+              <div class="dsh-view-area">
+                <div data-slot="conversation.view" style="display:contents">
+                  <div class="dnb-page dnb-conv-page" data-conversation-composer-overlay="" data-dnb-conv-view="1">
+                    <div class="dnb-panel dnb-main cui-v3-host" data-dnb-skin="starlight" data-cui-theme="prism" data-cui-host-glass="0">
+                      <div class="cui-root" style="height:3000px">Chief content</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="dsh-composer-seat" data-composer-seat="">HOST COMPOSER</div>
+        </div>
+        <div class="dsh-width-handle" data-width-handle="left" data-side="left"></div>
+        <div class="dsh-width-handle" data-width-handle="right" data-side="right"></div>
+      </div>
+    </div>
+  </body></html>`
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chief-dsh04-geo-'))
+  const proc = spawn(browserPath, [
+    '--headless=new', '--no-sandbox', '--disable-dev-shm-usage',
+    '--remote-debugging-port=0', '--disable-gpu', '--no-first-run',
+    '--no-default-browser-check', '--disable-extensions',
+    `--user-data-dir=${tmpDir}`, 'about:blank',
+  ], { stdio: ['ignore', 'ignore', 'pipe'] })
+
+  let ws = null
+  try {
+    const port = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('DevTools timeout')), 12000)
+      let buf = ''
+      proc.stderr.on('data', chunk => {
+        buf += chunk.toString()
+        const m = buf.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//)
+        if (m) { clearTimeout(timer); resolve(Number(m[1])) }
+      })
+      proc.once('exit', code => { clearTimeout(timer); reject(new Error(`Browser exit ${code}`)) })
+    })
+    const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
+    const pageTarget = targets.find(x => x.type === 'page')
+    ws = new WebSocket(pageTarget.webSocketDebuggerUrl)
+    await new Promise((res, rej) => {
+      ws.addEventListener('open', res, { once: true })
+      ws.addEventListener('error', rej, { once: true })
+    })
+    let seq = 0
+    const pending = new Map()
+    ws.addEventListener('message', ev => {
+      const msg = JSON.parse(String(ev.data))
+      if (msg.id && pending.has(msg.id)) {
+        const { resolve, reject, timer } = pending.get(msg.id)
+        clearTimeout(timer)
+        pending.delete(msg.id)
+        if (msg.error) reject(new Error(msg.error.message))
+        else resolve(msg.result)
+      }
+    })
+    const send = (method, params = {}) => new Promise((resolve, reject) => {
+      const id = ++seq
+      const timer = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout ${method}`)) }, 10000)
+      pending.set(id, { resolve, reject, timer })
+      ws.send(JSON.stringify({ id, method, params }))
+    })
+    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false })
+    await send('Page.enable')
+    await send('Page.navigate', { url: 'data:text/html;charset=utf-8,' + encodeURIComponent(html) })
+    await new Promise(r => setTimeout(r, 250))
+
+    const evalJs = async (expression) => {
+      const res = await send('Runtime.evaluate', { expression, returnByValue: true })
+      if (res.exceptionDetails) throw new Error(res.exceptionDetails.text)
+      return res.result.value
+    }
+
+    const active = await evalJs(`(() => {
+      const body = document.querySelector('[data-conversation-content]');
+      const scroll = document.querySelector('[data-conversation-scroll]');
+      const viewArea = document.querySelector('.dsh-view-area');
+      const convPage = document.querySelector('.dnb-conv-page');
+      const panel = document.querySelector('.dnb-panel');
+      const composer = document.querySelector('[data-composer-seat]');
+      const leftH = document.querySelector('[data-width-handle="left"]');
+      const rightH = document.querySelector('[data-width-handle="right"]');
+      const hitLeft = document.elementsFromPoint(205, 300).map(e => e.className || e.tagName);
+      const hitBottom = document.elementsFromPoint(640, 680).map(e => e.className || e.tagName);
+      const slotFactory = document.querySelector('[data-slot-factory-children]');
+      const cs = el => getComputedStyle(el);
+      const opaqueBg = cs(convPage).backgroundColor;
+      const rootBg = cs(panel).backgroundColor;
+      return {
+        bodyH: body.getBoundingClientRect().height,
+        scrollPadEnd: cs(scroll).paddingInlineEnd,
+        scrollMarginRight: cs(scroll).marginRight,
+        scrollOverflowY: cs(scroll).overflowY,
+        slotFactoryDisplay: cs(slotFactory).display,
+        viewAreaH: viewArea.getBoundingClientRect().height,
+        viewAreaMinH: cs(viewArea).minHeight,
+        viewAreaOverflow: cs(viewArea).overflow,
+        convPageZ: cs(convPage).zIndex,
+        convPageIso: cs(convPage).isolation,
+        convPageH: convPage.getBoundingClientRect().height,
+        opaqueBg,
+        rootBg,
+        composerDisplay: cs(composer).display,
+        leftHDisplay: cs(leftH).display,
+        rightHDisplay: cs(rightH).display,
+        hitLeft,
+        hitBottom,
+      };
+    })()`)
+
+    assert.equal(active.composerDisplay, 'none', 'host composer seat must be hidden')
+    assert.equal(active.leftHDisplay, 'none', 'left width handle must be hidden')
+    assert.equal(active.rightHDisplay, 'none', 'right width handle must be hidden')
+    assert.equal(active.slotFactoryDisplay, 'contents', 'slot-factory anchor must keep display:contents')
+    assert.equal(active.scrollPadEnd, '0px', 'host end reserve padding must be cleared')
+    assert.equal(active.scrollMarginRight, '0px', 'host scroll margin-right must be cleared')
+    assert.equal(active.viewAreaH, active.bodyH, 'viewArea must match viewport height, not 3000px content')
+    assert.equal(active.viewAreaMinH, '0px')
+    assert.equal(active.viewAreaOverflow, 'hidden')
+    assert.equal(active.convPageZ, '2')
+    assert.equal(active.convPageIso, 'isolate')
+    assert.equal(active.convPageH, active.bodyH)
+    assert.ok(!/^rgba\([^,]+,[^,]+,[^,]+,\s*0\)/.test(active.opaqueBg) && active.opaqueBg !== 'transparent', `convPage non-glass bg must be opaque, got ${active.opaqueBg}`)
+    assert.ok(!active.hitLeft.some(c => String(c).includes('width-handle')), 'left handle must not intercept hits')
+    assert.ok(!active.hitBottom.some(c => String(c).includes('composer-seat')), 'composer seat must not intercept hits')
+
+    // Host glass opt-in turns convPage transparent cleanly
+    const glassBg = await evalJs(`(() => {
+      document.querySelector('.dnb-panel').setAttribute('data-cui-host-glass', '1');
+      return getComputedStyle(document.querySelector('.dnb-conv-page')).backgroundColor;
+    })()`)
+    assert.equal(glassBg, 'rgba(0, 0, 0, 0)', 'convPage must be transparent when hostGlass=1')
+
+    // Switching back to Chat (removing Chief view & marks) restores host composer and width handles
+    const restored = await evalJs(`(() => {
+      const body = document.querySelector('[data-conversation-content]');
+      const scroll = document.querySelector('[data-conversation-scroll]');
+      body.removeAttribute('data-dnb-chief-conv-active');
+      scroll.removeAttribute('data-dnb-chief-conv-active');
+      document.querySelector('.dnb-conv-page').remove();
+      return {
+        composerDisplay: getComputedStyle(document.querySelector('[data-composer-seat]')).display,
+        leftHDisplay: getComputedStyle(document.querySelector('[data-width-handle="left"]')).display,
+        rightHDisplay: getComputedStyle(document.querySelector('[data-width-handle="right"]')).display,
+        scrollPadEnd: getComputedStyle(scroll).paddingInlineEnd,
+      };
+    })()`)
+    assert.equal(restored.composerDisplay, 'flex')
+    assert.equal(restored.leftHDisplay, 'block')
+    assert.equal(restored.rightHDisplay, 'block')
+    assert.equal(restored.scrollPadEnd, '348px')
+  } finally {
+    if (ws) { try { ws.close() } catch {} }
+    try { proc.kill() } catch {}
+    await new Promise(r => setTimeout(r, 100))
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})

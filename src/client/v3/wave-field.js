@@ -1308,6 +1308,10 @@ export function CuiWaveField({ theme }) {
         return
       }
       const nextDpr = Math.min(window.devicePixelRatio || 1, MAX_CANVAS_DPR)
+      if (width > 0 && height > 0 && nextDpr === dpr && Math.abs(w - width) <= 1 && Math.abs(hgt - height) <= 1) {
+        syncOffset()
+        return
+      }
       if (w !== width || hgt !== height || nextDpr !== dpr) {
         const sizeChanged = w !== width || hgt !== height
         width = w
@@ -1717,10 +1721,16 @@ export function CuiWaveField({ theme }) {
     }
     const onReducedChange = () => wakeLoop()
 
+    let resizeRafId = 0
     const resizeObs = typeof ResizeObserver === 'function'
       ? new ResizeObserver(() => {
-          syncSize()
-          drawFrame(performance.now(), isMotionPaused())
+          if (disposed || resizeRafId) return
+          resizeRafId = requestAnimationFrame(() => {
+            resizeRafId = 0
+            if (disposed) return
+            syncSize()
+            drawFrame(performance.now(), isMotionPaused())
+          })
         })
       : null
     if (resizeObs) resizeObs.observe(stage)
@@ -1777,6 +1787,10 @@ export function CuiWaveField({ theme }) {
       prismHaloSprites = []
       if (rootHost && rootHost.getAttribute('data-cui-holiday') === 'xmas') {
         rootHost.removeAttribute('data-cui-holiday')
+      }
+      if (resizeRafId) {
+        cancelAnimationFrame(resizeRafId)
+        resizeRafId = 0
       }
       if (resizeObs) resizeObs.disconnect()
       if (mutObs) mutObs.disconnect()

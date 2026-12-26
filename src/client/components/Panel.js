@@ -1364,6 +1364,37 @@ export function ConversationChiefView(props) {
   const openView = props && typeof props.openView === 'function' ? props.openView : null
   const isSubagent = useIsSubagentSession(sessionId)
   const [allowSubPreview, setAllowSubPreview] = React.useState(false)
+  const convRootRef = React.useRef(null)
+  const hideSub = (view.placementPref && view.placementPref.hideInSubagent) !== false
+
+  React.useLayoutEffect(() => {
+    const el = convRootRef.current
+    if (!el || typeof el.closest !== 'function') return undefined
+    const scroller = el.closest('[data-conversation-scroll]')
+    const content = el.closest('[data-conversation-content]')
+    const prevOverscroll = scroller ? scroller.getAttribute('data-conversation-overscroll') : null
+    const prevAnchor = scroller ? scroller.getAttribute('data-conversation-scroll-anchor') : null
+    if (scroller) {
+      scroller.setAttribute('data-conversation-overscroll', 'none')
+      scroller.setAttribute('data-conversation-scroll-anchor', 'none')
+      scroller.setAttribute('data-dnb-chief-conv-active', '1')
+    }
+    if (content) {
+      content.setAttribute('data-dnb-chief-conv-active', '1')
+    }
+    return () => {
+      if (scroller) {
+        scroller.removeAttribute('data-dnb-chief-conv-active')
+        if (prevOverscroll === null) scroller.removeAttribute('data-conversation-overscroll')
+        else scroller.setAttribute('data-conversation-overscroll', prevOverscroll)
+        if (prevAnchor === null) scroller.removeAttribute('data-conversation-scroll-anchor')
+        else scroller.setAttribute('data-conversation-scroll-anchor', prevAnchor)
+      }
+      if (content) {
+        content.removeAttribute('data-dnb-chief-conv-active')
+      }
+    }
+  }, [isSubagent, hideSub, allowSubPreview])
 
   React.useEffect(() => {
     runtimeRefs.convViewOpenView = openView
@@ -1383,11 +1414,11 @@ export function ConversationChiefView(props) {
     return () => adoptSession('conv-view', '')
   }, [sessionId, inputActions, isSubagent])
 
-  const hideSub = (view.placementPref && view.placementPref.hideInSubagent) !== false
   if (isSubagent && hideSub && !allowSubPreview) {
     return h(
       'div',
       {
+        ref: convRootRef,
         className: 'dnb-page dnb-conv-page',
         'data-conversation-composer-overlay': '',
         'data-dnb-conv-view': '1',
@@ -1427,6 +1458,7 @@ export function ConversationChiefView(props) {
   return h(
     'div',
     {
+      ref: convRootRef,
       className: 'dnb-page dnb-conv-page',
       'data-conversation-composer-overlay': '',
       'data-dnb-conv-view': '1',

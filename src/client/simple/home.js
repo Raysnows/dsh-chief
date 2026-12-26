@@ -829,22 +829,28 @@ export function SimpleConversation({
   React.useLayoutEffect(() => {
     const root = flowRef.current?.closest('.c4-root')
     if (!root || typeof requestAnimationFrame !== 'function') return undefined
-    let frame, timeout, settleTimer, recoverTimer, last = -Infinity, retries = 0, disposed = false
+    let frame, timeout, settleTimer, recoverTimer, last = -Infinity, retries = 0, badStreak = 0, disposed = false
     const stop = () => { cancelAnimationFrame(frame); clearTimeout(timeout) }
     const sample = () => {
-      if (disposed) return
+      if (disposed || document.hidden) return
       stop()
       clearTimeout(recoverTimer)
       last = performance.now()
-      if (document.hidden) { root.dataset.motion = 'still'; return }
       let prev, good = 0, count = 0
       const finish = smooth => {
         if (disposed) return
         stop()
-        root.dataset.motion = smooth ? 'smooth' : 'still'
         if (smooth) {
+          badStreak = 0
           retries = 0
-        } else if (retries < 3 && !document.hidden) {
+          if (root.dataset.motion !== 'smooth') root.dataset.motion = 'smooth'
+          return
+        }
+        badStreak += 1
+        if (badStreak >= 2) {
+          root.dataset.motion = 'still'
+        }
+        if (retries < 3 && !document.hidden) {
           retries += 1
           recoverTimer = setTimeout(sample, 3500)
         }
@@ -860,14 +866,21 @@ export function SimpleConversation({
       frame = requestAnimationFrame(step)
       timeout = setTimeout(() => finish(false), 650)
     }
-    const retry = () => { if (performance.now() - last > 8000) sample() }
-    if (!document.hidden) {
-      root.dataset.motion = 'smooth'
-      settleTimer = setTimeout(sample, 450)
-    } else {
-      root.dataset.motion = 'still'
+    const retry = () => {
+      if (document.hidden || root.dataset.motion !== 'still') return
+      if (performance.now() - last > 8000) sample()
     }
-    document.addEventListener('visibilitychange', sample)
+    const onVisibility = () => {
+      if (document.hidden) {
+        stop()
+        clearTimeout(recoverTimer)
+        return
+      }
+      if (root.dataset.motion === 'still') sample()
+    }
+    root.dataset.motion = 'smooth'
+    if (!document.hidden) settleTimer = setTimeout(sample, 450)
+    document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('focus', retry)
     root.addEventListener('pointerdown', retry, true)
     return () => {
@@ -875,7 +888,7 @@ export function SimpleConversation({
       stop()
       clearTimeout(settleTimer)
       clearTimeout(recoverTimer)
-      document.removeEventListener('visibilitychange', sample)
+      document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('focus', retry)
       root.removeEventListener('pointerdown', retry, true)
       delete root.dataset.motion
