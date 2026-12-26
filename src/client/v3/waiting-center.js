@@ -211,7 +211,8 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
     }
   }
 
-  const toggleMute = async (item) => {
+  const reminder = !stopped && !data.silenced && data.reminders?.[0]
+  const updateReminder = async (item, action) => {
     if (busyId || !sid) return
     setBusyId(item.delegationId)
     try {
@@ -221,13 +222,16 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         body: JSON.stringify({
           session: sid,
           op: 'waiting.remind',
-          action: item.muted ? 'unmute' : 'mute',
+          action,
+          reminderKey: item.reminderKey,
           delegationId: item.delegationId,
         }),
       })
       if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter)
-    } catch {}
-    finally { setBusyId('') }
+      setNotice('')
+    } catch {
+      setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
+    } finally { setBusyId('') }
   }
 
   const renderItem = (item) => {
@@ -333,7 +337,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
             type: 'button',
             className: 'cui-mini-chip-btn',
             disabled: Boolean(busyId || dismissing),
-            onClick: () => void toggleMute(item),
+            onClick: () => void updateReminder(item, item.muted ? 'unmute' : 'mute'),
           }, item.muted ? bi('恢复提醒', 'Unmute') : bi('静默', 'Mute')) : null,
           !item.terminalState ? h('button', {
             type: 'button',
@@ -425,6 +429,17 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
       ),
     ),
     notice ? h('div', { className: 'cui-waiting-notice', role: 'status' }, notice) : null,
+    reminder?.reminderKey
+      ? h('div', { className: 'cui-waiting-notice', role: 'status' },
+          bi('超时提醒 · ', 'Overdue · ') + cuiWaitingHumanTitle(reminder).display,
+          h('button', {
+            type: 'button',
+            className: 'cui-mini-chip-btn',
+            disabled: Boolean(busyId),
+            onClick: () => void updateReminder(reminder, 'ack'),
+          }, bi('知道了', 'Got it')),
+        )
+      : null,
     visiblePrimary.length > 0
       ? h('div', { className: 'cui-waiting-list' }, visiblePrimary.map(renderItem))
       : null,
@@ -455,7 +470,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         )
       : null,
     showUnknownList && unknownItems.length > 0
-      ? h('div', { className: 'cui-waiting-list' }, unknownItems.slice(0, 12).map(renderItem))
+      ? h('div', { className: 'cui-waiting-list' }, unknownItems.map(renderItem))
       : null,
   )
 }

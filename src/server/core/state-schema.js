@@ -202,7 +202,7 @@ export function normalizeAdvisorConsultRecord(raw) {
   const rawVerdict = String(raw.verdict || '').trim().toLowerCase()
   const verdict = ['approve', 'advise', 'block', 'unverified'].includes(rawVerdict) ? rawVerdict : ''
   const blocked = Boolean(raw.blocked)
-  const taskId = clamp(raw.taskId || '', 80)
+  const taskId = clamp(raw.taskId || '', 128)
   return {
     id,
     turn,
@@ -214,6 +214,8 @@ export function normalizeAdvisorConsultRecord(raw) {
     ...(verdict ? { verdict } : {}),
     ...(blocked ? { blocked: true } : {}),
     ...(taskId ? { taskId } : {}),
+    ...(Number.isSafeInteger(raw.attempt) && raw.attempt > 0 ? { attempt: raw.attempt } : {}),
+    ...(Number.isSafeInteger(raw.artifactVersion) && raw.artifactVersion > 0 ? { artifactVersion: raw.artifactVersion } : {}),
     question: clamp(raw.question || '', 300),
     advice: cleanMultiline(raw.advice || '', 2400),
     truncated: Boolean(raw.truncated),

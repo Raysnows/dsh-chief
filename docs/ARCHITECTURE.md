@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 换对话后如何认出原任务？ | [任务线存储与会话绑定](../src/server/board/mission-store.js) | [任务线测试](../tests/verify-v300-mission-gate.mjs)检查任务状态和摘要。 |
 | 作业退出后，谁确认交付？ | [等待中心](../src/server/board/waiting-center.js)的 `reduceWaitingTimeline` 分别处理作业、交付、复核和决策。 | [回执回放](../tests/verify-v340-receipt-regressions.mjs)覆盖重试、并发作业和迟到事件。 |
-| 复核限频时会复用什么？ | [顾问复核](../src/server/core/advisor-consult.js)的 `findRecentMatchingApprove` 检查阶段、时效和阻断。传入非空任务 ID 时才筛选任务。 | [现场回归](../tests/verify-v402-field-hotfix.mjs)覆盖过期和后续阻断。匹配函数未比较交付版本，评估新版成品时还需核对调用方。 |
+| 复核限频时会复用什么？ | [顾问复核](../src/server/core/advisor-consult.js)的 `findRecentMatchingApprove` 检查阶段、时效和阻断。会话与任务分开匹配，任务复用须核对任务 ID、尝试次数和交付版本。 | [现场回归](../tests/verify-v402-field-hotfix.mjs)覆盖过期与阻断，[版本回归](../tests/verify-v403-doc-and-repo-gate.mjs)覆盖换版与重试。 |
 | 界面什么时候提示用户处理？ | [精简模式状态](../src/client/simple/console-state.js)的 `deriveSimpleConsoleState` 汇总待审批、等待项和宿主提示。 | [界面状态回归](../tests/verify-v402-field-hotfix.mjs)含过期审批和压缩请求。 |
 | 旧版本如何继续编辑？ | [作品库](../src/server/core/result-library.js)管理快照与版本关系。 | [隔离作品库测试](../tests/verify-v400-library.mjs)覆盖分支、回滚、冲突和重新打开。 |
 

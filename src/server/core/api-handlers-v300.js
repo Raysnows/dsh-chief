@@ -88,9 +88,16 @@ export async function handleMissions(ctx, req, res) {
             muted: action === 'mute',
           })
         }
-        const reminders = wc.evaluateReminders(rootSid, { config: cfgNow, stopped, presenceDnd })
+        if (action === 'ack') {
+          const ackKey = body.reminderKey
+          if (typeof ackKey !== 'string' || !/^[a-f0-9]{64}$/.test(ackKey)) {
+            sendJson(res, 400, { ok: false, error: 'invalid_reminder_key' })
+            return
+          }
+          wc.evaluateReminders(rootSid, { config: cfgNow, stopped, presenceDnd, ackKey })
+        }
         const waitingCenter = wc.getViewSummary(rootSid, { hostJobs, subagents, config: cfgNow, stopped, presenceDnd, includeEmpty: true })
-        sendJson(res, 200, { ok: true, reminders, waitingCenter })
+        sendJson(res, 200, { ok: true, reminders: waitingCenter?.reminders || [], waitingCenter })
         return
       }
 

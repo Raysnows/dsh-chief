@@ -36,7 +36,7 @@ export const MAX_WAITING_TIMEOUT_MS = 60 * 60_000
 const REMINDER_COOLDOWN_MS = 5 * 60_000
 const MAX_STALE_ARCHIVE = 20
 const MAX_LATE_AUDIT = 20
-const MAX_ITEMS_RETURNED = 24
+const SUMMARY_HISTORY_LIMIT = 24
 const MAX_EVENTS_PER_FILE = 1200
 const MAX_CACHE_ENTRIES = 64
 const MAX_DELIVERY_KEYS = 64
@@ -1352,7 +1352,7 @@ export function createWaitingCenter(deps = {}) {
     return { ok: true, dismissed: ids.length, ids }
   }
 
-  function evaluateReminders(rootSession, opts = {}) {
+  function evaluateReminders(rootSession, opts = {}, projection = null) {
     const b = resolveBinding(rootSession)
     if (!b) return []
     const cfg = opts.config || {}
@@ -1367,29 +1367,37 @@ export function createWaitingCenter(deps = {}) {
       ? toTimeoutMs(Number(cfg.waitingTimeoutMin) * 60_000)
       : toTimeoutMs(opts.defaultTimeoutMs)
 
-    const rows = readEvents(b.mid)
-    const state = reduceWaitingTimeline(rows, { rootSession: b.sid, now, defaultTimeoutMs: timeoutMs })
+    const state = projection || reduceWaitingTimeline(readEvents(b.mid), { rootSession: b.sid, now, defaultTimeoutMs: timeoutMs })
     const out = []
 
     for (const item of state.items) {
       if (!item.singleWakeupOwner || !item.isTimedOut) continue
       if (item.muted || mutedIds.has(item.delegationId)) continue
-      const rKey = `${b.mid}|${item.delegationId}|${item.latestAttempt}|${item.singleWakeupOwner}`
+      const legacyKey = `${b.mid}|${item.delegationId}|${item.latestAttempt}|${item.singleWakeupOwner}`
+      const rKey = crypto.createHash('sha256').update(JSON.stringify([
+        b.mid, item.delegationId, item.latestAttempt, item.nodes.worker_delivered.artifactVersion, item.singleWakeupOwner,
+      ])).digest('hex')
+      if (opts.ackKey !== undefined && opts.ackKey !== rKey) continue
       const lastSentAt = reminderCooldown.get(rKey) || 0
       if (lastSentAt && (now - lastSentAt) < REMINDER_COOLDOWN_MS) continue
-      if (item.remindedKeys.includes(rKey) && !opts.allowAfterCooldown) continue
-      reminderCooldown.set(rKey, now)
-      if (reminderCooldown.size > 256) {
-        reminderCooldown.delete(reminderCooldown.keys().next().value)
+      if (!opts.allowAfterCooldown && (item.remindedKeys.includes(rKey) || item.remindedKeys.includes(legacyKey))) continue
+      // Reading a view is not evidence that anyone saw the reminder.
+      if (!opts.previewOnly) {
+        const saved = recordEvent(b.sid, {
+          type: 'reminder_emitted',
+          delegationId: item.delegationId,
+          attempt: item.latestAttempt,
+          reminderKey: rKey,
+          at: now,
+        })
+        if (!saved.ok) continue
+        reminderCooldown.set(rKey, now)
+        if (reminderCooldown.size > 256) {
+          reminderCooldown.delete(reminderCooldown.keys().next().value)
+        }
       }
-      recordEvent(b.sid, {
-        type: 'reminder_emitted',
-        delegationId: item.delegationId,
-        attempt: item.latestAttempt,
-        reminderKey: rKey,
-        at: now,
-      })
       out.push({
+        reminderKey: rKey,
         delegationId: item.delegationId,
         title: item.title,
         owner: item.owner,
@@ -1466,14 +1474,15 @@ export function createWaitingCenter(deps = {}) {
       stopped: opts.stopped,
       presenceDnd: opts.presenceDnd,
       defaultTimeoutMs,
-    })
+      previewOnly: true,
+    }, reduced)
     const stopped = Boolean(opts.stopped || cfg.stopped || cfg.paceMode === 'stopped')
     const presenceDnd = Boolean(opts.presenceDnd || (cfg.extensions && cfg.extensions.presenceDnd))
 
     return {
       available: true,
       counts: reduced.counts,
-      items: reduced.items.slice(0, MAX_ITEMS_RETURNED),
+      items: reduced.items.filter((item, i) => !item.terminalState || i < SUMMARY_HISTORY_LIMIT),
       reminders,
       reminderEnabled: cfg.waitingReminderEnabled === true,
       silenced: stopped || presenceDnd,

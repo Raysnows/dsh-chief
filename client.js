@@ -15,27 +15,35 @@ window.__ModuleLoader__.load({
     const h = React.createElement
 
 // === [module: src/client/constants.js] ===
+
 const API = 'api/dsh-chief'
+
 const SIDE_ID = 'dsh-chief'
+
 const BRAND_NAME = 'DSH 参谋长'
+
 const EXPECTED_BACKEND_BUILD = '4.0.3'
+
 const CHIEF_PERMISSION_LABELS = {
 advisor: 'L0 · 只读模式',
 assistant: 'L1 · 记事模式',
 strategist: 'L2 · 确认模式',
 chief: 'L3 · 自主模式',
 }
+
 const INTERVENTION_TIER_DESC = {
 advisor: 'L0 只读：仅分析与提供建议，不修改项目文件、看板或档案。',
 assistant: 'L1 记事：包含 L0 能力，可整理记忆、档案与看板，不修改代码也不打断主对话。',
 strategist: 'L2 确认：包含 L1 能力，修改文件、发送消息和压缩前均先弹窗确认。',
 chief: 'L3 自主：包含 L2 能力，可自主推进任务、修改文件、压缩与断线恢复（受安全规则与防死循环约束）。',
 }
+
 const RUN_MODE_OPTIONS = [
 { key: 'off', label: '手动响应', shortLabel: '手动响应', hint: '平时静默待命，仅在你主动提问或操作时响应。' },
 { key: 'patrol', label: '自动巡检', shortLabel: '自动巡检', hint: '平时静默不耗额度，仅在报错、断线或触发拦截规则时介入。' },
 { key: 'managed', label: '自动托管', shortLabel: '自动托管', hint: '持续跟进进度与空闲整理，空闲超时或达到用量上限时自动停止。' },
 ]
+
 const THINKING_EFFORT_OPTIONS = [
 { key: 'auto', label: '自适应', shortLabel: '自动', badge: '自动换挡', hint: '按任务难度自动调节思考深度。' },
 { key: 'off', label: '关闭思考', shortLabel: '关', badge: '关闭思考', hint: '不做深度思考，直出结果最快。' },
@@ -44,21 +52,27 @@ const THINKING_EFFORT_OPTIONS = [
 { key: 'high', label: '高强度', shortLabel: '高', badge: '高思考', hint: '复杂排障、设拦截规则与强介入。' },
 { key: 'xhigh', label: '极高强度', shortLabel: '极高', badge: '极高思考', hint: '多规则冲突、重大故障与深度分析。' },
 ]
+
 const STATUSES = ['todo', 'doing', 'blocked', 'done']
+
 const STATUS_LABEL = { todo: '待推进', doing: '推进中', blocked: '受阻', done: '已完成' }
+
 const STATUS_BADGE = { todo: '○ 待推进', doing: '推进中', blocked: '⚠ 受阻', done: '✓ 已完成' }
+
 const STATUS_HEX = {
 todo: '#8e8e93',
 doing: '#0a84ff',
 blocked: '#ff453a',
 done: '#30d158',
 }
+
 const STATUS_BG = {
 todo: 'rgba(142, 142, 147, 0.16)',
 doing: 'rgba(10, 132, 255, 0.16)',
 blocked: 'rgba(255, 69, 58, 0.18)',
 done: 'rgba(48, 209, 88, 0.15)',
 }
+
 const TABS = [
 { key: 'chief', label: '主页' },
 { key: 'tasks', label: '任务' },
@@ -67,20 +81,27 @@ const TABS = [
 { key: 'extmem', label: '记忆' },
 { key: 'boundaries', label: '边界' },
 ]
+
 const RELAY_MODES = [
 { key: 'steer', label: '插话', hint: '对方正在干活时，下一步立刻插进去提醒。' },
 { key: 'followup', label: '递话', hint: '排在当前话后面发，对方空闲时直接唤醒。' },
 { key: 'silent', label: '备忘', hint: '先放到收件箱里，不打断也不叫醒对方。' },
 ]
+
 const BOUND_LISTS = [
 { field: 'allowed', label: '必须做', dot: 'var(--dnb-sage, #63d1b0)' },
 { field: 'forbidden', label: '不要做', dot: 'var(--dnb-coral, #f28b88)' },
 { field: 'notes', label: '注意', dot: 'var(--dnb-amber, #f3be6d)' },
 ]
+
 const BOUND_CAP = 20
+
 const GENERIC_OWNERS = new Set(['', 'agent', 'lead', 'user', 'operator', 'chief', 'main', 'root'])
+
 const SEC_IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+
 const SEC_MAX_IMAGES = 4
+
 const SESSION_PALETTE = [
 { dot: '#3b82f6', bg: 'rgba(59,130,246,0.12)', border: 'rgba(59,130,246,0.38)', text: '#60a5fa', label: '蓝' },
 { dot: '#10b981', bg: 'rgba(16,185,129,0.12)', border: 'rgba(16,185,129,0.38)', text: '#34d399', label: '绿' },
@@ -89,6 +110,7 @@ const SESSION_PALETTE = [
 { dot: '#ec4899', bg: 'rgba(236,72,153,0.12)', border: 'rgba(236,72,153,0.38)', text: '#f472b6', label: '粉' },
 { dot: '#06b6d4', bg: 'rgba(6,182,212,0.12)', border: 'rgba(6,182,212,0.38)', text: '#22d3ee', label: '青' },
 ]
+
 const PAPERCLIP_META = {
 gold: {
 color: '#ffe033',
@@ -121,6 +143,7 @@ short: '归档',
 tip: '已过时或旧档，空间不足先撤（点一下切换重要度）',
 },
 }
+
 const FOLDER_EAR_TAG = {
 coords: 'COORDS · 坐标',
 incidents: 'CASE · 实录',
@@ -129,6 +152,7 @@ ops: 'OPS · 运维',
 plans: 'PLAN · 蓝图',
 inbox: 'INBOX · 待分拣',
 }
+
 const SIX_GOAL_ROWS_META = [
 { key: '总目标', shortKey: '总目标', role: 'goal', aliases: ['总目标'], color: 'var(--dnb-text)', bg: 'transparent' },
 { key: '当前推进目标', shortKey: '当前推进', role: 'progress', aliases: ['当前推进目标', '当前推进'], color: 'var(--dnb-text-3)', bg: 'transparent' },
@@ -137,8 +161,11 @@ const SIX_GOAL_ROWS_META = [
 { key: '用户需要提供什么', shortKey: '需你确认', role: 'userNeed', aliases: ['用户需要提供什么', '用户需要提供', '需用户提供'], color: 'var(--dnb-amber, #f3be6d)', bg: 'var(--dnb-amber-soft, rgba(243, 190, 109, 0.14))' },
 { key: '参谋长建议', shortKey: '行动建议', role: 'advice', aliases: ['行动建议', '建议', '助手建议', '助手的建议', '参谋长建议', '参谋长的建议', '参谋建议'], color: 'var(--dnb-accent)', bg: 'var(--dnb-accent-soft, rgba(159, 142, 255, 0.14))' },
 ]
+
 const DOCK_POLL_MS = 600
+
 const DEFAULT_UI_SKIN = 'glass'
+
 const UI_SKIN_OPTIONS = [
 {
 key: 'classic',
@@ -232,6 +259,7 @@ descEn: 'Extract palette from an image or let Chief DIY your custom theme',
 swatches: ['#8b7cf6', '#5cc9a7', '#f0b868'],
 },
 ]
+
 const CHIEF_BRAND_EASTER_EGGS = {
 claude: {
 key: 'claude',
@@ -266,6 +294,7 @@ skinLabelEn: 'Blueprint Craft',
 nicknames: ['鲸鱼娘', '小鲸鱼', '小肥鲸', '大肥鱼', '哦鲸鲸', '小蓝鲸', 'D老师', '鲸宝', '深度君', 'DeepSeek'],
 },
 }
+
 const COMPACT_MODES_META = {
 smart: {
 key: 'smart',
@@ -312,16 +341,20 @@ tipEn: 'Resuming cold cache re-reads all context; reminds gently only when idle 
 },
 }
 // === [module: src/client/i18n.js] ===
+
 const UI_LANG_STORAGE_KEY = 'dsh-chief:ui-lang'
+
 const i18nState = {
 pref: 'auto',
 }
+
 function normalizeClientUiLang(raw) {
 const s = typeof raw === 'string' ? raw.trim().toLowerCase() : ''
 if (s === 'zh' || s === 'zh-cn' || s === 'zh-hans') return 'zh'
 if (s === 'en' || s === 'en-us' || s === 'en-gb') return 'en'
 return 'auto'
 }
+
 function detectHostLang() {
 try {
 if (typeof document !== 'undefined' && document.documentElement) {
@@ -349,6 +382,7 @@ if (clean.startsWith('zh')) return 'zh'
 } catch {}
 return 'zh'
 }
+
 function readSavedUiLang() {
 let saved = 'auto'
 try {
@@ -359,7 +393,9 @@ saved = normalizeClientUiLang(localStorage.getItem(UI_LANG_STORAGE_KEY))
 i18nState.pref = saved
 return saved
 }
+
 readSavedUiLang()
+
 function setRuntimeUiLang(pref) {
 const norm = normalizeClientUiLang(pref)
 i18nState.pref = norm
@@ -370,20 +406,25 @@ localStorage.setItem(UI_LANG_STORAGE_KEY, norm)
 } catch {}
 return norm
 }
+
 function getUiLangPref() {
 return i18nState.pref || 'auto'
 }
+
 function getUiLang() {
 const pref = getUiLangPref()
 if (pref === 'zh' || pref === 'en') return pref
 return detectHostLang()
 }
+
 function isEn() {
 return getUiLang() === 'en'
 }
+
 function bi(zhText, enText) {
 return isEn() ? enText : zhText
 }
+
 function formatBi(zhTpl, enTpl, vars = {}) {
 let out = String(isEn() ? enTpl : zhTpl)
 for (const [k, v] of Object.entries(vars || {})) {
@@ -391,6 +432,7 @@ out = out.replaceAll('{' + k + '}', String(v === undefined || v === null ? '' : 
 }
 return out
 }
+
 function tabLabel(key) {
 switch (key) {
 case 'chief': return bi('主页', 'Home')
@@ -405,6 +447,7 @@ case 'portability': return bi('迁移', 'Transfer')
 default: return String(key || '')
 }
 }
+
 function statusLabel(key) {
 switch (key) {
 case 'todo': return bi('待推进', 'To Do')
@@ -414,6 +457,7 @@ case 'done': return bi('已完成', 'Done')
 default: return String(key || '')
 }
 }
+
 function statusBadge(key) {
 switch (key) {
 case 'todo': return bi('○ 待推进', '○ To Do')
@@ -423,6 +467,7 @@ case 'done': return bi('✓ 已完成', '✓ Done')
 default: return String(key || '')
 }
 }
+
 function permLabel(key) {
 switch (key) {
 case 'advisor': return bi('L0 · 只读模式', 'L0 · Read-Only')
@@ -432,6 +477,7 @@ case 'chief': return bi('L3 · 自主模式', 'L3 · Autonomous')
 default: return String(key || '')
 }
 }
+
 function permDesc(key) {
 switch (key) {
 case 'advisor':
@@ -458,6 +504,7 @@ default:
 return ''
 }
 }
+
 function runModeMeta(key) {
 switch (key) {
 case 'off':
@@ -494,6 +541,7 @@ default:
 return { key: String(key || 'off'), label: String(key || ''), shortLabel: String(key || ''), hint: '' }
 }
 }
+
 function effortMeta(key) {
 switch (key) {
 case 'auto':
@@ -551,6 +599,7 @@ default:
 return { key: String(key || 'auto'), label: String(key || ''), shortLabel: String(key || ''), badge: String(key || ''), hint: '' }
 }
 }
+
 function boundListLabel(field) {
 switch (field) {
 case 'allowed': return bi('必须做', 'Must Do')
@@ -559,6 +608,7 @@ case 'notes': return bi('注意', 'Watchouts')
 default: return String(field || '')
 }
 }
+
 function presetList() {
 return [
 {
@@ -584,12 +634,14 @@ desc: bi('离桌期间持续跟进，80% 自动压缩，默认不限次数与额
 },
 ]
 }
+
 function chiefDisplayName(viewOrMeta) {
 const v = viewOrMeta && typeof viewOrMeta === 'object' ? viewOrMeta : {}
 const meta = (v.chiefMeta && typeof v.chiefMeta === 'object') ? v.chiefMeta : v
 const custom = meta && typeof meta.chiefName === 'string' ? meta.chiefName.trim() : ''
 return custom || bi('DSH 参谋长', 'DSH Chief')
 }
+
 function chiefShortName(viewOrMeta) {
 const v = viewOrMeta && typeof viewOrMeta === 'object' ? viewOrMeta : {}
 const meta = (v.chiefMeta && typeof v.chiefMeta === 'object') ? v.chiefMeta : v
@@ -597,6 +649,7 @@ const custom = meta && typeof meta.chiefName === 'string' ? meta.chiefName.trim(
 return custom || bi('参谋长', 'Chief')
 }
 // === [module: src/client/styles/theme.js] ===
+
 function detectHostTheme() {
 if (typeof document === 'undefined' || !document.documentElement) return 'dark'
 const root = document.documentElement
@@ -635,9 +688,11 @@ if (lum < 0.45) return 'dark'
 if (body && !body.hasAttribute('data-ds-dark-theme')) return 'light'
 return 'dark'
 }
+
 function isHostLightTheme() {
 return detectHostTheme() === 'light'
 }
+
 function expandLightThemeSelectors(cssText) {
 return String(cssText || '').replace(
 /^([ \t]*)html\[data-ds-theme-source="light"\]([^,{\n]+)(,|[ \t]*\{)/gm,
@@ -647,6 +702,7 @@ return String(cssText || '').replace(
 + `${indent}html[data-ds-theme-source="light"]${sel}${tail}`,
 )
 }
+
 function ensureHeadStyleTag(id, attrName, attrVal, cssText) {
 if (typeof document === 'undefined') return false
 try {
@@ -679,16 +735,19 @@ return false
 }
 }
 // === [module: src/client/custom-theme.js] ===
+
 const CUSTOM_SKIN_STORAGE_KEY = 'dsh-chief:custom-skin-v1'
 const CUSTOM_WALLPAPER_IDB_NAME = 'dsh-chief-assets-v1'
 const CUSTOM_WALLPAPER_IDB_STORE = 'wallpapers'
 const CUSTOM_WALLPAPER_IDB_KEY = 'custom-bg'
 const MAX_WALLPAPER_BYTES = 150 * 1024 * 1024
+
 const CUSTOM_STAGE_BASE_LAYOUTS = ['auto', 'class', 'slate', 'linen', 'glass', 'prism']
 const CUSTOM_STAGE_ATMOSPHERES = ['auto', 'none', 'blueprint', 'aurora', 'starfield', 'paper-grain', 'cyber-grid', 'mist']
 const CUSTOM_STAGE_MOTION_STYLES = ['standard', 'still', 'calm', 'lively', 'pulse']
 const CUSTOM_STAGE_TOPO_EDGES = ['solid', 'dashed', 'dotted', 'glow']
 const CUSTOM_STAGE_TOPO_ACCENTS = ['accent', 'secondary', 'warm', 'spectrum']
+
 const DEFAULT_CUSTOM_STAGE = {
 baseLayout: 'auto',
 atmosphere: 'auto',
@@ -699,6 +758,7 @@ cardBlur: 12,
 topoEdgeStyle: 'solid',
 topologyAccent: 'accent',
 }
+
 const DEFAULT_CUSTOM_SKIN = {
 name: '流光定制',
 accentHex: '#8b7cf6',
@@ -725,13 +785,16 @@ source: 'manual',
 stage: { ...DEFAULT_CUSTOM_STAGE },
 updatedAt: 0,
 }
+
 const DIY_HEX6_RE = /^#([0-9a-fA-F]{6})$/
 const DIY_HEX3_RE = /^#([0-9a-fA-F]{3})$/
 const DIY_DATA_IMG_RE = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/
 const DIY_BLOB_IMG_RE = /^blob:(?:[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^"'()\s<>\\]*|null)\/[0-9a-fA-F-]{8,64}$/
 const DIY_HUB_HTTPS_MEDIA_RE = /^https:\/\/(?:raw\.githubusercontent\.com\/gluztm\/dsh-chief-hub\/[A-Za-z0-9._/-]+\.(?:png|jpe?g|webp|gif|mp4|webm)|github\.com\/user-attachments\/assets\/[A-Za-z0-9-]+|user-images\.githubusercontent\.com\/[A-Za-z0-9._/-]+\.(?:png|jpe?g|webp|gif|mp4|webm))$/i
 const DIY_SAFE_GRADIENT_RE = /^(?:(?:radial|linear|conic)-gradient\([0-9a-zA-Z#(),.%\s-]+\)(?:\s*,\s*)?){1,4}$/
+
 let activeWallpaperObjectUrl = ''
+
 function sanitizeCustomImageUrl(raw) {
 const s = String(raw || '').trim()
 if (!s) return ''
@@ -740,12 +803,14 @@ if (DIY_HUB_HTTPS_MEDIA_RE.test(s) && s.length <= 512) return s
 if (s.length <= 480000 && DIY_DATA_IMG_RE.test(s)) return s
 return ''
 }
+
 function sanitizeCustomBgGradient(raw) {
 const s = String(raw || '').replace(/\s+/g, ' ').trim()
 if (!s || s.length > 600) return ''
 if (/[;{}<>\\"']|url\s*\(|expression\s*\(|@import/i.test(s)) return ''
 return DIY_SAFE_GRADIENT_RE.test(s) ? s : ''
 }
+
 function createManagedWallpaperUrl(blob) {
 if (!blob || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return ''
 try {
@@ -764,6 +829,7 @@ return clean
 return ''
 }
 }
+
 function revokeManagedWallpaperUrl() {
 if (!activeWallpaperObjectUrl) return
 try {
@@ -773,6 +839,7 @@ URL.revokeObjectURL(activeWallpaperObjectUrl)
 } catch {}
 activeWallpaperObjectUrl = ''
 }
+
 function openWallpaperIdb() {
 return new Promise((resolve, reject) => {
 if (typeof indexedDB === 'undefined' || typeof indexedDB.open !== 'function') {
@@ -793,6 +860,7 @@ reject(err)
 }
 })
 }
+
 async function saveCustomWallpaperBlob(blob) {
 if (!blob || typeof Blob === 'undefined' || !(blob instanceof Blob)) return { ok: false }
 if (blob.size > MAX_WALLPAPER_BYTES) return { ok: false, error: 'IMAGE_TOO_LARGE' }
@@ -814,6 +882,7 @@ return { ok: false }
 try { if (db && typeof db.close === 'function') db.close() } catch {}
 }
 }
+
 async function loadCustomWallpaperBlob() {
 let db = null
 try {
@@ -831,6 +900,7 @@ return null
 try { if (db && typeof db.close === 'function') db.close() } catch {}
 }
 }
+
 async function deleteCustomWallpaperBlob() {
 revokeManagedWallpaperUrl()
 let db = null
@@ -849,11 +919,13 @@ return false
 try { if (db && typeof db.close === 'function') db.close() } catch {}
 }
 }
+
 function diyClamp(n, min, max) {
 const num = Number(n)
 if (!Number.isFinite(num)) return min
 return Math.max(min, Math.min(max, num))
 }
+
 function sanitizeCustomHex(raw, fallback = '#8b7cf6') {
 const s = String(raw || '').trim()
 if (DIY_HEX6_RE.test(s)) return s.toLowerCase()
@@ -865,6 +937,7 @@ return `#${r}${r}${g}${g}${b}${b}`.toLowerCase()
 const fb = String(fallback || '').trim()
 return DIY_HEX6_RE.test(fb) ? fb.toLowerCase() : '#8b7cf6'
 }
+
 function normalizeCustomStageConfig(rawStage) {
 const s = rawStage && typeof rawStage === 'object' ? rawStage : {}
 const baseLayout = CUSTOM_STAGE_BASE_LAYOUTS.includes(String(s.baseLayout || ''))
@@ -896,6 +969,7 @@ topoEdgeStyle,
 topologyAccent,
 }
 }
+
 function normalizeCustomSkinConfig(raw) {
 const src = raw && typeof raw === 'object' ? raw : {}
 const nameClean = String(src.name || '').replace(/[\r\n<>"{}]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -967,6 +1041,7 @@ updatedAt: Math.max(0, Number(src.updatedAt) || 0),
 swatches: [accentHex, secondaryHex, warmHex],
 }
 }
+
 function readSavedCustomSkin() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -976,6 +1051,7 @@ if (raw) return normalizeCustomSkinConfig(JSON.parse(raw))
 } catch {}
 return normalizeCustomSkinConfig(DEFAULT_CUSTOM_SKIN)
 }
+
 function writeSavedCustomSkin(cfg) {
 const clean = normalizeCustomSkinConfig(cfg)
 const forStorage = (clean.bgImageStorage === 'idb' || clean.bgImageUrl.startsWith('blob:'))
@@ -996,6 +1072,7 @@ return normalizeCustomSkinConfig({ ...clean, bgImageStorage: clean.bgImageStorag
 }
 return clean
 }
+
 function clearSavedCustomSkin() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.removeItem === 'function') {
@@ -1004,6 +1081,7 @@ localStorage.removeItem(CUSTOM_SKIN_STORAGE_KEY)
 } catch {}
 return normalizeCustomSkinConfig(DEFAULT_CUSTOM_SKIN)
 }
+
 function diyHexToRgb(hex) {
 const clean = sanitizeCustomHex(hex, '#8b7cf6').slice(1)
 return {
@@ -1012,10 +1090,12 @@ g: parseInt(clean.slice(2, 4), 16),
 b: parseInt(clean.slice(4, 6), 16),
 }
 }
+
 function diyRgbToHex(r, g, b) {
 const f = v => Math.round(diyClamp(v, 0, 255)).toString(16).padStart(2, '0')
 return `#${f(r)}${f(g)}${f(b)}`
 }
+
 function diyRgbToHsl(r, g, b) {
 const rn = diyClamp(r, 0, 255) / 255
 const gn = diyClamp(g, 0, 255) / 255
@@ -1035,6 +1115,7 @@ h *= 60
 }
 return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) }
 }
+
 function diyHslToRgb(hDeg, sPct, lPct) {
 const h = ((Number(hDeg) % 360) + 360) % 360
 const s = diyClamp(sPct, 0, 100) / 100
@@ -1057,18 +1138,22 @@ g: Math.round((g + m) * 255),
 b: Math.round((b + m) * 255),
 }
 }
+
 function diyHslToHex(h, s, l) {
 const { r, g, b } = diyHslToRgb(h, s, l)
 return diyRgbToHex(r, g, b)
 }
+
 function diyHslToRgba(h, s, l, alpha) {
 const { r, g, b } = diyHslToRgb(h, s, l)
 return `rgba(${r}, ${g}, ${b}, ${diyClamp(alpha, 0, 1).toFixed(3).replace(/\.?0+$/, '')})`
 }
+
 function diyHexToRgba(hex, alpha) {
 const { r, g, b } = diyHexToRgb(hex)
 return `rgba(${r}, ${g}, ${b}, ${diyClamp(alpha, 0, 1).toFixed(3).replace(/\.?0+$/, '')})`
 }
+
 function diyRelativeLum(hex) {
 const { r, g, b } = diyHexToRgb(hex)
 const conv = v => {
@@ -1077,23 +1162,27 @@ return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4
 }
 return 0.2126 * conv(r) + 0.7152 * conv(g) + 0.0722 * conv(b)
 }
+
 function diyContrastTextFor(bgHex) {
 const lum = diyRelativeLum(bgHex)
 const whiteRatio = 1.05 / (lum + 0.05)
 const darkRatio = (lum + 0.05) / 0.068
 return whiteRatio >= darkRatio ? '#ffffff' : '#14161f'
 }
+
 function deriveCustomSkinTokens(rawConfig) {
 const cfg = normalizeCustomSkinConfig(rawConfig)
 const accentHsl = diyRgbToHsl(...Object.values(diyHexToRgb(cfg.accentHex)))
 const secHsl = diyRgbToHsl(...Object.values(diyHexToRgb(cfg.secondaryHex)))
 const warmHsl = diyRgbToHsl(...Object.values(diyHexToRgb(cfg.warmHex)))
 const tintHsl = diyRgbToHsl(...Object.values(diyHexToRgb(cfg.bgTintHex)))
+
 const bgHue = tintHsl.s < 6 ? accentHsl.h : tintHsl.h
 const darkSat = diyClamp(tintHsl.s < 6 ? Math.round(accentHsl.s * 0.35) : Math.round(tintHsl.s * 0.72), 14, 42)
 const darkPanelL = diyClamp(Math.round(11 + (diyClamp(tintHsl.l, 8, 55) - 8) * 0.15), 11, 18)
 const lightSat = diyClamp(Math.round(darkSat * 0.72), 10, 28)
 const lightPanelL = 90
+
 const darkAccent = diyHslToHex(accentHsl.h, diyClamp(accentHsl.s, 36, 86), diyClamp(accentHsl.l, 60, 74))
 const darkAccentHi = diyHslToHex(accentHsl.h, diyClamp(accentHsl.s, 40, 88), diyClamp(accentHsl.l + 8, 66, 80))
 const darkPrimary = diyHslToHex(accentHsl.h, diyClamp(accentHsl.s, 44, 86), diyClamp(accentHsl.l, 45, 56))
@@ -1101,6 +1190,7 @@ const darkPrimaryHover = diyHslToHex(accentHsl.h, diyClamp(accentHsl.s, 46, 88),
 const darkSage = diyHslToHex(secHsl.h, diyClamp(secHsl.s, 34, 76), diyClamp(secHsl.l, 56, 70))
 const darkAmber = diyHslToHex(warmHsl.h, diyClamp(warmHsl.s, 42, 82), diyClamp(warmHsl.l, 62, 74))
 const darkSwitchOn = diyHslToHex(secHsl.h, diyClamp(secHsl.s, 38, 72), diyClamp(secHsl.l, 48, 60))
+
 const lightAccent = diyHslToHex(accentHsl.h, diyClamp(accentHsl.s, 44, 86), diyClamp(accentHsl.l, 35, 47))
 const lightAccentHi = diyHslToHex(accentHsl.h, diyClamp(accentHsl.s, 46, 88), diyClamp(accentHsl.l - 7, 28, 40))
 const lightPrimary = diyHslToHex(accentHsl.h, diyClamp(accentHsl.s, 46, 86), diyClamp(accentHsl.l, 36, 48))
@@ -1108,12 +1198,14 @@ const lightPrimaryHover = diyHslToHex(accentHsl.h, diyClamp(accentHsl.s, 48, 88)
 const lightSage = diyHslToHex(secHsl.h, diyClamp(secHsl.s, 36, 74), diyClamp(secHsl.l, 32, 43))
 const lightAmber = diyHslToHex(warmHsl.h, diyClamp(warmHsl.s, 46, 82), diyClamp(warmHsl.l, 35, 45))
 const lightSwitchOn = diyHslToHex(secHsl.h, diyClamp(secHsl.s, 38, 74), diyClamp(secHsl.l, 36, 46))
+
 const radii = cfg.radius === 'sharp'
 ? { panel: '12px', card: '8px', pill: '6px' }
 : cfg.radius === 'medium'
 ? { panel: '16px', card: '12px', pill: '10px' }
 : { panel: '22px', card: '15px', pill: '999px' }
 const displayFont = cfg.serifTitle ? '"Source Han Serif SC", "Noto Serif SC", "PingFang SC", "Microsoft YaHei UI", sans-serif' : 'inherit'
+
 const hasWallpaper = Boolean(cfg.bgImageEnabled && (cfg.bgImageUrl || cfg.bgGradient))
 const darkAmbient = cfg.ambientGlow
 ? `radial-gradient(circle at 14% 10%, ${diyHexToRgba(darkAccent, 0.16)}, transparent 44%), radial-gradient(circle at 86% 18%, ${diyHexToRgba(darkSage, 0.12)}, transparent 44%)`
@@ -1121,11 +1213,13 @@ const darkAmbient = cfg.ambientGlow
 const lightAmbient = cfg.ambientGlow
 ? `radial-gradient(circle at 14% 10%, ${diyHexToRgba(lightAccent, 0.10)}, transparent 45%), radial-gradient(circle at 86% 18%, ${diyHexToRgba(lightSage, 0.08)}, transparent 45%)`
 : 'none'
+
 const darkCanvasAlpha = hasWallpaper ? '0.72' : '1'
 const lightCanvasAlpha = hasWallpaper ? '0.78' : '1'
 const darkCanvasBg = hasWallpaper ? diyHslToRgba(bgHue, darkSat, Math.max(9, darkPanelL - 2), 0.70) : diyHslToHex(bgHue, darkSat, Math.max(9, darkPanelL - 2))
 const lightCanvasBg = hasWallpaper ? diyHslToRgba(bgHue, lightSat, lightPanelL, 0.78) : diyHslToHex(bgHue, lightSat, lightPanelL)
 const custom3dBg = 'radial-gradient(circle at 50% 48%, #070b14 0%, #03050a 64%, #010205 100%)'
+
 const darkPanelBg = diyHslToHex(bgHue, darkSat, darkPanelL)
 const darkRailBg = hasWallpaper ? diyHslToRgba(bgHue, darkSat, Math.max(8, darkPanelL - 2), 0.80) : diyHslToHex(bgHue, darkSat, Math.max(8, darkPanelL - 2))
 const darkCardBg = hasWallpaper ? diyHslToRgba(bgHue, darkSat, darkPanelL + 5, 0.76) : diyHslToHex(bgHue, darkSat, darkPanelL + 5)
@@ -1148,6 +1242,7 @@ const darkAmberSoft = diyHexToRgba(darkAmber, 0.14)
 const darkCoral = '#ef8787'
 const darkCoralSoft = 'rgba(239, 135, 135, 0.13)'
 const darkSwitchOff = 'rgba(235, 238, 248, 0.19)'
+
 const lightPanelBg = diyHslToHex(bgHue, lightSat, lightPanelL)
 const lightRailBg = hasWallpaper ? diyHslToRgba(bgHue, lightSat, 86, 0.84) : diyHslToHex(bgHue, lightSat, 86)
 const lightCardBg = hasWallpaper ? diyHslToRgba(bgHue, lightSat, 96, 0.86) : diyHslToHex(bgHue, lightSat, 96)
@@ -1170,6 +1265,7 @@ const lightAmberSoft = diyHexToRgba(lightAmber, 0.115)
 const lightCoral = '#be4d4d'
 const lightCoralSoft = 'rgba(190, 77, 77, 0.105)'
 const lightSwitchOff = diyHslToHex(bgHue, lightSat, 77)
+
 const stageCfg = normalizeCustomStageConfig(cfg.stage)
 const c4RadiusCard = cfg.radius === 'sharp' ? '6px' : (cfg.radius === 'medium' ? '10px' : '14px')
 const c4RadiusBtn = cfg.radius === 'sharp' ? '5px' : (cfg.radius === 'medium' ? '8px' : '10px')
@@ -1188,6 +1284,7 @@ const c4DarkWell = diyHslToRgba(bgHue, darkSat, Math.max(9, darkPanelL - 2), Mat
 const c4LightSurface = diyHslToRgba(bgHue, lightSat, 96, lightSurfaceAlpha)
 const c4LightSurfaceHover = diyHslToRgba(bgHue, lightSat, 93, Math.min(0.98, lightSurfaceAlpha + 0.05))
 const c4LightWell = diyHslToRgba(bgHue, lightSat, 92, Math.max(0.45, lightSurfaceAlpha - 0.08))
+
 const dark = {
 '--dnb-skin-bg': darkPanelBg,
 '--cui-custom-panel-bg': darkPanelBg,
@@ -1297,6 +1394,7 @@ const dark = {
 '--c4-glint': diyHexToRgba(darkAccentHi, 0.16),
 '--c4-haze': diyHexToRgba(darkSage, 0.10),
 }
+
 const light = {
 '--dnb-skin-bg': lightPanelBg,
 '--cui-custom-panel-bg': lightPanelBg,
@@ -1402,13 +1500,16 @@ const light = {
 '--c4-glint': diyHexToRgba(lightAccentHi, 0.12),
 '--c4-haze': diyHexToRgba(lightSage, 0.08),
 }
+
 return { dark, light, swatches: cfg.swatches, config: cfg }
 }
+
 function formatCssVarsBlock(varsObj) {
 return Object.entries(varsObj)
 .map(([k, v]) => `    ${k}: ${v};`)
 .join('\n')
 }
+
 function buildCustomSkinCss(rawConfig) {
 const { dark, light, config } = deriveCustomSkinTokens(rawConfig)
 const isVideoWallpaper = Boolean(config.bgImageEnabled && config.bgImageUrl && config.bgMediaType === 'video')
@@ -1653,6 +1754,7 @@ ${c4StageVarsCss}
 `
 return expandLightThemeSelectors(rawCss)
 }
+
 function applyCustomSkinStyle(rawConfig) {
 const cssText = buildCustomSkinCss(rawConfig)
 if (typeof document === 'undefined') return cssText
@@ -1675,15 +1777,18 @@ if (styleEl.textContent !== cssText) styleEl.textContent = cssText
 } catch {}
 return cssText
 }
+
 function diyHueDist(h1, h2) {
 const d = Math.abs(Number(h1) - Number(h2)) % 360
 return d > 180 ? 360 - d : d
 }
+
 function extractPaletteFromImageData(rgbaData, width = 0, height = 0) {
 const data = rgbaData && typeof rgbaData.length === 'number' ? rgbaData : []
 const buckets = new Map()
 const totalPixels = width > 0 && height > 0 ? width * height : Math.floor(data.length / 4)
 const stride = Math.max(1, Math.floor(totalPixels / 4096))
+
 for (let px = 0; px < totalPixels; px += stride) {
 const i = px * 4
 if (i + 3 >= data.length) break
@@ -1706,6 +1811,7 @@ entry.rSum += r
 entry.gSum += g
 entry.bSum += b
 }
+
 const clusters = []
 for (const b of buckets.values()) {
 const r = Math.round(b.rSum / b.count)
@@ -1726,7 +1832,9 @@ count: b.count,
 vibrancy,
 })
 }
+
 clusters.sort((a, b) => b.vibrancy - a.vibrancy)
+
 const swatches = []
 for (const c of clusters) {
 if (c.hsl.l < 7 || c.hsl.l > 95) continue
@@ -1745,6 +1853,7 @@ if (!swatches.some(s => s.hex === c.hex)) swatches.push(c)
 if (swatches.length >= 6) break
 }
 }
+
 const vibrantPool = swatches.filter(c => c.hsl.s >= 18)
 const accentCand = vibrantPool[0] || swatches[0] || {
 hex: DEFAULT_CUSTOM_SKIN.accentHex,
@@ -1756,6 +1865,7 @@ accentCand.hsl.h,
 diyClamp(accentCand.hsl.s, 38, 86),
 diyClamp(accentCand.hsl.l, 54, 70),
 )
+
 let secCand = null
 let bestSecScore = -1
 for (const c of swatches) {
@@ -1770,6 +1880,7 @@ secCand = c
 const secondaryHex = secCand
 ? diyHslToHex(secCand.hsl.h, diyClamp(secCand.hsl.s, 36, 76), diyClamp(secCand.hsl.l, 52, 68))
 : diyHslToHex((accentCand.hsl.h + 145) % 360, 56, 62)
+
 let warmCand = null
 let bestWarmScore = -1
 for (const c of swatches) {
@@ -1784,16 +1895,19 @@ warmCand = c
 const warmHex = warmCand
 ? diyHslToHex(warmCand.hsl.h, diyClamp(warmCand.hsl.s, 42, 82), diyClamp(warmCand.hsl.l, 60, 73))
 : diyHslToHex((accentCand.hsl.h + 42) % 360, 74, 67)
+
 const byCount = [...clusters].sort((a, b) => b.count - a.count)
 const bgCand = byCount.find(c => c.hsl.s >= 10 && c.hsl.l >= 10 && c.hsl.l <= 65)
 || byCount[0]
 || accentCand
 const bgTintHex = diyHslToHex(bgCand.hsl.h, diyClamp(bgCand.hsl.s, 12, 28), 14)
+
 const swatchHexes = swatches.map(s => s.hex)
 while (swatchHexes.length < 3) {
 const fallbackPool = [accentHex, secondaryHex, warmHex, bgTintHex]
 swatchHexes.push(fallbackPool[swatchHexes.length] || DEFAULT_CUSTOM_SKIN.accentHex)
 }
+
 return {
 swatches: swatchHexes.slice(0, 6),
 accentHex,
@@ -1802,6 +1916,7 @@ warmHex,
 bgTintHex,
 }
 }
+
 function compressWallpaperCanvas(img) {
 const w = img.naturalWidth || img.width || 64
 const h = img.naturalHeight || img.height || 64
@@ -1834,6 +1949,7 @@ if (clean && clean.length <= 360000) return clean
 }
 return ''
 }
+
 async function buildInlineWallpaperFallback(blob) {
 if (!blob || typeof Image === 'undefined' || typeof document === 'undefined') return ''
 let objUrl = ''
@@ -1855,6 +1971,7 @@ try { URL.revokeObjectURL(objUrl) } catch {}
 }
 }
 }
+
 function extractPaletteFromImageFile(file) {
 return new Promise((resolve, reject) => {
 if (!file || typeof Image === 'undefined' || typeof document === 'undefined') {
@@ -1912,6 +2029,7 @@ reject(err)
 }
 img.src = imgSrc
 }
+
 if (useObjectUrl) {
 const objUrl = URL.createObjectURL(file)
 return finishWithSrc(objUrl, true)
@@ -1929,6 +2047,7 @@ finishWithSrc(dataUrl, false)
 reader.readAsDataURL(file)
 })
 }
+
 function extractVideoWallpaperFromFile(file) {
 return new Promise((resolve, reject) => {
 if (!file || typeof Blob === 'undefined' || !(file instanceof Blob)) {
@@ -2021,6 +2140,7 @@ try { video.load() } catch {}
 })
 }
 // === [module: src/client/store.js] ===
+
 const PLACEMENT_STORAGE_KEY = 'dsh-chief:placement-pref'
 const SKIN_STORAGE_KEY = 'dsh-chief:ui-skin'
 const NAV_LAYOUT_STORAGE_KEY = 'dsh-chief:nav-layout'
@@ -2030,6 +2150,7 @@ const CLAUDE_FONT_STORAGE_KEY = 'dsh-chief:claude-font'
 const UI_EXPERIENCE_MODE_KEY = 'dsh-chief:ui-experience-mode'
 const CUSTOM_NAV_ICONS_KEY = 'dsh-chief:custom-nav-icons'
 const MISSION_CLAIM_DISMISSED_KEY = 'dsh_chief_mission_claim_dismissed_v1'
+
 function readSavedMissionClaimDismissed() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -2044,8 +2165,10 @@ return parsed
 } catch {}
 return {}
 }
+
 const CUI_ALL_PRIMARY_NAV_KEYS = ['chief', 'tasks', 'missions', 'peers', 'archive', 'extmem']
 const CUI_ALL_TOOL_NAV_KEYS = ['boundaries', 'extensions', 'portability', 'settings']
+
 function readSavedHostGlass() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -2054,10 +2177,12 @@ return localStorage.getItem(HOST_GLASS_STORAGE_KEY) === '1'
 } catch {}
 return false
 }
+
 function normalizeFontScale(raw) {
 const clean = String(raw || '').trim().toLowerCase()
 return ['compact', 'standard', 'large'].includes(clean) ? clean : 'standard'
 }
+
 function readSavedFontScale() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -2067,10 +2192,12 @@ if (raw) return normalizeFontScale(raw)
 } catch {}
 return 'standard'
 }
+
 function normalizeClaudeFont(raw) {
 const clean = String(raw || '').trim().toLowerCase()
 return clean === 'system' ? 'system' : 'official'
 }
+
 function readSavedClaudeFont() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -2080,9 +2207,11 @@ if (raw) return normalizeClaudeFont(raw)
 } catch {}
 return 'official'
 }
+
 function normalizeUiExperienceMode(raw) {
 return String(raw || '').trim().toLowerCase() === 'expert' ? 'expert' : 'simple'
 }
+
 function readSavedUiExperienceMode() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -2092,6 +2221,7 @@ if (raw) return normalizeUiExperienceMode(raw)
 } catch {}
 return 'simple'
 }
+
 function normalizeCustomNavIcons(raw) {
 if (!raw || typeof raw !== 'object') return null
 const rawPrimary = Array.isArray(raw.primary) ? raw.primary : []
@@ -2111,6 +2241,7 @@ if (toolSet.has(clean) && !tools.includes(clean)) tools.push(clean)
 }
 return { primary, tools }
 }
+
 function readSavedCustomNavIcons() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -2120,10 +2251,12 @@ if (raw) return normalizeCustomNavIcons(JSON.parse(raw))
 } catch {}
 return null
 }
+
 function normalizeNavLayout(raw) {
 const clean = String(raw || '').trim().toLowerCase()
 return clean === 'top' ? 'top' : 'sidebar'
 }
+
 function readSavedNavLayout() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -2133,10 +2266,12 @@ if (raw) return normalizeNavLayout(raw)
 } catch {}
 return 'sidebar'
 }
+
 function normalizeUiSkin(raw) {
 const clean = String(raw || '').trim().toLowerCase()
 return UI_SKIN_OPTIONS.some(o => o.key === clean) ? clean : DEFAULT_UI_SKIN
 }
+
 function readSavedUiSkin() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -2146,6 +2281,7 @@ if (raw) return normalizeUiSkin(raw)
 } catch {}
 return DEFAULT_UI_SKIN
 }
+
 const DEFAULT_PLACEMENT_PREF = {
 placement: 'both',
 showComposerEntry: true,
@@ -2154,6 +2290,7 @@ autoOpenRightbar: false,
 hideInSubagent: true,
 subagentOpenMode: 'tab',
 }
+
 function normalizePlacementPref(raw) {
 const src = raw && typeof raw === 'object' ? raw : {}
 const placement = ['both', 'topTab', 'sidebar'].includes(src.placement)
@@ -2169,6 +2306,7 @@ hideInSubagent: src.hideInSubagent !== false,
 subagentOpenMode,
 }
 }
+
 function readSavedPlacementPref() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -2178,6 +2316,7 @@ if (raw) return normalizePlacementPref(JSON.parse(raw))
 } catch {}
 return { ...DEFAULT_PLACEMENT_PREF }
 }
+
 const store = {
 open: false,
 panel: '',
@@ -2269,6 +2408,7 @@ ghAuthenticated: false,
 syncedVia: 'public',
 busy: false,
 },
+
 chiefMeta: {
 chiefName: '',
 chatterMode: 'keypoint',
@@ -2526,6 +2666,7 @@ deployArchivePolicy: 'none',
 deployDrawer: '',
 planResetPrompt: null,
 secModelsCatalog: null,
+
 archiveTabScope: 'all',
 archiveSearchOpen: false,
 archiveMoreMenuOpen: false,
@@ -2606,7 +2747,9 @@ archiveNewFolderOpen: false,
 archiveNewFolderName: '',
 archiveSearchBusy: false,
 }
+
 const listeners = new Set()
+
 const runtimeRefs = {
 panelEl: null,
 navigation: null,
@@ -2633,9 +2776,13 @@ exitVoiceMode: null,
 toggleVoiceMode: null,
 toggleWakeWord: null,
 }
+
 let noticeTimer = null
+
 let seedAt = 0
+
 const SESSION_SOURCES = new Map()
+
 function notify() {
 for (const listener of listeners) {
 try {
@@ -2645,6 +2792,7 @@ console.error('dsh-chief listener failed', error)
 }
 }
 }
+
 function patch(next) {
 Object.assign(store, next)
 if (next && typeof next.notice === 'string' && next.notice) {
@@ -2655,10 +2803,12 @@ if (store.notice === next.notice) patch({ notice: '' })
 }
 notify()
 }
+
 function subscribe(listener) {
 listeners.add(listener)
 return () => listeners.delete(listener)
 }
+
 function shallowEqual(a, b) {
 if (Object.is(a, b)) return true
 if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
@@ -2678,11 +2828,13 @@ if (!Object.prototype.hasOwnProperty.call(b, k) || !Object.is(a[k], b[k])) retur
 }
 return true
 }
+
 function useStore() {
 const [, bump] = React.useState(0)
 React.useEffect(() => subscribe(() => bump(v => v + 1)), [])
 return store
 }
+
 function useStoreSelector(selector, equalityFn = shallowEqual) {
 const [, bump] = React.useState(0)
 const selRef = React.useRef(selector)
@@ -2701,6 +2853,7 @@ const latest = selector(store)
 snapRef.current = latest
 return latest
 }
+
 function focusObjectiveInPyramid(taskId, opts = {}) {
 if (!taskId) {
 patch({ focusTaskId: '' })
@@ -2718,6 +2871,7 @@ taskStatusFilter: 'all',
 selectedTaskId: opts.openInspector ? taskId : '',
 })
 }
+
 function focusSecInput() {
 setTimeout(() => {
 try {
@@ -2725,6 +2879,7 @@ if (runtimeRefs.secInputEl && typeof runtimeRefs.secInputEl.focus === 'function'
 } catch {}
 }, 30)
 }
+
 function quoteTaskForSteer(task, opts = {}) {
 if (!task || !task.id) return false
 const rawAgent = String(task.subagent || task.owner || '').trim().replace(/^@+/, '')
@@ -2757,9 +2912,11 @@ settingsOpen: false,
 focusSecInput()
 return true
 }
+
 function clearQuotedTask() {
 patch({ secQuoteTask: null })
 }
+
 function ensureChiefVisibleForAction() {
 const dockShown = !!(store.dock && rightbarExpanded())
 if (store.open || store.convView || store.panel === SIDE_ID || dockShown) {
@@ -2769,6 +2926,7 @@ const placement = (store.placementPref && store.placementPref.placement) || DEFA
 if (placement === 'topTab') return openChiefInMainPage()
 return openChief()
 }
+
 function scrollWorkspaceSection(sectionKey) {
 const clean = String(sectionKey || '').trim()
 if (!clean) return
@@ -2783,6 +2941,7 @@ el.scrollIntoView({ behavior: 'smooth', block: 'start' })
 } catch {}
 }, 45)
 }
+
 function service(name) {
 if (!runtimeRefs.hostCtx || typeof runtimeRefs.hostCtx.get !== 'function') return null
 try {
@@ -2791,6 +2950,7 @@ return runtimeRefs.hostCtx.get(name) || null
 return null
 }
 }
+
 function isSubagentSessionId(sessionId) {
 const sid = typeof sessionId === 'string' ? sessionId.trim() : ''
 if (!sid) return false
@@ -2822,6 +2982,7 @@ if (idt.parentId && idt.parentId !== sid) return true
 const subs = Array.isArray(store.subagents) ? store.subagents : []
 return subs.some(s => s && s.id === sid && s.parentId && s.parentId !== sid)
 }
+
 function selectPanel(id) {
 if (!runtimeRefs.layout || typeof runtimeRefs.layout.selectPanel !== 'function') return false
 try {
@@ -2831,6 +2992,7 @@ return true
 return false
 }
 }
+
 function openTabInRightbar(kind) {
 const face = service('sidebarRight')
 if (!face || typeof face.openTab !== 'function') return false
@@ -2851,6 +3013,7 @@ return true
 return false
 }
 }
+
 function openSubagentChat(agent, opts = null) {
 if (!agent || !agent.id) return false
 const face = service('sidebarRight')
@@ -2881,6 +3044,7 @@ return false
 return false
 }
 }
+
 function rightbarExpanded() {
 const face = service('sidebarRight')
 if (!face || typeof face.isExpanded !== 'function') return false
@@ -2890,6 +3054,7 @@ return !!face.isExpanded()
 return false
 }
 }
+
 function chiefShown() {
 if (typeof document === 'undefined') return false
 const panel = document.querySelector('.dnb-panel')
@@ -2899,6 +3064,7 @@ if (rect.width < 40 || rect.height < 40) return false
 const style = getComputedStyle(panel)
 return style.visibility !== 'hidden' && style.display !== 'none'
 }
+
 function whenUnplaced(recover) {
 if (typeof requestAnimationFrame !== 'function') return
 requestAnimationFrame(() => {
@@ -2910,6 +3076,7 @@ recover()
 })
 })
 }
+
 function collapseRightbarIfOpen() {
 if (!store.dock || !rightbarExpanded()) return false
 const face = service('sidebarRight')
@@ -2921,6 +3088,7 @@ return true
 }
 return false
 }
+
 function findConversationTabEl(targetViewId) {
 if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return null
 const isInsideChiefOrDock = (el) => Boolean(
@@ -2945,8 +3113,10 @@ const txt = String(el.textContent || '').trim().toLowerCase()
 const key = String((el.getAttribute && (el.getAttribute('data-view') || el.getAttribute('data-tab-id') || '')) || '').trim().toLowerCase()
 return txt === '对话' || txt === 'chat' || key === 'chat'
 }
+
 let tabs = Array.from(document.querySelectorAll('[data-conversation-tabs] [role="tab"], [data-conversation-tabs] button'))
 .filter(el => !isInsideChiefOrDock(el))
+
 if (!tabs.length) {
 const lists = Array.from(document.querySelectorAll('[role="tablist"]'))
 .filter(listEl => !isInsideChiefOrDock(listEl))
@@ -2959,6 +3129,7 @@ break
 }
 }
 }
+
 if (!tabs.length) return null
 if (targetViewId === SIDE_ID) {
 return tabs.find(isChiefTab) || null
@@ -2968,6 +3139,7 @@ return tabs.find(isChatTab) || tabs.find(el => !isChiefTab(el)) || null
 }
 return tabs.find(el => String(el.textContent || '').trim() === String(targetViewId)) || null
 }
+
 function switchConversationView(targetViewId) {
 const target = String(targetViewId || '').trim()
 if (!target) return false
@@ -2991,6 +3163,7 @@ return true
 }
 return false
 }
+
 function saveUiSkin(nextSkin, { syncServer = true } = {}) {
 const clean = normalizeUiSkin(nextSkin)
 if (clean === 'custom') {
@@ -3016,6 +3189,7 @@ runtimeRefs.syncThemeToServer({ uiSkin: clean })
 }
 return clean
 }
+
 function saveUiExperienceMode(mode, { silent = false, syncSurface = true } = {}) {
 const next = normalizeUiExperienceMode(mode)
 try {
@@ -3065,6 +3239,7 @@ openChiefInRightbar()
 }
 return next
 }
+
 function dismissMissionClaim(sid = '', missionId = '') {
 const cleanSid = String(sid || '').trim()
 if (!cleanSid) return store.missionClaimDismissed || {}
@@ -3094,6 +3269,7 @@ localStorage.setItem(MISSION_CLAIM_DISMISSED_KEY, JSON.stringify(next))
 patch({ missionClaimDismissed: next })
 return next
 }
+
 function saveCustomNavIcons(next, { silent = false, noticeText = '' } = {}) {
 if (next == null) {
 try {
@@ -3119,6 +3295,7 @@ customNavIcons: clean,
 })
 return clean
 }
+
 function toggleCustomNavIcon(group, key, fallbackCurrent = null, label = '') {
 const grp = group === 'tools' ? 'tools' : 'primary'
 const cleanKey = String(key || '').trim()
@@ -3139,6 +3316,7 @@ noticeText = `✦ 已将${tag}放到边栏`
 }
 return saveCustomNavIcons(base, { noticeText })
 }
+
 function reorderCustomNavIcon(group, sourceKey, targetKey, fallbackCurrent = null, { silent = true } = {}) {
 const grp = group === 'tools' ? 'tools' : 'primary'
 const src = String(sourceKey || '').trim()
@@ -3171,6 +3349,7 @@ silent,
 noticeText: silent ? '' : '✦ 已拖动调整边栏图标顺序',
 })
 }
+
 function pinCustomNavIconAt(group, key, targetIndex = -1, fallbackCurrent = null, label = '') {
 const grp = group === 'tools' ? 'tools' : 'primary'
 const cleanKey = String(key || '').trim()
@@ -3187,6 +3366,7 @@ base[grp] = list
 const tag = label ? `「${label}」` : ''
 return saveCustomNavIcons(base, { noticeText: `✦ 已将${tag}拖入边栏` })
 }
+
 function unpinCustomNavIcon(group, key, fallbackCurrent = null, label = '') {
 const grp = group === 'tools' ? 'tools' : 'primary'
 const cleanKey = String(key || '').trim()
@@ -3198,10 +3378,13 @@ base[grp] = base[grp].filter(k => k !== cleanKey)
 const tag = label ? `「${label}」` : ''
 return saveCustomNavIcons(base, { noticeText: `已将${tag}从边栏收进「更多功能」抽屉` })
 }
+
 function resetCustomNavIcons() {
 return saveCustomNavIcons(null)
 }
+
 let wallpaperHydrating = false
+
 async function hydrateCustomSkinWallpaper() {
 if (wallpaperHydrating) return store.customSkin
 const cur =   (store.customSkin || {})
@@ -3229,6 +3412,7 @@ return store.customSkin
 wallpaperHydrating = false
 }
 }
+
 function buildServerSafeCustomSkin(skin) {
 if (!skin || typeof skin !== 'object') return null
 const isInlineImg = skin.bgImageStorage === 'inline' && typeof skin.bgImageUrl === 'string' && skin.bgImageUrl.startsWith('data:image/')
@@ -3258,6 +3442,7 @@ source: skin.source || 'manual',
 updatedAt: Number(skin.updatedAt) || Date.now(),
 }
 }
+
 function bridgeOptionalHostPluginFaces(ctx) {
 if (!ctx || typeof ctx.inject !== 'function') return
 try {
@@ -3291,6 +3476,7 @@ if (runtimeRefs.pluginNavigation === nav) runtimeRefs.pluginNavigation = null
 })
 } catch {}
 }
+
 function saveCustomSkin(nextPartial, { activate = true, wallpaperBlob = undefined, syncServer = true, nextUiSkin = undefined } = {}) {
 if (nextPartial === null) {
 const resetCfg = clearSavedCustomSkin()
@@ -3355,6 +3541,7 @@ customSkin: buildServerSafeCustomSkin(clean),
 })
 }
 }
+
 if (wallpaperBlob && typeof Blob !== 'undefined' && wallpaperBlob instanceof Blob) {
 void saveCustomWallpaperBlob(wallpaperBlob).then(async idbRes => {
 if (idbRes && idbRes.ok) return
@@ -3374,12 +3561,15 @@ void deleteCustomWallpaperBlob()
 }
 return clean
 }
+
 function clearCustomSkin(options = {}) {
 return saveCustomSkin(null, options)
 }
+
 function openCustomThemeModal() {
 openDiyWorkshop('skin-diy', 'skin')
 }
+
 function openSimpleDiyModal() {
 applyCustomSkinStyle(store.customSkin)
 void hydrateCustomSkinWallpaper()
@@ -3393,6 +3583,7 @@ secPermMenuOpen: false,
 tacticalMenuOpen: false,
 })
 }
+
 function openDiyWorkshop(subTab = 'hub', localPage = '') {
 applyCustomSkinStyle(store.customSkin)
 void hydrateCustomSkinWallpaper()
@@ -3411,6 +3602,7 @@ secPermMenuOpen: false,
 tacticalMenuOpen: false,
 })
 }
+
 function saveNavLayout(nextLayout) {
 const clean = normalizeNavLayout(nextLayout)
 try {
@@ -3421,6 +3613,7 @@ localStorage.setItem(NAV_LAYOUT_STORAGE_KEY, clean)
 patch({ navLayout: clean })
 return clean
 }
+
 function saveHostGlass(nextOn) {
 const clean = Boolean(nextOn)
 try {
@@ -3431,6 +3624,7 @@ localStorage.setItem(HOST_GLASS_STORAGE_KEY, clean ? '1' : '0')
 patch({ hostGlass: clean })
 return clean
 }
+
 function saveFontScale(nextScale) {
 const clean = normalizeFontScale(nextScale)
 try {
@@ -3441,6 +3635,7 @@ localStorage.setItem(FONT_SCALE_STORAGE_KEY, clean)
 patch({ fontScale: clean })
 return clean
 }
+
 function saveClaudeFont(nextMode) {
 const clean = normalizeClaudeFont(nextMode)
 try {
@@ -3451,10 +3646,12 @@ localStorage.setItem(CLAUDE_FONT_STORAGE_KEY, clean)
 patch({ claudeFont: clean })
 return clean
 }
+
 if (typeof document !== 'undefined') {
 applyCustomSkinStyle(store.customSkin)
 void hydrateCustomSkinWallpaper()
 }
+
 function savePlacementPref(nextPartial) {
 const cur = store.placementPref || DEFAULT_PLACEMENT_PREF
 const next = normalizePlacementPref({ ...cur, ...(nextPartial || {}) })
@@ -3472,6 +3669,7 @@ openTabInRightbar(SIDE_ID)
 }
 return next
 }
+
 function openChiefInMainPage() {
 runtimeRefs.userDismissedChief = false
 if (store.sessionId && (!runtimeRefs.simplePageRequest || Date.now() - (runtimeRefs.simplePageRequest.at || 0) > 1000)) {
@@ -3536,6 +3734,7 @@ return true
 }
 return tryActivateMainPage()
 }
+
 function openChiefInRightbar() {
 runtimeRefs.userDismissedChief = false
 const cur = (store.placementPref && store.placementPref.placement) || DEFAULT_PLACEMENT_PREF.placement
@@ -3551,6 +3750,7 @@ const opened = openTabInRightbar(SIDE_ID)
 if (!opened) return openChiefInMainPage()
 return opened
 }
+
 function rememberSessionOutput(sid, output) {
 const cleanSid = String(sid || '').trim()
 if (!cleanSid || !output || !output.spec) return
@@ -3566,11 +3766,13 @@ if (oldest === undefined) break
 map.delete(oldest)
 }
 }
+
 function clearSessionOutput(sid) {
 const cleanSid = String(sid || '').trim()
 if (!cleanSid || !(runtimeRefs.c4OutputBySession instanceof Map)) return
 runtimeRefs.c4OutputBySession.delete(cleanSid)
 }
+
 function openHostMainChat(targetSessionId = '') {
 const sid = String(targetSessionId || '').trim()
 if (sid && sid !== store.sessionId) {
@@ -3588,6 +3790,7 @@ if (store.panel === SIDE_ID) patch({ panel: '' })
 patch({ open: false })
 return true
 }
+
 function openChief() {
 runtimeRefs.userDismissedChief = false
 const placement = (store.placementPref && store.placementPref.placement) || DEFAULT_PLACEMENT_PREF.placement
@@ -3641,6 +3844,7 @@ return 'page'
 patch({ open: true })
 return 'overlay'
 }
+
 function closeChief() {
 runtimeRefs.userDismissedChief = true
 if (store.open) {
@@ -3660,6 +3864,7 @@ return 'page'
 }
 return ''
 }
+
 function toggleChief() {
 const dockShown = !!(store.dock && rightbarExpanded())
 const showing = !!(store.open || store.convView || store.panel === SIDE_ID || dockShown)
@@ -3672,6 +3877,7 @@ if (opened) return opened
 patch({ open: true })
 return 'overlay'
 }
+
 function tapAddTab(scope) {
 const button = scope && scope.querySelector('[data-dockkit-add-tab]')
 if (!button) return false
@@ -3682,6 +3888,7 @@ return true
 return false
 }
 }
+
 function seedRightbarIfEmpty() {
 if (typeof document === 'undefined') return false
 if (runtimeRefs.initialRightbarSeeded || runtimeRefs.userDismissedChief) return false
@@ -3714,14 +3921,17 @@ return true
 }
 return tapAddTab(empty)
 }
+
 function reserveCornerSpace(panelNode, secBarNode) {
 const none = { right: 0 }
 if (!panelNode || typeof document === 'undefined' || typeof window === 'undefined') return none
 const rect = panelNode.getBoundingClientRect()
 if (!rect.width || !rect.height) return none
+
 const barRect = secBarNode && typeof secBarNode.getBoundingClientRect === 'function'
 ? secBarNode.getBoundingClientRect()
 : { top: rect.bottom - 120, bottom: rect.bottom, left: rect.left, right: rect.right }
+
 const winW = window.innerWidth || document.documentElement.clientWidth || 0
 const winH = window.innerHeight || document.documentElement.clientHeight || 0
 const isFixedOverlay = el => {
@@ -3731,6 +3941,7 @@ if (s.position === 'fixed' && (Number(s.zIndex) >= 10 || s.zIndex === 'auto')) r
 }
 return false
 }
+
 let right = 0
 const candidates = document.body.querySelectorAll('img, video, canvas, [data-mascot], [class*="mascot"], [class*="pet"]')
 for (const el of candidates) {
@@ -3751,13 +3962,17 @@ return {
 right: Math.max(0, Math.min(right, Math.round(rect.width * 0.36), 148)),
 }
 }
+
 // === [module: src/client/utils.js] ===
+
 function normalizeMaxTurnsVal(raw) {
 if (raw === 0 || raw === '0') return 0
 const n = Math.round(Number(raw))
 return Number.isFinite(n) && n >= 1 ? Math.min(30, n) : 10
 }
+
 const CURSOR_BLOCKED_REAL_CONTRAST_RE = /(?:但|但是|不过|然而|仍|依然|还是).{0,12}(?:卡在|卡住|阻塞|受阻|无法|失败|报错|错误|缺少|缺失|无权限|权限拒绝|拒绝|冲突|超限|超时|未通过)|\b(?:but|however|still)\b.{0,24}\b(?:blocked|stalled|fail(?:ed|ing)?|error|missing|denied|cannot|can't|unable|timeout)\b/i
+
 function normalizeCursorBlocked(raw) {
 const s = String(raw === null || raw === undefined ? '' : raw).replace(/\s+/g, ' ').trim()
 if (!s) return ''
@@ -3781,6 +3996,7 @@ return ''
 }
 return s.slice(0, 400)
 }
+
 function clampTitle(text, maxUnits = 14) {
 const raw = String(text === null || text === undefined ? '' : text).replace(/\s+/g, ' ').trim()
 if (!raw) return ''
@@ -3794,15 +4010,18 @@ units += w
 }
 return out
 }
+
 function shortSession(id) {
 if (!id) return ''
 return String(id).replace(/^session-/, '').slice(0, 6)
 }
+
 function ownerLabel(id) {
 if (!id) return ''
 const text = String(id)
 return text.indexOf('session-') === 0 ? shortSession(text) : text
 }
+
 function timeLabel(at) {
 if (!at) return ''
 const date = new Date(at)
@@ -3811,6 +4030,7 @@ const pad = v => String(v).padStart(2, '0')
 const sameDay = date.toDateString() === new Date().toDateString()
 return (sameDay ? '' : (date.getMonth() + 1) + '/' + date.getDate() + ' ') + pad(date.getHours()) + ':' + pad(date.getMinutes())
 }
+
 function relativeTimeLabel(at) {
 if (!at) return ''
 const diffMs = Math.max(0, Date.now() - Number(at))
@@ -3821,29 +4041,36 @@ const hours = Math.floor(mins / 60)
 if (hours < 24) return hours + '小时前'
 return timeLabel(at)
 }
+
 function shortModelName(ref, catalog = null, includeChannel = true) {
 const s = String(ref || '').trim()
 if (!s) return '自动跟随'
 const slashIdx = s.indexOf('/')
 const provId = slashIdx > 0 ? s.slice(0, slashIdx) : ''
 const rawModelId = slashIdx > 0 ? s.slice(slashIdx + 1) : s
+
 const leafModel = rawModelId.includes('/') ? rawModelId.split('/').slice(1).join('/') : rawModelId
+
 const modelsList = (catalog && Array.isArray(catalog.models))
 ? catalog.models
 : (store.secModelsCatalog && Array.isArray(store.secModelsCatalog.models) ? store.secModelsCatalog.models : [])
 const hit = modelsList.find(m => m && m.ref === s)
 const modelLabel = hit && hit.name ? String(hit.name).trim() : leafModel
 const provName = hit && hit.providerName ? String(hit.providerName).trim() : provId
+
 if (!includeChannel) return clampTitle(modelLabel, 24)
+
 let chanShort = provName
 if (provId === 'commandcode' || /command\s*code/i.test(provName)) chanShort = 'CC'
 else if (/account/i.test(provId) || /account/i.test(provName)) chanShort = 'Account'
 else if (provId === 'our-free-model') chanShort = 'Free'
+
 const alreadyHasTag = (chanShort === 'CC' && /\(CC\)/i.test(modelLabel))
 || (chanShort && modelLabel.toLowerCase().includes(chanShort.toLowerCase()))
 const full = alreadyHasTag || !chanShort ? modelLabel : `${chanShort} · ${modelLabel}`
 return clampTitle(full, 20)
 }
+
 function fullModelWithChannel(ref, catalog = null) {
 const s = String(ref || '').trim()
 if (!s) return ''
@@ -3860,6 +4087,7 @@ const modelLabel = (hit && hit.name) ? String(hit.name).trim() : leafModel
 if (!provLabel || modelLabel.toLowerCase().includes(provLabel.toLowerCase())) return modelLabel
 return `${provLabel} · ${modelLabel}`
 }
+
 function compactModelDisplay(ref, catalog = null, maxLen = 22) {
 const s = String(ref || '').trim()
 if (!s) return { label: '跟随主对话', channel: '', full: '' }
@@ -3873,11 +4101,13 @@ const modelsList = (catalog && Array.isArray(catalog.models))
 const hit = modelsList.find(m => m && m.ref === s)
 const modelLabel = hit && hit.name ? String(hit.name).trim() : leafModel
 const provName = hit && hit.providerName ? String(hit.providerName).trim() : provId
+
 let chanShort = provName
 if (provId === 'commandcode' || /command\s*code/i.test(provName)) chanShort = 'CC'
 else if (/account/i.test(provId) || /account/i.test(provName)) chanShort = 'Account'
 else if (provId === 'our-free-model') chanShort = 'Free'
 if (chanShort && modelLabel.toLowerCase().includes(chanShort.toLowerCase())) chanShort = ''
+
 const limit = Math.max(12, Number(maxLen) || 22)
 let label = modelLabel
 if (modelLabel.length > limit) {
@@ -3891,6 +4121,7 @@ channel: chanShort,
 full: fullModelWithChannel(ref, catalog) || s,
 }
 }
+
 function shortAgentName(name, leafOnly = false) {
 const raw = String(name || '').trim().replace(/^@/, '')
 if (!raw) return ''
@@ -3902,12 +4133,14 @@ return fmtSeg(parts[parts.length - 1])
 }
 return parts.map(fmtSeg).join('/')
 }
+
 function isInternalProbeName(name) {
 const raw = String(name || '').trim().replace(/^@/, '')
 if (!raw) return false
 const leaf = raw.split('/').pop() || raw
 return /^mnemon-(?:review|run)(?:[-_]|$)/i.test(leaf)
 }
+
 function buildAgentHierarchy(subagentsRaw, identity, opts = {}) {
 const list = Array.isArray(subagentsRaw) ? subagentsRaw.filter(a => a && a.name) : []
 const rootId = (identity && identity.rootId) || store.sessionId || ''
@@ -3919,6 +4152,7 @@ const hiddenProbes = includeProbes
 : allChildren.filter(a => isInternalProbeName(a.name) && a.status !== 'running' && store.filterAgent !== a.name)
 const hiddenSet = new Set(hiddenProbes)
 const children = allChildren.filter(a => !hiddenSet.has(a))
+
 const byId = new Map()
 const byName = new Map()
 const byLower = new Map()
@@ -3927,10 +4161,12 @@ if (a.id) byId.set(a.id, a)
 byName.set(a.name, a)
 byLower.set(String(a.name).toLowerCase(), a)
 }
+
 const parentKeyOf = new Map()
 const kidsMap = new Map()
 kidsMap.set('lead', [])
 for (const a of children) kidsMap.set(a.name, [])
+
 for (const a of children) {
 let pKey = 'lead'
 if (a.parentId && a.parentId !== rootId && byId.has(a.parentId)) {
@@ -3951,6 +4187,7 @@ parentKeyOf.set(a.name, pKey)
 if (!kidsMap.has(pKey)) kidsMap.set(pKey, [])
 kidsMap.get(pKey).push(a)
 }
+
 const descendantsOf = agentName => {
 const out = []
 const seen = new Set([agentName])
@@ -3965,6 +4202,7 @@ for (const k of sub) stack.push(k)
 }
 return out
 }
+
 const matchAgentRef = ref => {
 const clean = String(ref || '').trim().replace(/^@/, '')
 if (!clean || GENERIC_OWNERS.has(clean.toLowerCase())) return null
@@ -3978,6 +4216,7 @@ if (leaf === low || shortAgentName(a.name, true).toLowerCase() === low) return a
 }
 return null
 }
+
 return {
 leadEntry,
 children,
@@ -3991,11 +4230,13 @@ descendantsOf,
 matchAgentRef,
 }
 }
+
 function resolveTaskAgents(task, allTasks, subagentsRaw, identity) {
 const empty = { agentNames: [], includeLead: false, scopeTaskIds: [], inferredLive: false }
 if (!task) return empty
 const tasks = Array.isArray(allTasks) ? allTasks.filter(Boolean) : []
 const hier = buildAgentHierarchy(subagentsRaw, identity)
+
 const scopeTasks = [task]
 const scopeSeen = new Set([task.id])
 let idx = 0
@@ -4008,6 +4249,7 @@ scopeTasks.push(t)
 }
 }
 }
+
 const matched = new Set()
 for (const t of scopeTasks) {
 const candidates = [t.subagent, t.owner, t.session].filter(Boolean)
@@ -4028,8 +4270,10 @@ for (const desc of hier.descendantsOf(a.name)) matched.add(desc.name)
 }
 }
 }
+
 let inferredLive = false
 let includeLead = false
+
 if (matched.size === 0) {
 const hasActiveWork = scopeTasks.some(t => t.status === 'doing' || t.status === 'blocked')
 if (hasActiveWork) {
@@ -4047,6 +4291,7 @@ includeLead = true
 includeLead = true
 }
 }
+
 for (const name of [...matched]) {
 let p = hier.parentKeyOf.get(name)
 let guard = 0
@@ -4055,6 +4300,7 @@ matched.add(p)
 p = hier.parentKeyOf.get(p)
 }
 }
+
 return {
 agentNames: [...matched],
 includeLead,
@@ -4062,6 +4308,7 @@ scopeTaskIds: [...scopeSeen],
 inferredLive,
 }
 }
+
 function snippetOf(text, needle, radius) {
 const source = String(text || '')
 const lower = String(needle || '').toLowerCase()
@@ -4071,6 +4318,7 @@ const from = Math.max(0, at - radius)
 const to = Math.min(source.length, at + lower.length + radius)
 return (from > 0 ? '…' : '') + source.slice(from, to).replace(/\s+/g, ' ') + (to < source.length ? '…' : '')
 }
+
 function sessionIdFromUrl() {
 try {
 const match = (location.pathname + location.search + location.hash).match(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/)
@@ -4079,6 +4327,7 @@ return match ? 'session-' + match[1] : ''
 return ''
 }
 }
+
 function readBlobAsDataUrl(blob) {
 return new Promise((resolve, reject) => {
 const reader = new FileReader()
@@ -4087,6 +4336,7 @@ reader.onerror = () => reject(reader.error || new Error('读取图片失败'))
 reader.readAsDataURL(blob)
 })
 }
+
 function encodeImageForChief(file) {
 return readBlobAsDataUrl(file).then(rawUrl => new Promise((resolve, reject) => {
 const matchedMime = rawUrl.match(/^data:([^;]+);base64,/i)?.[1]
@@ -4148,11 +4398,13 @@ else reject(new Error('加载图片失败'))
 img.src = rawUrl
 }))
 }
+
 function truncationNotice(result) {
 const list = result && Array.isArray(result.truncated) ? result.truncated : []
 if (!list.length) return ''
 return '内容太长，以下部分已省略：' + list.map(i => i.field).join(', ')
 }
+
 function colorForRootSession(rootId, selfRootId = '') {
 const id = String(rootId || '').trim()
 if (!id || id === 'lead' || id === 'self' || (selfRootId && id === selfRootId)) {
@@ -4164,6 +4416,7 @@ hash = ((hash * 31) + id.charCodeAt(i)) >>> 0
 }
 return SESSION_PALETTE[1 + (hash % (SESSION_PALETTE.length - 1))]
 }
+
 function fmtCompactTokens(num) {
 const n = Math.max(0, Math.round(Number(num) || 0))
 if (n >= 1000000) {
@@ -4177,6 +4430,7 @@ return (Math.abs(k - Math.round(k)) < 0.05 ? String(Math.round(k)) : k.toFixed(1
 }
 return String(n)
 }
+
 const CHIEF_BRAND_NAME_RULES = [
 {
 key: 'claude',
@@ -4199,6 +4453,7 @@ asciiRe: /(?:^|[^a-z])(?:deepseek|deep\s+seek|deepsleep|ds|r1|v3|v4)(?:$|[^a-z])
 zhRe: /(?:鲸鱼娘|小鲸鱼|鲸鱼|蓝色大肥鱼|大肥鱼|哦鲸鲸|鲸鲸|小蓝鲸|蓝鲸|小肥鲸|小鲸|鲸宝|鲸酱|D老师(?![a-zA-Z])|DeepSeek娘|深度求索|深度君|迪普|梁文锋|梁武锋|梁文谷|梁武谷|梁总|小ds(?![a-zA-Z])|ds酱)/i,
 },
 ]
+
 function detectChiefBrandFromName(rawName) {
 const clean = String(rawName || '').trim()
 if (!clean) return null
@@ -4209,6 +4464,7 @@ return CHIEF_BRAND_EASTER_EGGS[rule.key] || null
 }
 return null
 }
+
 function detectChiefBrandFromModelRef(rawRef, catalog = null) {
 const ref = String(rawRef || '').trim()
 if (!ref) return null
@@ -4226,6 +4482,7 @@ if (/(?:gemini|google|deepmind|antigravity)/.test(lower)) return CHIEF_BRAND_EAS
 if (/(?:openai|chatgpt|\bgpt\b|gpt-|\bcodex\b|\bo1\b|\bo3\b|\bo4\b|4o)/.test(lower)) return CHIEF_BRAND_EASTER_EGGS.gpt
 return null
 }
+
 function rollChiefBrandNickname(brandKey, excludeName = '') {
 const exclude = String(excludeName || '').trim()
 const egg = brandKey && CHIEF_BRAND_EASTER_EGGS[brandKey] ? CHIEF_BRAND_EASTER_EGGS[brandKey] : null
@@ -4243,7 +4500,9 @@ return brandCandidates[Math.floor(Math.random() * brandCandidates.length)]
 const allPool = brands.flatMap(item => item.nicknames).filter(name => name !== exclude)
 return allPool[Math.floor(Math.random() * allPool.length)] || '小鲸鱼'
 }
+
 // === [module: src/client/tts.js] ===
+
 const TTS_CACHE_MAX = 12
 const TTS_AUTO_ALERT_COOLDOWN_MS = 2000
 const TTS_HOST_GLOBAL_KEY = '__DSH_CHIEF_TTS_HOST__'
@@ -4253,6 +4512,7 @@ const TTS_SPOKEN_ALERTS_STORAGE_KEY = 'dsh-chief:tts-spoken-alerts'
 const TTS_SPOKEN_ALERT_TTL_MS = 10 * 60 * 1000
 const TTS_SPOKEN_ALERT_MAX = 60
 const TTS_TAB_ID = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+
 const ttsBlobCache = new Map()
 const ttsFallbackHost = { seq: 0, activeStopper: null, spokenAlerts: {} }
 let ttsPlaybackSeq = 0
@@ -4262,6 +4522,7 @@ let ttsActiveObjectUrl = ''
 let ttsActiveStopSettle = null
 let ttsBroadcastChannel = null
 let ttsStorageListenerBound = false
+
 function ttsGetHostController() {
 try {
 if (typeof window !== 'undefined' && window) {
@@ -4278,6 +4539,7 @@ return host
 } catch {}
 return ttsFallbackHost
 }
+
 function ttsStorageGet(key) {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -4286,6 +4548,7 @@ return localStorage.getItem(key)
 } catch {}
 return null
 }
+
 function ttsStorageSet(key, val) {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
@@ -4293,6 +4556,7 @@ localStorage.setItem(key, val)
 }
 } catch {}
 }
+
 function ttsStorageRemove(key) {
 try {
 if (typeof localStorage !== 'undefined') {
@@ -4301,11 +4565,13 @@ else if (typeof localStorage.setItem === 'function') localStorage.setItem(key, '
 }
 } catch {}
 }
+
 function ttsOnBusMessage(msg) {
 if (!msg || typeof msg !== 'object') return
 if (msg.type !== 'stop' || msg.origin === TTS_TAB_ID) return
 stopChiefSpeech({ broadcast: false })
 }
+
 function ttsOnStorageBusEvent(ev) {
 try {
 if (!ev || ev.key !== TTS_BUS_STORAGE_KEY || !ev.newValue) return
@@ -4313,6 +4579,7 @@ const parsed = JSON.parse(ev.newValue)
 ttsOnBusMessage(parsed)
 } catch {}
 }
+
 function ttsEnsureBroadcastBus() {
 if (typeof window === 'undefined') return
 if (!ttsBroadcastChannel && typeof BroadcastChannel === 'function' && typeof document === 'object') {
@@ -4330,6 +4597,7 @@ ttsStorageListenerBound = true
 } catch {}
 }
 }
+
 function ttsBroadcastStop(seq = 0) {
 if (typeof window === 'undefined') return
 const payload = { type: 'stop', origin: TTS_TAB_ID, seq, at: Date.now() }
@@ -4346,11 +4614,13 @@ if (typeof document === 'object') {
 ttsStorageSet(TTS_BUS_STORAGE_KEY, JSON.stringify(payload))
 }
 }
+
 function ttsIsCurrentToken(token) {
 if (!token || token !== ttsPlaybackSeq) return false
 const host = ttsGetHostController()
 return Number(host.seq) === token && (host.activeStopper === null || host.activeStopper === ttsStopLocalOnly)
 }
+
 function ttsPruneSpokenAlerts(map, nowMs) {
 const out = {}
 const entries = Object.entries(map && typeof map === 'object' ? map : {})
@@ -4360,6 +4630,7 @@ const entries = Object.entries(map && typeof map === 'object' ? map : {})
 for (const [k, ts] of entries) out[k] = Number(ts)
 return out
 }
+
 function ttsTryClaimAutoAlert(claimKey, nowMs = Date.now()) {
 const cleanKey = String(claimKey || '').trim()
 if (!cleanKey) return true
@@ -4384,6 +4655,7 @@ host.spokenAlerts = ttsPruneSpokenAlerts(merged, nowMs)
 ttsStorageSet(TTS_SPOKEN_ALERTS_STORAGE_KEY, JSON.stringify(host.spokenAlerts))
 return true
 }
+
 function ttsSetPlayerState(next) {
 patch({
 ttsPlayer: {
@@ -4396,6 +4668,7 @@ error: '',
 },
 })
 }
+
 function ttsCacheGet(key) {
 if (!key || !ttsBlobCache.has(key)) return null
 const val = ttsBlobCache.get(key)
@@ -4403,6 +4676,7 @@ ttsBlobCache.delete(key)
 ttsBlobCache.set(key, val)
 return val
 }
+
 function ttsCacheSet(key, val) {
 if (!key || !val) return
 if (ttsBlobCache.has(key)) ttsBlobCache.delete(key)
@@ -4413,9 +4687,11 @@ if (oldest === undefined) break
 ttsBlobCache.delete(oldest)
 }
 }
+
 function cleanClientTextForSpeech(rawText, style = 'full') {
 let s = String(rawText == null ? '' : rawText)
 if (!s.trim()) return ''
+
 s = s.replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, '「已隐藏敏感信息」')
 s = s.replace(/\bsk-[A-Za-z0-9_-]{12,}\b/g, '「已隐藏敏感信息」')
 s = s.replace(/\bgh[pousr]_[A-Za-z0-9_]{16,}\b/g, '「已隐藏敏感信息」')
@@ -4425,570 +4701,572 @@ s = s.replace(/<\|\s*[\s\S]*?\|>/g, ' ')
 s = s.replace(/<tool_call>[\s\S]*?<\/tool_call>/gi, ' ')
 s = s.replace(/```[\s\S]*?```/g, style === 'brief' ? ' ' : '（此处省略一段代码）')
 s = s.replace(/`([^`\r\n]{1,180})`/g, (_, inner) => {
-    const t = String(inner || '').trim()
-    if (!t) return ''
-    if (/^(?:[A-Za-z]:[\\/]|\/|\.{1,2}[\\/])/.test(t) || t.length > 32) {
-      const segs = t.split(/[\\/]+/).filter(Boolean)
-      return segs.length > 0 && t.length <= 80 ? segs[segs.length - 1] : '相关代码'
-    }
-    return t
-  })
-  s = s.replace(/!\[([^\]]*)\]\([^)]+\)/g, (_, alt) => (alt || ''))
-  s = s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-  s = s.replace(/https?:\/\/[^\s)>"']+/gi, '相关链接')
-  s = s.replace(/(?:^|(?<=\s))#{1,6}\s+/gm, '')
-  s = s.replace(/^\s*>\s?/gm, '')
-  s = s.replace(/^\s*(?:[-*+•]|\d+\.)\s+/gm, '')
-  s = s.replace(/(\*\*|__|\*|~~)/g, '')
-  s = s.replace(/【([^】]{1,24})】/g, '$1，')
-  s = s.replace(/\s+[·•]\s+/g, '，')
-  s = s.replace(/\s+-\s+/g, '，')
-  s = s.replace(/\r?\n+/g, '。')
-  s = s.replace(/[。]{2,}/g, '。')
-  s = s.replace(/\s+/g, ' ').trim()
-  if (style === 'brief') {
-    const parts = s.split(/(?<=[。！？!?；;])/).map(x => x.trim()).filter(Boolean)
-    const joined = (parts.length ? parts : [s]).slice(0, 3).join(' ')
-    return joined.length > 240 ? joined.slice(0, 239).trimEnd() + '。' : joined
-  }
-  return s
+const t = String(inner || '').trim()
+if (!t) return ''
+if (/^(?:[A-Za-z]:[\\/]|\/|\.{1,2}[\\/])/.test(t) || t.length > 32) {
+const segs = t.split(/[\\/]+/).filter(Boolean)
+return segs.length > 0 && t.length <= 80 ? segs[segs.length - 1] : '相关代码'
+}
+return t
+})
+s = s.replace(/!\[([^\]]*)\]\([^)]+\)/g, (_, alt) => (alt || ''))
+s = s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+s = s.replace(/https?:\/\/[^\s)>"']+/gi, '相关链接')
+s = s.replace(/(?:^|(?<=\s))#{1,6}\s+/gm, '')
+s = s.replace(/^\s*>\s?/gm, '')
+s = s.replace(/^\s*(?:[-*+•]|\d+\.)\s+/gm, '')
+s = s.replace(/(\*\*|__|\*|~~)/g, '')
+s = s.replace(/【([^】]{1,24})】/g, '$1，')
+s = s.replace(/\s+[·•]\s+/g, '，')
+s = s.replace(/\s+-\s+/g, '，')
+s = s.replace(/\r?\n+/g, '。')
+s = s.replace(/[。]{2,}/g, '。')
+s = s.replace(/\s+/g, ' ').trim()
+if (style === 'brief') {
+const parts = s.split(/(?<=[。！？!?；;])/).map(x => x.trim()).filter(Boolean)
+const joined = (parts.length ? parts : [s]).slice(0, 3).join(' ')
+return joined.length > 240 ? joined.slice(0, 239).trimEnd() + '。' : joined
+}
+return s
 }
 
 function ttsIsBrowserSpeechSupported() {
-  try {
-    return typeof window !== 'undefined'
-      && typeof window.speechSynthesis === 'object'
-      && window.speechSynthesis !== null
-      && typeof window.SpeechSynthesisUtterance === 'function'
-  } catch {
-    return false
-  }
+try {
+return typeof window !== 'undefined'
+&& typeof window.speechSynthesis === 'object'
+&& window.speechSynthesis !== null
+&& typeof window.SpeechSynthesisUtterance === 'function'
+} catch {
+return false
+}
 }
 
 function listBrowserSpeechVoices() {
-  if (!ttsIsBrowserSpeechSupported()) return []
-  try {
-    const list = window.speechSynthesis.getVoices() || []
-    return list
-      .filter(v => v && v.name)
-      .slice()
-      .sort((a, b) => {
-        const az = /^zh/i.test(a.lang || '') ? 0 : (/^en/i.test(a.lang || '') ? 1 : 2)
-        const bz = /^zh/i.test(b.lang || '') ? 0 : (/^en/i.test(b.lang || '') ? 1 : 2)
-        if (az !== bz) return az - bz
-        return String(a.name).localeCompare(String(b.name))
-      })
-      .map(v => ({
-        name: String(v.name),
-        lang: String(v.lang || ''),
-        localService: Boolean(v.localService),
-      }))
-  } catch {
-    return []
-  }
+if (!ttsIsBrowserSpeechSupported()) return []
+try {
+const list = window.speechSynthesis.getVoices() || []
+return list
+.filter(v => v && v.name)
+.slice()
+.sort((a, b) => {
+const az = /^zh/i.test(a.lang || '') ? 0 : (/^en/i.test(a.lang || '') ? 1 : 2)
+const bz = /^zh/i.test(b.lang || '') ? 0 : (/^en/i.test(b.lang || '') ? 1 : 2)
+if (az !== bz) return az - bz
+return String(a.name).localeCompare(String(b.name))
+})
+.map(v => ({
+name: String(v.name),
+lang: String(v.lang || ''),
+localService: Boolean(v.localService),
+}))
+} catch {
+return []
+}
 }
 
 function ttsReleaseAudioResources() {
-  if (ttsActiveAudio) {
-    try {
-      ttsActiveAudio.onplay = null
-      ttsActiveAudio.onended = null
-      ttsActiveAudio.onerror = null
-      ttsActiveAudio.pause()
-      ttsActiveAudio.src = ''
-    } catch {}
-    ttsActiveAudio = null
-  }
-  if (ttsActiveObjectUrl) {
-    try {
-      if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-        URL.revokeObjectURL(ttsActiveObjectUrl)
-      }
-    } catch {}
-    ttsActiveObjectUrl = ''
-  }
+if (ttsActiveAudio) {
+try {
+ttsActiveAudio.onplay = null
+ttsActiveAudio.onended = null
+ttsActiveAudio.onerror = null
+ttsActiveAudio.pause()
+ttsActiveAudio.src = ''
+} catch {}
+ttsActiveAudio = null
+}
+if (ttsActiveObjectUrl) {
+try {
+if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+URL.revokeObjectURL(ttsActiveObjectUrl)
+}
+} catch {}
+ttsActiveObjectUrl = ''
+}
 }
 
 function ttsStopLocalOnly(forcedSeq = null) {
-  if (typeof forcedSeq === 'number' && Number.isFinite(forcedSeq)) {
-    ttsPlaybackSeq = forcedSeq
-  } else {
-    ttsPlaybackSeq += 1
-  }
-  if (ttsActiveAbort) {
-    try { ttsActiveAbort.abort() } catch {}
-    ttsActiveAbort = null
-  }
-  const prevSettle = ttsActiveStopSettle
-  ttsActiveStopSettle = null
-  if (typeof prevSettle === 'function') {
-    try { prevSettle() } catch {}
-  }
-  ttsReleaseAudioResources()
-  if (ttsIsBrowserSpeechSupported()) {
-    try { window.speechSynthesis.cancel() } catch {}
-  }
-  ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: '' })
+if (typeof forcedSeq === 'number' && Number.isFinite(forcedSeq)) {
+ttsPlaybackSeq = forcedSeq
+} else {
+ttsPlaybackSeq += 1
+}
+if (ttsActiveAbort) {
+try { ttsActiveAbort.abort() } catch {}
+ttsActiveAbort = null
+}
+const prevSettle = ttsActiveStopSettle
+ttsActiveStopSettle = null
+if (typeof prevSettle === 'function') {
+try { prevSettle() } catch {}
+}
+ttsReleaseAudioResources()
+if (ttsIsBrowserSpeechSupported()) {
+try { window.speechSynthesis.cancel() } catch {}
+}
+ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: '' })
 }
 
 function ttsClaimPlaybackSlot() {
-  ttsEnsureBroadcastBus()
-  const host = ttsGetHostController()
-  const prevStopper = host.activeStopper
-  if (prevStopper && prevStopper !== ttsStopLocalOnly) {
-    try { prevStopper() } catch {}
-  }
-  const nextSeq = Math.max(Number(host.seq) || 0, ttsPlaybackSeq) + 1
-  host.seq = nextSeq
-  ttsStopLocalOnly(nextSeq)
-  host.activeStopper = ttsStopLocalOnly
-  ttsBroadcastStop(nextSeq)
-  return nextSeq
+ttsEnsureBroadcastBus()
+const host = ttsGetHostController()
+const prevStopper = host.activeStopper
+if (prevStopper && prevStopper !== ttsStopLocalOnly) {
+try { prevStopper() } catch {}
+}
+const nextSeq = Math.max(Number(host.seq) || 0, ttsPlaybackSeq) + 1
+host.seq = nextSeq
+ttsStopLocalOnly(nextSeq)
+host.activeStopper = ttsStopLocalOnly
+ttsBroadcastStop(nextSeq)
+return nextSeq
 }
 
 function stopChiefSpeech(opts = {}) {
-  const broadcast = !(opts && opts.broadcast === false)
-  const host = ttsGetHostController()
-  const nextSeq = Math.max(Number(host.seq) || 0, ttsPlaybackSeq) + 1
-  host.seq = nextSeq
-  const prevStopper = host.activeStopper
-  if (prevStopper && prevStopper !== ttsStopLocalOnly) {
-    try { prevStopper() } catch {}
-  }
-  host.activeStopper = null
-  ttsStopLocalOnly(nextSeq)
-  if (broadcast) ttsBroadcastStop(nextSeq)
+const broadcast = !(opts && opts.broadcast === false)
+const host = ttsGetHostController()
+const nextSeq = Math.max(Number(host.seq) || 0, ttsPlaybackSeq) + 1
+host.seq = nextSeq
+const prevStopper = host.activeStopper
+if (prevStopper && prevStopper !== ttsStopLocalOnly) {
+try { prevStopper() } catch {}
+}
+host.activeStopper = null
+ttsStopLocalOnly(nextSeq)
+if (broadcast) ttsBroadcastStop(nextSeq)
 }
 
 function disposeChiefTtsClient() {
-  stopChiefSpeech({ broadcast: false })
-  const host = ttsGetHostController()
-  if (host.activeStopper === ttsStopLocalOnly) {
-    host.activeStopper = null
-  }
-  if (ttsBroadcastChannel) {
-    try { ttsBroadcastChannel.close() } catch {}
-    ttsBroadcastChannel = null
-  }
-  if (ttsStorageListenerBound && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
-    try { window.removeEventListener('storage', ttsOnStorageBusEvent) } catch {}
-  }
-  ttsStorageListenerBound = false
+stopChiefSpeech({ broadcast: false })
+const host = ttsGetHostController()
+if (host.activeStopper === ttsStopLocalOnly) {
+host.activeStopper = null
+}
+if (ttsBroadcastChannel) {
+try { ttsBroadcastChannel.close() } catch {}
+ttsBroadcastChannel = null
+}
+if (ttsStorageListenerBound && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+try { window.removeEventListener('storage', ttsOnStorageBusEvent) } catch {}
+}
+ttsStorageListenerBound = false
 }
 
 function ttsPlayAudioBlob(blob, { itemId = '', label = '', provider = 'deepseek', speed = 1.0, volume = 0.9, token = 0, isAuto = false } = {}) {
-  return new Promise((resolve) => {
-    if (!ttsIsCurrentToken(token)) {
-      resolve({ ok: false, cancelled: true })
-      return
-    }
-    if (typeof window === 'undefined' || typeof Audio !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
-      ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: '' })
-      resolve({ ok: false, error: '当前运行环境不支持音频播放' })
-      return
-    }
-    ttsReleaseAudioResources()
-    if (ttsIsBrowserSpeechSupported()) {
-      try { window.speechSynthesis.cancel() } catch {}
-    }
-    const objUrl = URL.createObjectURL(blob)
-    ttsActiveObjectUrl = objUrl
-    const audio = new Audio(objUrl)
-    ttsActiveAudio = audio
-    try {
-      audio.playbackRate = Math.min(1.5, Math.max(0.75, Number(speed) || 1.0))
-      if ('preservesPitch' in audio) audio.preservesPitch = true
-      audio.volume = Math.min(1.0, Math.max(0.1, Number(volume) || 0.9))
-    } catch {}
+return new Promise((resolve) => {
+if (!ttsIsCurrentToken(token)) {
+resolve({ ok: false, cancelled: true })
+return
+}
+if (typeof window === 'undefined' || typeof Audio !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: '' })
+resolve({ ok: false, error: '当前运行环境不支持音频播放' })
+return
+}
+ttsReleaseAudioResources()
+if (ttsIsBrowserSpeechSupported()) {
+try { window.speechSynthesis.cancel() } catch {}
+}
+const objUrl = URL.createObjectURL(blob)
+ttsActiveObjectUrl = objUrl
+const audio = new Audio(objUrl)
+ttsActiveAudio = audio
+try {
+audio.playbackRate = Math.min(1.5, Math.max(0.75, Number(speed) || 1.0))
+if ('preservesPitch' in audio) audio.preservesPitch = true
+audio.volume = Math.min(1.0, Math.max(0.1, Number(volume) || 0.9))
+} catch {}
 
-    let settled = false
-    let settleFn = null
-    const finish = (res) => {
-      if (settled) return
-      settled = true
-      if (settleFn && ttsActiveStopSettle === settleFn) {
-        ttsActiveStopSettle = null
-      }
-      if (ttsActiveAudio === audio || token === ttsPlaybackSeq) {
-        if (ttsActiveAudio === audio) ttsReleaseAudioResources()
-        if (ttsPlaybackSeq === token) {
-          const host = ttsGetHostController()
-          if (host.activeStopper === ttsStopLocalOnly && Number(host.seq) === token) {
-            host.activeStopper = null
-          }
-          ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: '' })
-        }
-      }
-      resolve(res)
-    }
-    settleFn = () => finish({ ok: false, cancelled: true })
-    ttsActiveStopSettle = settleFn
+let settled = false
+let settleFn = null
+const finish = (res) => {
+if (settled) return
+settled = true
+if (settleFn && ttsActiveStopSettle === settleFn) {
+ttsActiveStopSettle = null
+}
+if (ttsActiveAudio === audio || token === ttsPlaybackSeq) {
+if (ttsActiveAudio === audio) ttsReleaseAudioResources()
+if (ttsPlaybackSeq === token) {
+const host = ttsGetHostController()
+if (host.activeStopper === ttsStopLocalOnly && Number(host.seq) === token) {
+host.activeStopper = null
+}
+ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: '' })
+}
+}
+resolve(res)
+}
+settleFn = () => finish({ ok: false, cancelled: true })
+ttsActiveStopSettle = settleFn
 
-    audio.onplay = () => {
-      if (!ttsIsCurrentToken(token)) {
-        try {
-          audio.pause()
-          audio.src = ''
-        } catch {}
-        finish({ ok: false, cancelled: true })
-        return
-      }
-      if (ttsIsBrowserSpeechSupported()) {
-        try { window.speechSynthesis.cancel() } catch {}
-      }
-      ttsSetPlayerState({ status: 'playing', itemId, label, provider, error: '' })
-    }
-    audio.onended = () => finish({ ok: true, provider })
-    audio.onerror = () => {
-      if (ttsIsCurrentToken(token) && !isAuto) {
-        patch({ error: bi('音频播放失败，请检查系统声音或改用本机系统语音', 'Audio playback failed') })
-      }
-      finish({ ok: false, error: '音频解码或播放失败' })
-    }
+audio.onplay = () => {
+if (!ttsIsCurrentToken(token)) {
+try {
+audio.pause()
+audio.src = ''
+} catch {}
+finish({ ok: false, cancelled: true })
+return
+}
+if (ttsIsBrowserSpeechSupported()) {
+try { window.speechSynthesis.cancel() } catch {}
+}
+ttsSetPlayerState({ status: 'playing', itemId, label, provider, error: '' })
+}
+audio.onended = () => finish({ ok: true, provider })
+audio.onerror = () => {
+if (ttsIsCurrentToken(token) && !isAuto) {
+patch({ error: bi('音频播放失败，请检查系统声音或改用本机系统语音', 'Audio playback failed') })
+}
+finish({ ok: false, error: '音频解码或播放失败' })
+}
 
-    ttsSetPlayerState({ status: 'playing', itemId, label, provider, error: '' })
-    Promise.resolve(audio.play())
-      .then(() => {
-        if (!ttsIsCurrentToken(token)) {
-          try {
-            audio.pause()
-            audio.src = ''
-          } catch {}
-          finish({ ok: false, cancelled: true })
-        }
-      })
-      .catch((err) => {
-        if (ttsIsCurrentToken(token) && !isAuto) {
-          const msg = String((err && err.message) || err || '')
-          patch({
-            notice: /notallowed|gesture|interact/i.test(msg)
-              ? bi('浏览器拦截了自动发声，请先点一次页面或朗读按钮激活音频', 'Autoplay blocked by browser; click once to enable audio')
-              : bi('音频播放被拦截或失败', 'Audio playback failed'),
-          })
-        }
-        finish({ ok: false, error: String((err && err.message) || err || 'play failed') })
-      })
-  })
+ttsSetPlayerState({ status: 'playing', itemId, label, provider, error: '' })
+Promise.resolve(audio.play())
+.then(() => {
+if (!ttsIsCurrentToken(token)) {
+try {
+audio.pause()
+audio.src = ''
+} catch {}
+finish({ ok: false, cancelled: true })
+}
+})
+.catch((err) => {
+if (ttsIsCurrentToken(token) && !isAuto) {
+const msg = String((err && err.message) || err || '')
+patch({
+notice: /notallowed|gesture|interact/i.test(msg)
+? bi('浏览器拦截了自动发声，请先点一次页面或朗读按钮激活音频', 'Autoplay blocked by browser; click once to enable audio')
+: bi('音频播放被拦截或失败', 'Audio playback failed'),
+})
+}
+finish({ ok: false, error: String((err && err.message) || err || 'play failed') })
+})
+})
 }
 
 async function playChiefAudioBase64(base64, mimeType = 'audio/wav', { itemId = 'probe', label = '试听', provider = 'deepseek', speed = 1.0, volume = 0.9 } = {}) {
-  const b64 = String(base64 || '').trim()
-  if (!b64 || typeof atob !== 'function' || typeof Blob !== 'function') {
-    return { ok: false, error: '当前环境不支持解码音频预览' }
-  }
-  const token = ttsClaimPlaybackSlot()
-  const bin = atob(b64)
-  const bytes = new Uint8Array(bin.length)
-  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i)
-  const blob = new Blob([bytes], { type: mimeType || 'audio/wav' })
-  return ttsPlayAudioBlob(blob, { itemId, label, provider, speed, volume, token, isAuto: false })
+const b64 = String(base64 || '').trim()
+if (!b64 || typeof atob !== 'function' || typeof Blob !== 'function') {
+return { ok: false, error: '当前环境不支持解码音频预览' }
+}
+const token = ttsClaimPlaybackSlot()
+const bin = atob(b64)
+const bytes = new Uint8Array(bin.length)
+for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i)
+const blob = new Blob([bytes], { type: mimeType || 'audio/wav' })
+return ttsPlayAudioBlob(blob, { itemId, label, provider, speed, volume, token, isAuto: false })
 }
 
 function ttsSpeakWithBrowser(cleanText, { itemId = '', label = '', cfg = {}, token = 0, isAuto = false } = {}) {
-  return new Promise((resolve) => {
-    if (!ttsIsCurrentToken(token)) {
-      resolve({ ok: false, cancelled: true })
-      return
-    }
-    if (!ttsIsBrowserSpeechSupported()) {
-      ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: '' })
-      if (!isAuto) patch({ error: bi('当前浏览器不支持本机系统语音接口', 'Browser speech synthesis is unavailable') })
-      resolve({ ok: false, error: 'speechSynthesis unavailable' })
-      return
-    }
-    ttsReleaseAudioResources()
-    try { window.speechSynthesis.cancel() } catch {}
-    const utter = new window.SpeechSynthesisUtterance(cleanText)
-    const hasZh = /[\u4e00-\u9fff]/.test(cleanText)
-    utter.lang = hasZh ? 'zh-CN' : 'en-US'
-    utter.rate = Math.min(1.5, Math.max(0.75, Number(cfg.speed) || 1.0))
-    utter.volume = Math.min(1.0, Math.max(0.1, Number(cfg.volume) || 0.9))
+return new Promise((resolve) => {
+if (!ttsIsCurrentToken(token)) {
+resolve({ ok: false, cancelled: true })
+return
+}
+if (!ttsIsBrowserSpeechSupported()) {
+ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: '' })
+if (!isAuto) patch({ error: bi('当前浏览器不支持本机系统语音接口', 'Browser speech synthesis is unavailable') })
+resolve({ ok: false, error: 'speechSynthesis unavailable' })
+return
+}
+ttsReleaseAudioResources()
+try { window.speechSynthesis.cancel() } catch {}
+const utter = new window.SpeechSynthesisUtterance(cleanText)
+const hasZh = /[\u4e00-\u9fff]/.test(cleanText)
+utter.lang = hasZh ? 'zh-CN' : 'en-US'
+utter.rate = Math.min(1.5, Math.max(0.75, Number(cfg.speed) || 1.0))
+utter.volume = Math.min(1.0, Math.max(0.1, Number(cfg.volume) || 0.9))
 
-    try {
-      const voices = window.speechSynthesis.getVoices() || []
-      const wantedName = String(cfg.browserVoice || '').trim()
-      const matched = (wantedName && voices.find(v => v && v.name === wantedName))
-        || voices.find(v => v && (hasZh ? /^zh/i.test(v.lang || '') : /^en/i.test(v.lang || '')))
-      if (matched) utter.voice = matched
-    } catch {}
+try {
+const voices = window.speechSynthesis.getVoices() || []
+const wantedName = String(cfg.browserVoice || '').trim()
+const matched = (wantedName && voices.find(v => v && v.name === wantedName))
+|| voices.find(v => v && (hasZh ? /^zh/i.test(v.lang || '') : /^en/i.test(v.lang || '')))
+if (matched) utter.voice = matched
+} catch {}
 
-    let settled = false
-    let safetyTimer = null
-    let settleFn = null
-    const finish = (res) => {
-      if (settled) return
-      settled = true
-      if (settleFn && ttsActiveStopSettle === settleFn) {
-        ttsActiveStopSettle = null
-      }
-      if (safetyTimer) {
-        clearTimeout(safetyTimer)
-        safetyTimer = null
-      }
-      if (token === ttsPlaybackSeq) {
-        const host = ttsGetHostController()
-        if (host.activeStopper === ttsStopLocalOnly && Number(host.seq) === token) {
-          host.activeStopper = null
-        }
-        ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: '' })
-      }
-      resolve(res)
-    }
-    settleFn = () => finish({ ok: false, cancelled: true })
-    ttsActiveStopSettle = settleFn
+let settled = false
+let safetyTimer = null
+let settleFn = null
+const finish = (res) => {
+if (settled) return
+settled = true
+if (settleFn && ttsActiveStopSettle === settleFn) {
+ttsActiveStopSettle = null
+}
+if (safetyTimer) {
+clearTimeout(safetyTimer)
+safetyTimer = null
+}
+if (token === ttsPlaybackSeq) {
+const host = ttsGetHostController()
+if (host.activeStopper === ttsStopLocalOnly && Number(host.seq) === token) {
+host.activeStopper = null
+}
+ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: '' })
+}
+resolve(res)
+}
+settleFn = () => finish({ ok: false, cancelled: true })
+ttsActiveStopSettle = settleFn
 
-    const maxDurationMs = Math.max(15000, Math.min(90000, cleanText.length * 450))
-    safetyTimer = setTimeout(() => {
-      try { window.speechSynthesis.cancel() } catch {}
-      finish({ ok: false, timeout: true, error: '系统语音播报超时，已自动恢复' })
-    }, maxDurationMs)
-    if (safetyTimer && typeof safetyTimer.unref === 'function') safetyTimer.unref()
+const maxDurationMs = Math.max(15000, Math.min(90000, cleanText.length * 450))
+safetyTimer = setTimeout(() => {
+try { window.speechSynthesis.cancel() } catch {}
+finish({ ok: false, timeout: true, error: '系统语音播报超时，已自动恢复' })
+}, maxDurationMs)
+if (safetyTimer && typeof safetyTimer.unref === 'function') safetyTimer.unref()
 
-    utter.onstart = () => {
-      if (!ttsIsCurrentToken(token)) {
-        try { window.speechSynthesis.cancel() } catch {}
-        finish({ ok: false, cancelled: true })
-        return
-      }
-      ttsReleaseAudioResources()
-      ttsSetPlayerState({ status: 'playing', itemId, label, provider: 'browser', error: '' })
-    }
-    utter.onend = () => finish({ ok: true, provider: 'browser' })
-    utter.onerror = () => finish({ ok: false, error: '系统语音播报失败' })
+utter.onstart = () => {
+if (!ttsIsCurrentToken(token)) {
+try { window.speechSynthesis.cancel() } catch {}
+finish({ ok: false, cancelled: true })
+return
+}
+ttsReleaseAudioResources()
+ttsSetPlayerState({ status: 'playing', itemId, label, provider: 'browser', error: '' })
+}
+utter.onend = () => finish({ ok: true, provider: 'browser' })
+utter.onerror = () => finish({ ok: false, error: '系统语音播报失败' })
 
-    ttsSetPlayerState({ status: 'playing', itemId, label, provider: 'browser', error: '' })
-    try {
-      window.speechSynthesis.speak(utter)
-    } catch (err) {
-      finish({ ok: false, error: String((err && err.message) || err) })
-    }
-  })
+ttsSetPlayerState({ status: 'playing', itemId, label, provider: 'browser', error: '' })
+try {
+window.speechSynthesis.speak(utter)
+} catch (err) {
+finish({ ok: false, error: String((err && err.message) || err) })
+}
+})
 }
 
 async function speakChiefText(
-  rawText,
-  {
-    itemId = '',
-    label = '',
-    style = 'full',
-    allowFallback = true,
-    isAuto = false,
-    overrideConfig = null,
-  } = {},
+rawText,
+{
+itemId = '',
+label = '',
+style = 'full',
+allowFallback = true,
+isAuto = false,
+overrideConfig = null,
+} = {},
 ) {
-  const curPlayer = store.ttsPlayer || {}
-  if (itemId && curPlayer.itemId === itemId && (curPlayer.status === 'playing' || curPlayer.status === 'loading')) {
-    stopChiefSpeech()
-    return { ok: true, stopped: true }
-  }
+const curPlayer = store.ttsPlayer || {}
+if (itemId && curPlayer.itemId === itemId && (curPlayer.status === 'playing' || curPlayer.status === 'loading')) {
+stopChiefSpeech()
+return { ok: true, stopped: true }
+}
 
-  const baseCfg = (store.chiefMeta && store.chiefMeta.tts) || {}
-  const cfg = overrideConfig && typeof overrideConfig === 'object' ? { ...baseCfg, ...overrideConfig } : baseCfg
-  const effStyle = style === 'brief' || style === 'full' ? style : (cfg.speechStyle || 'full')
-  const cleanText = cleanClientTextForSpeech(rawText, effStyle)
-  if (!cleanText) {
-    if (!isAuto) patch({ notice: bi('这段内容没有可朗读的文字', 'Nothing readable to speak') })
-    return { ok: false, code: 'EMPTY_TEXT' }
-  }
+const baseCfg = (store.chiefMeta && store.chiefMeta.tts) || {}
+const cfg = overrideConfig && typeof overrideConfig === 'object' ? { ...baseCfg, ...overrideConfig } : baseCfg
+const effStyle = style === 'brief' || style === 'full' ? style : (cfg.speechStyle || 'full')
+const cleanText = cleanClientTextForSpeech(rawText, effStyle)
+if (!cleanText) {
+if (!isAuto) patch({ notice: bi('这段内容没有可朗读的文字', 'Nothing readable to speak') })
+return { ok: false, code: 'EMPTY_TEXT' }
+}
 
-  const token = ttsClaimPlaybackSlot()
-  const provider = cfg.provider || 'deepseek'
-  const voiceId = cfg.voiceId || 'stella'
-  const format = cfg.format || 'wav'
-  const speed = Math.min(1.5, Math.max(0.75, Number(cfg.speed) || 1.0))
-  const volume = Math.min(1.0, Math.max(0.1, Number(cfg.volume) || 0.9))
+const token = ttsClaimPlaybackSlot()
+const provider = cfg.provider || 'deepseek'
+const voiceId = cfg.voiceId || 'stella'
+const format = cfg.format || 'wav'
+const speed = Math.min(1.5, Math.max(0.75, Number(cfg.speed) || 1.0))
+const volume = Math.min(1.0, Math.max(0.1, Number(cfg.volume) || 0.9))
 
-  if (provider === 'browser') {
-    return ttsSpeakWithBrowser(cleanText, { itemId, label, cfg, token, isAuto })
-  }
+if (provider === 'browser') {
+return ttsSpeakWithBrowser(cleanText, { itemId, label, cfg, token, isAuto })
+}
 
-  const cacheKey = `${provider}|${voiceId}|${format}|${effStyle}|${cleanText}`
-  const cached = !overrideConfig ? ttsCacheGet(cacheKey) : null
-  if (cached && cached.blob) {
-    return ttsPlayAudioBlob(cached.blob, { itemId, label, provider, speed, volume, token, isAuto })
-  }
+const cacheKey = `${provider}|${voiceId}|${format}|${effStyle}|${cleanText}`
+const cached = !overrideConfig ? ttsCacheGet(cacheKey) : null
+if (cached && cached.blob) {
+return ttsPlayAudioBlob(cached.blob, { itemId, label, provider, speed, volume, token, isAuto })
+}
 
-  const ac = typeof AbortController === 'function' ? new AbortController() : null
-  ttsActiveAbort = ac
-  ttsSetPlayerState({ status: 'loading', itemId, label, provider, error: '' })
+const ac = typeof AbortController === 'function' ? new AbortController() : null
+ttsActiveAbort = ac
+ttsSetPlayerState({ status: 'loading', itemId, label, provider, error: '' })
 
-  try {
-    const resp = await fetch(API + '/chief/fact', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: {
-        'content-type': 'application/json',
-        accept: 'audio/*, application/json',
-      },
-      body: JSON.stringify({
-        session: store.sessionId || '',
-        op: 'tts.synthesize',
-        text: rawText,
-        style: effStyle,
-        binary: true,
-        ...(overrideConfig && typeof overrideConfig === 'object' ? { config: overrideConfig } : {}),
-      }),
-      ...(ac ? { signal: ac.signal } : {}),
-    })
+try {
+const resp = await fetch(API + '/chief/fact', {
+method: 'POST',
+credentials: 'same-origin',
+headers: {
+'content-type': 'application/json',
+accept: 'audio/*, application/json',
+},
+body: JSON.stringify({
+session: store.sessionId || '',
+op: 'tts.synthesize',
+text: rawText,
+style: effStyle,
+binary: true,
+...(overrideConfig && typeof overrideConfig === 'object' ? { config: overrideConfig } : {}),
+}),
+...(ac ? { signal: ac.signal } : {}),
+})
 
-    if (!ttsIsCurrentToken(token) || (ac && ac.signal.aborted)) {
-      return { ok: false, cancelled: true }
-    }
+if (!ttsIsCurrentToken(token) || (ac && ac.signal.aborted)) {
+return { ok: false, cancelled: true }
+}
 
-    const ct = resp.headers && typeof resp.headers.get === 'function'
-      ? String(resp.headers.get('content-type') || '').toLowerCase()
-      : ''
+const ct = resp.headers && typeof resp.headers.get === 'function'
+? String(resp.headers.get('content-type') || '').toLowerCase()
+: ''
 
-    if (resp.ok && ct.includes('audio/')) {
-      const blob = await resp.blob()
-      if (!ttsIsCurrentToken(token) || (ac && ac.signal.aborted)) {
-        return { ok: false, cancelled: true }
-      }
-      if (!overrideConfig) ttsCacheSet(cacheKey, { mimeType: ct, blob })
-      return ttsPlayAudioBlob(blob, { itemId, label, provider, speed, volume, token, isAuto })
-    }
+if (resp.ok && ct.includes('audio/')) {
+const blob = await resp.blob()
+if (!ttsIsCurrentToken(token) || (ac && ac.signal.aborted)) {
+return { ok: false, cancelled: true }
+}
+if (!overrideConfig) ttsCacheSet(cacheKey, { mimeType: ct, blob })
+return ttsPlayAudioBlob(blob, { itemId, label, provider, speed, volume, token, isAuto })
+}
 
-    let payload = null
-    try { payload = await resp.json() } catch {}
-    if (!ttsIsCurrentToken(token) || (ac && ac.signal.aborted)) {
-      return { ok: false, cancelled: true }
-    }
-    if (payload && payload.mode === 'browser' && payload.textUsed) {
-      return ttsSpeakWithBrowser(payload.textUsed, { itemId, label, cfg, token, isAuto })
-    }
+let payload = null
+try { payload = await resp.json() } catch {}
+if (!ttsIsCurrentToken(token) || (ac && ac.signal.aborted)) {
+return { ok: false, cancelled: true }
+}
+if (payload && payload.mode === 'browser' && payload.textUsed) {
+return ttsSpeakWithBrowser(payload.textUsed, { itemId, label, cfg, token, isAuto })
+}
 
-    const errMsg = (payload && payload.error) || `HTTP ${resp.status}`
-    if (allowFallback && cfg.fallbackToBrowser !== false && ttsIsBrowserSpeechSupported()) {
-      if (!isAuto) {
-        patch({ notice: bi('云端语音暂不可用，已自动改用本机系统语音：', 'Cloud TTS unavailable; using browser voice: ') + errMsg.slice(0, 60) })
-      }
-      return ttsSpeakWithBrowser(cleanText, { itemId, label, cfg, token, isAuto })
-    }
+const errMsg = (payload && payload.error) || `HTTP ${resp.status}`
+if (allowFallback && cfg.fallbackToBrowser !== false && ttsIsBrowserSpeechSupported()) {
+if (!isAuto) {
+patch({ notice: bi('云端语音暂不可用，已自动改用本机系统语音：', 'Cloud TTS unavailable; using browser voice: ') + errMsg.slice(0, 60) })
+}
+return ttsSpeakWithBrowser(cleanText, { itemId, label, cfg, token, isAuto })
+}
 
-    if (ttsIsCurrentToken(token)) {
-      ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: errMsg })
-      if (!isAuto) patch({ error: errMsg })
-    }
-    return { ok: false, error: errMsg }
-  } catch (err) {
-    if (!ttsIsCurrentToken(token) || (ac && ac.signal.aborted)) {
-      return { ok: false, cancelled: true }
-    }
-    const errMsg = String((err && err.message) || err || '语音请求失败')
-    if (allowFallback && cfg.fallbackToBrowser !== false && ttsIsBrowserSpeechSupported()) {
-      if (!isAuto) {
-        patch({ notice: bi('云端语音请求异常，已改用本机系统语音', 'Cloud TTS error; using browser voice') })
-      }
-      return ttsSpeakWithBrowser(cleanText, { itemId, label, cfg, token, isAuto })
-    }
-    ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: errMsg })
-    if (!isAuto) patch({ error: errMsg })
-    return { ok: false, error: errMsg }
-  } finally {
-    if (ttsActiveAbort === ac) ttsActiveAbort = null
-  }
+if (ttsIsCurrentToken(token)) {
+ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: errMsg })
+if (!isAuto) patch({ error: errMsg })
+}
+return { ok: false, error: errMsg }
+} catch (err) {
+if (!ttsIsCurrentToken(token) || (ac && ac.signal.aborted)) {
+return { ok: false, cancelled: true }
+}
+const errMsg = String((err && err.message) || err || '语音请求失败')
+if (allowFallback && cfg.fallbackToBrowser !== false && ttsIsBrowserSpeechSupported()) {
+if (!isAuto) {
+patch({ notice: bi('云端语音请求异常，已改用本机系统语音', 'Cloud TTS error; using browser voice') })
+}
+return ttsSpeakWithBrowser(cleanText, { itemId, label, cfg, token, isAuto })
+}
+ttsSetPlayerState({ status: 'idle', itemId: '', label: '', provider: '', error: errMsg })
+if (!isAuto) patch({ error: errMsg })
+return { ok: false, error: errMsg }
+} finally {
+if (ttsActiveAbort === ac) ttsActiveAbort = null
+}
 }
 
 function maybeAutoSpeakAlert(ev, alertCopy = {}) {
-  const ttsCfg = store.chiefMeta && store.chiefMeta.tts
-  if (!ttsCfg || !ttsCfg.enabled || !ttsCfg.autoSpeakAlerts) return false
-  const chatterMode = (store.chiefMeta && store.chiefMeta.chatterMode) || 'keypoint'
-  const isCriticalHazardOrBlocker = Boolean(
-    ev && (ev.level === 'danger' || ev.kind === 'hazard_halt' || ev.kind === 'blocker_halt'),
-  )
-  if (chatterMode === 'silent' && !isCriticalHazardOrBlocker) {
-    return false
-  }
-  const now = Date.now()
-  if (now - (Number(runtimeRefs.ttsLastAutoAlertAt) || 0) < TTS_AUTO_ALERT_COOLDOWN_MS) {
-    return false
-  }
-  const title = String((alertCopy && alertCopy.title) || (ev && ev.title) || '')
-    .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '')
-    .trim()
-  const body = String((alertCopy && alertCopy.body) || (ev && ev.body) || '').trim()
-  const spoken = [title, body].filter(Boolean).join('。')
-  if (!spoken) return false
-  const claimKey = (ev && (ev.id || ev.dedupeKey))
-    ? String(ev.id || ev.dedupeKey)
-    : `text:${spoken.slice(0, 80)}`
-  if (!ttsTryClaimAutoAlert(claimKey, now)) {
-    return false
-  }
-  runtimeRefs.ttsLastAutoAlertAt = now
-  void speakChiefText(spoken, {
-    itemId: 'alert:' + ((ev && ev.id) || now),
-    label: title || bi('重要提醒', 'Alert'),
-    style: 'brief',
-    isAuto: true,
-  })
-  return true
+const ttsCfg = store.chiefMeta && store.chiefMeta.tts
+if (!ttsCfg || !ttsCfg.enabled || !ttsCfg.autoSpeakAlerts) return false
+const chatterMode = (store.chiefMeta && store.chiefMeta.chatterMode) || 'keypoint'
+const isCriticalHazardOrBlocker = Boolean(
+ev && (ev.level === 'danger' || ev.kind === 'hazard_halt' || ev.kind === 'blocker_halt'),
+)
+if (chatterMode === 'silent' && !isCriticalHazardOrBlocker) {
+return false
+}
+const now = Date.now()
+if (now - (Number(runtimeRefs.ttsLastAutoAlertAt) || 0) < TTS_AUTO_ALERT_COOLDOWN_MS) {
+return false
+}
+const title = String((alertCopy && alertCopy.title) || (ev && ev.title) || '')
+.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '')
+.trim()
+const body = String((alertCopy && alertCopy.body) || (ev && ev.body) || '').trim()
+const spoken = [title, body].filter(Boolean).join('。')
+if (!spoken) return false
+const claimKey = (ev && (ev.id || ev.dedupeKey))
+? String(ev.id || ev.dedupeKey)
+: `text:${spoken.slice(0, 80)}`
+if (!ttsTryClaimAutoAlert(claimKey, now)) {
+return false
+}
+runtimeRefs.ttsLastAutoAlertAt = now
+void speakChiefText(spoken, {
+itemId: 'alert:' + ((ev && ev.id) || now),
+label: title || bi('重要提醒', 'Alert'),
+style: 'brief',
+isAuto: true,
+})
+return true
 }
 
 function maybeAutoSpeakIncomingChat(chatList, sessionId = '') {
-  const list = Array.isArray(chatList) ? chatList.filter(c => c && c.id) : []
-  const sessKey = String(sessionId || '__global__').trim() || '__global__'
-  if (!runtimeRefs.ttsChatBaselineBySession || typeof runtimeRefs.ttsChatBaselineBySession !== 'object') {
-    runtimeRefs.ttsChatBaselineBySession = {}
-  }
-  if (!runtimeRefs.ttsSeenChatIds || typeof runtimeRefs.ttsSeenChatIds !== 'object') {
-    runtimeRefs.ttsSeenChatIds = {}
-  }
-  const seen = runtimeRefs.ttsSeenChatIds
+const list = Array.isArray(chatList) ? chatList.filter(c => c && c.id) : []
+const sessKey = String(sessionId || '__global__').trim() || '__global__'
+if (!runtimeRefs.ttsChatBaselineBySession || typeof runtimeRefs.ttsChatBaselineBySession !== 'object') {
+runtimeRefs.ttsChatBaselineBySession = {}
+}
+if (!runtimeRefs.ttsSeenChatIds || typeof runtimeRefs.ttsSeenChatIds !== 'object') {
+runtimeRefs.ttsSeenChatIds = {}
+}
+const seen = runtimeRefs.ttsSeenChatIds
 
-  if (!runtimeRefs.ttsChatBaselineBySession[sessKey]) {
-    runtimeRefs.ttsChatBaselineBySession[sessKey] = true
-    for (const item of list) seen[item.id] = true
-    return { initialized: true, spoken: false }
-  }
+if (!runtimeRefs.ttsChatBaselineBySession[sessKey]) {
+runtimeRefs.ttsChatBaselineBySession[sessKey] = true
+for (const item of list) seen[item.id] = true
+return { initialized: true, spoken: false }
+}
 
-  const freshChiefReplies = []
-  for (const item of list) {
-    if (seen[item.id]) continue
-    seen[item.id] = true
-    if (item.role === 'chief' && item.kind !== 'receipt' && item.kind !== 'system' && String(item.text || '').trim()) {
-      freshChiefReplies.push(item)
-    }
-  }
+const freshChiefReplies = []
+for (const item of list) {
+if (seen[item.id]) continue
+seen[item.id] = true
+if (item.role === 'chief' && item.kind !== 'receipt' && item.kind !== 'system' && String(item.text || '').trim()) {
+freshChiefReplies.push(item)
+}
+}
 
-  if (!freshChiefReplies.length) return { initialized: false, spoken: false }
-  if (runtimeRefs.ttsSuppressAutoSpeakUntil && Date.now() < runtimeRefs.ttsSuppressAutoSpeakUntil) {
-    return { initialized: false, spoken: false, suppressed: true }
-  }
+if (!freshChiefReplies.length) return { initialized: false, spoken: false }
+if (runtimeRefs.ttsSuppressAutoSpeakUntil && Date.now() < runtimeRefs.ttsSuppressAutoSpeakUntil) {
+return { initialized: false, spoken: false, suppressed: true }
+}
 
-  const chatterMode = (store.chiefMeta && store.chiefMeta.chatterMode) || 'keypoint'
-  if (chatterMode === 'silent') {
-    return { initialized: false, spoken: false, suppressed: true }
-  }
-  const ttsCfg = store.chiefMeta && store.chiefMeta.tts
-  if (!ttsCfg || !ttsCfg.enabled || !ttsCfg.autoSpeakReplies) {
-    return { initialized: false, spoken: false }
-  }
+const chatterMode = (store.chiefMeta && store.chiefMeta.chatterMode) || 'keypoint'
+if (chatterMode === 'silent') {
+return { initialized: false, spoken: false, suppressed: true }
+}
+const ttsCfg = store.chiefMeta && store.chiefMeta.tts
+if (!ttsCfg || !ttsCfg.enabled || !ttsCfg.autoSpeakReplies) {
+return { initialized: false, spoken: false }
+}
 
-  const latest = freshChiefReplies[freshChiefReplies.length - 1]
-  void speakChiefText(latest.text, {
-    itemId: 'chat:' + latest.id,
-    label: bi('参谋长回复', 'Chief Reply'),
-    style: ttsCfg.speechStyle || 'brief',
-    isAuto: true,
-  })
-  return { initialized: false, spoken: true, itemId: latest.id }
+const latest = freshChiefReplies[freshChiefReplies.length - 1]
+void speakChiefText(latest.text, {
+itemId: 'chat:' + latest.id,
+label: bi('参谋长回复', 'Chief Reply'),
+style: ttsCfg.speechStyle || 'brief',
+isAuto: true,
+})
+return { initialized: false, spoken: true, itemId: latest.id }
 }
 
 function resetTtsSessionBaselines() {
-  runtimeRefs.ttsChatBaselineBySession = {}
-  runtimeRefs.ttsSeenChatIds = {}
-  runtimeRefs.ttsLastAutoAlertAt = 0
-  const host = ttsGetHostController()
-  host.spokenAlerts = {}
-  ttsStorageRemove(TTS_SPOKEN_ALERTS_STORAGE_KEY)
+runtimeRefs.ttsChatBaselineBySession = {}
+runtimeRefs.ttsSeenChatIds = {}
+runtimeRefs.ttsLastAutoAlertAt = 0
+const host = ttsGetHostController()
+host.spokenAlerts = {}
+ttsStorageRemove(TTS_SPOKEN_ALERTS_STORAGE_KEY)
 }
 // === [module: src/client/notify.js] ===
+
 const ALERT_RECENT_WINDOW_MS = 120_000
 const TAB_BADGE_STORAGE_KEY = 'dsh-chief:tab-badge-enabled'
 const SEEN_ALERTS_STORAGE_KEY = 'dsh-chief:seen-alert-ids'
 const SEEN_ALERTS_TTL_MS = 10 * 60 * 1000
 const SEEN_ALERTS_MAX = 80
+
 function prunePersistedAlertMap(rawMap, nowMs = Date.now()) {
 const entries = Object.entries(rawMap && typeof rawMap === 'object' ? rawMap : {})
 .filter(([, ts]) => Number(ts) > 0 && nowMs - Number(ts) < SEEN_ALERTS_TTL_MS)
@@ -4998,6 +5276,7 @@ const out = {}
 for (const [id, ts] of entries) out[id] = Number(ts)
 return out
 }
+
 function readPersistedSeenAlertMap(nowMs = Date.now()) {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -5008,6 +5287,7 @@ return prunePersistedAlertMap(JSON.parse(raw), nowMs)
 } catch {}
 return {}
 }
+
 function writePersistedSeenAlertMap(map, nowMs = Date.now()) {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
@@ -5015,6 +5295,7 @@ localStorage.setItem(SEEN_ALERTS_STORAGE_KEY, JSON.stringify(prunePersistedAlert
 }
 } catch {}
 }
+
 function clearPersistedSeenAlertMap() {
 try {
 if (typeof localStorage !== 'undefined') {
@@ -5023,9 +5304,11 @@ else if (typeof localStorage.setItem === 'function') localStorage.setItem(SEEN_A
 }
 } catch {}
 }
+
 let tabBadgeTimer = null
 let tabBadgeBaseTitle = ''
 let tabBadgeListenersBound = false
+
 function isTabTitleBadgeEnabled() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -5035,6 +5318,7 @@ if (val === '0' || val === 'false') return false
 } catch {}
 return true
 }
+
 function setTabTitleBadgeEnabled(on) {
 const next = Boolean(on)
 try {
@@ -5045,6 +5329,7 @@ localStorage.setItem(TAB_BADGE_STORAGE_KEY, next ? '1' : '0')
 if (!next) clearTabTitleBadge()
 return next
 }
+
 function clearTabTitleBadge() {
 if (tabBadgeTimer) {
 clearInterval(tabBadgeTimer)
@@ -5057,6 +5342,7 @@ document.title = tabBadgeBaseTitle
 } catch {}
 tabBadgeBaseTitle = ''
 }
+
 function bindTabBadgeClearListeners() {
 if (tabBadgeListenersBound || typeof document === 'undefined' || typeof window === 'undefined') return
 tabBadgeListenersBound = true
@@ -5069,6 +5355,7 @@ clearTabTitleBadge()
 })
 } catch {}
 }
+
 function flashTabTitleBadge(prefix = '🔔 需要你', { force = false, autoResetMs = 20000 } = {}) {
 try {
 if (typeof document === 'undefined' || typeof document.title !== 'string') return false
@@ -5108,6 +5395,7 @@ return true
 return false
 }
 }
+
 function playGentleChime(level = 'info') {
 try {
 if (typeof window === 'undefined') return false
@@ -5145,6 +5433,7 @@ return true
 return false
 }
 }
+
 function getNotificationPermissionState() {
 try {
 if (typeof window !== 'undefined' && typeof window.Notification === 'function') {
@@ -5156,6 +5445,7 @@ return Notification.permission || 'default'
 } catch {}
 return 'unsupported'
 }
+
 async function requestNotificationPermission() {
 try {
 const N = (typeof window !== 'undefined' && typeof window.Notification === 'function')
@@ -5169,6 +5459,7 @@ return res || N.permission || 'default'
 return 'unsupported'
 }
 }
+
 function localizedAlertCopy(ev) {
 if (!ev || typeof ev !== 'object') {
 return { title: bi('DSH 参谋长提醒', 'DSH Chief Alert'), body: '' }
@@ -5222,6 +5513,7 @@ body,
 }
 }
 }
+
 function fireChiefAlertNotification(ev, { sound = false, flashTitle = false } = {}) {
 const { title, body } = localizedAlertCopy(ev)
 let notifiedDesktop = false
@@ -5245,6 +5537,7 @@ const flashedTitle = flashTabTitleBadge(bi('🔔 需要你', '🔔 Attention'), 
 const toast = body ? `${title}：${body}` : title
 return { title, body, toast, notifiedDesktop, playedSound, flashedTitle }
 }
+
 function processIncomingAlertEvents(events, { notifyEnabled = true, notifySound = false, sessionId = '', nowMs = Date.now() } = {}) {
 const list = Array.isArray(events) ? events.filter(e => e && e.id) : []
 const sessKey = String(sessionId || '__global__').trim() || '__global__'
@@ -5256,6 +5549,7 @@ if (!seen[pid]) seen[pid] = true
 if (!runtimeRefs.alertBaselineBySession || typeof runtimeRefs.alertBaselineBySession !== 'object') {
 runtimeRefs.alertBaselineBySession = {}
 }
+
 if (!runtimeRefs.alertBaselineBySession[sessKey]) {
 runtimeRefs.alertBaselineBySession[sessKey] = true
 for (const ev of list) {
@@ -5268,6 +5562,7 @@ writePersistedSeenAlertMap(persistedSeen, nowMs)
 }
 return { initialized: true, fired: [] }
 }
+
 const fresh = []
 let persistedDirty = false
 for (const ev of list) {
@@ -5280,15 +5575,18 @@ const routine = store.uiExperienceMode==='simple' && !store.classicSimple &&
 ['auto_continue_rescue','managed_auto_sleep'].includes(ev.kind) && ev.level!=='danger'
 if (!routine && age <= ALERT_RECENT_WINDOW_MS) fresh.push(ev)
 }
+
 if (persistedDirty) {
 writePersistedSeenAlertMap(persistedSeen, nowMs)
 }
+
 if (fresh.length === 0) {
 if (list.some(e => !((store.seenAlertEventIds || {})[e.id]))) {
 patch({ seenAlertEventIds: seen })
 }
 return { initialized: false, fired: [] }
 }
+
 fresh.sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))
 const latest = fresh[0]
 let dispatchRes = null
@@ -5318,13 +5616,16 @@ fired: notifyEnabled !== false ? [latest] : [],
 dispatchRes,
 }
 }
+
 function resetAlertSessionBaselines() {
 runtimeRefs.alertBaselineBySession = {}
 clearPersistedSeenAlertMap()
 patch({ seenAlertEventIds: {} })
 }
 // === [module: src/client/api/transport.js] ===
+
 let themeMigratedToServer = false
+
 const apiBridge = {
 adoptSession: null,
 applyArchiveHeaders: null,
@@ -5332,6 +5633,7 @@ loadArchives: null,
 loadChiefView: null,
 refresh: null,
 }
+
 function syncBackendActiveWork(activeWork) {
 const cleanWork = activeWork && activeWork.id ? activeWork : null
 const prevWork = store.chiefMeta && store.chiefMeta.activeWork
@@ -5358,6 +5660,7 @@ if (prevWork.tab === 'archive' && apiBridge.loadArchives) void apiBridge.loadArc
 if (apiBridge.loadChiefView) void apiBridge.loadChiefView(false)
 }
 }
+
 function extractRequestSessionId(reqPath, init) {
 const rawPath = String(reqPath || '')
 const qIdx = rawPath.indexOf('?')
@@ -5375,6 +5678,7 @@ if (parsed && typeof parsed.session === 'string') return parsed.session.trim()
 }
 return String(store.sessionId || '').trim()
 }
+
 function applySecView(viewData) {
 if (!viewData || typeof viewData !== 'object') return
 const viewSid = (typeof viewData.sessionId === 'string' && viewData.sessionId.trim())
@@ -5421,6 +5725,7 @@ const mergedTactical = cfg.tacticalModes && typeof cfg.tacticalModes === 'object
 : {}),
 }
 : (prevMeta.tacticalModes || {})
+
 const patchObj = {
 secView: viewData,
 uiLangPref: nextUiLang,
@@ -5510,6 +5815,7 @@ patchObj.hazardHaltModal = nextHazard
 const nextWorkVal = patchObj.chiefMeta.activeWork
 patch(patchObj)
 syncBackendActiveWork(nextWorkVal)
+
 const srvSkin = typeof cfg.uiSkin === 'string' ? cfg.uiSkin.trim().toLowerCase() : ''
 const srvCustom = cfg.customSkin && typeof cfg.customSkin === 'object' ? cfg.customSkin : null
 const localCustom = store.customSkin || null
@@ -5534,6 +5840,7 @@ runtimeRefs.syncThemeToServer({
 }
 }
 }
+
 if (Array.isArray(viewData.alertEvents)) {
 processIncomingAlertEvents(viewData.alertEvents, {
 notifyEnabled: nextNotifyEnabled,
@@ -5545,6 +5852,7 @@ if (Array.isArray(viewData.chat)) {
 maybeAutoSpeakIncomingChat(viewData.chat, effSessionId)
 }
 }
+
 function callChiefAction(sessionId, quickAction, payload = {}) {
 return call('chief/ask', {
 method: 'POST',
@@ -5556,11 +5864,13 @@ quickAction: String(quickAction || ''),
 }),
 })
 }
+
 const viewPolls = { snapshot: { issued: 0, applied: 0 }, 'chief/view': { issued: 0, applied: 0 } }
 function bumpViewPolls() {
 viewPolls.snapshot.applied = Math.max(viewPolls.snapshot.applied, viewPolls.snapshot.issued + 1)
 viewPolls['chief/view'].applied = Math.max(viewPolls['chief/view'].applied, viewPolls['chief/view'].issued + 1)
 }
+
 async function call(path, init) {
 const cleanPath = String(path || '').split('?')[0]
 const reqSessionId = extractRequestSessionId(path, init)
@@ -5739,6 +6049,7 @@ throw err
 }
 return value
 }
+
 function classifyChiefWorkFx(text, quickTag = '') {
 if (quickTag === 'consult_chief') {
 return { tone: 'neon', tab: 'chief', label: '💡 参谋长正在看情况、想建议…' }
@@ -5797,6 +6108,7 @@ tab: store.tab || 'chief',
 label: '参谋长正在思考…',
 }
 }
+
 function resolveChiefSuggestionWorkFx(suggestions = []) {
 const list = Array.isArray(suggestions) ? suggestions.filter(Boolean) : []
 if (!list.length) {
@@ -5826,6 +6138,7 @@ tab: allBoundsPage ? 'boundaries' : (store.tab || 'chief'),
 label: allBoundsPage ? '参谋长正在保存 AI 规矩和拦截规则…' : '🏁 参谋长正在依次执行建议…',
 }
 }
+
 async function withChiefWorkFx(fxSpec = {}, fn) {
 const spec =   (fxSpec && typeof fxSpec === 'object' ? fxSpec : {})
 const token = 'fx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)
@@ -5865,8 +6178,10 @@ patch({ chiefWorkFx: null })
 }
 }
 // === [module: src/client/api/board.js] ===
+
 let refreshInFlightKey = ''
 let refreshInFlightPromise = null
+
 async function refresh() {
 const fromUrl = sessionIdFromUrl()
 if (!store.sessionId && fromUrl) {
@@ -5900,6 +6215,7 @@ refreshInFlightKey = ''
 })()
 return refreshInFlightPromise
 }
+
 async function act(action) {
 patch({ busy: true, error: '' })
 try {
@@ -5937,6 +6253,7 @@ return null
 patch({ busy: false })
 }
 }
+
 async function loadTargets() {
 const reqEpoch = Number(store.sessionEpoch || 0)
 try {
@@ -5959,6 +6276,7 @@ if (reqEpoch !== Number(store.sessionEpoch || 0)) return
 patch({ error: String((error && error.message) || error) })
 }
 }
+
 async function loadHandoff() {
 const reqEpoch = Number(store.sessionEpoch || 0)
 patch({ handoffBusy: true, error: '' })
@@ -5991,6 +6309,7 @@ return null
 if (reqEpoch === Number(store.sessionEpoch || 0)) patch({ handoffBusy: false })
 }
 }
+
 async function saveHandoffCustom(text, pinAfter = false) {
 const cleanText = String(text || '')
 const res = await act({ action: 'handoff.save', text: cleanText, source: 'human', by: 'user' })
@@ -6003,6 +6322,7 @@ await loadHandoff()
 }
 return res
 }
+
 async function toggleHandoffPin(nextPinned, snapshotOverride = '') {
 let snapshotText = String(
 snapshotOverride
@@ -6026,6 +6346,7 @@ await loadHandoff()
 }
 return res
 }
+
 async function resetHandoffAuto() {
 const res = await act({ action: 'handoff.reset', by: 'user' })
 if (res && res.ok) {
@@ -6034,6 +6355,7 @@ await loadHandoff()
 }
 return res
 }
+
 async function toggleSyncHandoffOnDigest(enabled) {
 if (store.board && store.board.handoff && store.board.handoff.pinned) {
 patch({ notice: '🔒 交接单已定住防改，先解锁才能开启自动同步' })
@@ -6046,6 +6368,7 @@ await loadHandoff()
 }
 return res
 }
+
 async function requestTransferWithGuard(target, opts = {}) {
 const info = await loadHandoff()
 const hMeta = (info && typeof info === 'object') ? info : (store.handoffMeta || {})
@@ -6067,6 +6390,7 @@ return null
 }
 return transfer(target, opts)
 }
+
 async function transfer(target, opts = {}) {
 patch({ transferNote: '正在交接…', error: '' })
 try {
@@ -6114,6 +6438,7 @@ patch({ transferNote: '失败：' + String((error && error.message) || error) })
 return null
 }
 }
+
 function searchBoard(term) {
 const needle = String(term || '').trim().toLowerCase()
 if (!needle) return []
@@ -6171,6 +6496,7 @@ snippet: snippetOf(objStr || msn.title, needle, 34),
 }
 return hits
 }
+
 async function askLeadModel(promptText, subject = '步骤咨询', opts = {}) {
 const clean = String(promptText || '').trim()
 if (!clean) return null
@@ -6219,12 +6545,14 @@ patch({ error: String((error && error.message) || error || '递话请求失败')
 return null
 }
 }
+
 function sendToComposer(text, opts = {}) {
 const clean = String(text || '').trim()
 if (!clean) return null
 void askLeadModel(clean, (opts && opts.subject) || '递话给主对话', opts)
 return '已递话给主对话'
 }
+
 function copyText(text, label = '已复制') {
 if (!text) return
 try {
@@ -6237,6 +6565,7 @@ setTimeout(() => patch({ copied: false }), 1400)
 }
 } catch {}
 }
+
 async function addBoundRule(field, item, pinned = false) {
 const res = await act({ action: 'bounds.add', field, item, pinned: Boolean(pinned) })
 if (!res || store.error) return
@@ -6245,6 +6574,7 @@ boundDraft: { ...store.boundDraft, [field]: '' },
 notice: pinned ? '📌 已添加为所有任务通用的边界' : '已添加到当前对话边界（点前面图钉可设为通用）',
 })
 }
+
 async function toggleBoundPin(field, item, nextPinned) {
 const res = await act({ action: 'bounds.pin', field, item, pinned: Boolean(nextPinned) })
 if (!res || store.error) return
@@ -6254,6 +6584,7 @@ notice: nextPinned
 : '已取消通用固定，只在当前对话生效',
 })
 }
+
 async function toggleBoundPause(field, item, paused) {
 const val = String(item || '').trim()
 if (!field || !val) return null
@@ -6267,6 +6598,7 @@ notice: paused
 }
 return res
 }
+
 async function setBoundScope(field, item, targetScope, { isPinned = false, isPaused = false } = {}) {
 const val = String(item || '').trim()
 if (!field || !val) return null
@@ -6297,6 +6629,7 @@ notice: wantPinned
 })
 return { ok: true }
 }
+
 async function removeBoundRule(field, item) {
 const nextSel = { ...(store.boundSelected || { allowed: [], forbidden: [], notes: [] }) }
 if (Array.isArray(nextSel[field])) {
@@ -6305,18 +6638,21 @@ patch({ boundSelected: nextSel })
 }
 await act({ action: 'bounds.remove', field, item })
 }
+
 async function editBoundRule(field, oldItem, nextItem) {
 const trimmed = String(nextItem || '').trim()
 if (!trimmed || trimmed === oldItem) return
 const res = await act({ action: 'bounds.edit', field, oldItem, item: trimmed })
 if (res && !store.error) patch({ notice: '已更新边界规则' })
 }
+
 function toggleBoundSelect(field, item) {
 const curMap = store.boundSelected || { allowed: [], forbidden: [], notes: [] }
 const cur = Array.isArray(curMap[field]) ? curMap[field] : []
 const next = cur.includes(item) ? cur.filter(x => x !== item) : cur.concat(item)
 patch({ boundSelected: { ...curMap, [field]: next } })
 }
+
 async function saveGuardWallApi({ id = '', title, ruleType = 'forbid_cmd', pattern = '', patterns = null, scope = 'global', reason = '', writeOnly = false, source = 'manual', silent = false }) {
 const cleanTitle = String(title || '').trim()
 const cleanPattern = String(pattern || '').trim()
@@ -6351,6 +6687,7 @@ notice: `🚧 已启用拦截规则「${cleanTitle}」（${scope === 'workspace'
 }
 return res
 }
+
 async function setGuardWallScopeApi(wallId, scope, { silent = false } = {}) {
 if (!wallId || !scope) return null
 const res = await act({ action: 'wall.setScope', wallId, scope })
@@ -6360,6 +6697,7 @@ patch({ notice: `🚧 拦截规则状态已改为：${labelMap[scope] || scope}`
 }
 return res
 }
+
 async function setAllGuardWallsScopeApi(scope, targetIds = null) {
 const walls = Array.isArray(store.guardWalls) ? store.guardWalls : []
 const allowedIds = Array.isArray(targetIds) && targetIds.length > 0 ? new Set(targetIds) : null
@@ -6388,6 +6726,7 @@ notice: scope === 'paused'
 }
 return { ok: count > 0, count, lastRes }
 }
+
 async function removeGuardWallApi(wallId, { pack = false } = {}) {
 if (!wallId) return null
 const res = await act({ action: 'wall.remove', wallId })
@@ -6401,6 +6740,7 @@ notice: pack ? '已删除本地预设包' : '已删除自定义拦截规则',
 }
 return res
 }
+
 function toggleGuardWallSelect(wallId) {
 const id = String(wallId || '').trim()
 if (!id) return
@@ -6408,6 +6748,7 @@ const prev = Array.isArray(store.wallSelectedIds) ? store.wallSelectedIds : []
 const next = prev.includes(id) ? prev.filter(x => x !== id) : prev.concat(id)
 patch({ wallSelectedIds: next, wallMergeError: '', error: '' })
 }
+
 async function mergeGuardWallsApi({ wallIds = [], autoGroup = false } = {}) {
 const walls = Array.isArray(store.guardWalls) ? store.guardWalls : []
 if (!autoGroup) {
@@ -6448,6 +6789,7 @@ return res
 },
 )
 }
+
 function openTaskEditor(task) {
 if (!task) return
 patch({
@@ -6463,8 +6805,10 @@ editTaskTargetPlanStepId: task.targetPlanStepId || '',
 editTaskBlockedBy: Array.isArray(task.blockedBy) ? [...task.blockedBy] : [],
 })
 }
+
 apiBridge.refresh = refresh
 // === [module: src/client/api/archives.js] ===
+
 function applyArchiveHeaders(payload, invalidateIds = null, requestedScope = '') {
 if (!payload || typeof payload !== 'object') return
 const isSystemGlobalResp = payload.isSystemGlobalVault === true
@@ -6475,6 +6819,7 @@ requestedScope
 || payload.scope
 || ''
 ).toLowerCase()
+
 if (targetScope === 'global' && !isSystemGlobalResp) {
 patch({
 globalVaultLoaded: false,
@@ -6484,6 +6829,7 @@ staleBackendDetected: true,
 })
 return
 }
+
 const items = Array.isArray(payload.items) ? payload.items : []
 const folders = Array.isArray(payload.folders)
 ? payload.folders
@@ -6498,6 +6844,7 @@ const nextCounts = (payload.counts && typeof payload.counts === 'object')
 const nextDiffSummary = (payload.diffSummary && typeof payload.diffSummary === 'object')
 ? payload.diffSummary
 : store.archiveDiffSummary
+
 let nextDetails = store.archiveDetails || {}
 if (Array.isArray(invalidateIds) && invalidateIds.length) {
 nextDetails = { ...nextDetails }
@@ -6533,6 +6880,7 @@ touched = true
 }
 if (touched) nextDetails = synced
 }
+
 if (isSystemGlobalResp) {
 patch({
 archiveLoaded: true,
@@ -6553,6 +6901,7 @@ archiveDetails: nextDetails,
 })
 return
 }
+
 const cabinets = Array.isArray(payload.cabinets) ? payload.cabinets : store.archiveCabinets
 const activeCabinetId = payload.activeCabinetId !== undefined
 ? String(payload.activeCabinetId || '')
@@ -6566,6 +6915,7 @@ if (!store.archiveSessionLoaded && Object.keys(openFolders).length === 0) {
 const firstNonEmpty = folders.find(f => f && f.count > 0)
 if (firstNonEmpty) openFolders[firstNonEmpty.id] = true
 }
+
 patch({
 archiveLoaded: true,
 archiveSessionLoaded: true,
@@ -6588,6 +6938,7 @@ archiveDetails: nextDetails,
 ...(Array.isArray(payload.deskItems) ? { archiveDeskItems: payload.deskItems, archiveDeskLoaded: true } : {}),
 })
 }
+
 function scopeValidArchiveIds(scope) {
 if (scope === 'global') {
 return new Set((Array.isArray(store.globalVaultItems) ? store.globalVaultItems : []).map(x => x && x.id).filter(Boolean))
@@ -6597,8 +6948,10 @@ return new Set((Array.isArray(store.archivePrecipitated) ? store.archivePrecipit
 }
 return new Set((Array.isArray(store.archiveItems) ? store.archiveItems : []).map(x => x && x.id).filter(Boolean))
 }
+
 const archiveInFlightScopes = new Set()
 const archiveLoadSeqByScope = new Map()
+
 async function loadArchives(force = false, cabinetIdOverride = '', scopeOverride = '') {
 const rawScope = scopeOverride || store.archiveTabScope || 'desktop'
 const activeScope = (rawScope === 'desktop' || rawScope === 'all') ? 'session' : rawScope
@@ -6641,6 +6994,7 @@ patch({ archiveLoading: archiveInFlightScopes.size > 0 })
 }
 }
 }
+
 async function loadArchiveDetail(archiveId, force = false, opts = {}) {
 const id = String(archiveId || '').trim()
 if (!id) return null
@@ -6684,6 +7038,7 @@ delete nextLoad[id]
 patch({ archiveDetailLoading: nextLoad })
 }
 }
+
 async function mutateArchiveApi(payload, toastLabel = '') {
 try {
 const vaultScope = (payload && (payload.vaultScope || payload.scope))
@@ -6807,6 +7162,7 @@ patch({ error: String((error && error.message) || error) })
 return null
 }
 }
+
 async function requestOrganizeArchives(opts = {}) {
 if (store.archiveOrganizing) return null
 const isDream = Boolean(opts.dream || opts.reasonKind === 'dream_roam')
@@ -6865,6 +7221,7 @@ patch({ archiveOrganizing: false })
 },
 )
 }
+
 async function harvestArchivesApi(focusHint = '', opts = {}) {
 if (store.archiveHarvesting) return null
 return await withChiefWorkFx(
@@ -6901,6 +7258,7 @@ patch({ archiveHarvesting: false })
 },
 )
 }
+
 async function precipitateArchivesApi(opts = {}) {
 if (store.archivePrecipitating) return null
 return await withChiefWorkFx(
@@ -6945,6 +7303,7 @@ patch({ archivePrecipitating: false })
 },
 )
 }
+
 function toggleSelectArchive(id, vaultScope = 'session', title = '') {
 const aid = String(id || '').trim()
 if (!aid) return
@@ -6955,9 +7314,11 @@ if (prev[key]) delete prev[key]
 else prev[key] = { id: aid, vaultScope: vs, title: String(title || aid) }
 patch({ selectedArchiveMap: prev })
 }
+
 function clearSelectedArchives() {
 patch({ selectedArchiveMap: {} })
 }
+
 function openArchiveRelayModal(items) {
 const list = Array.isArray(items) ? items.filter(x => x && x.id) : []
 if (!list.length) return
@@ -6974,6 +7335,7 @@ mode: 'followup',
 },
 })
 }
+
 async function relayArchivesWithChiefApi(modalState) {
 if (store.relayArchivesBusy) return null
 const items = Array.isArray(modalState && modalState.items) ? modalState.items : []
@@ -7018,6 +7380,7 @@ patch({ relayArchivesBusy: false })
 },
 )
 }
+
 async function distillToGlobalApi(modalState) {
 if (store.distillBusy) return null
 return await withChiefWorkFx(
@@ -7069,11 +7432,13 @@ patch({ distillBusy: false })
 },
 )
 }
+
 async function approveGoalApi() {
 const value = await act({ action: 'goal.approve' })
 if (value && value.ok) patch({ notice: '✅ 已确认目标完成，切回普通计划模式' })
 return value
 }
+
 async function rejectGoalApi(reason) {
 const text = String(reason || '').trim()
 if (!text) {
@@ -7084,6 +7449,7 @@ const value = await act({ action: 'goal.reject', reason: text })
 if (value && value.ok) patch({ notice: '↩ 已退回重做，参谋长将继续跟进推进' })
 return value
 }
+
 async function deliverArchiveToChat(headerOrDetail, point = null) {
 let detail = headerOrDetail
 if (!point && (!detail || !Array.isArray(detail.points))) {
@@ -7109,6 +7475,7 @@ lines.push(detail.body.slice(0, 1500))
 }
 await askLeadModel(lines.join('\n'), '调阅工程档案')
 }
+
 async function searchColdArchives(queryText) {
 const q = String(queryText || '').trim()
 if (!q || store.archiveSearchBusy) return
@@ -7142,6 +7509,7 @@ patch({ error: String((error && error.message) || error) })
 patch({ archiveSearchBusy: false })
 }
 }
+
 async function searchArchivesRemoteApi(queryText, scope = 'session') {
 const q = String(queryText || '').trim()
 if (!q) return { ok: true, items: [] }
@@ -7154,9 +7522,11 @@ qs.set('cabinetId', store.archiveCabinetId)
 }
 return call('archives?' + qs.toString())
 }
+
 apiBridge.applyArchiveHeaders = applyArchiveHeaders
 apiBridge.loadArchives = loadArchives
 // === [module: src/client/api/chief/approvals-team.js] ===
+
 async function decideApproval(approvalId, decision) {
 if (!approvalId) return null
 stopChiefSpeech()
@@ -7230,6 +7600,7 @@ error: String((error && error.message) || error),
 return null
 }
 }
+
 async function decideElevation(elevationId, decision, targetMode, confirmedChiefRisk = false) {
 if (!elevationId) return null
 stopChiefSpeech()
@@ -7299,12 +7670,14 @@ error: String((error && error.message) || error),
 return null
 }
 }
+
 function syncDeferredBubble(value) {
 if (!value || value.view || !value.bubble || typeof value.bubble !== 'object') return
 const prevSec = (store.secView && typeof store.secView === 'object') ? store.secView : {}
 patch({ secView: { ...prevSec, bubble: value.bubble } })
 if (apiBridge.loadChiefView) void apiBridge.loadChiefView(false)
 }
+
 async function togglePeerSessionLink(peerId, linked) {
 try {
 const value = await call('chief/link', {
@@ -7326,6 +7699,7 @@ void apiBridge.loadChiefView(false)
 return null
 }
 }
+
 async function toggleBubbleHarness(provider, joined, meta = {}) {
 try {
 const value = await call('chief/link', {
@@ -7354,6 +7728,7 @@ void apiBridge.loadChiefView(false)
 return null
 }
 }
+
 async function toggleBubbleLock(locked, reason = '') {
 try {
 const value = await call('chief/link', {
@@ -7380,6 +7755,7 @@ void apiBridge.loadChiefView(false)
 return null
 }
 }
+
 async function emergencyStopBubble() {
 try {
 const value = await call('chief/link', {
@@ -7403,6 +7779,7 @@ void apiBridge.loadChiefView(false)
 return null
 }
 }
+
 async function dispatchBubbleHarness(provider, text, label = '', chainNext = null, readOnly = false) {
 const session = store.sessionId
 try {
@@ -7452,6 +7829,7 @@ void apiBridge.loadChiefView(false)
 return { ok: false, error: message }
 }
 }
+
 async function refreshBubbleDiscovery() {
 try {
 const value = await call('chief/link', {
@@ -7479,6 +7857,7 @@ patch({ error: String((error && error.message) || error) })
 return null
 }
 }
+
 function requestTogglePeerLink(sess, nextLinked) {
 if (!sess || !sess.id) return
 if (nextLinked) {
@@ -7493,6 +7872,7 @@ return
 }
 void togglePeerSessionLink(sess.id, false)
 }
+
 async function decideSuggestion(sug, decision, editedText = '', boundField = '', pinGlobal = undefined) {
 if (!sug || !sug.id) return null
 const reqEpoch = store.sessionEpoch
@@ -7547,6 +7927,7 @@ return null
 if (store.sessionEpoch === reqEpoch) patch({ secBusy: false })
 }
 }
+
 async function executePendingSuggestions(opts = {}) {
 const reqEpoch = store.sessionEpoch
 const allPending = (store.secView && Array.isArray(store.secView.suggestions))
@@ -7589,6 +7970,7 @@ if (store.sessionEpoch === reqEpoch) patch({ secBusy: false })
 }
 })
 }
+
 async function dismissPendingSuggestions(list = []) {
 const targets = (Array.isArray(list) ? list : []).filter(s => s && s.id && s.status === 'pending')
 if (!targets.length) return true
@@ -7613,6 +7995,7 @@ return false
 if (store.sessionEpoch === reqEpoch) patch({ secBusy: false })
 }
 }
+
 async function requestConsolidateBounds(field = '', items = []) {
 if (store.secBusy || store.boundConsolidating) return null
 const reqEpoch = store.sessionEpoch
@@ -7656,6 +8039,7 @@ if (store.sessionEpoch === reqEpoch) patch({ boundConsolidating: '', secBusy: fa
 },
 )
 }
+
 function prefillSuggestion(sug) {
 if (!sug) return
 patch({
@@ -7667,6 +8051,7 @@ notice: '已填到下面输入框，改好就能发',
 if (sug.id && !sug.isSynthetic) void decideSuggestion(sug, 'dismiss')
 }
 // === [module: src/client/api/chief/extmem.js] ===
+
 async function probeExternalMemoryApi({ slot = 'memory', query = '', config = null } = {}) {
 try {
 const value = await call('chief/fact', {
@@ -7696,6 +8081,7 @@ error: String((error && error.message) || error || '连通测试失败'),
 }
 }
 }
+
 async function retractExternalMemoryApi(ids = []) {
 try {
 const value = await call('chief/fact', {
@@ -7717,6 +8103,7 @@ patch({ error: msg })
 return { ok: false, error: msg }
 }
 }
+
 async function discoverExternalMemoryApi() {
 try {
 return await call('chief/fact', {
@@ -7731,6 +8118,7 @@ op: 'ext_mem.discover',
 return { ok: false, sources: [], error: String((error && error.message) || error) }
 }
 }
+
 async function listExternalMemoryApi(config = null, opts = {}) {
 try {
 return await call('chief/fact', {
@@ -7748,6 +8136,7 @@ op: 'ext_mem.list',
 return { ok: false, items: [], error: String((error && error.message) || error) }
 }
 }
+
 async function addExternalMemoryApi(text, opts = {}) {
 try {
 const value = await call('chief/fact', {
@@ -7772,6 +8161,7 @@ patch({ error: msg })
 return { ok: false, error: msg }
 }
 }
+
 async function updateExternalMemoryApi({ id = '', text, category, pinned, reinforce = false, status, archivedReason, origin, slot, importance, ttlCategory, scope, currentScope } = {}) {
 try {
 const value = await call('chief/fact', {
@@ -7811,6 +8201,7 @@ patch({ error: msg })
 return { ok: false, error: msg }
 }
 }
+
 async function archiveExternalMemoryApi({ id = '', reason = '', currentScope = '' } = {}) {
 try {
 const value = await call('chief/fact', {
@@ -7834,6 +8225,7 @@ patch({ error: msg })
 return { ok: false, error: msg }
 }
 }
+
 async function restoreExternalMemoryApi({ id = '', currentScope = '' } = {}) {
 try {
 const value = await call('chief/fact', {
@@ -7856,6 +8248,7 @@ patch({ error: msg })
 return { ok: false, error: msg }
 }
 }
+
 async function rollbackExternalMemoryApi({ id = '', versionIndex = 0, currentScope = '' } = {}) {
 try {
 const value = await call('chief/fact', {
@@ -7879,6 +8272,7 @@ patch({ error: msg })
 return { ok: false, error: msg }
 }
 }
+
 async function distillSopMemoryApi({ missionId = '', title = '', notes = '', scope = 'workspace' } = {}) {
 try {
 const value = await call('chief/fact', {
@@ -7903,6 +8297,7 @@ patch({ error: msg })
 return { ok: false, error: msg }
 }
 }
+
 async function adoptSopMemoryApi({ id = '', currentScope = '', promoteTo = 'user', targetSlot = '' } = {}) {
 try {
 const value = await call('chief/fact', {
@@ -7927,6 +8322,7 @@ patch({ error: msg })
 return { ok: false, error: msg }
 }
 }
+
 async function removeExternalMemoryApi(id, opts = {}) {
 try {
 const value = await call('chief/fact', {
@@ -7949,6 +8345,7 @@ patch({ error: msg })
 return { ok: false, error: msg }
 }
 }
+
 async function designCustomThemeApi({ prompt = '', currentTheme = null, images = [], extractedSwatches = [] } = {}) {
 try {
 return await call('chief/fact', {
@@ -7967,6 +8364,7 @@ prompt: String(prompt || ''),
 return { ok: false, error: String((error && error.message) || error || '自定义配色生成失败') }
 }
 }
+
 async function callExtMemStudioOp(op, payload = {}) {
 try {
 return await call('chief/fact', {
@@ -7982,15 +8380,19 @@ op,
 return { ok: false, error: String((error && error.message) || error || '请求失败') }
 }
 }
+
 function probeEmbeddingApi(embedding = null) {
 return callExtMemStudioOp('ext_mem.embedding_probe', embedding ? { embedding } : {})
 }
+
 function listMemoryDiaryApi(limit = 40) {
 return callExtMemStudioOp('ext_mem.diary_list', { limit })
 }
+
 function addMemoryDiaryApi({ title = '', summary = '', highlights = [], moodTag = '日常' } = {}) {
 return callExtMemStudioOp('ext_mem.diary_add', { title, summary, highlights, moodTag })
 }
+
 function updateMemoryDiaryApi({ id = '', title, summary, highlights, moodTag } = {}) {
 return callExtMemStudioOp('ext_mem.diary_update', {
 id,
@@ -8000,27 +8402,35 @@ id,
 ...(typeof moodTag === 'string' ? { moodTag } : {}),
 })
 }
+
 function deleteMemoryDiaryApi(id) {
 return callExtMemStudioOp('ext_mem.diary_delete', { id })
 }
+
 function getMemoryProfileApi() {
 return callExtMemStudioOp('ext_mem.profile_get', {})
 }
+
 function saveMemoryProfileApi(profile) {
 return callExtMemStudioOp('ext_mem.profile_save', { profile })
 }
+
 function getMemoryPromptsApi() {
 return callExtMemStudioOp('ext_mem.prompts_get', {})
 }
+
 function saveMemoryPromptApi(key, content) {
 return callExtMemStudioOp('ext_mem.prompts_save', { key, content })
 }
+
 function resetMemoryPromptApi(key = 'all') {
 return callExtMemStudioOp('ext_mem.prompts_reset', { key })
 }
+
 function distillMemoryNowApi(turns = null) {
 return callExtMemStudioOp('ext_mem.distill_now', Array.isArray(turns) ? { turns } : {})
 }
+
 function importExternalMemorySourceApi(source, maxItems = 60) {
 return callExtMemStudioOp('ext_mem.import_source', {
 source: source && typeof source === 'object' ? source : {},
@@ -8028,6 +8438,7 @@ maxItems,
 })
 }
 // === [module: src/client/api/chief/advisor-portability.js] ===
+
 async function fetchGithubStarStatus({ checkPersonal = true, force = false, syncLocalStar = null, syncSeq = 0 } = {}) {
 try {
 const value = await call('chief/fact', {
@@ -8071,6 +8482,7 @@ return value
 return null
 }
 }
+
 async function toggleGithubStarApi({ desired = null } = {}) {
 const prevState = store.githubStarState || {}
 patch({ githubStarState: { ...prevState, busy: true } })
@@ -8110,6 +8522,7 @@ patch({ githubStarState: { ...prevState, busy: false } })
 return null
 }
 }
+
 async function cancelAdvisorConsultApi(sessionId = '') {
 const sid = String(sessionId || store.sessionId || '').trim() || 'global'
 try {
@@ -8135,6 +8548,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '停止顾问咨询失败') }
 }
 }
+
 async function triggerAdvisorConsultApi({ stage = 'general', question = '', sessionId = '' } = {}) {
 const sid = String(sessionId || store.sessionId || '').trim()
 if (!sid || sid === 'global') {
@@ -8232,6 +8646,7 @@ patch({ error: msg })
 return { ok: false, error: msg }
 }
 }
+
 async function fetchDiagnosticsSnapshotApi({ sessionId = '', scopes, auditLimit = 200 } = {}) {
 try {
 return await call('diagnostics/snapshot', {
@@ -8247,6 +8662,7 @@ auditLimit,
 return { ok: false, error: String((error && error.message) || error || '获取运行态观测失败') }
 }
 }
+
 async function exportChiefBundleApi({ mode = 'full', scopes, sessionId = '', auditLimit = 200 } = {}) {
 try {
 return await call('bundle/export', {
@@ -8263,6 +8679,7 @@ auditLimit,
 return { ok: false, error: String((error && error.message) || error || '导出迁移包失败') }
 }
 }
+
 async function previewChiefBundleImportApi({ base64 = '', configMode = 'overwrite', vaultMode = 'merge', selectedScopes } = {}) {
 try {
 return await call('bundle/preview-import', {
@@ -8279,6 +8696,7 @@ vaultMode,
 return { ok: false, error: String((error && error.message) || error || '预览导入包失败') }
 }
 }
+
 async function importChiefBundleApi({
 base64 = '',
 configMode = 'overwrite',
@@ -8304,6 +8722,7 @@ _byUserClick: Boolean(_byUserClick),
 return { ok: false, error: String((error && error.message) || error || '执行安全导入失败') }
 }
 }
+
 async function rollbackChiefBundleApi({ rollbackId = '', action = 'restore' } = {}) {
 try {
 return await call('bundle/rollback', {
@@ -8316,6 +8735,7 @@ return { ok: false, error: String((error && error.message) || error || '执行�
 }
 }
 // === [module: src/client/api/chief/voice-pager.js] ===
+
 async function fetchChiefTtsStatusApi() {
 try {
 const out = await call('chief/fact', {
@@ -8334,6 +8754,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '读取语音状态失败') }
 }
 }
+
 async function probeChiefTtsApi({ config = null, text = '' } = {}) {
 try {
 const out = await call('chief/fact', {
@@ -8354,6 +8775,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '试听请求失败') }
 }
 }
+
 async function recordBrowserVoiceTranscriptApi({
 text = '',
 mode = 'dictation',
@@ -8379,6 +8801,7 @@ durationMs,
 return { ok: false, error: String((error && error.message) || error) }
 }
 }
+
 async function deleteVoiceInboxApi(id = '', scope = 'session') {
 try {
 const out = await call('chief/fact', {
@@ -8396,6 +8819,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '删除失败') }
 }
 }
+
 async function dreamDigestVoiceInboxApi(scope = 'session') {
 const cleanScope = scope === 'all' ? 'all' : 'session'
 try {
@@ -8414,6 +8838,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '梦境整理失败') }
 }
 }
+
 async function fetchRemotePagerStatusApi() {
 try {
 const out = await call('chief/fact', {
@@ -8432,6 +8857,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '读取传呼状态失败') }
 }
 }
+
 async function testRemotePagerApi({ config = null, text = '' } = {}) {
 try {
 const out = await call('chief/fact', {
@@ -8452,6 +8878,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '传呼测试失败') }
 }
 }
+
 async function sendRemotePagerDigestApi({ title = '', body = '', level = 'info', config = null } = {}) {
 try {
 const out = await call('chief/fact', {
@@ -8475,6 +8902,7 @@ return { ok: false, error: String((error && error.message) || error || '发送�
 }
 }
 // === [module: src/client/api/chief.js] ===
+
 async function loadChiefView(regenerate = false, opts = {}) {
 const reqEpoch = Number(store.sessionEpoch || 0)
 if (regenerate) patch({ secRegenerating: true, error: '' })
@@ -8521,6 +8949,7 @@ return null
 if (regenerate && reqEpoch === Number(store.sessionEpoch || 0)) patch({ secRegenerating: false })
 }
 }
+
 async function loadChiefModels(fresh = false) {
 const session = store.sessionId
 const selectedBefore = store.chiefMeta.modelRef
@@ -8546,6 +8975,7 @@ return value
 return null
 }
 }
+
 function formatChiefConfigToast(nextCfg, { isSimpleUi = false, effPerm = '' } = {}) {
 if (!isSimpleUi || !nextCfg || typeof nextCfg !== 'object') return ''
 const perm = String(effPerm || '').trim().toLowerCase()
@@ -8593,6 +9023,7 @@ return bi('已在本对话停用', 'Turned off for this chat')
 }
 return ''
 }
+
 const OPTIMISTIC_TACTICAL_BOOL_KEYS = [
 'autoExternalHarness',
 'multiSessionCollab',
@@ -8602,6 +9033,7 @@ const OPTIMISTIC_TACTICAL_BOOL_KEYS = [
 'strictVerify',
 'redlineSentinel',
 ]
+
 async function updateSecConfig(nextCfg, { preserveAppearance = false } = {}) {
 const reqSid = String(store.sessionId || '')
 const reqEpoch = Number(store.sessionEpoch || 0)
@@ -8678,6 +9110,7 @@ hazardAlert: null,
 }
 let autoBrandEgg = null
 let autoRolledName = ''
+
 if (!preserveAppearance && typeof effectiveCfg.modelRef === 'string' && effectiveCfg.modelRef !== '__none__' && effectiveCfg.advisorDisabled !== true && !('chiefName' in effectiveCfg)) {
 const targetModelRef = effectiveCfg.modelRef
 || (catBefore && (catBefore.followRef || catBefore.defaultRef))
@@ -8693,6 +9126,7 @@ effectiveCfg.chiefName = autoRolledName
 }
 }
 }
+
 const reqTactical = effectiveCfg.tacticalModes && typeof effectiveCfg.tacticalModes === 'object'
 ? effectiveCfg.tacticalModes
 : null
@@ -8724,6 +9158,7 @@ tacticalModes: {
 })
 }
 }
+
 const value = await call('chief/config', {
 method: 'POST',
 headers: { 'content-type': 'application/json' },
@@ -8931,6 +9366,7 @@ const effPermForToast = String(
 || '',
 ).trim().toLowerCase()
 if (nextCfg.ackHazardAlertId || nextCfg._quietToast) {
+
 } else if (typeof nextCfg.chatterMode === 'string') {
 const chatterMap = {
 silent: bi('🤫 已切到「沉默模式」：仅硬阻塞或高危红线时打扰', '🤫 Silent mode: only alerts on hard blockers or hazards'),
@@ -9226,6 +9662,7 @@ patch({ error: String((error && error.message) || error) })
 return null
 }
 }
+
 async function applyScenarioPreset(presetId, extra = {}) {
 const id = String(presetId || '').trim().toLowerCase()
 if (!id) return null
@@ -9239,6 +9676,7 @@ return null
 }
 return updateSecConfig({ preset: id, ...extra })
 }
+
 async function ingestSecImageFiles(fileList) {
 const incoming = Array.from(fileList || []).filter(f => {
 if (!f) return false
@@ -9273,6 +9711,7 @@ const latest = Array.isArray(store.secImages) ? store.secImages : []
 patch({ secImages: [...latest, ...encoded].slice(0, SEC_MAX_IMAGES) })
 }
 }
+
 async function submitChiefBar(overrideText = '', quickTag = '', extraOpts = null) {
 const opts = extraOpts && typeof extraOpts === 'object' ? extraOpts : {}
 const voiceChat = Boolean(opts.voiceChat)
@@ -9647,6 +10086,7 @@ return
 }
 await withChiefWorkFx(fxSpec, runSubmit)
 }
+
 async function fetchVoiceInboxApi(limit = 40, scope = 'session') {
 const reqSid = String(store.sessionId || '').trim()
 const cleanScope = scope === 'all' ? 'all' : 'session'
@@ -9669,8 +10109,10 @@ return out
 return { ok: false, error: String((error && error.message) || error || '加载语音收件区失败') }
 }
 }
+
 let themeSyncTimer = null
 let pendingThemeSyncPatch = {}
+
 runtimeRefs.syncThemeToServer = (themePatch = {}) => {
 if (!themePatch || typeof themePatch !== 'object') return
 pendingThemeSyncPatch = { ...pendingThemeSyncPatch, ...themePatch }
@@ -9690,8 +10132,11 @@ session: store.sessionId || 'global',
 }).catch(() => null)
 }, 240)
 }
+
 apiBridge.loadChiefView = loadChiefView
+
 apiBridge.fetchVoiceInboxApi = fetchVoiceInboxApi
+
 function cuiFormatColdCompactFeedback(res) {
 if (res && res.ok) {
 const prunedCount = Math.max(0, Number(res.prunedCount) || 0)
@@ -9755,6 +10200,7 @@ canForce: false,
 text: bi(`⚠️ 冷对话压缩失败：${errMsg}`, `⚠️ Cold Compact failed: ${errMsg}`),
 }
 }
+
 function cuiFormatRetireSubagentsFeedback(res) {
 if (res && res.ok) {
 const count = Math.max(0, Number(res.retiredCount) || 0)
@@ -9781,6 +10227,7 @@ tone: 'err',
 text: bi(`⚠️ 子代理沉淀失败：${errMsg}`, `⚠️ Subagent archiving failed: ${errMsg}`),
 }
 }
+
 async function runColdCompactApi({ sessionId = '', force = false, inspectOnly = false, trigger = 'manual' } = {}) {
 try {
 const out = await call('hygiene/cold-compact', {
@@ -9804,6 +10251,7 @@ error: String((error && error.message) || payload.error || error || '执行冷�
 }
 }
 }
+
 async function retireSubagentsApi({ sessionId = '', target = '', autoOnly = false } = {}) {
 try {
 const out = await call('hygiene/retire-subagents', {
@@ -9827,6 +10275,7 @@ error: String((error && error.message) || payload.error || error || '子代理�
 }
 }
 }
+
 async function restoreArchivedSubagentApi({ sessionId = '', target = '' } = {}) {
 try {
 const out = await call('hygiene/retire-subagents', {
@@ -9849,6 +10298,7 @@ error: String((error && error.message) || payload.error || error || '还原归�
 }
 }
 }
+
 async function fetchExtensionsStatusApi({ sessionId = '', includeSummary = false } = {}) {
 try {
 return await call('extensions/status', {
@@ -9863,6 +10313,7 @@ includeSummary: Boolean(includeSummary),
 return { ok: false, error: String((error && error.message) || error || '读取扩展总线状态失败') }
 }
 }
+
 async function controlExtensionsApi({ sessionId = '', action = '', id = '', enabled, extContextMaxTokens } = {}) {
 try {
 const out = await call('extensions/control', {
@@ -9904,6 +10355,7 @@ patch({ error: msg })
 return { ok: false, error: msg }
 }
 }
+
 async function ensureSimpleSession({ openInHost = true } = {}) {
 if (store.sessionId && store.sessionId !== 'global') {
 return { ok: true, sessionId: store.sessionId, created: false }
@@ -9964,6 +10416,7 @@ sessionsSvc.open(newSid)
 }
 return { ok: true, sessionId: newSid, created: true }
 }
+
 async function resetSimpleChiefChat() {
 const sid = store.sessionId
 if (!sid || sid === 'global') return null
@@ -10024,6 +10477,7 @@ return { ok: false, error: String((error && error.message) || error) }
 }
 }
 // === [module: src/client/api/v300.js] ===
+
 function buildClientFallbackBrief(hint = {}) {
 const title = String((hint && hint.title) || '当前任务').trim() || '当前任务'
 const gen = Math.max(1, Number(hint && hint.generation) || 1)
@@ -10052,6 +10506,7 @@ customNote ? `- 交接嘱托：${customNote.slice(0, 300)}` : '',
 ].filter(Boolean)
 return lines.join('\n')
 }
+
 async function tryHostClientPrompt(targetSid, text) {
 const cleanSid = String(targetSid || '').trim()
 const cleanText = String(text || '').trim()
@@ -10059,6 +10514,7 @@ if (!cleanSid || !cleanText) return { ok: false, error: '缺少会话 ID 或开�
 const sessionsSvc = service('sessions') || (runtimeRefs.navigation && runtimeRefs.navigation.sessions) || null
 if (!sessionsSvc) return { ok: false, error: '宿主 sessions 服务不可用' }
 const content = [{ type: 'text', text: cleanText }]
+
 try {
 const existing = typeof sessionsSvc.binding === 'function' ? sessionsSvc.binding(cleanSid) : null
 if (existing && existing.session && typeof existing.session.prompt === 'function') {
@@ -10074,6 +10530,7 @@ return { ok: false, via: 'host-client-prompt', error: String(res.error.message |
 } catch (err) {
 return { ok: false, via: 'host-client-prompt', error: String((err && err.message) || err) }
 }
+
 if (typeof sessionsSvc.using === 'function') {
 try {
 const res = await sessionsSvc.using(cleanSid, { source: 'controllerOperation' }, async (ref) => {
@@ -10093,8 +10550,10 @@ error: res && res.error ? String(res.error.message || res.error.code || res.erro
 return { ok: false, via: 'host-client-prompt', error: String((err && err.message) || err) }
 }
 }
+
 return { ok: false, error: '当前宿主版本未暴露 session.prompt 或 sessions.using' }
 }
+
 function tryInvokeHostOpenSession(targetSid) {
 if (runtimeRefs.navigation && typeof runtimeRefs.navigation.openSession === 'function') {
 try {
@@ -10111,12 +10570,14 @@ return true
 }
 return false
 }
+
 function tryRefreshHostSessions() {
 try {
 const sessionsSvc = service('sessions') || (runtimeRefs.navigation && runtimeRefs.navigation.sessions) || null
 if (sessionsSvc && typeof sessionsSvc.refresh === 'function') void sessionsSvc.refresh()
 } catch {}
 }
+
 function collectMissionSidsLocal(msn) {
 const out = []
 const seen = new Set()
@@ -10136,6 +10597,7 @@ if (seg && seg.status !== 'detached') add(seg.sessionId)
 }
 return out
 }
+
 async function tryHostArchiveSession(sessionId, { stopActivity = false } = {}) {
 const sid = String(sessionId || '').trim()
 if (!sid || sid === 'global') return { ok: true, skipped: true }
@@ -10160,6 +10622,7 @@ return { ok: false, activeBlocked: true, error: msg }
 return { ok: false, error: msg }
 }
 }
+
 async function tryHostUnarchiveSession(sessionId) {
 const sid = String(sessionId || '').trim()
 if (!sid || sid === 'global') return { ok: true, skipped: true }
@@ -10181,6 +10644,7 @@ return { ok: true }
 return { ok: false, error: String((err && err.message) || err || '还原失败') }
 }
 }
+
 async function archiveHostSessionApi(sessionId, { stopActivity = false } = {}) {
 const res = await tryHostArchiveSession(sessionId, { stopActivity })
 if (res.ok) {
@@ -10196,6 +10660,7 @@ patch({ notice: '⚠️ 归档对话失败：' + res.error })
 }
 return res
 }
+
 async function unarchiveHostSessionApi(sessionId) {
 const res = await tryHostUnarchiveSession(sessionId)
 if (res.ok) {
@@ -10209,6 +10674,7 @@ patch({ notice: '⚠️ 还原对话失败：' + res.error })
 }
 return res
 }
+
 function getHostOpenableSessions() {
 let sessionsSnap = null
 let workspacesSnap = null
@@ -10254,6 +10720,7 @@ byId,
 isAvailable,
 }
 }
+
 function v300OpenSession(sessionId, { retryMs = 0, toast = '', force = false } = {}) {
 const targetSid = String(sessionId || '').trim()
 if (!targetSid) return false
@@ -10284,6 +10751,7 @@ if (retried && toast) patch({ notice: toast })
 }
 return opened
 }
+
 async function listMissionsApi(sessionId = '') {
 const sid = String(sessionId || store.sessionId || '').trim()
 try {
@@ -10303,6 +10771,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '读取任务线列表失败') }
 }
 }
+
 async function createMissionApi({
 title = '',
 cwd = '',
@@ -10366,6 +10835,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '创建新任务线失败') }
 }
 }
+
 async function renameMissionApi(missionId, title) {
 try {
 const out = await call('missions', {
@@ -10391,6 +10861,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '重命名任务线失败') }
 }
 }
+
 async function setMissionStatusApi(missionId, status, { archiveHostSessions = true, stopActivity = false } = {}) {
 const mId = String(missionId || '').trim()
 const beforeMsn = (Array.isArray(store.missionsCatalog) ? store.missionsCatalog : []).find(m => m && m.id === mId) || null
@@ -10417,6 +10888,7 @@ out.activeSessionId
 || (beforeMsn && beforeMsn.activeSessionId)
 || '',
 ).trim()
+
 let archivedNowCount = 0
 const activeBlockedIds = []
 let unarchivedOk = true
@@ -10444,10 +10916,12 @@ unarchiveErr = String(uRes.error || '宿主对话还原失败')
 }
 }
 }
+
 patch({ askHits: null })
 if (apiBridge.refresh) void apiBridge.refresh()
 if (apiBridge.loadChiefView) void apiBridge.loadChiefView(false)
 void listMissionsApi(store.sessionId || '')
+
 if (activeBlockedIds.length > 0) {
 patch({ notice: '⚠️ 任务线已标为归档，但有对话正在运行；请点击「停止并归档」' })
 return { ...out, hostArchiveBlocked: true, activeBlockedIds }
@@ -10477,6 +10951,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '更新任务线状态失败') }
 }
 }
+
 async function removeMissionApi(missionId, { archiveHostSessions = false, stopActivity = false } = {}) {
 const mId = String(missionId || '').trim()
 const beforeMsn = (Array.isArray(store.missionsCatalog) ? store.missionsCatalog : []).find(m => m && m.id === mId) || null
@@ -10514,6 +10989,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '移除任务线记录失败') }
 }
 }
+
 async function bindSessionToMissionApi(missionId, sessionId = '', retirePrevious = true) {
 const sid = String(sessionId || store.sessionId || '').trim()
 try {
@@ -10541,6 +11017,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '接入任务线失败') }
 }
 }
+
 async function createIndependentMissionApi(sessionId = '', title = '') {
 const sid = String(sessionId || store.sessionId || '').trim()
 try {
@@ -10567,6 +11044,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '创建独立任务线失败') }
 }
 }
+
 async function pitStopSwapMissionApi({
 sessionId = '',
 missionId = '',
@@ -10626,6 +11104,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '无法在新对话中继续') }
 }
 }
+
 async function kickoffMissionApi(missionId, sessionId = '', customNote = '', hint = null) {
 const sid = String(sessionId || store.sessionId || '').trim()
 if (sid) v300OpenSession(sid)
@@ -10673,6 +11152,7 @@ return out
 return { ok: false, error: String((error && error.message) || error || '唤醒对话失败') }
 }
 }
+
 async function fetchSttProvidersApi(sessionId = '') {
 const sid = String(sessionId || store.sessionId || '').trim()
 try {
@@ -10685,6 +11165,7 @@ body: JSON.stringify({ op: 'providers', session: sid }),
 return { ok: false, error: String((error && error.message) || error || '获取 STT 引擎列表失败') }
 }
 }
+
 async function probeSttApi({ sessionId = '', target = 'main', stt = null } = {}) {
 const sid = String(sessionId || store.sessionId || '').trim()
 try {
@@ -10702,6 +11183,7 @@ target: target === 'wake' ? 'wake' : 'main',
 return { ok: false, error: String((error && error.message) || error || '语音识别连通探测失败') }
 }
 }
+
 function findHostTeamsTabMatch() {
 try {
 if (typeof document === 'undefined' || !document.querySelectorAll) {
@@ -10731,9 +11213,11 @@ return tabMatches[0] || null
 return null
 }
 }
+
 function hasHostTeamsTab() {
 return Boolean(findHostTeamsTabMatch())
 }
+
 function openHostOfficialTeamsTab() {
 const match = findHostTeamsTabMatch()
 if (match) {
@@ -10748,6 +11232,7 @@ notice: '当前窗口未检测到「编队」页签（该视图通常由 dsh-con
 return { ok: false, reason: 'host_tab_not_found' }
 }
 // === [module: src/client/api.js] ===
+
 function notifyLeaveBlankSession(prevSid) {
 const sid = String(prevSid || '').trim()
 if (!sid || sid === 'global' || typeof fetch !== 'function') return
@@ -10766,6 +11251,7 @@ body: JSON.stringify({ session: sid, quickAction: 'reset_chat', onlyIfBlank: tru
 }).catch(() => {})
 } catch {}
 }
+
 function buildResetChiefMeta(prevMeta) {
 return {
 ...(prevMeta || {}),
@@ -10813,6 +11299,7 @@ followModelRef: '',
 resolvedModelRef: '',
 }
 }
+
 function clearSessionSideEffects() {
 if (runtimeRefs.fastWorkPollTimer) {
 clearTimeout(runtimeRefs.fastWorkPollTimer)
@@ -10821,6 +11308,7 @@ runtimeRefs.fastWorkPollTimer = null
 try { clearTabTitleBadge() } catch {}
 try { stopChiefSpeech() } catch {}
 }
+
 function clearBoundSessionToBlank() {
 runtimeRefs.sessionClearTimer = null
 let stillActive = ''
@@ -10959,11 +11447,13 @@ archiveUnboundSession: true,
 void refresh()
 if (store.tab === 'archive') void loadArchives(true)
 }
+
 function adoptSession(source, sessionId, inputActions) {
 const cleanSid = sessionId && isSubagentSessionId(sessionId) ? '' : sessionId
 if (cleanSid) SESSION_SOURCES.set(source, cleanSid)
 else SESSION_SOURCES.delete(source)
 if (cleanSid && inputActions && inputActions !== store.inputActions) store.inputActions = inputActions
+
 let next = ''
 for (const value of SESSION_SOURCES.values()) {
 if (value) next = value
@@ -10972,6 +11462,7 @@ if (next && runtimeRefs.sessionClearTimer) {
 clearTimeout(runtimeRefs.sessionClearTimer)
 runtimeRefs.sessionClearTimer = null
 }
+
 if (!next && store.sessionId) {
 if (!runtimeRefs.sessionClearTimer && !sessionIdFromUrl()) {
 runtimeRefs.sessionClearTimer = setTimeout(clearBoundSessionToBlank, 180)
@@ -10979,6 +11470,7 @@ runtimeRefs.sessionClearTimer = setTimeout(clearBoundSessionToBlank, 180)
 return
 }
 if (next === store.sessionId) return
+
 const prevSid = store.sessionId
 const switchedConversation = Boolean((prevSid && next && prevSid !== next) || (!prevSid && next && store.secView))
 if (switchedConversation && prevSid && store.c4Output && store.c4Output.sid === prevSid) {
@@ -11129,8 +11621,10 @@ archiveUnboundSession: !next,
 void refresh()
 if (switchedConversation && store.tab === 'archive') void loadArchives(true)
 }
+
 apiBridge.adoptSession = adoptSession
 // === [module: src/client/styles/base.js] ===
+
 const CSS_BASE = `
   .dnb-panel {
     --dnb-card: var(--dsw-alias-card-fill, var(--dsw-alias-bg-layer-1, rgba(128,128,136,0.08)));
@@ -12717,6 +13211,7 @@ const CSS_BASE = `
   }
 `
 // === [module: src/client/styles/modals.js] ===
+
 const CSS_MODALS = `
   /* vNext Micro-Flat Components: Tactical Cockpit, Scoped Modals, Goal Approval & Cold Vault */
   .dnb-sec-bar {
@@ -13639,6 +14134,7 @@ const CSS_MODALS = `
 
 `
 // === [module: src/client/styles/archives.js] ===
+
 const CSS_ARCHIVES = `
   /* ---------------- Engineering Memory Filing Cabinet (档案柜) ---------------- */
   @keyframes dnb-drawer-slide {
@@ -14566,6 +15062,7 @@ const CSS_ARCHIVES = `
   }
 `
 // === [module: src/client/styles/chief.js] ===
+
 const CSS_CHIEF = `
   /* Pushpin Stamp (小图钉戳) for Global Shared Boundaries */
   .dnb-pin-stamp {
@@ -15632,6 +16129,7 @@ const CSS_CHIEF = `
 
 `
 // === [module: src/client/styles/tasks-flow.js] ===
+
 const CSS_TASKS_FLOW = `
   .dnb-flow-root {
     display: flex;
@@ -16459,6 +16957,7 @@ const CSS_TASKS_FLOW = `
 
 `
 // === [module: src/client/styles/bubble.js] ===
+
 const CSS_BUBBLE = `
   /* Unified Collaboration System Canvas (Theme surfaces) */
   .cui-root {
@@ -17897,6 +18396,7 @@ const CSS_BUBBLE = `
   }
 `
 // === [module: src/client/styles/v180.js] ===
+
 const CSS_V180 = `
   /* =====================================================================
    * 1. Header Top-Left GitHub Star Button (Dynamic Yellow Burst + Real Count)
@@ -18147,6 +18647,7 @@ const CSS_V180 = `
   }
 `
 // === [module: src/client/styles/extmem.js] ===
+
 const CSS_EXTMEM = `
   /* === Root Workspace & Responsive 2-Column Starfield Shell === */
   .dnb-extmem-root {
@@ -19426,6 +19927,7 @@ const CSS_EXTMEM = `
   }
 `
 // === [module: src/client/styles/tts.js] ===
+
 const CSS_TTS = `
   .dnb-panel[data-dnb-skin] .dnb-reply-summary-row {
     display: flex;
@@ -19643,6 +20145,7 @@ const CSS_TTS = `
   }
 `
 // === [module: src/client/styles/skins/palettes.js] ===
+
 const CSS_SKINS_PALETTES = `
   /* ========================================================================
    * 1. Five Curated Built-In Themes (Dark Mode Base + Light Mode Expandable)
@@ -20637,6 +21140,7 @@ const CSS_SKINS_PALETTES = `
 
 `
 // === [module: src/client/styles/skins/flow-bento.js] ===
+
 const CSS_SKINS_FLOW_BENTO = `
   /* ========================================================================
    * 5. Route C: Apple Bento Objective & Circular Ring Hero Card
@@ -22304,6 +22808,7 @@ const CSS_SKINS_FLOW_BENTO = `
 
 `
 // === [module: src/client/styles/skins/surfaces.js] ===
+
 const CSS_SKINS_SURFACES = `
   /* ========================================================================
    * 8. Popover & Modal Opaque Layering Guard (Zero Bleed / Crisp Hierarchy)
@@ -22736,12 +23241,14 @@ const CSS_SKINS_SURFACES = `
   }
 `
 // === [module: src/client/styles/skins.js] ===
+
 const CSS_SKINS = [
 CSS_SKINS_PALETTES,
 CSS_SKINS_FLOW_BENTO,
 CSS_SKINS_SURFACES,
 ].join('\n')
 // === [module: src/client/styles.js] ===
+
 const STYLE_SHEETS = [
 CSS_BASE,
 CSS_MODALS,
@@ -22754,7 +23261,9 @@ CSS_EXTMEM,
 CSS_TTS,
 CSS_SKINS,
 ]
+
 const RESOLVED_CSS = '@layer dsh-base, dsh-v3, dsh-v3-pages, dsh-v3-tactile;\n@layer dsh-base {\n' + expandLightThemeSelectors(STYLE_SHEETS.join('\n')) + '\n}'
+
 const Style = (typeof React.memo === 'function' ? React.memo : (fn) => fn)(function Style() {
 const mountedInHead = ensureHeadStyleTag('dnb-chief-base-style', 'data-dnb', '3', RESOLVED_CSS)
 if (typeof document !== 'undefined' && document.documentElement) {
@@ -22791,8 +23300,10 @@ return () => obs.disconnect()
 return mountedInHead ? null : h('style', { 'data-dnb': '3' }, RESOLVED_CSS)
 })
 // === [module: src/client/v3/themes.js] ===
+
 const CUI_DEFAULT_THEME = 'slate'
 const CUI_THEME_STORAGE_KEY = 'dsh-chief:v3-theme'
+
 const CUI_SANS_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif'
 const CUI_ROUNDED_SANS = '"MiSans", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Segoe UI Variable Text", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif'
 const CUI_EDITORIAL_SERIF = '"Anthropic Serif Web Text", "Anthropic Serif", Georgia, "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "Songti SC", "SimSun", "NSimSun", Cambria, serif'
@@ -22800,7 +23311,9 @@ const CUI_EDITORIAL_SANS = '"Anthropic Sans Web Text", "Anthropic Sans", "Styren
 const CUI_GEOMETRIC_SANS = '"Inter", "Segoe UI Variable Text", "SF Pro Text", "PingFang SC", "Noto Sans SC", "Microsoft YaHei UI", sans-serif'
 const CUI_OPTICAL_SANS = '"Google Sans", "Google Sans Text", "Inter", "Segoe UI Variable Text", "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei UI", sans-serif'
 const CUI_MONO_STACK = '"Anthropic Mono Variable", "Anthropic Mono", "JetBrains Mono", "Cascadia Code", "Noto Sans Mono CJK SC", "SFMono-Regular", Consolas, "Liberation Mono", monospace'
+
 const CUI_THEME_ORDER = ['class', 'slate', 'linen', 'glass', 'prism']
+
 const CUI_CLASS_DARK = {
 rail: '#1A1B20',
 panel: '#1E1F24',
@@ -22830,6 +23343,7 @@ magenta: '#A855F7',
 magentaSoft: 'rgba(168, 85, 247, 0.14)',
 shadow: '0 14px 36px rgba(0, 0, 0, 0.45)',
 }
+
 const CUI_CLASS_LIGHT = {
 rail: '#EBEEF5',
 panel: '#F4F6FA',
@@ -22859,6 +23373,7 @@ magenta: '#9333EA',
 magentaSoft: 'rgba(147, 51, 234, 0.10)',
 shadow: '0 10px 28px rgba(15, 23, 42, 0.10)',
 }
+
 const CUI_THEMES = {
 'slate': {
 id: 'slate',
@@ -22962,6 +23477,7 @@ magentaSoft: 'rgba(158, 55, 138, 0.11)',
 shadow: '0 14px 36px rgba(18, 30, 51, 0.12)',
 },
 },
+
 'linen': {
 id: 'linen',
 skinKey: 'editorial',
@@ -23064,6 +23580,7 @@ magentaSoft: 'rgba(180, 75, 115, 0.11)',
 shadow: '0 12px 32px rgba(74, 44, 24, 0.10)',
 },
 },
+
 'glass': {
 id: 'glass',
 skinKey: 'botanical',
@@ -23166,6 +23683,7 @@ magentaSoft: 'rgba(196, 77, 133, 0.12)',
 shadow: '0 10px 30px rgba(24, 38, 62, 0.10)',
 },
 },
+
 'prism': {
 id: 'prism',
 skinKey: 'starlight',
@@ -23270,6 +23788,7 @@ magentaSoft: 'rgba(22, 163, 74, 0.11)',
 shadow: '0 14px 36px rgba(24, 42, 74, 0.11)',
 },
 },
+
 'class': {
 id: 'class',
 skinKey: 'class',
@@ -23317,17 +23836,20 @@ dark: CUI_CLASS_DARK,
 light: CUI_CLASS_LIGHT,
 },
 }
+
 const CUI_LEGACY_THEME_ALIAS = {
 'cleanui-slate': 'slate',
 'claude-editorial': 'linen',
 'codex-glass': 'glass',
 'gemini-prism': 'prism',
 }
+
 function cuiNormalizeThemeId(themeId = '') {
 const raw = String(themeId || '').trim()
 const mapped = CUI_LEGACY_THEME_ALIAS[raw] || raw
 return CUI_THEMES[mapped] ? mapped : CUI_DEFAULT_THEME
 }
+
 function cuiThemeFromSkin(uiSkin = '') {
 const s = String(uiSkin || '').trim().toLowerCase()
 if (s === 'editorial') return 'linen'
@@ -23337,6 +23859,7 @@ if (s === 'class') return 'class'
 if (s === 'custom' || s === 'tide') return cuiReadSavedTheme()
 return CUI_DEFAULT_THEME
 }
+
 function cuiSkinFromTheme(themeId = CUI_DEFAULT_THEME) {
 const id = cuiNormalizeThemeId(themeId)
 if (id === 'linen') return 'editorial'
@@ -23345,9 +23868,11 @@ if (id === 'prism') return 'starlight'
 if (id === 'class') return 'class'
 return 'classic'
 }
+
 function cuiGetThemeSpec(themeId = CUI_DEFAULT_THEME) {
 return CUI_THEMES[cuiNormalizeThemeId(themeId)] || CUI_THEMES[CUI_DEFAULT_THEME]
 }
+
 function cuiReadSavedTheme() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
@@ -23360,6 +23885,7 @@ if (CUI_THEMES[normalized]) return normalized
 } catch {}
 return CUI_DEFAULT_THEME
 }
+
 function cuiSaveTheme(themeId) {
 const valid = cuiNormalizeThemeId(themeId)
 try {
@@ -23369,6 +23895,7 @@ localStorage.setItem(CUI_THEME_STORAGE_KEY, valid)
 } catch {}
 return valid
 }
+
 function cuiSplitMemoryText(rawText, explicitTitle = '') {
 const full = String(rawText || '').replace(/\r\n/g, '\n').trim()
 const cleanExplicit = String(explicitTitle || '').replace(/\s+/g, ' ').trim()
@@ -23376,6 +23903,7 @@ if (!full) {
 return { title: cleanExplicit || '未命名记忆', preview: '', full: cleanExplicit || '' }
 }
 const singleLine = full.replace(/\s+/g, ' ')
+
 const strippedExplicit = cleanExplicit.replace(/(?:\.\.\.|…)+$/, '').trim()
 const isAutoTruncatedPrefix = !cleanExplicit
 || /(?:…|\.\.\.)$/.test(cleanExplicit)
@@ -23387,12 +23915,14 @@ preview: singleLine,
 full,
 }
 }
+
 const nlIdx = full.indexOf('\n')
 if (nlIdx > 2 && nlIdx <= 34) {
 const head = full.slice(0, nlIdx).replace(/[：:]+$/, '').trim()
 const tail = full.slice(nlIdx + 1).replace(/\s+/g, ' ').trim()
 if (head && tail) return { title: head, preview: tail, full }
 }
+
 const colonMatch = full.match(/^([^\n：]{2,34}?)(?:：\s*|:\s+)([\s\S]+)$/)
 if (colonMatch) {
 let head = colonMatch[1].trim()
@@ -23410,6 +23940,7 @@ full,
 }
 }
 }
+
 const breakMatch = full.match(/^([^\n。；;]{4,26})[。；;]\s*([\s\S]+)$/)
 if (breakMatch) {
 return {
@@ -23418,9 +23949,11 @@ preview: breakMatch[2].replace(/\s+/g, ' ').trim(),
 full,
 }
 }
+
 if (singleLine.length <= 32) {
 return { title: singleLine, preview: '', full }
 }
+
 const slice = singleLine.slice(0, 26)
 const commaIdx = Math.max(slice.lastIndexOf('，'), slice.lastIndexOf(','), slice.lastIndexOf(' '))
 const cut = commaIdx >= 8 ? commaIdx : 22
@@ -23431,9 +23964,11 @@ full,
 }
 }
 // === [module: src/client/v3/styles/shell-base.js] ===
+
 const CUI_BASE_THEME = CUI_THEMES[CUI_DEFAULT_THEME]
 const CUI_DARK = CUI_BASE_THEME.dark
 const CUI_LIGHT = CUI_BASE_THEME.light
+
 const CSS_CUI_SHELL_BASE = `
   .dnb-panel.cui-v3-host {
     --cui-font-sans: ${CUI_BASE_THEME.fontSans};
@@ -24545,6 +25080,7 @@ const CSS_CUI_SHELL_BASE = `
 
 `
 // === [module: src/client/v3/styles/switcher-base.js] ===
+
 const CSS_CUI_SWITCHER_BASE = `
   /* Blueprint Craft Main Canvas Texture & Topbar Highlight */
   .dnb-panel.cui-v3-host[data-cui-theme="slate"]:not([data-dnb-skin="custom"]):not([data-cui-host-glass="1"]) .cui-main {
@@ -24636,9 +25172,11 @@ const CSS_CUI_SWITCHER_BASE = `
 
 `
 // === [module: src/client/v3/styles/linen.js] ===
+
 const CUI_CLAUDE_THEME = CUI_THEMES['linen']
 const CUI_CLAUDE_DARK = CUI_CLAUDE_THEME.dark
 const CUI_CLAUDE_LIGHT = CUI_CLAUDE_THEME.light
+
 const CSS_CUI_LINEN = `
   /* ============================================================================
    * PRESET 2: 温润纸感 ('linen', typora_claude + dsh-claude-style)
@@ -25475,9 +26013,11 @@ const CSS_CUI_LINEN = `
 
 `
 // === [module: src/client/v3/styles/glass.js] ===
+
 const CUI_CODEX_THEME = CUI_THEMES['glass']
 const CUI_CODEX_DARK = CUI_CODEX_THEME.dark
 const CUI_CODEX_LIGHT = CUI_CODEX_THEME.light
+
 const CSS_CUI_GLASS = `
   /* ============================================================================
    * PRESET 3: 晨雾琉璃 ('glass', MichengAI/dsh-codex-ui source)
@@ -26177,9 +26717,11 @@ const CSS_CUI_GLASS = `
 
 `
 // === [module: src/client/v3/styles/prism.js] ===
+
 const CUI_PRISM_THEME = CUI_THEMES['prism']
 const CUI_PRISM_DARK = CUI_PRISM_THEME.dark
 const CUI_PRISM_LIGHT = CUI_PRISM_THEME.light
+
 const CSS_CUI_PRISM = `
   /* ============================================================================
    * PRESET 4: 星夜幻想 ('prism', RMvdesi/obsidian-prism v3.5)
@@ -26868,6 +27410,7 @@ const CSS_CUI_PRISM = `
 
 `
 // === [module: src/client/v3/styles/class-theme.js] ===
+
 const CSS_CUI_CLASS = `
   /* ============================================================================
    * PRESET 5: Class 主题 ('class')
@@ -27820,6 +28363,7 @@ const CSS_CUI_CLASS = `
 
 `
 // === [module: src/client/v3/styles/interactions.js] ===
+
 const CSS_CUI_INTERACTIONS = `
   /* ============================================================================
    * Global 3-Tier Font Scale ('compact' | 'standard' | 'large')
@@ -28124,6 +28668,7 @@ const CSS_CUI_INTERACTIONS = `
   }
 `
 // === [module: src/client/v3/styles/ambient.js] ===
+
 const CSS_CUI_AMBIENT = `
 .cui-stage > .cui-wave-anchor {
   position: sticky;
@@ -29005,6 +29550,7 @@ html[data-ds-theme-source="light"] .c4-inspector-backdrop[data-cui-theme="glass"
 }
 `
 // === [module: src/client/v3/styles/core/base-slate-linen.js] ===
+
 const CSS_CUI_CORE_BASE_SLATE_LINEN = `
   /* ============================================================================
    * 0. 共享内页基础与四套 CuiPageLeadBand 结构组件
@@ -29988,6 +30534,7 @@ const CSS_CUI_CORE_BASE_SLATE_LINEN = `
 
 `
 // === [module: src/client/v3/styles/core/glass-prism-top.js] ===
+
 const CSS_CUI_CORE_GLASS_PRISM_TOP = `
   /* ============================================================================
    * 4. THEME C: 晨雾琉璃 ('glass') 云母玻璃与终端舱内页精装
@@ -30225,6 +30772,7 @@ const CSS_CUI_CORE_GLASS_PRISM_TOP = `
   }
 `
 // === [module: src/client/v3/styles/core/prism-mission-bottom.js] ===
+
 const CSS_CUI_CORE_PRISM_MISSION_BOTTOM = `
   .dnb-panel.cui-v3-host[data-cui-theme="prism"] .dnb-bento-hero::before {
     content: "";
@@ -30834,6 +31382,7 @@ const CSS_CUI_CORE_PRISM_MISSION_BOTTOM = `
 
 `
 // === [module: src/client/v3/styles/core/workbench-core.js] ===
+
 const CSS_CUI_WB_CORE = `
   .cui-simple-home {
     container-type: inline-size;
@@ -31447,6 +31996,7 @@ const CSS_CUI_WB_CORE = `
   }
 `
 // === [module: src/client/v3/styles/core/workbench-extra.js] ===
+
 const CSS_CUI_WB_EXTRA = `
   .cui-dual-channel-actions {
     display: inline-flex;
@@ -32132,6 +32682,7 @@ const CSS_CUI_WB_EXTRA = `
   }
 `
 // === [module: src/client/v3/styles/core/expert-visuals.js] ===
+
 const CSS_CUI_EXPERT_VISUALS = `
   /* ==========================================================================
    * Expert Live Pulse Hero (Spotlight Header + Frameless Status Strip + Watch)
@@ -33155,12 +33706,14 @@ const CSS_CUI_EXPERT_VISUALS = `
   }
 `
 // === [module: src/client/v3/styles/pages-core.js] ===
+
 const CSS_CUI_CORE_BENTO_MENU_OVERFLOW = `
   .dnb-panel.cui-v3-host[data-cui-theme="prism"] .dnb-bento-hero:has(.dnb-more-menu) {
     overflow: visible;
     z-index: 20;
   }
 `
+
 const CSS_CUI_ROUTES_SHARED = `
   @keyframes c4-transit {
     from { stroke-dashoffset: 0; }
@@ -33197,6 +33750,7 @@ const CSS_CUI_ROUTES_SHARED = `
     .cui-routes [data-flow] .c4-transit { display: none; }
   }
 `
+
 const CSS_CUI_PAGES_CORE = [
 CSS_CUI_CORE_BASE_SLATE_LINEN,
 CSS_CUI_CORE_GLASS_PRISM_TOP,
@@ -33204,12 +33758,14 @@ CSS_CUI_CORE_BENTO_MENU_OVERFLOW,
 CSS_CUI_CORE_PRISM_MISSION_BOTTOM,
 CSS_CUI_ROUTES_SHARED,
 ].join('\n')
+
 const CSS_CUI_WORKBENCH = [
 CSS_CUI_WB_CORE,
 CSS_CUI_WB_EXTRA,
 CSS_CUI_EXPERT_VISUALS,
 ].join('\n')
 // === [module: src/client/v3/styles/pages-vault.js] ===
+
 const CSS_CUI_PAGES_VAULT = `
   /* ============================================================================
    * 6. 记忆 (随身轻便签 + 活力条) VS 档案 (双层工程卷宗 + 桌面在用横带) 差异化视觉
@@ -34736,6 +35292,7 @@ const CSS_CUI_PAGES_VAULT = `
 
 `
 // === [module: src/client/v3/styles/voice-settings/voice-surface.js] ===
+
 const CSS_CUI_VS_VOICE_SURFACE = `
   .cui-v3-host .dnb-seg.cui-setup-language {
     flex: 1 0 100%;
@@ -35862,6 +36419,7 @@ const CSS_CUI_VS_VOICE_SURFACE = `
 
 `
 // === [module: src/client/v3/styles/voice-settings/host-settings.js] ===
+
 const CSS_CUI_VS_HOST_SETTINGS = `
   /* ============================================================================
    * 12. DSH 原生 settings.section 页样式 (.cui-host-settings / .cui-ns-*)
@@ -36538,6 +37096,7 @@ const CSS_CUI_VS_HOST_SETTINGS = `
 
 `
 // === [module: src/client/v3/styles/voice-settings/portability-core.js] ===
+
 const CSS_CUI_VS_PORTABILITY_CORE = `
   /* ============================================================================
    * 8. 数据与迁移 渐进式披露组件 (.cui-port-*)
@@ -37452,6 +38011,7 @@ const CSS_CUI_VS_PORTABILITY_CORE = `
   }
 `
 // === [module: src/client/v3/styles/voice-settings/portability-extra.js] ===
+
 const CSS_CUI_VS_PORTABILITY_EXTRA = `
   html[data-ds-theme-source="light"] .cui-diy-palette-card {
     background: var(--cui-t-card-bg, #ffffff);
@@ -38336,6 +38896,7 @@ const CSS_CUI_VS_PORTABILITY_EXTRA = `
 
 `
 // === [module: src/client/v3/styles/voice-settings/progressive-disclosure.js] ===
+
 const CSS_CUI_VS_PROGRESSIVE_DISCLOSURE = `
   /* ==========================================================================
    * Plan B: Simple / Expert Progressive Disclosure Controls & Quick-Start Guide
@@ -39063,6 +39624,7 @@ const CSS_CUI_VS_PROGRESSIVE_DISCLOSURE = `
   .cui-v3-host .dnb-squad-sub-grid .dnb-squad-sub-metrics { color: var(--cui-muted); }
 `
 // === [module: src/client/v3/styles/pages-voice-settings.js] ===
+
 const CSS_CUI_VS_LAYOUT_CAPS = `
   .dnb-panel.cui-v3-host.dnb-main:not(.dnb-dock) .cui-stage > .cui-kpi-grid,
   .dnb-panel.cui-v3-host.dnb-main:not(.dnb-dock) .cui-stage > .cui-page-wrap,
@@ -39089,6 +39651,7 @@ const CSS_CUI_VS_LAYOUT_CAPS = `
     max-width: 860px; width: 100%; margin-left: auto; margin-right: auto;
   }
 `
+
 const CSS_CUI_PAGES_VOICE_SETTINGS = [
 CSS_CUI_VS_VOICE_SURFACE,
 CSS_CUI_VS_LAYOUT_CAPS,
@@ -39098,16 +39661,19 @@ CSS_CUI_VS_PORTABILITY_EXTRA,
 CSS_CUI_VS_PROGRESSIVE_DISCLOSURE,
 ].join('\n')
 // === [module: src/client/v3/styles/tactile/tokens-and-host.js] ===
+
 const CUI_TAC_SLATE = CUI_THEMES['slate']
 const CUI_TAC_LINEN = CUI_THEMES['linen']
 const CUI_TAC_GLASS = CUI_THEMES['glass']
 const CUI_TAC_PRISM = CUI_THEMES['prism']
 const CUI_TAC_CLASS = CUI_THEMES['class']
+
 function cuiTacLightRules(selectors, body) {
 return selectors
 .map(sel => `  html[data-ds-theme-source="light"] ${sel} {\n${body}\n  }`)
 .join('\n')
 }
+
 const CSS_CUI_TAC_TOKENS_AND_HOST = `
   /* ============================================================================
    * 1. DSH 原生设置页 (.cui-host-settings) 五套主题基础令牌桥接（Dark & Light）
@@ -40503,6 +41069,7 @@ ${cuiTacLightRules([
 
 `
 // === [module: src/client/v3/styles/tactile/panel-and-motion.js] ===
+
 const CSS_CUI_TAC_PANEL_AND_MOTION = `
   /* ============================================================================
    * 5. 主面板全量按钮、分页器、折叠卡与输入框触感统一 (.dnb-panel.cui-v3-host)
@@ -41585,26 +42152,31 @@ ${cuiTacLightRules(['.dnb-panel.cui-v3-host .cui-hl-del'], '    color: #b91c1c;\
   }
 `
 // === [module: src/client/v3/styles/tactile-themes.js] ===
+
 const CSS_CUI_TAC_BACKDROP_CONTRACT = `
   :where(.cui-v3-host) { --cui-t-card-backdrop: none; }
 `
+
 const CSS_CUI_TACTILE_THEMES = [
 CSS_CUI_TAC_BACKDROP_CONTRACT,
 CSS_CUI_TAC_TOKENS_AND_HOST,
 CSS_CUI_TAC_PANEL_AND_MOTION,
 ].join('\n')
 // === [module: src/client/v3/pages-styles.js] ===
+
 const CSS_CUI_PAGES_MAIN = [
 CSS_CUI_PAGES_CORE,
 CSS_CUI_PAGES_VAULT,
 CSS_CUI_PAGES_VOICE_SETTINGS,
 CSS_CUI_WORKBENCH,
 ].join('\n')
+
 const CSS_CUI_PAGES = [
 CSS_CUI_PAGES_MAIN,
 CSS_CUI_TACTILE_THEMES,
 ].join('\n')
 // === [module: src/client/v3/styles.js] ===
+
 const CSS_CUI_V3 = [
 CSS_CUI_SHELL_BASE,
 CSS_CUI_SWITCHER_BASE,
@@ -41614,6 +42186,7 @@ CSS_CUI_PRISM,
 CSS_CUI_CLASS,
 CSS_CUI_INTERACTIONS,
 ].join('\n')
+
 const CUI_RESOLVED_CSS = [
 '@layer dsh-base, dsh-v3, dsh-v3-pages, dsh-v3-tactile;',
 '@layer dsh-v3 {\n' + expandLightThemeSelectors(CSS_CUI_V3) + '\n}',
@@ -41622,6 +42195,7 @@ expandLightThemeSelectors(CSS_CUI_COMPASS),
 expandLightThemeSelectors(CSS_CUI_AMBIENT),
 '@layer dsh-v3-tactile {\n' + expandLightThemeSelectors(CSS_CUI_TACTILE_THEMES) + '\n}',
 ].join('\n')
+
 const CuiStyle = (typeof React.memo === 'function' ? React.memo : (fn) => fn)(function CuiStyle() {
 const mountedInHead = ensureHeadStyleTag('dnb-chief-v3-style', 'data-cui', '3', CUI_RESOLVED_CSS)
 React.useEffect(() => {
@@ -41630,16 +42204,20 @@ ensureHeadStyleTag('dnb-chief-v3-style', 'data-cui', '3', CUI_RESOLVED_CSS)
 return mountedInHead ? null : h('style', { 'data-cui': '3' }, CUI_RESOLVED_CSS)
 })
 // === [module: src/client/report.js] ===
+
 const REPORT_SECRET_RE = /(?:sk-[a-zA-Z0-9_-]{16,}|ghp_[a-zA-Z0-9]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|Bearer\s+[A-Za-z0-9._~+/=-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----|-----BEGIN [A-Z ]*PRIVATE KEY-----)/g
+
 function redactReportSecrets(text) {
 return String(text == null ? '' : text).replace(REPORT_SECRET_RE, '[REDACTED]')
 }
+
 function fmtTokenCount(n) {
 const num = Math.max(0, Math.round(Number(n) || 0))
 if (num >= 1_000_000) return (num / 1_000_000).toFixed(2).replace(/\.00$/, '') + 'M'
 if (num >= 1_000) return (num / 1_000).toFixed(1).replace(/\.0$/, '') + 'K'
 return String(num)
 }
+
 function buildSessionReportMarkdown({
 board = null,
 secView = null,
@@ -41654,6 +42232,7 @@ const L = (zh, en) => (useEn ? en : zh)
 const b = board && typeof board === 'object' ? board : {}
 const sec = secView && typeof secView === 'object' ? secView : {}
 const meta = chiefMeta && typeof chiefMeta === 'object' ? chiefMeta : {}
+
 const steps = Array.isArray(b.plan) ? b.plan.filter(s => s && s.text) : []
 const tasks = Array.isArray(b.tasks) ? b.tasks.filter(Boolean) : []
 const bounds = (b.bounds && typeof b.bounds === 'object') ? b.bounds : {}
@@ -41664,15 +42243,18 @@ const byCat = ledger.byCategory || {}
 const mr = ledger.managedRun || {}
 const activeWalls = (Array.isArray(guardWalls) ? guardWalls : []).filter(w => w && w.activeNow)
 const workers = (Array.isArray(subagents) ? subagents : []).filter(a => a && a.name && a.name !== 'lead')
+
 const doneSteps = steps.filter(s => s.done).length
 const doneTasks = tasks.filter(t => t.status === 'done')
 const doingTasks = tasks.filter(t => t.status === 'doing')
 const blockedTasks = tasks.filter(t => t.status === 'blocked')
 const todoTasks = tasks.filter(t => t.status === 'todo')
+
 const nowStr = new Date().toLocaleString(useEn ? 'en-US' : 'zh-CN', { hour12: false })
 const permStr = permLabel(meta.permissionMode || 'advisor')
 const runStr = runModeMeta(meta.runMode || 'off').label
 const sessLabel = sessionId ? shortSession(sessionId) : L('未绑定会话', 'Unbound')
+
 const lines = []
 lines.push(`# ${L('DSH 参谋长 · 任务复盘战报', 'DSH Chief · Session Retrospective Report')}`)
 lines.push('')
@@ -41686,6 +42268,7 @@ lines.push(`- **${L('结项状态', 'Goal Status')}**: ✅ ${L('已批准结项'
 lines.push(`- **${L('结项状态', 'Goal Status')}**: 🎯 ${L('正在按目标推进', 'Working toward goal')}`)
 }
 lines.push('')
+
 lines.push(`## ${L('一、推进步骤', '1. Plan Steps')} (${doneSteps}/${steps.length})`)
 if (steps.length > 0) {
 steps.forEach((s, idx) => {
@@ -41696,6 +42279,7 @@ lines.push(`- ${icon} **${L(`步骤 ${idx + 1}`, `Step ${idx + 1}`)}**: ${s.text
 lines.push(`- ${L('还没有列出计划步骤。', 'No plan steps yet.')}`)
 }
 lines.push('')
+
 lines.push(`## ${L('二、任务进度和结果', '2. Tasks & Results')} (${doneTasks.length}/${tasks.length} ${L('已完成', 'Done')})`)
 const pushTaskGroup = (title, list) => {
 if (!list.length) return
@@ -41717,6 +42301,7 @@ pushTaskGroup(L('待推进', 'To Do'), todoTasks)
 } else {
 lines.push(`- ${L('任务列表是空的。', 'No tasks yet.')}`, '')
 }
+
 if (workers.length > 0) {
 lines.push(`## ${L('三、协作成员情况', '3. Subagents')} (${workers.length})`)
 for (const w of workers.slice(0, 16)) {
@@ -41725,11 +42310,13 @@ lines.push(`- ${stateIcon} \`@${shortAgentName(w.name)}\` — ${w.status || 'idl
 }
 lines.push('')
 }
+
 if (narText) {
 lines.push(`## ${L('四、当前进度摘要', '4. Progress Summary')}`)
 lines.push(narText)
 lines.push('')
 }
+
 const allowed = Array.isArray(bounds.allowed) ? bounds.allowed : []
 const forbidden = Array.isArray(bounds.forbidden) ? bounds.forbidden : []
 const notes = Array.isArray(bounds.notes) ? bounds.notes : []
@@ -41746,6 +42333,7 @@ lines.push(`- 🚧 **${L('自定义拦截规则', 'Custom Block Rule')}** [${w.r
 }
 lines.push('')
 }
+
 lines.push(`## ${L('六、模型用量与托管上限', '6. Model Usage & Budget')}`)
 lines.push(`- **${L('累计用量', 'Total used')}**: ${ledger.totalCalls || 0} ${L('次', 'calls')} · ${fmtTokenCount(ledger.totalTokens || 0)} tokens (${L('输入', 'in')} ${fmtTokenCount(ledger.totalInputTokens || 0)} / ${L('输出', 'out')} ${fmtTokenCount(ledger.totalOutputTokens || 0)})`)
 lines.push(`- **${L('分类明细', 'Breakdown')}**: ${L('问答', 'Q&A')} ${byCat.chat?.calls || 0} (${fmtTokenCount(byCat.chat?.tokens || 0)}) · ${L('巡检', 'Patrol')} ${byCat.review?.calls || 0} (${fmtTokenCount(byCat.review?.tokens || 0)}) · ${L('梦境漫游', 'Dream Roam')} ${byCat.dream?.calls || 0} (${fmtTokenCount(byCat.dream?.tokens || 0)})`)
@@ -41753,8 +42341,10 @@ const maxCalls = ledger.budget?.maxCalls ?? meta.managedBudgetMaxCalls ?? 0
 const maxTokens = ledger.budget?.maxTokens ?? meta.managedBudgetMaxTokens ?? 0
 lines.push(`- **${L('本次托管用量', 'This Managed Run')}**: ${mr.calls || 0}/${maxCalls || '∞'} ${L('次', 'calls')} · ${fmtTokenCount(mr.tokens || 0)}/${maxTokens ? fmtTokenCount(maxTokens) : '∞'} tokens${mr.tripped ? ` (**🛑 ${L('已达上限并自动停下', 'Budget limit reached')}: ${mr.trippedReason || ''}**)` : ''}`)
 lines.push('')
+
 return redactReportSecrets(lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n')
 }
+
 function downloadSessionReportMarkdown(mdText, sessionId = '') {
 const safeText = redactReportSecrets(mdText || '')
 const d = new Date()
@@ -41768,6 +42358,7 @@ String(d.getMinutes()).padStart(2, '0'),
 ].join('')
 const sidPart = sessionId ? ('-' + shortSession(sessionId).replace(/[^a-zA-Z0-9_-]/g, '')) : ''
 const filename = `dsh-chief-report${sidPart}-${stamp}.md`
+
 try {
 if (
 typeof document === 'undefined'
@@ -41800,6 +42391,7 @@ return { ok: false, fallbackCopy: true, filename }
 }
 }
 // === [module: src/client/v3/markdown.js] ===
+
 const CUI_MD_SAFE_PROTO_RE = /^(?:https?:\/\/|mailto:)/i
 const CUI_MD_FENCE_OPEN_RE = /^ {0,3}(`{3,}|~{3,})(.*)$/
 const CUI_MD_HEADING_RE = /^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/
@@ -41811,42 +42403,44 @@ const CUI_MD_TASK_PREFIX_RE = /^\[([ xX✓✔√])\]\s+(.*)$/
 const CUI_MD_TABLE_SEP_RE = /^ {0,3}\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$|^ {0,3}\|\s*:?-{2,}:?\s*\|\s*$/
 const CUI_MD_BLOCK_RICH_RE = /(?:^|\n) {0,3}(?:```|~~~|\$\$|\\\[)|(?:^|\n) {0,3}\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*(?=\n|$)/
 const CUI_MD_MARKUP_DETECT_RE = /(?:^|\n) {0,3}(?:#{1,6}[ \t]+\S|```|~~~|\$\$|\\\[|[-*+•][ \t]+\S|\d{1,3}[.)][ \t]+\S|>[ \t]+\S|\|.+\|)|`[^`\n]+`|\*\*[^*\n]+\*\*|\\\([^\n]+?\\\)|(?<![\\$])\$(?!\s|\$)[^\n$]+?(?<![\s\\])\$(?![0-9$])/
+
 function cuiMdHasBlockRichSyntax(rawText) {
 const src = String(rawText || '').replace(/\r\n?/g, '\n')
 if (!src.trim()) return false
 return CUI_MD_BLOCK_RICH_RE.test(src)
 }
+
 function cuiMdNormalizeHeadingKey(raw) {
 return String(raw || '')
 .replace(/`+/g, '')
-    .replace(/\*\*|~~/g, '')
-    .replace(/[\s]+/g, ' ')
-    .trim()
-    .toLowerCase()
+.replace(/\*\*|~~/g, '')
+.replace(/[\s]+/g, ' ')
+.trim()
+.toLowerCase()
 }
 
 function cuiMdSanitizeUrl(rawUrl) {
-  const cleaned = String(rawUrl || '').trim().replace(/[\u0000-\u001f\u007f]/g, '')
-  if (!cleaned) return ''
-  if (!CUI_MD_SAFE_PROTO_RE.test(cleaned)) return ''
-  return cleaned
+const cleaned = String(rawUrl || '').trim().replace(/[\u0000-\u001f\u007f]/g, '')
+if (!cleaned) return ''
+if (!CUI_MD_SAFE_PROTO_RE.test(cleaned)) return ''
+return cleaned
 }
 
 function cuiMdHasMarkup(rawText) {
-  const src = String(rawText || '').replace(/\r\n?/g, '\n')
-  if (!src.trim()) return false
-  return CUI_MD_MARKUP_DETECT_RE.test(src)
+const src = String(rawText || '').replace(/\r\n?/g, '\n')
+if (!src.trim()) return false
+return CUI_MD_MARKUP_DETECT_RE.test(src)
 }
 
 function cuiStripMarkdownPreview(raw) {
-  const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n')
-  const cleaned = []
-  let inFence = false
-  let inMath = ''
-  for (const line of lines) {
-    const trimmed = line.trim()
-    if (!trimmed) continue
-    if (/^(?:```|~~~)/.test(trimmed)) {
+const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n')
+const cleaned = []
+let inFence = false
+let inMath = ''
+for (const line of lines) {
+const trimmed = line.trim()
+if (!trimmed) continue
+if (/^(?:```|~~~)/.test(trimmed)) {
 inFence = !inFence
 continue
 }
@@ -41874,26 +42468,26 @@ let s = trimmed
 .replace(/(?<![\\$])\$(?!\s|\$)([^\n$]+?)(?<![\s\\])\$(?![0-9$])/g, '$1')
 .replace(/``([^`\n]+?)`/g, '$1')
 .replace(/`([^`\n]+?)`/g, '$1')
-      .replace(/\*\*([^*\n]+?)\*\*/g, '$1')
-      .replace(/~~([^~\n]+?)~~/g, '$1')
-      .trim()
-    if (!s || /^\|(?:\s*:?-{2,}:?\s*\|)+\s*$/.test(s)) continue
-    if (s.startsWith('|') && s.endsWith('|')) {
-      s = s.slice(1, -1).split('|').map(c => c.trim()).filter(Boolean).join(' · ')
-    }
-    if (s) cleaned.push(s)
-    if (cleaned.join(' ').length > 220) break
-  }
-  return cleaned.join(' ').replace(/\s+/g, ' ').trim()
+.replace(/\*\*([^*\n]+?)\*\*/g, '$1')
+.replace(/~~([^~\n]+?)~~/g, '$1')
+.trim()
+if (!s || /^\|(?:\s*:?-{2,}:?\s*\|)+\s*$/.test(s)) continue
+if (s.startsWith('|') && s.endsWith('|')) {
+s = s.slice(1, -1).split('|').map(c => c.trim()).filter(Boolean).join(' · ')
+}
+if (s) cleaned.push(s)
+if (cleaned.join(' ').length > 220) break
+}
+return cleaned.join(' ').replace(/\s+/g, ' ').trim()
 }
 
 function cuiMdFindDoubleDollarInline(src, dollarIdx) {
-  const n = src.length
-  if (dollarIdx > 0 && src[dollarIdx - 1] === '\\') return null
-  if (src[dollarIdx] !== '$' || src[dollarIdx + 1] !== '$') return null
-  for (let i = dollarIdx + 2; i < n - 1; i += 1) {
-    const ch = src[i]
-    if (ch === '\n' || ch === '`') return null
+const n = src.length
+if (dollarIdx > 0 && src[dollarIdx - 1] === '\\') return null
+if (src[dollarIdx] !== '$' || src[dollarIdx + 1] !== '$') return null
+for (let i = dollarIdx + 2; i < n - 1; i += 1) {
+const ch = src[i]
+if (ch === '\n' || ch === '`') return null
 if (ch === '\\') {
 i += 1
 continue
@@ -41906,6 +42500,7 @@ return { tex, nextIdx: i + 2 }
 }
 return null
 }
+
 function cuiMdFindInlineMathClose(src, dollarIdx) {
 const n = src.length
 if (dollarIdx > 0 && (src[dollarIdx - 1] === '\\' || src[dollarIdx - 1] === '$')) return null
@@ -41935,6 +42530,7 @@ nextIdx: i + 1,
 }
 return null
 }
+
 function cuiMdFindParenMathClose(src, slashIdx) {
 const n = src.length
 if (src[slashIdx] !== '\\' || src[slashIdx + 1] !== '(') return null
@@ -41948,6 +42544,7 @@ return { tex, nextIdx: i + 2 }
 }
 return null
 }
+
 const CUI_MD_LANG_ALIASES = {
 js: 'js', javascript: 'js', jsx: 'js', ts: 'js', typescript: 'js', tsx: 'js', mjs: 'js', cjs: 'js',
 py: 'py', python: 'py', python3: 'py',
@@ -41965,6 +42562,7 @@ diff: 'diff', patch: 'diff',
 md: 'md', markdown: 'md',
 math: 'math', latex: 'math', tex: 'math', katex: 'math',
 }
+
 const CUI_MD_KW_MAP = {
 js: new Set(['const', 'let', 'var', 'function', 'async', 'await', 'return', 'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default', 'break', 'continue', 'try', 'catch', 'finally', 'throw', 'new', 'class', 'extends', 'super', 'this', 'import', 'export', 'from', 'as', 'typeof', 'instanceof', 'in', 'of', 'void', 'delete', 'true', 'false', 'null', 'undefined', 'yield', 'interface', 'type', 'enum', 'implements', 'public', 'private', 'protected', 'readonly']),
 py: new Set(['def', 'class', 'return', 'if', 'elif', 'else', 'for', 'while', 'break', 'continue', 'pass', 'try', 'except', 'finally', 'raise', 'with', 'as', 'import', 'from', 'in', 'is', 'not', 'and', 'or', 'lambda', 'yield', 'async', 'await', 'global', 'nonlocal', 'assert', 'del', 'True', 'False', 'None', 'self']),
@@ -41975,11 +42573,14 @@ go: new Set(['package', 'import', 'func', 'var', 'const', 'type', 'struct', 'int
 rust: new Set(['fn', 'let', 'mut', 'const', 'static', 'pub', 'mod', 'use', 'struct', 'enum', 'impl', 'trait', 'type', 'where', 'for', 'in', 'loop', 'while', 'if', 'else', 'match', 'return', 'break', 'continue', 'async', 'await', 'move', 'ref', 'self', 'Self', 'true', 'false', 'Some', 'None', 'Ok', 'Err', 'Vec', 'String', 'Option', 'Result']),
 c: new Set(['const', 'static', 'void', 'int', 'long', 'short', 'char', 'float', 'double', 'bool', 'boolean', 'unsigned', 'signed', 'struct', 'enum', 'union', 'typedef', 'sizeof', 'return', 'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default', 'break', 'continue', 'class', 'public', 'private', 'protected', 'virtual', 'override', 'new', 'delete', 'this', 'null', 'nullptr', 'true', 'false', 'include', 'define', 'using', 'namespace', 'auto', 'final']),
 }
+
 const CUI_MD_TYPE_RE = /^(?:Array|Object|String|Number|Boolean|Promise|Map|Set|WeakMap|RegExp|Error|Date|Math|JSON|Buffer|React|HTMLElement|Uint8Array)$/
+
 function cuiMdNormalizeLang(rawLang) {
 const key = String(rawLang || '').trim().toLowerCase()
 return CUI_MD_LANG_ALIASES[key] || (key || 'plain')
 }
+
 function cuiMdPushTok(tokens, type, text) {
 if (!text) return
 const last = tokens.length > 0 ? tokens[tokens.length - 1] : null
@@ -41989,6 +42590,7 @@ last.text += text
 tokens.push({ type, text })
 }
 }
+
 function cuiMdScanQuoted(src, idx, quoteCh, allowMultiline) {
 const n = src.length
 let j = idx + 1
@@ -42004,11 +42606,13 @@ j += 1
 }
 return j
 }
+
 function cuiMdHighlightCode(code, lang = '') {
 const src = String(code || '')
 const norm = cuiMdNormalizeLang(lang)
 if (!src) return []
 if (src.length > 16000) return [{ type: 'plain', text: src }]
+
 const tokens = []
 if (norm === 'diff') {
 const lines = src.split('\n')
@@ -42022,6 +42626,7 @@ else cuiMdPushTok(tokens, 'plain', lineText)
 })
 return tokens
 }
+
 if (norm === 'json') {
 let i = 0
 while (i < src.length) {
@@ -42074,6 +42679,7 @@ i += 1
 }
 return tokens
 }
+
 if (norm === 'html') {
 let i = 0
 while (i < src.length) {
@@ -42123,6 +42729,7 @@ i += 1
 }
 return tokens
 }
+
 if (norm === 'css') {
 let i = 0
 while (i < src.length) {
@@ -42180,6 +42787,7 @@ i += 1
 }
 return tokens
 }
+
 if (norm === 'yaml') {
 const lines = src.split('\n')
 lines.forEach((ln, idx) => {
@@ -42209,14 +42817,17 @@ if (idx < lines.length - 1) cuiMdPushTok(tokens, 'plain', '\n')
 })
 return tokens
 }
+
 const kwSet = CUI_MD_KW_MAP[norm] || CUI_MD_KW_MAP.js
 const hasHashCom = norm === 'py' || norm === 'sh' || norm === 'ps'
 const hasSlashCom = norm === 'js' || norm === 'go' || norm === 'rust' || norm === 'c' || norm === 'plain'
 const hasSqlCom = norm === 'sql'
 const isShell = norm === 'sh' || norm === 'ps'
+
 let i = 0
 while (i < src.length) {
 const ch = src[i]
+
 if (hasSlashCom && ch === '/' && src[i + 1] === '/') {
 const nl = src.indexOf('\n', i)
 const end = nl < 0 ? src.length : nl
@@ -42245,12 +42856,14 @@ cuiMdPushTok(tokens, 'com', src.slice(i, end))
 i = end
 continue
 }
+
 if (ch === '"' || ch === '\'' || (ch === '`' && !isShell)) {
 const end = cuiMdScanQuoted(src, i, ch, ch === '`')
 cuiMdPushTok(tokens, 'str', src.slice(i, end))
 i = end
 continue
 }
+
 if (isShell && ch === '$') {
 const vm = src.slice(i).match(/^\$(?:env:[A-Za-z_]\w*|\{[^}\n]+\}|[A-Za-z_]\w*|[?!$@#0-9])/)
 if (vm) {
@@ -42259,6 +42872,7 @@ i += vm[0].length
 continue
 }
 }
+
 if (isShell && ch === '-' && (i === 0 || /\s/.test(src[i - 1]))) {
 const fm = src.slice(i).match(/^--?[A-Za-z][\w-]*/)
 if (fm) {
@@ -42267,6 +42881,7 @@ i += fm[0].length
 continue
 }
 }
+
 if (ch === '@' && (norm === 'py' || norm === 'js' || norm === 'c')) {
 const dm = src.slice(i).match(/^@[A-Za-z_][\w.]*/)
 if (dm) {
@@ -42275,6 +42890,7 @@ i += dm[0].length
 continue
 }
 }
+
 if (/[0-9]/.test(ch)) {
 const nm = src.slice(i).match(/^(?:0x[0-9a-fA-F_]+|0b[01_]+|\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?\d+)?[nluif]*)\b/)
 if (nm) {
@@ -42283,6 +42899,7 @@ i += nm[0].length
 continue
 }
 }
+
 if (/[A-Za-z_]/.test(ch)) {
 const wm = src.slice(i).match(/^[A-Za-z_][\w-]*/)
 if (wm) {
@@ -42305,6 +42922,7 @@ i += word.length
 continue
 }
 }
+
 if (/[=<>!+\-*/%&|^~?:]+/.test(ch)) {
 const om = src.slice(i).match(/^[=<>!+\-*/%&|^~?:]{1,3}/)
 if (om) {
@@ -42313,12 +42931,15 @@ i += om[0].length
 continue
 }
 }
+
 cuiMdPushTok(tokens, 'plain', ch)
 i += 1
 }
 return tokens
 }
+
 const CUI_MATHML_NS = 'http://www.w3.org/1998/Math/MathML'
+
 const CUI_LATEX_GREEK = {
 alpha: '\u03b1', beta: '\u03b2', gamma: '\u03b3', delta: '\u03b4', epsilon: '\u03f5', varepsilon: '\u03b5',
 zeta: '\u03b6', eta: '\u03b7', theta: '\u03b8', vartheta: '\u03d1', iota: '\u03b9', kappa: '\u03ba',
@@ -42328,12 +42949,14 @@ phi: '\u03d5', varphi: '\u03c6', chi: '\u03c7', psi: '\u03c8', omega: '\u03c9',
 Gamma: '\u0393', Delta: '\u0394', Theta: '\u0398', Lambda: '\u039b', Xi: '\u039e', Pi: '\u03a0',
 Sigma: '\u03a3', Upsilon: '\u03a5', Phi: '\u03a6', Psi: '\u03a8', Omega: '\u03a9',
 }
+
 const CUI_LATEX_IDENT_SYM = {
 infty: '\u221e', partial: '\u2202', nabla: '\u2207', hbar: '\u210f', ell: '\u2113',
 emptyset: '\u2205', varnothing: '\u2205', wp: '\u2118', Re: '\u211c', Im: '\u2111', aleph: '\u2135',
 cdots: '\u22ef', ldots: '\u2026', dots: '\u2026', vdots: '\u22ee', ddots: '\u22f1',
 prime: '\u2032', degree: '\u00b0',
 }
+
 const CUI_LATEX_OP_SYM = {
 times: '\u00d7', cdot: '\u00b7', div: '\u00f7', pm: '\u00b1', mp: '\u2213', ast: '\u2217', star: '\u22c6',
 circ: '\u2218', bullet: '\u2219', oplus: '\u2295', ominus: '\u2296', otimes: '\u2297', odot: '\u2299',
@@ -42350,16 +42973,20 @@ perp: '\u22a5', parallel: '\u2225', mid: '|', nmid: '\u2224', angle: '\u2220', t
 colon: ':', langle: '\u27e8', rangle: '\u27e9', lfloor: '\u230a', rfloor: '\u230b', lceil: '\u2308', rceil: '\u2309',
 '\\{': '{', '\\}': '}', '\\|': '\u2016', '\\$': '$', '\\%': '%', '\\&': '&', '\\#': '#', '\\_': '_',
 }
+
 const CUI_LATEX_BIG_OPS = {
 sum: '\u2211', prod: '\u220f', coprod: '\u2210',
 int: '\u222b', iint: '\u222c', iiint: '\u222d', oint: '\u222e',
 bigcup: '\u22c3', bigcap: '\u22c2', bigoplus: '\u2295', bigotimes: '\u2297', bigvee: '\u22c1', bigwedge: '\u22c0',
 }
+
 const CUI_LATEX_LIMIT_WORDS = new Set(['lim', 'limsup', 'liminf', 'sup', 'inf', 'max', 'min', 'arg', 'det', 'Pr', 'gcd'])
+
 const CUI_LATEX_FUNC_NAMES = new Set([
 'sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'arcsin', 'arccos', 'arctan', 'sinh', 'cosh', 'tanh',
 'log', 'ln', 'lg', 'exp', 'mod', 'bmod', 'pmod', 'rank', 'dim', 'ker', 'deg', 'tr', 'diag', 'sgn', 'hom',
 ])
+
 const CUI_LATEX_ACCENTS = {
 hat: ['over', '\u02c6'], widehat: ['over', '\u02c6'],
 bar: ['over', '\u00af'], overline: ['over', '\u00af'],
@@ -42369,20 +42996,24 @@ tilde: ['over', '\u02dc'], widetilde: ['over', '\u02dc'],
 dot: ['over', '\u02d9'], ddot: ['over', '\u00a8'],
 overbrace: ['over', '\u23de'], underbrace: ['under', '\u23df'],
 }
+
 const CUI_LATEX_BB_MAP = {
 A: '\ud835\udd38', B: '\ud835\udd39', C: '\u2102', D: '\ud835\udd3b', E: '\ud835\udd3c', F: '\ud835\udd3d', G: '\ud835\udd3e',
 H: '\u210d', I: '\ud835\udd40', J: '\ud835\udd41', K: '\ud835\udd42', L: '\ud835\udd43', M: '\ud835\udd44', N: '\u2115',
 O: '\ud835\udd46', P: '\u2119', Q: '\u211a', R: '\u211d', S: '\ud835\udd4a', T: '\ud835\udd4b', U: '\ud835\udd4c',
 V: '\ud835\udd4d', W: '\ud835\udd4e', X: '\ud835\udd4f', Y: '\ud835\udd50', Z: '\u2124',
 }
+
 const CUI_LATEX_CAL_MAP = {
 A: '\ud835\udc9c', B: '\u212c', C: '\ud835\udc9e', D: '\ud835\udc9f', E: '\u2130', F: '\u2131', G: '\ud835\udca2',
 H: '\u210b', I: '\u2110', J: '\ud835\udca5', K: '\ud835\udca6', L: '\u2112', M: '\u2133', N: '\ud835\udca9',
 O: '\ud835\udcaa', P: '\ud835\udcab', Q: '\ud835\udcac', R: '\u211b', S: '\ud835\udcae', T: '\ud835\udcaf', U: '\ud835\udcb0',
 V: '\ud835\udcb1', W: '\ud835\udcb2', X: '\ud835\udcb3', Y: '\ud835\udcb4', Z: '\ud835\udcb5',
 }
+
 const CUI_LATEX_SPACE_CMDS = new Set([',', ';', ':', '!', 'quad', 'qquad', ' '])
 const CUI_LATEX_SIZE_CMDS = new Set(['big', 'Big', 'bigg', 'Bigg', 'bigl', 'bigr', 'Bigl', 'Bigr', 'biggl', 'biggr', 'Biggl', 'Biggr', 'displaystyle', 'textstyle', 'scriptstyle', 'limits', 'nolimits'])
+
 const CUI_LATEX_ENV_DELIMS = {
 matrix: ['', ''],
 pmatrix: ['(', ')'],
@@ -42398,6 +43029,7 @@ gather: ['', ''],
 'gather*': ['', ''],
 array: ['', ''],
 }
+
 function cuiLatexReadRawBraced(src, pos) {
 let i = pos
 while (i < src.length && /\s/.test(src[i])) i += 1
@@ -42416,6 +43048,7 @@ j += 1
 }
 return { text: src.slice(i + 1, Math.max(i + 1, j - 1)), next: j }
 }
+
 function cuiLatexParseDelim(src, pos) {
 let i = pos
 while (i < src.length && /\s/.test(src[i])) i += 1
@@ -42431,16 +43064,21 @@ return { delim: '', next: i + 1 }
 }
 return { delim: src[i], next: i + 1 }
 }
+
 function cuiLatexCompile(rawTex, display = false, keyPrefix = 'm') {
 const src = String(rawTex || '').trim()
 let pos = 0
 let uid = 0
 const nk = tag => `${keyPrefix}-${tag}-${uid += 1}`
+
 const mh = (tag, props, ...children) => h(tag, props ? { key: nk(tag), ...props } : { key: nk(tag) }, ...children)
+
 const skipWs = () => {
 while (pos < src.length && /\s/.test(src[pos])) pos += 1
 }
+
 const wrapRow = items => (items.length === 1 ? items[0] : mh('mrow', null, ...items))
+
 const readEnvBody = envName => {
 const endMarker = `\\end{${envName}}`
 const beginPrefix = `\\begin{${envName}}`
@@ -42466,6 +43104,7 @@ pos += 1
 }
 return src.slice(start)
 }
+
 const splitTopCells = body => {
 const rows = []
 let curRow = []
@@ -42512,17 +43151,20 @@ curRow.push(curCell.trim())
 if (curRow.some(Boolean) || rows.length === 0) rows.push(curRow)
 return rows
 }
+
 const parseAtom = (depth) => {
 skipWs()
 if (pos >= src.length || depth > 24) return null
 const ch = src[pos]
 if (ch === '}') return null
+
 if (ch === '{') {
 pos += 1
 const items = parseSeq(depth + 1, '}', '')
 if (src[pos] === '}') pos += 1
 return wrapRow(items)
 }
+
 if (ch === '\\') {
 pos += 1
 if (pos >= src.length) return null
@@ -42539,12 +43181,14 @@ return mh('mo', null, escCh)
 const cm = src.slice(pos).match(/^[A-Za-z]+/)
 const cmd = cm ? cm[0] : ''
 pos += cmd.length
+
 if (CUI_LATEX_SPACE_CMDS.has(cmd)) {
 return mh('mspace', { width: cmd === 'qquad' ? '1.6em' : '0.85em' })
 }
 if (CUI_LATEX_SIZE_CMDS.has(cmd)) {
 return parseAtom(depth + 1)
 }
+
 if (cmd === 'left') {
 const lInfo = cuiLatexParseDelim(src, pos)
 pos = lInfo.next
@@ -42562,6 +43206,7 @@ children.push(...inner)
 if (rDelim) children.push(mh('mo', { stretchy: 'true', fence: 'true' }, rDelim))
 return wrapRow(children)
 }
+
 if (cmd === 'begin') {
 const envInfo = cuiLatexReadRawBraced(src, pos)
 pos = envInfo.next
@@ -42589,11 +43234,13 @@ rowChildren.push(tbl)
 if (delims[1]) rowChildren.push(mh('mo', { stretchy: 'true', fence: 'true' }, delims[1]))
 return mh('mrow', null, ...rowChildren)
 }
+
 if (cmd === 'frac' || cmd === 'dfrac' || cmd === 'tfrac' || cmd === 'cfrac') {
 const num = parseAtom(depth + 1) || mh('mrow', null)
 const den = parseAtom(depth + 1) || mh('mrow', null)
 return mh('mfrac', null, num, den)
 }
+
 if (cmd === 'binom') {
 const top = parseAtom(depth + 1) || mh('mrow', null)
 const bot = parseAtom(depth + 1) || mh('mrow', null)
@@ -42603,6 +43250,7 @@ mh('mfrac', { linethickness: '0' }, top, bot),
 mh('mo', { fence: 'true', stretchy: 'true' }, ')'),
 )
 }
+
 if (cmd === 'sqrt') {
 skipWs()
 if (src[pos] === '[') {
@@ -42616,26 +43264,31 @@ return mh('mroot', null, base, indexEl)
 const inner = parseAtom(depth + 1) || mh('mrow', null)
 return mh('msqrt', null, inner)
 }
+
 if (CUI_LATEX_ACCENTS[cmd]) {
 const [kind, mark] = CUI_LATEX_ACCENTS[cmd]
 const base = parseAtom(depth + 1) || mh('mrow', null)
 const accentEl = mh('mo', { accent: 'true', stretchy: 'true' }, mark)
 return mh(kind === 'under' ? 'munder' : 'mover', { accent: 'true' }, base, accentEl)
 }
+
 if (cmd === 'text' || cmd === 'textrm' || cmd === 'mbox') {
 const txt = cuiLatexReadRawBraced(src, pos)
 pos = txt.next
 return mh('mtext', null, txt.text)
 }
+
 if (cmd === 'mathrm' || cmd === 'operatorname') {
 const txt = cuiLatexReadRawBraced(src, pos)
 pos = txt.next
 return mh('mi', { mathvariant: 'normal' }, txt.text)
 }
+
 if (cmd === 'mathbf' || cmd === 'boldsymbol' || cmd === 'bm') {
 const inner = parseAtom(depth + 1) || mh('mrow', null)
 return mh('mstyle', { fontweight: 'bold', mathvariant: 'bold' }, inner)
 }
+
 if (cmd === 'mathbb' || cmd === 'mathcal' || cmd === 'mathsf' || cmd === 'mathtt' || cmd === 'mathit') {
 const rawArg = cuiLatexReadRawBraced(src, pos)
 pos = rawArg.next
@@ -42647,6 +43300,7 @@ return mh('mi', { mathvariant: 'normal' }, mapped)
 const variantMap = { mathsf: 'sans-serif', mathtt: 'monospace', mathit: 'italic' }
 return mh('mi', { mathvariant: variantMap[cmd] || 'normal' }, rawArg.text)
 }
+
 if (CUI_LATEX_GREEK[cmd]) return mh('mi', null, CUI_LATEX_GREEK[cmd])
 if (CUI_LATEX_IDENT_SYM[cmd]) return mh('mi', null, CUI_LATEX_IDENT_SYM[cmd])
 if (CUI_LATEX_BIG_OPS[cmd]) {
@@ -42657,24 +43311,30 @@ return { _el: mh('mo', { movablelimits: 'true' }, cmd), _movable: true }
 }
 if (CUI_LATEX_FUNC_NAMES.has(cmd)) return mh('mi', { mathvariant: 'normal' }, cmd)
 if (CUI_LATEX_OP_SYM[cmd]) return mh('mo', null, CUI_LATEX_OP_SYM[cmd])
+
 return mh('mtext', null, `\\${cmd}`)
 }
+
 if (/[0-9]/.test(ch)) {
 const m = src.slice(pos).match(/^[0-9]+(?:\.[0-9]+)?/)
 pos += m[0].length
 return mh('mn', null, m[0])
 }
+
 if (/[A-Za-z]/.test(ch)) {
 pos += 1
 return mh('mi', null, ch)
 }
+
 if (ch === '+' || ch === '-' || ch === '=' || ch === '<' || ch === '>' || ch === '!' || ch === ',' || ch === ':' || ch === ';' || ch === '|' || ch === '/' || ch === '*' || ch === '(' || ch === ')' || ch === '[' || ch === ']') {
 pos += 1
 return mh('mo', ch === '(' || ch === ')' || ch === '[' || ch === ']' ? { fence: 'true' } : null, ch === '-' ? '\u2212' : ch)
 }
+
 pos += 1
 return mh('mo', null, ch)
 }
+
 const parseWithScripts = (depth) => {
 const rawBase = parseAtom(depth)
 if (!rawBase) return null
@@ -42715,6 +43375,7 @@ return mh(movable && display ? 'mover' : 'msup', null, base, sup)
 }
 return base
 }
+
 const parseSeq = (depth, stopChar, stopCmd) => {
 const nodes = []
 while (pos < src.length) {
@@ -42729,9 +43390,11 @@ else if (pos === before) pos += 1
 }
 return nodes
 }
+
 const rootItems = parseSeq(0, '', '')
 return rootItems.length === 1 ? rootItems[0] : mh('mrow', null, ...rootItems)
 }
+
 function cuiMdRenderLatex(tex, { display = false, keyPrefix = 'math' } = {}) {
 const src = String(tex || '').trim()
 if (!src) return null
@@ -42745,6 +43408,7 @@ className: display ? 'cui-md-mathml cui-md-mathml-block' : 'cui-md-mathml',
 cuiLatexCompile(src, display, keyPrefix),
 )
 }
+
 function cuiMdFindCodeClose(src, startIdx, tickLen) {
 const n = src.length
 let j = startIdx + tickLen
@@ -42790,6 +43454,7 @@ return { contentEnd: firstSingleFallback, nextIdx: firstSingleFallback + 1 }
 }
 return null
 }
+
 function cuiMdFindLinkEnd(src, bracketIdx) {
 const n = src.length
 let i = bracketIdx + 1
@@ -42826,10 +43491,12 @@ url: src.slice(i + 1, pIdx - 1),
 nextIdx: pIdx,
 }
 }
+
 function cuiMdRenderInline(text, keyPrefix = 'inl', depth = 0) {
 const src = String(text || '')
 if (!src) return null
 if (depth > 4) return src
+
 const out = []
 let buf = ''
 let i = 0
@@ -42840,8 +43507,10 @@ out.push(buf)
 buf = ''
 }
 }
+
 while (i < src.length) {
 const ch = src[i]
+
 if (ch === '\\' && src[i + 1] === '(') {
 const parenMath = cuiMdFindParenMathClose(src, i)
 if (parenMath) {
@@ -42858,13 +43527,14 @@ i = parenMath.nextIdx
 continue
 }
 }
-if (ch === '\\' && i + 1 < src.length && /[\\`*_{}[\]()#+\-.!~|>$]/.test(src[i + 1])) {
-      buf += src[i + 1]
-      i += 2
-      continue
-    }
 
-    if (ch === '`') {
+if (ch === '\\' && i + 1 < src.length && /[\\`*_{}[\]()#+\-.!~|>$]/.test(src[i + 1])) {
+buf += src[i + 1]
+i += 2
+continue
+}
+
+if (ch === '`') {
 let tickLen = 1
 while (i + tickLen < src.length && src[i + tickLen] === '`') tickLen += 1
 const match = cuiMdFindCodeClose(src, i, tickLen)
@@ -42882,6 +43552,7 @@ buf += src.slice(i, i + tickLen)
 i += tickLen
 continue
 }
+
 if (ch === '$') {
 const dblMath = src[i + 1] === '$' ? cuiMdFindDoubleDollarInline(src, i) : null
 if (dblMath) {
@@ -42912,6 +43583,7 @@ i = dollarMath.nextIdx
 continue
 }
 }
+
 if (ch === '[' && src[i - 1] !== '!') {
 const linkMatch = cuiMdFindLinkEnd(src, i)
 if (linkMatch && linkMatch.label.trim()) {
@@ -42936,6 +43608,7 @@ i = linkMatch.nextIdx
 continue
 }
 }
+
 if (ch === '*' && src[i + 1] === '*') {
 const closeIdx = src.indexOf('**', i + 2)
 const lineBreakIdx = src.indexOf('\n', i + 2)
@@ -42952,6 +43625,7 @@ continue
 }
 }
 }
+
 if (ch === '~' && src[i + 1] === '~') {
 const closeIdx = src.indexOf('~~', i + 2)
 const lineBreakIdx = src.indexOf('\n', i + 2)
@@ -42968,6 +43642,7 @@ continue
 }
 }
 }
+
 if (ch === '*' && src[i + 1] !== '*' && src[i - 1] !== '*' && src[i + 1] && !/\s/.test(src[i + 1])) {
 let closeIdx = i + 1
 let foundClose = -1
@@ -42997,12 +43672,14 @@ i = foundClose + 1
 continue
 }
 }
+
 buf += ch
 i += 1
 }
 flushBuf()
 return out.length === 1 ? out[0] : out
 }
+
 function cuiMdSplitTableRow(line) {
 let raw = String(line || '').trim()
 if (raw.startsWith('|')) raw = raw.slice(1)
@@ -43028,6 +43705,7 @@ cur += ch
 cells.push(cur.trim())
 return cells
 }
+
 function cuiMdParseAligns(sepLine, colCount) {
 const rawCells = cuiMdSplitTableRow(sepLine)
 const aligns = []
@@ -43039,6 +43717,7 @@ aligns.push(left && right ? 'center' : (right ? 'right' : 'left'))
 }
 return aligns
 }
+
 function cuiMdMatchSingleLineMath(line) {
 const t = String(line || '').trim()
 if (t.length >= 5 && t.startsWith('$$') && t.endsWith('$$')) {
@@ -43049,12 +43728,14 @@ return t.slice(2, -2).trim()
 }
 return null
 }
+
 function cuiMdIsMathBlockOpen(line) {
 const t = String(line || '').trim()
 if (t === '$$' || t.startsWith('$$')) return '$$'
 if (t === '\\[' || t.startsWith('\\[')) return '\\['
 return ''
 }
+
 function cuiMdIsBlockStart(lines, idx) {
 const line = lines[idx]
 if (!line || !line.trim()) return true
@@ -43067,6 +43748,7 @@ if (CUI_MD_UL_RE.test(line) || CUI_MD_OL_RE.test(line)) return true
 if (idx + 1 < lines.length && line.includes('|') && CUI_MD_TABLE_SEP_RE.test(lines[idx + 1])) return true
 return false
 }
+
 function cuiMdParseListItem(line) {
 let m = line.match(CUI_MD_UL_RE)
 if (m) {
@@ -43094,18 +43776,21 @@ extraLines: [],
 }
 return null
 }
+
 function cuiMdParseBlocks(rawText, { dedupeTitle = '' } = {}) {
 const normalized = String(rawText || '').replace(/\r\n?/g, '\n')
 if (!normalized.trim()) return []
 const lines = normalized.split('\n')
 const blocks = []
 let i = 0
+
 while (i < lines.length) {
 const line = lines[i]
 if (!line || !line.trim()) {
 i += 1
 continue
 }
+
 const fenceMatch = line.match(CUI_MD_FENCE_OPEN_RE)
 if (fenceMatch) {
 const fenceChar = fenceMatch[1][0]
@@ -43122,12 +43807,14 @@ if (i < lines.length && closeRe.test(lines[i])) i += 1
 blocks.push({ kind: 'code', lang, code: codeLines.join('\n') })
 continue
 }
+
 const singleMath = cuiMdMatchSingleLineMath(line)
 if (singleMath !== null) {
 blocks.push({ kind: 'math', tex: singleMath })
 i += 1
 continue
 }
+
 const mathOpen = cuiMdIsMathBlockOpen(line)
 if (mathOpen) {
 const closeToken = mathOpen === '$$' ? '$$' : '\\]'
@@ -43153,6 +43840,7 @@ i += 1
 blocks.push({ kind: 'math', tex: mathLines.join('\n').trim() })
 continue
 }
+
 const headingMatch = line.match(CUI_MD_HEADING_RE)
 if (headingMatch) {
 const level = Math.min(4, headingMatch[1].length)
@@ -43169,11 +43857,13 @@ continue
 blocks.push({ kind: 'heading', level, text: hText })
 continue
 }
+
 if (CUI_MD_HR_RE.test(line)) {
 blocks.push({ kind: 'hr' })
 i += 1
 continue
 }
+
 if (CUI_MD_QUOTE_RE.test(line)) {
 const qLines = []
 while (i < lines.length) {
@@ -43185,6 +43875,7 @@ i += 1
 blocks.push({ kind: 'quote', lines: qLines })
 continue
 }
+
 if (i + 1 < lines.length && line.includes('|') && CUI_MD_TABLE_SEP_RE.test(lines[i + 1])) {
 const headers = cuiMdSplitTableRow(line)
 const aligns = cuiMdParseAligns(lines[i + 1], headers.length)
@@ -43199,6 +43890,7 @@ i += 1
 blocks.push({ kind: 'table', headers, aligns, rows })
 continue
 }
+
 const firstItem = cuiMdParseListItem(line)
 if (firstItem) {
 const ordered = firstItem.ordered
@@ -43244,6 +43936,7 @@ break
 blocks.push({ kind: 'list', ordered, items })
 continue
 }
+
 const paraLines = [line]
 i += 1
 while (i < lines.length && lines[i] && lines[i].trim() && !cuiMdIsBlockStart(lines, i)) {
@@ -43252,8 +43945,10 @@ i += 1
 }
 blocks.push({ kind: 'para', text: paraLines.join('\n') })
 }
+
 return blocks
 }
+
 function cuiMdCopyToClipboard(text) {
 const val = String(text || '')
 if (!val) return false
@@ -43279,6 +43974,7 @@ return Boolean(ok)
 } catch {}
 return false
 }
+
 function CuiMdMathBlock({ tex, keyPrefix = 'mblk', asFence = false }) {
 const [copied, setCopied] = React.useState(false)
 const timerRef = React.useRef(null)
@@ -43286,9 +43982,11 @@ const mathNode = React.useMemo(
 () => cuiMdRenderLatex(tex, { display: true, keyPrefix }),
 [tex, keyPrefix],
 )
+
 React.useEffect(() => () => {
 if (timerRef.current) clearTimeout(timerRef.current)
 }, [])
+
 const onCopy = e => {
 e.stopPropagation()
 cuiMdCopyToClipboard(tex)
@@ -43296,6 +43994,7 @@ setCopied(true)
 if (timerRef.current) clearTimeout(timerRef.current)
 timerRef.current = setTimeout(() => setCopied(false), 1500)
 }
+
 return h(
 'div',
 {
@@ -43312,6 +44011,7 @@ onClick: onCopy,
 h('div', { className: 'cui-md-math-scroll' }, mathNode),
 )
 }
+
 function CuiMdCodeBlock({ lang, code }) {
 const [copied, setCopied] = React.useState(false)
 const timerRef = React.useRef(null)
@@ -43320,12 +44020,15 @@ const tokens = React.useMemo(
 () => (normLang === 'math' ? [] : cuiMdHighlightCode(code, normLang)),
 [code, normLang],
 )
+
 React.useEffect(() => () => {
 if (timerRef.current) clearTimeout(timerRef.current)
 }, [])
+
 if (normLang === 'math') {
 return h(CuiMdMathBlock, { tex: code, asFence: true })
 }
+
 const onCopy = e => {
 e.stopPropagation()
 cuiMdCopyToClipboard(code)
@@ -43333,6 +44036,7 @@ setCopied(true)
 if (timerRef.current) clearTimeout(timerRef.current)
 timerRef.current = setTimeout(() => setCopied(false), 1500)
 }
+
 return h(
 'div',
 { className: 'cui-md-codeblock' },
@@ -43362,6 +44066,7 @@ tok.type === 'plain'
 ),
 )
 }
+
 function cuiMdRenderParagraphLines(rawText, keyPrefix) {
 const parts = String(rawText || '').split('\n')
 if (parts.length === 1) return cuiMdRenderInline(parts[0], keyPrefix)
@@ -43372,6 +44077,7 @@ out.push(cuiMdRenderInline(ln, `${keyPrefix}-l-${idx}`))
 })
 return out
 }
+
 function CuiMarkdownBody({
 text = '',
 className = '',
@@ -43387,6 +44093,7 @@ const blocks = React.useMemo(
 [rawMode, rawText, dedupeTitle],
 )
 const rootCls = className ? `${className} cui-md` : 'cui-md'
+
 return h(
 'div',
 {
@@ -43528,14 +44235,17 @@ return h('p', { key: bKey, className: 'cui-md-p' }, cuiMdRenderParagraphLines(bl
 )
 }
 // === [module: src/client/components/common.js] ===
+
 function isChristmasHoliday(now = new Date()) {
 const m = now.getMonth() + 1
 const d = now.getDate()
 return (m === 12 && d >= 20) || (m === 1 && d <= 4)
 }
+
 function isWallPack(wall) {
 return /^(?:preset-|hub-wall-)[a-z0-9._-]+$/i.test(wall?.id || '')
 }
+
 function WallScopePicker({ wall, busy }) {
 const value = wall.scope === 'workspace' && wall.activeNow === false ? 'other' : wall.scope
 const options = [
@@ -43554,8 +44264,10 @@ disabled: busy, value,
 onChange: e => setGuardWallScopeApi(wall.id, e.target.value),
 }, options.map(([key, , title]) => h('option', { key, value: key, disabled: key === 'other' }, title))))
 }
+
 const WALL_MERGE_HEAD_RE = /^\s*(.+?合集)\s*（\s*(\d+)\s*合\s*1\s*）\s*[：:]?\s*/
 const WALL_MERGE_INNER_RE = /[^\s+：:（）]*合集\s*（\s*\d+\s*合\s*1\s*）\s*[：:]?\s*/g
+
 function splitWallTitle(raw) {
 const full = String(raw || '').trim()
 const head = full.match(WALL_MERGE_HEAD_RE)
@@ -43567,6 +44279,7 @@ const parts = rest.split(/\s*\+\s*/)
 .filter(s => s && !seen.has(s) && seen.add(s))
 return { title: head[1].trim(), merged: Number(head[2]) || 0, parts }
 }
+
 function WallTile({ wall, busy, pack, confirm, onRemove, selection }) {
 const name = wall.title || wall.id
 const { title, merged, parts } = splitWallTitle(name)
@@ -43606,6 +44319,7 @@ h('div', { className: 'cui-wall-body' },
 wall.reason && h('div', null, wall.reason),
 rules.map((text, i) => h('code', { key: i }, text))))))
 }
+
 function InstalledWallPacks({ packs, busy = false }) {
 const enabled = packs.filter(w => w.activeNow).length
 const ordered = packs.slice().sort((a, b) => Number(!!b.activeNow) - Number(!!a.activeNow))
@@ -43619,6 +44333,7 @@ packs.length === 0
 h(WallTile, { key: wall.id, wall, busy, pack: true,
 onRemove: () => removeGuardWallApi(wall.id, { pack: true }) }))))
 }
+
 function Icon({ name, size = 14, style, className = '', filled = false }) {
 const props = {
 ...(className ? { className } : {}),
@@ -44111,6 +44826,7 @@ default:
 return null
 }
 }
+
 class ChiefErrorBoundary extends React.Component {
 constructor(props) {
 super(props)
@@ -44142,6 +44858,7 @@ void refresh()
 return this.props.children
 }
 }
+
 function Switch({
 checked,
 onChange,
@@ -44180,12 +44897,14 @@ onChange(!checked)
 h('span', { className: 'dnb-switch-thumb' }),
 )
 }
+
 function SearchDrawer({ view }) {
 const [activeIdx, setActiveIdx] = React.useState(0)
 const [listCollapsed, setListCollapsed] = React.useState(false)
 const paletteRef = React.useRef(null)
 const wasFocusedBeforeClickRef = React.useRef(false)
 const isOpen = Boolean(view && view.searchOpen)
+
 React.useEffect(() => {
 if (!isOpen) return undefined
 setListCollapsed(false)
@@ -44209,12 +44928,14 @@ document.removeEventListener('mousedown', onPointerDown, true)
 document.removeEventListener('keydown', onKeyDown)
 }
 }, [isOpen])
+
 if (!isOpen) return null
 const rawQuery = String(view.askText || '')
 const trimmedQuery = rawQuery.trim()
 const isCmdPrefix = trimmedQuery.startsWith('>') || trimmedQuery.startsWith('/')
 const showCommands = trimmedQuery === '' || isCmdPrefix
 const cmdFilter = isCmdPrefix ? trimmedQuery.slice(1).trim().toLowerCase() : ''
+
 const allCommands = [
 { cmdId: 'nav-chief', badge: bi('导航', 'Nav'), title: bi('切到 主页 (汇报与建议)', 'Go to Home (Brief & Q&A)'), hint: 'Alt+1', keywords: 'zhuye huibao home chief 1', run: () => patch({ tab: 'chief', settingsOpen: false, searchOpen: false }) },
 { cmdId: 'nav-tasks', badge: bi('导航', 'Nav'), title: bi('切到 任务 (目标与流光图)', 'Go to Tasks (Goal & Flow)'), hint: 'Alt+2', keywords: 'renwu tasks flow plan 2', run: () => patch({ tab: 'tasks', settingsOpen: false, searchOpen: false }) },
@@ -44289,12 +45010,14 @@ patch({ searchOpen: false })
 },
 })),
 ]
+
 const visibleCommands = cmdFilter
 ? allCommands.filter(c => `${c.title} ${c.badge} ${c.keywords}`.toLowerCase().includes(cmdFilter))
 : allCommands
 const searchHits = Array.isArray(view.askHits) ? view.askHits : []
 const navLen = showCommands ? visibleCommands.length : searchHits.length
 const clampedIdx = navLen > 0 ? Math.max(0, Math.min(activeIdx, navLen - 1)) : 0
+
 const openHit = (item) => {
 if (!item) return
 const nextPatch = { tab: item.tab || 'chief', searchOpen: false, settingsOpen: false }
@@ -44309,6 +45032,7 @@ return
 }
 patch(nextPatch)
 }
+
 const run = () => {
 const text = trimmedQuery
 if (!text) return
@@ -44321,6 +45045,7 @@ if (!text || isCmdPrefix) return
 patch({ secInput: text, secTarget: 'auto', searchOpen: false, askHits: null })
 void submitChiefBar()
 }
+
 return h(
 'div',
 { ref: paletteRef, className: 'cui-cmd-palette', 'data-cui-command-palette': '1' },
@@ -44467,6 +45192,7 @@ item.snippet ? h('div', { style: { fontSize: 11, color: 'var(--dnb-text-3)', ove
 : null),
 )
 }
+
 function StatusBadge({ status, style }) {
 const st = STATUSES.includes(status) ? status : 'todo'
 return h(
@@ -44478,12 +45204,14 @@ st === 'doing'
 statusBadge(st) || STATUS_BADGE[st] || STATUS_LABEL[st],
 )
 }
+
 function stripLeadingEmoji(label) {
 const s = String(label || '').trim()
 if (!s) return ''
 const cleaned = s.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\u2600-\u27BF\s]+/u, '').trim()
 return cleaned || s
 }
+
 function isBenignQuietStatusText(rawBody) {
 const text = String(rawBody || '').trim()
 if (!text) return true
@@ -44498,6 +45226,7 @@ return true
 }
 return false
 }
+
 function classifyBulletTagTone(tag, body = '') {
 const t = String(tag || '')
 if (
@@ -44517,6 +45246,7 @@ return { tone: 'amber' }
 }
 return { tone: 'muted' }
 }
+
 function classifySectionHeadingTone(heading) {
 const s = String(heading || '')
 const hasWarn = /纪律|边界|注意|提醒|警告|风险|约束|验收|待验/.test(s)
@@ -44538,6 +45268,7 @@ return { fg: 'var(--dnb-text-3)', bar: 'var(--dnb-border-strong)' }
 }
 return { fg: 'var(--dnb-text-2)', bar: 'var(--dnb-accent)' }
 }
+
 function renderStructuredHeading(heading, compact) {
 if (!heading) return null
 const tone = classifySectionHeadingTone(heading)
@@ -44548,6 +45279,7 @@ h('span', { className: 'dnb-struct-bar', style: { background: tone.bar } }),
 h('span', null, heading),
 )
 }
+
 function splitTaggedBullet(rawLine) {
 const clean = String(rawLine || '')
 .replace(/\[dsh-mnemon:[^\]]*\][\s\S]*/gi, '')
@@ -44561,16 +45293,19 @@ return { badge: m[1].trim(), body: m[2].trim() || m[1].trim() }
 }
 return { badge: '', body: clean }
 }
+
 function parseNarrativeBlocks(raw) {
 const text = String(raw || '').trim()
 if (!text) return []
 const lines = text.split(/\r?\n/)
 const blocks = []
 let current = null
+
 const ensureBlock = () => {
 if (!current) current = { heading: '', items: [] }
 return current
 }
+
 for (const rawLine of lines) {
 const line = rawLine.trim()
 if (!line) continue
@@ -44596,11 +45331,13 @@ ensureBlock().items.push({ kind: 'para', body: cleanedPara })
 if (current && (current.heading || current.items.length)) blocks.push(current)
 return blocks
 }
+
 function renderInlineStrongText(raw) {
 const txt = String(raw || '')
 if (!txt) return txt
 return cuiMdRenderInline(txt, 'st')
 }
+
 function renderStructuredItem(item, key) {
 if (!item) return null
 if (item.kind === 'bullet') {
@@ -44644,6 +45381,7 @@ h('span', { style: { flex: 1, minWidth: 0, wordBreak: 'break-word' } }, renderIn
 }
 return h('p', { key, className: 'dnb-prose-p' }, renderInlineStrongText(item.body))
 }
+
 function renderStructuredText(rawText) {
 const rawStr = String(rawText || '')
 const cleanedRaw = rawStr
@@ -44677,6 +45415,7 @@ blk.items.map((it, ii) => renderStructuredItem(it, `${bi}-${ii}`)),
 ),
 )
 }
+
 function parseSixGoalBrief(raw) {
 const text = String(raw || '').trim()
 if (!text) return null
@@ -44695,6 +45434,7 @@ rowsByKey[def.key] = { ...def, body }
 const matched = SIX_GOAL_ROWS_META.filter(r => rowsByKey[r.key]).map(r => rowsByKey[r.key])
 return matched.length >= 2 ? matched : null
 }
+
 function extractReplySummaryLine(rawText) {
 const stripInlineBold = s => String(s || '').replace(/\*\*([^*\n]{1,120})\*\*/g, '$1')
 const raw = String(rawText || '').trim()
@@ -44740,6 +45480,7 @@ const fallback = raw
 .find(Boolean)
 return stripInlineBold(fallback || raw)
 }
+
 function orderChatHistoryNewestFirst(rawList) {
 const items = Array.isArray(rawList) ? rawList.filter(Boolean) : []
 const groups = []
@@ -44756,6 +45497,7 @@ groups.push([cur])
 groups.reverse()
 return groups.flat()
 }
+
 function groupChatHistoryTurnsNewestFirst(rawList) {
 const items = Array.isArray(rawList) ? rawList.filter(Boolean) : []
 const turns = []
@@ -44791,6 +45533,7 @@ activeSys.replies.push(item)
 turns.reverse()
 return turns
 }
+
 function findChiefHistoryReply(view) {
 const latest = view.secLatestReply
 const chat = view.secView?.chat
@@ -44812,6 +45555,7 @@ if (String(item.text || '').trim() === latest.text.trim()) return item
 }
 return null
 }
+
 const FAN_EFFORT_STEPS = [
 { key: 'off', label: '关', deg: -180, color: 'var(--dnb-text-3, #94a3b8)' },
 { key: 'low', label: '低', deg: -135, color: 'var(--dnb-sage, #63d1b0)' },
@@ -44819,10 +45563,12 @@ const FAN_EFFORT_STEPS = [
 { key: 'high', label: '高', deg: -45, color: 'var(--dnb-amber, #f3be6d)' },
 { key: 'xhigh', label: '极高', deg: 0, color: 'var(--dnb-coral, #f28b88)' },
 ]
+
 function fanPolarPoint(cx, cy, r, deg) {
 const rad = (deg * Math.PI) / 180
 return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
 }
+
 function fanDescribeArc(cx, cy, r, startDeg, endDeg) {
 if (Math.abs(endDeg - startDeg) < 0.2) return ''
 const p0 = fanPolarPoint(cx, cy, r, startDeg)
@@ -44830,6 +45576,7 @@ const p1 = fanPolarPoint(cx, cy, r, endDeg)
 const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0
 return `M ${p0.x.toFixed(2)} ${p0.y.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`
 }
+
 function fanDescribeWedge(cx, cy, rInner, rOuter, startDeg, endDeg) {
 const o0 = fanPolarPoint(cx, cy, rOuter, startDeg)
 const o1 = fanPolarPoint(cx, cy, rOuter, endDeg)
@@ -44837,6 +45584,7 @@ const i1 = fanPolarPoint(cx, cy, rInner, endDeg)
 const i0 = fanPolarPoint(cx, cy, rInner, startDeg)
 return `M ${o0.x.toFixed(2)} ${o0.y.toFixed(2)} A ${rOuter} ${rOuter} 0 0 1 ${o1.x.toFixed(2)} ${o1.y.toFixed(2)} L ${i1.x.toFixed(2)} ${i1.y.toFixed(2)} A ${rInner} ${rInner} 0 0 0 ${i0.x.toFixed(2)} ${i0.y.toFixed(2)} Z`
 }
+
 function fanAngleToStep(deg) {
 let best = FAN_EFFORT_STEPS[0]
 let bestDist = Infinity
@@ -44849,26 +45597,31 @@ best = step
 }
 return best
 }
+
 function EffortFanGauge({ value = 'auto', onChange, compact = false, skin }) {
 const svgRef = React.useRef(null)
 const gradIdRef = React.useRef('dnb-fan-grad-' + Math.random().toString(36).slice(2, 8))
 const [dragging, setDragging] = React.useState(false)
 const [dragAngle, setDragAngle] = React.useState(null)
 const [hoverKey, setHoverKey] = React.useState('')
+
 const activeSkin = skin || store.uiSkin || DEFAULT_UI_SKIN
 const committedKey = THINKING_EFFORT_OPTIONS.some(o => o.key === value) ? value : 'auto'
 const isAuto = committedKey === 'auto'
 const committedStep = FAN_EFFORT_STEPS.find(s => s.key === committedKey) || null
+
 const activeAngle = dragging && dragAngle !== null
 ? dragAngle
 : (committedStep ? committedStep.deg : -90)
 const previewStep = dragging && dragAngle !== null ? fanAngleToStep(dragAngle) : committedStep
 const showManualNeedle = !isAuto || dragging
+
 const cx = 110
 const cy = 98
 const rTrack = 68
 const needleRotateDeg = activeAngle + 90
 const knobPt = fanPolarPoint(cx, cy, rTrack, activeAngle)
+
 const pointerToAngle = (clientX, clientY) => {
 const el = svgRef.current
 if (!el) return -90
@@ -44881,11 +45634,13 @@ if (deg > 90) deg = -180
 else if (deg > 0) deg = 0
 return Math.max(-180, Math.min(0, deg))
 }
+
 const commitKey = (nextKey) => {
 if (typeof onChange === 'function' && nextKey && nextKey !== committedKey) {
 onChange(nextKey)
 }
 }
+
 const handlePointerDown = (e) => {
 if (e.button !== undefined && e.button !== 0) return
 e.stopPropagation()
@@ -44898,11 +45653,13 @@ e.currentTarget.setPointerCapture(e.pointerId)
 }
 } catch {}
 }
+
 const handlePointerMove = (e) => {
 if (!dragging) return
 e.stopPropagation()
 setDragAngle(pointerToAngle(e.clientX, e.clientY))
 }
+
 const handlePointerUp = (e) => {
 if (!dragging) return
 e.stopPropagation()
@@ -44919,11 +45676,13 @@ if (snapped && typeof onChange === 'function') {
 onChange(snapped.key)
 }
 }
+
 const handlePointerCancel = () => {
 if (!dragging) return
 setDragging(false)
 setDragAngle(null)
 }
+
 return h(
 'div',
 {
@@ -44961,6 +45720,7 @@ h('stop', { offset: '82%', stopColor: 'var(--dnb-amber, #f3be6d)' }),
 h('stop', { offset: '100%', stopColor: 'var(--dnb-coral, #f28b88)' }),
 ),
 ),
+
 FAN_EFFORT_STEPS.map((step, i) => {
 const prevDeg = i === 0 ? -180 : (FAN_EFFORT_STEPS[i - 1].deg + step.deg) / 2
 const nextDeg = i === FAN_EFFORT_STEPS.length - 1 ? 0 : (step.deg + FAN_EFFORT_STEPS[i + 1].deg) / 2
@@ -44977,6 +45737,7 @@ strokeOpacity: isAuto ? 0.45 : (isLit ? 0.55 : 0.35),
 strokeLinecap: 'round',
 })
 }),
+
 !showManualNeedle
 ? h('path', {
 className: 'dnb-fan-arc-active',
@@ -44998,6 +45759,7 @@ strokeWidth: 8,
 strokeLinecap: 'round',
 })
 : null),
+
 FAN_EFFORT_STEPS.map((step, i) => {
 const wStart = i === 0 ? -180 : (FAN_EFFORT_STEPS[i - 1].deg + step.deg) / 2
 const wEnd = i === FAN_EFFORT_STEPS.length - 1 ? 0 : (step.deg + FAN_EFFORT_STEPS[i + 1].deg) / 2
@@ -45016,6 +45778,7 @@ onMouseLeave: () => setHoverKey(prev => (prev === step.key ? '' : prev)),
 h('title', null, `${opt.label || step.label}：${opt.hint || ''}`),
 )
 }),
+
 FAN_EFFORT_STEPS.map(step => {
 const pt = fanPolarPoint(cx, cy, rTrack, step.deg)
 const lpt = fanPolarPoint(cx, cy, rTrack + 17, step.deg)
@@ -45047,6 +45810,7 @@ step.label,
 ),
 )
 }),
+
 showManualNeedle
 ? h(
 'g',
@@ -45078,6 +45842,7 @@ strokeWidth: 1.6,
 ),
 )
 : null,
+
 showManualNeedle
 ? h('circle', {
 cx: knobPt.x,
@@ -45089,6 +45854,7 @@ style: { pointerEvents: 'none' },
 })
 : null,
 ),
+
 h('button', {
 type: 'button',
 className: 'dnb-fan-hub',
@@ -45114,6 +45880,7 @@ isAuto && !dragging ? bi('自动调档', 'Auto') : bi('切回自动', 'Set Auto'
 ),
 )
 }
+
 function AccCard({
 open = true,
 onToggle = null,
@@ -45143,6 +45910,7 @@ const cardCls = ['dnb-acc-card', className].filter(Boolean).join(' ')
 const mergedStyle = accentColor
 ? { ...(style || {}), borderLeft: `3px solid ${accentColor}` }
 : style
+
 return h(
 'div',
 {
@@ -45193,6 +45961,7 @@ open
 : null,
 )
 }
+
 function computeContainingBlockMenuPos({
 x = 0,
 y = 0,
@@ -45208,8 +45977,10 @@ const safeMinX = bounds ? Math.max(8, Number(bounds.left) + 8) : 8
 const safeMaxRight = bounds ? Math.min(vw - 8, Number(bounds.right) - 8) : (vw - 8)
 const safeMinY = bounds ? Math.max(8, Number(bounds.top) + 8) : 8
 const safeMaxBottom = bounds ? Math.min(vh - 8, Number(bounds.bottom) - 8) : (vh - 8)
+
 const maxTx = Math.max(safeMinX, safeMaxRight - menuW)
 const tx = Math.max(safeMinX, Math.min(Number(x) || 0, maxTx))
+
 const rawY = Number(y) || 0
 let ty = rawY
 if (rawY + menuH > safeMaxBottom) {
@@ -45218,11 +45989,13 @@ ty = flippedY >= safeMinY ? flippedY : Math.max(safeMinY, safeMaxBottom - menuH)
 } else if (rawY < safeMinY) {
 ty = safeMinY
 }
+
 return {
 left: Math.round(tx - (Number(originX) || 0)),
 top: Math.round(ty - (Number(originY) || 0)),
 }
 }
+
 function FixedContextMenu({
 x = 0,
 y = 0,
@@ -45234,6 +46007,7 @@ children,
 const menuRef = React.useRef(null)
 const [pos, setPos] = React.useState({ left: 0, top: 0, ready: false })
 const useIsoLayoutEffect = React.useLayoutEffect || React.useEffect
+
 useIsoLayoutEffect(() => {
 const el = menuRef.current
 if (!el || typeof window === 'undefined' || typeof el.getBoundingClientRect !== 'function') {
@@ -45263,6 +46037,7 @@ vh: window.innerHeight || 800,
 })
 setPos({ left: next.left, top: next.top, ready: true })
 }, [x, y, minWidth, estHeight])
+
 return h(
 'div',
 {
@@ -45283,6 +46058,7 @@ children,
 )
 }
 // === [module: src/client/simple/download-fallback.js] ===
+
 function saveBlobDownload(blob, filename) {
 const a = document.createElement('a')
 a.download = filename
@@ -45293,6 +46069,7 @@ a.remove()
 setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }
 // === [module: src/client/simple/result-output.js] ===
+
 function resultSlice(spec,filter,order,selected,group='') {
 const fi=spec.columns.indexOf(spec.filter),ni=spec.columns.indexOf(spec.number)
 const items=spec.rows.map((cells,id)=>({cells,id,checked:selected.includes(id)}))
@@ -45303,6 +46080,7 @@ const chosen=items.filter(r=>r.checked)
 const total=spec.total?(spec.check?chosen:items).reduce((n,r)=>n+r.cells[ni],0):0
 return {items,count:chosen.length,total:Number(total.toPrecision(14)),ni}
 }
+
 function outputCsv(cell) {
 let s=String(cell)
 if(typeof cell==='string' && (/^\s*[=+\-@＝＋－＠]/u.test(s)||/^[\t\r\n]/.test(s)))s="'"+s
@@ -45341,6 +46119,7 @@ const script='<script nonce="'+nonce+'">'+helpers+offlineResultControls+'</scrip
 return '<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'none\';script-src \'nonce-'+nonce+'\';style-src \'unsafe-inline\'"><title>'+esc(spec.title)+'</title><style>.choice{font-weight:400;color:LinkText}details[open] summary{margin-bottom:8px}body{color-scheme:light dark;color:CanvasText;background:Canvas;max-width:720px;margin:auto;padding:5%;font:16px/1.7 system-ui;overflow-wrap:anywhere}h1,summary{font-weight:500}h1{font-size:22px}summary,input{cursor:pointer}section{display:flex;align-items:baseline;padding:10px 0;border-bottom:1px solid GrayText;gap:10px}details,meter{width:100%}details{min-width:0}section[hidden]{display:none}#dash button{display:flex;align-items:center;gap:8px;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid transparent;padding:6px;cursor:pointer}#dash button[aria-pressed=true]{border-color:currentColor}#dash meter{flex:1}#dash p{font-variant-numeric:tabular-nums}select,input{max-width:100%;font:inherit}output{padding:8px}input:checked+details summary{text-decoration:line-through}#hide:checked~section:has(input:checked){display:none}'+(derived?'body{max-width:860px;padding:clamp(16px,4vw,56px);font-size:15px}h1{margin:0 0 12px}.decision{display:inline-block;margin:0 12px 8px 0;font-size:13px}select{display:block;margin:12px 0;padding:5px 10px;border:1px solid GrayText;border-radius:6px}#dash{padding-bottom:14px;border-bottom:1px solid GrayText}#dash p{font-size:18px;font-weight:500}#dash button{border-radius:6px}#dash button:hover{border-color:GrayText}#dash meter{accent-color:LinkText}summary{padding:8px 0}summary .focus{margin-top:6px;font-size:16px}summary .choice{font-size:14px}details[open]>div{font-size:14px;margin-bottom:4px}section{border-color:color-mix(in srgb,CanvasText 22%,Canvas)}':'')+'</style><h1>'+esc(spec.title)+'</h1>'+
 decisions.map(x=>'<div class="decision">'+esc(x)+'</div>').join('')+chooser+dash+(sum?'<span> '+esc(spec.number)+'合计</span><output id="sum"></output>':'')+(spec.check?'<input id="hide" type="checkbox"><label for="hide">隐藏已选</label>':'')+content+script+'</html>'
 }
+
 const offlineResultControls = [
 "const box=document.querySelector('#group'),total=document.querySelector('#sum')",
 "function update(){",
@@ -45395,6 +46174,7 @@ else if(/^(?:受阻|阻塞|待处理|被阻塞|卡住|blocked)$/i.test(String(v)
 }
 return {metrics,groups,checked:checked.length,visible,caption,progress,summary}
 }
+
 function offlineDashboard(){
 const el=document.getElementById('dash')
 const spec=JSON.parse(decodeURIComponent(el.dataset.model))
@@ -45416,6 +46196,7 @@ const bar=document.createElement('meter')
 bar.max=max
 bar.value=Math.abs(g.value)
 button.append(g.key,bar,g.text)
+
 button.onclick=()=>{el.dataset.key=g.key===key?'':g.key;update()}
 el.append(button)
 }
@@ -45427,10 +46208,13 @@ if(!nodes[row.id].hidden&&(!spec.check||row.checked))amount+=Number(nodes[row.id
 return amount
 }
 // === [module: src/client/simple/result-library.js] ===
+
 const RESULT_EXT_MIME = { csv: 'text/csv', md: 'text/markdown', html: 'text/html' }
 const CTX_MENU_WIDTH = 196
 const CTX_MENU_HEIGHT_EST = 290
+
 let librarySeq = 0
+
 async function accessResults(action, book, version, state, extra) {
 const sid = store.sessionId, epoch = store.sessionEpoch
 if (!sid || store.chiefMeta?.sessionEnabled === false || store.uiExperienceMode === 'expert') return false
@@ -45438,6 +46222,7 @@ const seq = ++librarySeq
 const current = () => seq === librarySeq && sid === store.sessionId && epoch === store.sessionEpoch &&
 store.chiefMeta?.sessionEnabled !== false && store.uiExperienceMode !== 'expert'
 try {
+
 const payload = { action, id: book?.id, revision: book?.revision, version, state }
 if (action === 'rename' && extra?.title !== undefined) payload.title = extra.title
 const res = await callChiefAction(sid, 'result_library', { library: payload })
@@ -45504,6 +46289,7 @@ patch({ notice: msg, c4Shelf: { sid, error: '操作失败，请重新打开作�
 return false
 }
 }
+
 async function exportShelfBook(book) {
 const sid = store.sessionId
 if (!sid || !book?.id || store.chiefMeta?.sessionEnabled === false || store.uiExperienceMode === 'expert') return false
@@ -45537,6 +46323,7 @@ patch({ notice: '导出失败：' + msg })
 return false
 }
 }
+
 async function copyBookTitle(text) {
 const clean = String(text || '').trim()
 if (!clean) return
@@ -45562,6 +46349,7 @@ patch({ notice: '已复制作品标题' })
 patch({ notice: '无法访问剪贴板' })
 }
 }
+
 function clampMenuCoords(rawX, rawY) {
 const vw = typeof window !== 'undefined' ? window.innerWidth : 1280
 const vh = typeof window !== 'undefined' ? window.innerHeight : 720
@@ -45569,6 +46357,7 @@ const x = Math.max(8, Math.min(rawX, vw - CTX_MENU_WIDTH - 8))
 const y = Math.max(8, Math.min(rawY, vh - CTX_MENU_HEIGHT_EST - 8))
 return { x, y }
 }
+
 function ResultShelf({ shelf }) {
 const [search, setSearch] = React.useState('')
 const [menu, setMenu] = React.useState(  (null))
@@ -45578,10 +46367,12 @@ const [renameDraft, setRenameDraft] = React.useState('')
 const [busyId, setBusyId] = React.useState('')
 const menuRef = React.useRef(  (null))
 const renameInputRef = React.useRef(  (null))
+
 const closeMenu = React.useCallback(() => {
 setMenu(null)
 setConfirmDeleteId('')
 }, [])
+
 React.useEffect(() => {
 if (!menu || typeof document === 'undefined') return undefined
 const onMouseDown = (  e) => {
@@ -45608,6 +46399,7 @@ window.removeEventListener('scroll', onScroll, true)
 window.removeEventListener('resize', onScroll)
 }
 }, [menu, closeMenu])
+
 React.useLayoutEffect(() => {
 const el =   (menuRef.current)
 if (!menu || !el || typeof el.showPopover !== 'function') return undefined
@@ -45620,26 +46412,31 @@ if (typeof el.hidePopover === 'function' && (!el.matches || el.matches(':popover
 } catch {}
 }
 }, [Boolean(menu), menu?.id])
+
 React.useEffect(() => {
 if (renamingId && renameInputRef.current) {
 renameInputRef.current.focus()
 renameInputRef.current.select()
 }
 }, [renamingId])
+
 const openMenuAt = (  book,   rawX,   rawY) => {
 const pos = clampMenuCoords(rawX, rawY)
 setConfirmDeleteId('')
 setMenu({ id: book.id, x: pos.x, y: pos.y })
 }
+
 const startRename = (  book) => {
 closeMenu()
 setRenamingId(book.id)
 setRenameDraft(String(book.title || ''))
 }
+
 const cancelRename = () => {
 setRenamingId('')
 setRenameDraft('')
 }
+
 const submitRename = async (  book) => {
 const clean = String(renameDraft || '').replace(/\s+/g, ' ').trim()
 if (!clean) return
@@ -45652,6 +46449,7 @@ const ok = await accessResults('rename', book, book.head, undefined, { title: cl
 setBusyId('')
 if (ok) cancelRename()
 }
+
 const books = shelf.books.filter(b => {
 const q = search.trim().toLowerCase()
 if (!q) return true
@@ -45659,6 +46457,7 @@ const hist = Array.isArray(b?.history) ? b.history : []
 return String(b?.title || '').toLowerCase().includes(q) || hist.some(v => String(v?.title || '').toLowerCase().includes(q))
 })
 const menuBook = menu ? shelf.books.find(b => b.id === menu.id) : null
+
 return h('section', { className: 'c4-shelf', 'aria-label': '本对话的作品' },
 h('div', { className: 'c4-shelf-head' },
 h('strong', { className: 'c4-shelf-title' }, '本对话的作品 · ' + shelf.books.length),
@@ -45821,6 +46620,7 @@ void accessResults('delete', target, target.head)
 },
 }, h(Icon, { name: 'trash', size: 14 }), h('span', null, confirmDeleteId === menuBook.id ? '再次点击确认删除' : '删除作品'))))
 }
+
 function ResultHistory({ output, state }) {
 const { book, version } = output
 if (!book) return null
@@ -45837,6 +46637,7 @@ h('button', { type: 'button', title: '将当前筛选、排序和勾选保存为
 h('button', { type: 'button', onClick: () => accessResults('list') }, '作品库'))
 }
 // === [module: src/client/simple/team.js] ===
+
 const teamPrefix=/^(?:请|帮我|请帮我)?(?:(?:多智能体协作|协作制作|团队协作|并行协作|多智能体并行|分工协作)[：:，,\s]+|(?:让|用|安排)(?:多个智能体|多智能体|几个智能体|团队)(?:一起|并行|分工)?协作(?:帮我)?[：:，,\s]*)/u
 function teamIntent(v){
 return !!(v.sessionId&&v.chiefMeta?.sessionEnabled!==false&&!v.voiceModeActive&&
@@ -45870,6 +46671,7 @@ await accessResults('open',run.result,run.result.version)
 if(valid()&&(previous?.run||action!=='read'))patch({c4Team:{...previous,sid,error:e.message}})
 }finally{if(teamRequests.get(sid)===ptr)teamRequests.delete(sid)}
 }
+
 const phaseNames={plan:'拆分任务',worker:'并行执行',merge:'汇总',check:'本机核验',review:'顾问复核',repair:'返工',deliver:'交付',decision:'用户决定'}
 function teamSummary(run){
 const events=run.events
@@ -45939,6 +46741,7 @@ h('small',null,(terminal?'用时 ':'已用 ')+Math.max(0,Math.round(((terminal?r
 run.resumable&&teamButton('继续未完成部分',()=>syncTeam('resume')),
 terminal&&!run.result&&!run.resumable&&teamButton('放回草稿',()=>{patch({secInput:run.brief+(store.secInput?'\n'+store.secInput:'')});focusSecInput()}))))
 }
+
 function teamLog(events,now){
 const workers=events.filter(e=>e.kind==='worker')
 return h('div',{className:'team-log'},
@@ -45952,6 +46755,7 @@ const passed=events.some(e=>e.kind==='review'&&e.verdict==='pass')
 return h('div',{className:'c4-history-badge'},
 h('span',{className:'c4-tag','data-tone':passed?'ok':'muted'},passed?'已核对通过':'已记录'))
 }
+
 function hostPhase(it){
 if(it.overallStatus==='accepted')return '已采纳'
 if(it.overallStatus==='unknown')return '状态待核实'
@@ -45984,10 +46788,13 @@ h('style',null,teamCss),
 h('details',null,h('summary',null,'后台协作 · '+pending.length+' 项跟进中'+(accepted?' · 已采纳 '+accepted+' 项':'')),lanes),
 choices.length>0&&teamButton('需要你确认 · '+choices.length+' 项',open))
 }
+
 const teamCss='.c4-team{border:1px solid var(--c4-edge);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.55;flex:none;overflow:auto;max-height:42vh;overflow-wrap:anywhere;color:var(--c4-text,var(--cui-text))}.c4-team .team-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.c4-team .team-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c4-muted,var(--cui-muted))}.c4-team button{font:inherit;font-weight:500;background:var(--c4-wash);color:var(--c4-accent,var(--cui-accent));border:1px solid var(--c4-edge);border-radius:8px;padding:4px 8px;cursor:pointer}.c4-team .team-choice{padding:8px 0}.c4-team .team-choice button{margin:6px 6px 0 0}.c4-team .team-path{display:flex;gap:5px;text-align:center;font-size:12px;padding:10px 0 4px}.team-path div{flex:1;border-top:4px solid var(--c4-edge);padding-top:3px;color:var(--c4-muted,var(--cui-muted))}.team-path [data-stage=done],.team-path [data-stage=active]{border-color:var(--c4-accent,var(--cui-accent));color:var(--c4-accent,var(--cui-accent))}.team-path [data-stage=active]{border-top-style:dashed}.c4-team details{padding:4px 0}.c4-team small{font-size:12px;color:var(--c4-muted,var(--cui-muted))}.c4-team summary{cursor:pointer}.c4-team summary small{float:right}.c4-team details[data-state=running] summary{color:var(--c4-accent,var(--cui-accent))}.c4-team .team-parallel{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:6px}.team-parallel details{padding:6px;background:var(--c4-wash);border-radius:8px;min-width:0}.team-parallel summary small{display:block;float:none}.c4-team .team-log{margin-bottom:6px}.c4-team .team-row button{flex:none}'
 // === [module: src/client/simple/console-state.js] ===
+
 const c4StageInternalRe = /\b(?:chief_router|chief_advisor|delegationId|childSessionId|mnemon|subagent|advisor_consult|boardOps|relays)\b/gi
 const C4_INTERNAL_CONCLUSION_RE = /(?:已通过\s*Chief\+Router\s*原路回传问询|看板侧提示该问询已结案|优先问询回执|Advisor\s*只读通道|Chief\+Router\s*通道|水泡派单|链式接力|强介入督导|主动取档上桌|梦境漫游)/i
+
 function c4StagePlain(raw, fallback = '', maxLen = 56) {
 const s = String(raw ?? '')
 .replace(/\[dsh-mnemon:[^\]]*\][\s\S]*/gi, '')
@@ -45995,597 +46802,596 @@ const s = String(raw ?? '')
 .replace(/^\s*-{3,}\s*$/gm, '')
 .replace(/\*\*([^*]+)\*\*/g, '$1')
 .replace(/`([^`]+)`/g, '$1')
-    .replace(c4StageInternalRe, '')
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-  if (!s) return fallback
-  return s.length > maxLen ? s.slice(0, maxLen) + '…' : s
+.replace(c4StageInternalRe, '')
+.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+.replace(/\s+/g, ' ')
+.trim()
+if (!s) return fallback
+return s.length > maxLen ? s.slice(0, maxLen) + '…' : s
 }
 
 function c4HumanizeError(raw, fallback = '') {
-  const s = String((raw && raw.message) || raw || '').trim()
-  if (/failed to fetch|networkerror|load failed/i.test(s)) {
-    return bi('与本地服务暂时断开，请稍后重试', 'Connection lost — please retry')
-  }
-  if (/aborted|aborterror|timeout|etimedout/i.test(s)) {
-    return bi('请求超时，请稍后重试', 'Request timed out — please retry')
-  }
-  if (/econnrefused/i.test(s)) {
-    return bi('本地服务未响应，请检查后重试', 'Local service unavailable — please retry')
-  }
-  if (/^http\s*5\d\d\b/i.test(s)) {
-    return bi('服务暂时繁忙，请稍后重试', 'Service temporarily unavailable — please retry')
-  }
-  if (/^typeerror\b/i.test(s)) {
-    return fallback || bi('操作未完成，请稍后重试', 'Operation failed — please retry')
-  }
-  return c4StagePlain(s, fallback || bi('发生错误，请稍后重试', 'Something went wrong — please try again'), 120)
+const s = String((raw && raw.message) || raw || '').trim()
+if (/failed to fetch|networkerror|load failed/i.test(s)) {
+return bi('与本地服务暂时断开，请稍后重试', 'Connection lost — please retry')
+}
+if (/aborted|aborterror|timeout|etimedout/i.test(s)) {
+return bi('请求超时，请稍后重试', 'Request timed out — please retry')
+}
+if (/econnrefused/i.test(s)) {
+return bi('本地服务未响应，请检查后重试', 'Local service unavailable — please retry')
+}
+if (/^http\s*5\d\d\b/i.test(s)) {
+return bi('服务暂时繁忙，请稍后重试', 'Service temporarily unavailable — please retry')
+}
+if (/^typeerror\b/i.test(s)) {
+return fallback || bi('操作未完成，请稍后重试', 'Operation failed — please retry')
+}
+return c4StagePlain(s, fallback || bi('发生错误，请稍后重试', 'Something went wrong — please try again'), 120)
 }
 
 function c4StageHumanLiveAction(liveAct) {
-  const phase = liveAct?.phases?.find(p => p?.segStart && !p.endedAt)?.key
-  if (phase === 'plan') return bi('正在规划步骤', 'Planning')
-  if (phase === 'verify') return bi('正在运行核验', 'Running verification')
-  if (phase === 'write') return bi('正在更新成品', 'Updating the result')
-  if (phase === 'read') return bi('正在查看资料', 'Reading context')
-  const tool = String(liveAct?.lastTool || liveAct?.lastCommand || '').toLowerCase()
-  if (/read|view|cat|open|list|stat/.test(tool)) return bi('正在查看相关资料', 'Reading context')
-  if (/write|edit|patch|apply|replace|create/.test(tool)) return bi('正在写入或更新成品文件', 'Writing or updating deliverable')
-  if (/test|check|build|verify|run|exec|cmd|shell|bash|npm|node/.test(tool)) return bi('正在运行核验', 'Running verification')
-  if (/search|grep|find|glob|rg|fetch|web/.test(tool)) return bi('正在检索所需信息', 'Searching information')
-  return bi('正在推进当前步骤', 'Working on current step')
+const phase = liveAct?.phases?.find(p => p?.segStart && !p.endedAt)?.key
+if (phase === 'plan') return bi('正在规划步骤', 'Planning')
+if (phase === 'verify') return bi('正在运行核验', 'Running verification')
+if (phase === 'write') return bi('正在更新成品', 'Updating the result')
+if (phase === 'read') return bi('正在查看资料', 'Reading context')
+const tool = String(liveAct?.lastTool || liveAct?.lastCommand || '').toLowerCase()
+if (/read|view|cat|open|list|stat/.test(tool)) return bi('正在查看相关资料', 'Reading context')
+if (/write|edit|patch|apply|replace|create/.test(tool)) return bi('正在写入或更新成品文件', 'Writing or updating deliverable')
+if (/test|check|build|verify|run|exec|cmd|shell|bash|npm|node/.test(tool)) return bi('正在运行核验', 'Running verification')
+if (/search|grep|find|glob|rg|fetch|web/.test(tool)) return bi('正在检索所需信息', 'Searching information')
+return bi('正在推进当前步骤', 'Working on current step')
 }
 
 function c4StageFormatElapsed(ms) {
-  if (ms > 0 && ms < 1000) return '<1s'
-  const totalSec = Math.max(0, Math.floor((Number(ms) || 0) / 1000))
-  if (totalSec < 60) return totalSec + 's'
-  const min = Math.floor(totalSec / 60)
-  const sec = totalSec % 60
-  return min + 'm ' + String(sec).padStart(2, '0') + 's'
+if (ms > 0 && ms < 1000) return '<1s'
+const totalSec = Math.max(0, Math.floor((Number(ms) || 0) / 1000))
+if (totalSec < 60) return totalSec + 's'
+const min = Math.floor(totalSec / 60)
+const sec = totalSec % 60
+return min + 'm ' + String(sec).padStart(2, '0') + 's'
 }
 
 function c4StageFormatFreshness(ts, now = Date.now()) {
-  const at = Number(ts) || 0
-  if (at <= 0 || at > now + 5000) return ''
-  const diffSec = Math.max(0, Math.floor((now - at) / 1000))
-  if (diffSec < 15) return bi('刚刚更新', 'Just updated')
-  if (diffSec < 60) return bi(`${diffSec}秒前更新`, `Updated ${diffSec}s ago`)
-  if (diffSec < 3600) {
-    const mins = Math.floor(diffSec / 60)
-    return bi(`${mins}分钟前更新`, `Updated ${mins}m ago`)
-  }
-  return ''
+const at = Number(ts) || 0
+if (at <= 0 || at > now + 5000) return ''
+const diffSec = Math.max(0, Math.floor((now - at) / 1000))
+if (diffSec < 15) return bi('刚刚更新', 'Just updated')
+if (diffSec < 60) return bi(`${diffSec}秒前更新`, `Updated ${diffSec}s ago`)
+if (diffSec < 3600) {
+const mins = Math.floor(diffSec / 60)
+return bi(`${mins}分钟前更新`, `Updated ${mins}m ago`)
+}
+return ''
 }
 
 function isPassiveUnboundJobWait(item) {
-  if (!item || typeof item !== 'object') return false
-  const did = String(item.delegationId || '')
-  const job = item.nodes && item.nodes.job_settled
-  const deliv = item.nodes && item.nodes.worker_delivered
-  const reason = String(item.waitingReason || '')
-  if (did.startsWith('job:') && (item.overallStatus === 'unknown' || (job && ['settled', 'failed', 'killed', 'cancelled', 'removed'].includes(job.status) && (!deliv || deliv.status === 'pending')))) {
-    return true
-  }
-  if (reason.includes('独立作业已退出')) return true
-  return false
+if (!item || typeof item !== 'object') return false
+const did = String(item.delegationId || '')
+const job = item.nodes && item.nodes.job_settled
+const deliv = item.nodes && item.nodes.worker_delivered
+const reason = String(item.waitingReason || '')
+if (did.startsWith('job:') && (item.overallStatus === 'unknown' || (job && ['settled', 'failed', 'killed', 'cancelled', 'removed'].includes(job.status) && (!deliv || deliv.status === 'pending')))) {
+return true
+}
+if (reason.includes('独立作业已退出')) return true
+return false
 }
 
 function isSimplePendingWait(item, dismissedWaitIds = null) {
-  if (!item || typeof item !== 'object') return false
-  if (!['waiting', 'blocked', 'unknown'].includes(item.overallStatus)) return false
-  if (isPassiveUnboundJobWait(item)) return false
-  const key = String(item.delegationId || item.waitingReason || item.title || '').trim()
-  if (key && dismissedWaitIds && dismissedWaitIds[key]) return false
-  return true
+if (!item || typeof item !== 'object') return false
+if (!['waiting', 'blocked', 'unknown'].includes(item.overallStatus)) return false
+if (isPassiveUnboundJobWait(item)) return false
+const key = String(item.delegationId || item.waitingReason || item.title || '').trim()
+if (key && dismissedWaitIds && dismissedWaitIds[key]) return false
+return true
 }
 
 function isSimpleUserWait(item, dismissedWaitIds = null) {
-  return isSimplePendingWait(item, dismissedWaitIds) && item.singleWakeupOwner === 'user'
+return isSimplePendingWait(item, dismissedWaitIds) && item.singleWakeupOwner === 'user'
 }
 
 function isCompactionMaintenanceWork(work) {
-  if (!work || typeof work !== 'object') return false
-  return work.kind === 'compaction' || (work.tone === 'archive' && /压缩|compact/i.test(String(work.label || '')))
+if (!work || typeof work !== 'object') return false
+return work.kind === 'compaction' || (work.tone === 'archive' && /压缩|compact/i.test(String(work.label || '')))
 }
 
 function isCompactionReceiptChat(item) {
-  if (!item || typeof item !== 'object') return false
-  if (item.receiptEvent && item.receiptEvent.kind === 'compaction') return true
-  return /^(?:-\s*)?【[^】]*(?:智选压缩|逐项授权压缩|自动压缩)[^】]*】/.test(String(item.text || ''))
+if (!item || typeof item !== 'object') return false
+if (item.receiptEvent && item.receiptEvent.kind === 'compaction') return true
+return /^(?:-\s*)?【[^】]*(?:智选压缩|逐项授权压缩|自动压缩)[^】]*】/.test(String(item.text || ''))
 }
-
-
 
 function deriveSimpleConsoleState({
-  view,
-  board = null,
-  team = null,
-  output = null,
-  deliveredFiles = null,
-  progress = null,
-  now = Date.now(),
+view,
+board = null,
+team = null,
+output = null,
+deliveredFiles = null,
+progress = null,
+now = Date.now(),
 } = {}) {
-  const sid = String(view?.sessionId || '')
-  const meta = view?.chiefMeta || {}
-  const sec = view?.secView || {}
-  const tm = meta.tacticalModes || {}
-  const sessionEnabled = meta.sessionEnabled !== false
-  const isAway = Boolean(meta.permissionMode === 'chief' && (meta.runMode === 'managed' || tm.intervention))
-  const isManaged = Boolean(meta.runMode === 'managed' || tm.intervention)
-  const isStopped = Boolean(meta.runtimeGuard?.circuitBroken || meta.stopped || meta.paceMode === 'stopped')
+const sid = String(view?.sessionId || '')
+const meta = view?.chiefMeta || {}
+const sec = view?.secView || {}
+const tm = meta.tacticalModes || {}
+const sessionEnabled = meta.sessionEnabled !== false
+const isAway = Boolean(meta.permissionMode === 'chief' && (meta.runMode === 'managed' || tm.intervention))
+const isManaged = Boolean(meta.runMode === 'managed' || tm.intervention)
+const isStopped = Boolean(meta.runtimeGuard?.circuitBroken || meta.stopped || meta.paceMode === 'stopped')
 
-  const bubble = sec.bubble || {}
-  const enrolledHarnesses = Array.isArray(bubble.enrolledHarnesses) ? bubble.enrolledHarnesses : []
-  const availableHarnesses = Array.isArray(bubble.availableHarnesses) ? bubble.availableHarnesses : []
-  const activeExternalRuns = Array.isArray(bubble.activeExternalRuns) ? bubble.activeExternalRuns : []
-  const cluster = Array.isArray(sec.cluster) ? sec.cluster : []
-  const otherSessions = Array.isArray(sec.otherSessions) ? sec.otherSessions : []
-  const peers = (Array.isArray(sec.peers) ? sec.peers : []).filter(p => sid && p && !p.stale && p.verifiedInstance !== false)
-  const windows = peers.filter(p => p.kind === 'peer-session' && p.id && p.id !== sid)
-  const linkedPeersCount = sid ? Math.max(windows.length, cluster.length - 1) : 0
-  const missionMeta = meta.missionMeta || null
-  const missionBound = Boolean(missionMeta && missionMeta.isMapped)
-  const advisorOn = tm.advisorReviewEnabled !== false && !meta.advisorDisabled && meta.advisorEnabled !== false
-  const autoHarnessOn = Boolean(tm.autoExternalHarness)
-  const multiSessionOn = Boolean(tm.multiSessionCollab)
-  const hasCustomCollab = Boolean(
-    tm.advisorReviewEnabled === false
-    || autoHarnessOn
-    || multiSessionOn
-    || missionBound,
-  )
-  const activeCount = (autoHarnessOn ? 1 : 0) + (multiSessionOn ? 1 : 0) + (missionBound ? 1 : 0) + (!advisorOn ? 1 : 0)
+const bubble = sec.bubble || {}
+const enrolledHarnesses = Array.isArray(bubble.enrolledHarnesses) ? bubble.enrolledHarnesses : []
+const availableHarnesses = Array.isArray(bubble.availableHarnesses) ? bubble.availableHarnesses : []
+const activeExternalRuns = Array.isArray(bubble.activeExternalRuns) ? bubble.activeExternalRuns : []
+const cluster = Array.isArray(sec.cluster) ? sec.cluster : []
+const otherSessions = Array.isArray(sec.otherSessions) ? sec.otherSessions : []
+const peers = (Array.isArray(sec.peers) ? sec.peers : []).filter(p => sid && p && !p.stale && p.verifiedInstance !== false)
+const windows = peers.filter(p => p.kind === 'peer-session' && p.id && p.id !== sid)
+const linkedPeersCount = sid ? Math.max(windows.length, cluster.length - 1) : 0
+const missionMeta = meta.missionMeta || null
+const missionBound = Boolean(missionMeta && missionMeta.isMapped)
+const advisorOn = tm.advisorReviewEnabled !== false && !meta.advisorDisabled && meta.advisorEnabled !== false
+const autoHarnessOn = Boolean(tm.autoExternalHarness)
+const multiSessionOn = Boolean(tm.multiSessionCollab)
+const hasCustomCollab = Boolean(
+tm.advisorReviewEnabled === false
+|| autoHarnessOn
+|| multiSessionOn
+|| missionBound,
+)
+const activeCount = (autoHarnessOn ? 1 : 0) + (multiSessionOn ? 1 : 0) + (missionBound ? 1 : 0) + (!advisorOn ? 1 : 0)
 
-  const rawBusyStartedAt = view?.secBusy || view?.secRegenerating ? Number(view?.secBusyStartedAt || 0) : 0
-  const dispatchedAt = Number(view?.lastTurnDispatchedAt) || 0
-  const activity = meta.liveToolActivity
-  const tasks = Array.isArray(board?.tasks) ? board.tasks.filter(Boolean) : []
-  const doneTasks = tasks.filter(t => t.status === 'done').length
-  const doingTasks = tasks.filter(t => t.status === 'doing').length
-  const blockedTasks = tasks.filter(t => t.status === 'blocked').length
-  const taskEnds = tasks.map(t => Number(t?.completedAt || t?.updatedAt || 0)).filter(n => n > 0)
-  const maxTaskEnd = taskEnds.length ? Math.max(...taskEnds) : 0
-  const dispatchGrace = Boolean(
-    !rawBusyStartedAt
-    && dispatchedAt > 0
-    && activity?.running
-    && (maxTaskEnd === 0 || maxTaskEnd < dispatchedAt),
-  )
-  const busyStartedAt = rawBusyStartedAt || (dispatchGrace ? dispatchedAt : 0)
-  const cutoff = busyStartedAt ? busyStartedAt - 2000 : 0
-  const isPrevious = at => Number(at) > 0 && Number(at) < cutoff
-  const live = !activity || isPrevious(activity.startedAt) ? null : {
-    ...activity,
-    phases: Array.isArray(activity.phases) ? activity.phases.filter(p => p && !isPrevious(p.startedAt || p.segStart)) : [],
-  }
-  const run = team?.sid === sid && !isPrevious(team?.run?.started) ? (team?.run || null) : null
+const rawBusyStartedAt = view?.secBusy || view?.secRegenerating ? Number(view?.secBusyStartedAt || 0) : 0
+const dispatchedAt = Number(view?.lastTurnDispatchedAt) || 0
+const activity = meta.liveToolActivity
+const tasks = Array.isArray(board?.tasks) ? board.tasks.filter(Boolean) : []
+const doneTasks = tasks.filter(t => t.status === 'done').length
+const doingTasks = tasks.filter(t => t.status === 'doing').length
+const blockedTasks = tasks.filter(t => t.status === 'blocked').length
+const taskEnds = tasks.map(t => Number(t?.completedAt || t?.updatedAt || 0)).filter(n => n > 0)
+const maxTaskEnd = taskEnds.length ? Math.max(...taskEnds) : 0
+const dispatchGrace = Boolean(
+!rawBusyStartedAt
+&& dispatchedAt > 0
+&& activity?.running
+&& (maxTaskEnd === 0 || maxTaskEnd < dispatchedAt),
+)
+const busyStartedAt = rawBusyStartedAt || (dispatchGrace ? dispatchedAt : 0)
+const cutoff = busyStartedAt ? busyStartedAt - 2000 : 0
+const isPrevious = at => Number(at) > 0 && Number(at) < cutoff
+const live = !activity || isPrevious(activity.startedAt) ? null : {
+...activity,
+phases: Array.isArray(activity.phases) ? activity.phases.filter(p => p && !isPrevious(p.startedAt || p.segStart)) : [],
+}
+const run = team?.sid === sid && !isPrevious(team?.run?.started) ? (team?.run || null) : null
 
-  const files = Array.isArray(deliveredFiles)
-    ? deliveredFiles
-    : (sid && Array.isArray(sec.deliveredFiles) ? sec.deliveredFiles : (sid && Array.isArray(meta.deliveredFiles) ? meta.deliveredFiles : []))
-  const fileCount = files.length
-  const hasOutput = Boolean((output && output.sid === sid && output.spec) || (run?.status === 'done' && run?.result))
-  const hasDelivered = hasOutput || fileCount > 0
-  const secHasConclusionField = Boolean(sec && Object.prototype.hasOwnProperty.call(sec, 'conclusionSummary'))
-  const rawConclusionCandidate = secHasConclusionField
-    ? (sec.conclusionSummary && sec.conclusionSummary.summary ? sec.conclusionSummary : null)
-    : (meta.conclusionSummary && meta.conclusionSummary.summary ? meta.conclusionSummary : null)
-  const rawConclusion = rawConclusionCandidate
-    && !C4_INTERNAL_CONCLUSION_RE.test(String(rawConclusionCandidate.summary || ''))
-    && !C4_INTERNAL_CONCLUSION_RE.test(String(rawConclusionCandidate.headline || ''))
-    ? rawConclusionCandidate
-    : null
-  const allTasksDone = tasks.length > 0 && doneTasks === tasks.length && doingTasks === 0 && blockedTasks === 0
+const files = Array.isArray(deliveredFiles)
+? deliveredFiles
+: (sid && Array.isArray(sec.deliveredFiles) ? sec.deliveredFiles : (sid && Array.isArray(meta.deliveredFiles) ? meta.deliveredFiles : []))
+const fileCount = files.length
+const hasOutput = Boolean((output && output.sid === sid && output.spec) || (run?.status === 'done' && run?.result))
+const hasDelivered = hasOutput || fileCount > 0
+const secHasConclusionField = Boolean(sec && Object.prototype.hasOwnProperty.call(sec, 'conclusionSummary'))
+const rawConclusionCandidate = secHasConclusionField
+? (sec.conclusionSummary && sec.conclusionSummary.summary ? sec.conclusionSummary : null)
+: (meta.conclusionSummary && meta.conclusionSummary.summary ? meta.conclusionSummary : null)
+const rawConclusion = rawConclusionCandidate
+&& !C4_INTERNAL_CONCLUSION_RE.test(String(rawConclusionCandidate.summary || ''))
+&& !C4_INTERNAL_CONCLUSION_RE.test(String(rawConclusionCandidate.headline || ''))
+? rawConclusionCandidate
+: null
+const allTasksDone = tasks.length > 0 && doneTasks === tasks.length && doingTasks === 0 && blockedTasks === 0
 
-  const chatList = Array.isArray(sec.chat) ? sec.chat : []
-  const chatCount = chatList.length
-  const consult = meta.advisorConsults || sec.advisorConsults
-  const consultHist = Array.isArray(consult?.history)
-    ? consult.history.filter(h => h && (h.status === 'done' || h.verdict))
-    : []
-  const lastConsult = consultHist.at(-1) || null
-  const verdictText = v => (
-    v === 'approve' ? bi('通过', 'Approved')
-      : v === 'block' ? bi('拦截', 'Blocked')
-        : v === 'advise' ? bi('建议', 'Advised')
-          : ''
-  )
-  const advisorSummary = {
-    count: consultHist.length,
-    verdict: String(lastConsult?.verdict || ''),
-    verdictLabel: verdictText(String(lastConsult?.verdict || '')),
-    label: consultHist.length > 0
-      ? (verdictText(String(lastConsult?.verdict || ''))
-          ? bi(`已审 ${consultHist.length} 次 · ${verdictText(String(lastConsult?.verdict || ''))}`, `${consultHist.length}x · ${verdictText(String(lastConsult?.verdict || ''))}`)
-          : bi(`已审 ${consultHist.length} 次`, `${consultHist.length} reviewed`))
-      : '',
-  }
-  const active = consult?.active
-  const advActive = Boolean(sid && ((active && (!active.status || active.status === 'running') && !isPrevious(active.startedAt))
-    || (run?.status === 'running' && run.events?.some(e => e?.kind === 'review' && e.status === 'running' && !isPrevious(e.start)))))
-  const waitingItems = Array.isArray(meta.waitingCenter?.items) ? meta.waitingCenter.items : []
-  const hostPrompt = sid && view?.hostPendingInteractions && typeof view.hostPendingInteractions === 'object'
-    ? view.hostPendingInteractions[sid] || null
-    : null
-  const pendingApprovalsActive = Array.isArray(meta.pendingApprovals)
-    ? meta.pendingApprovals.filter(a => (
-      a
-      && a.status === 'pending'
-      && a.id !== view?.approvalBusyId
-      && !(Number(a.expiresAt) > 0 && Number(a.expiresAt) < now)
-    ))
-    : []
-  const hasBlockingApproval = pendingApprovalsActive.some(a => !(allTasksDone && hasDelivered && a.kind === 'compact'))
-  const waitingUser = Boolean(hostPrompt)
-    || waitingItems.some(it => isSimpleUserWait(it, view?.dismissedWaitIds))
-    || hasBlockingApproval
-    || Boolean(meta.pendingElevation && meta.pendingElevation.status === 'pending' && !view?.elevationBusy)
-    || run?.status === 'decision'
-  const failed = Boolean(run?.status === 'failed' || run?.status === 'interrupted')
+const chatList = Array.isArray(sec.chat) ? sec.chat : []
+const chatCount = chatList.length
+const consult = meta.advisorConsults || sec.advisorConsults
+const consultHist = Array.isArray(consult?.history)
+? consult.history.filter(h => h && (h.status === 'done' || h.verdict))
+: []
+const lastConsult = consultHist.at(-1) || null
+const verdictText = v => (
+v === 'approve' ? bi('通过', 'Approved')
+: v === 'block' ? bi('拦截', 'Blocked')
+: v === 'advise' ? bi('建议', 'Advised')
+: ''
+)
+const advisorSummary = {
+count: consultHist.length,
+verdict: String(lastConsult?.verdict || ''),
+verdictLabel: verdictText(String(lastConsult?.verdict || '')),
+label: consultHist.length > 0
+? (verdictText(String(lastConsult?.verdict || ''))
+? bi(`已审 ${consultHist.length} 次 · ${verdictText(String(lastConsult?.verdict || ''))}`, `${consultHist.length}x · ${verdictText(String(lastConsult?.verdict || ''))}`)
+: bi(`已审 ${consultHist.length} 次`, `${consultHist.length} reviewed`))
+: '',
+}
+const active = consult?.active
+const advActive = Boolean(sid && ((active && (!active.status || active.status === 'running') && !isPrevious(active.startedAt))
+|| (run?.status === 'running' && run.events?.some(e => e?.kind === 'review' && e.status === 'running' && !isPrevious(e.start)))))
+const waitingItems = Array.isArray(meta.waitingCenter?.items) ? meta.waitingCenter.items : []
+const hostPrompt = sid && view?.hostPendingInteractions && typeof view.hostPendingInteractions === 'object'
+? view.hostPendingInteractions[sid] || null
+: null
+const pendingApprovalsActive = Array.isArray(meta.pendingApprovals)
+? meta.pendingApprovals.filter(a => (
+a
+&& a.status === 'pending'
+&& a.id !== view?.approvalBusyId
+&& !(Number(a.expiresAt) > 0 && Number(a.expiresAt) < now)
+))
+: []
+const hasBlockingApproval = pendingApprovalsActive.some(a => !(allTasksDone && hasDelivered && a.kind === 'compact'))
+const waitingUser = Boolean(hostPrompt)
+|| waitingItems.some(it => isSimpleUserWait(it, view?.dismissedWaitIds))
+|| hasBlockingApproval
+|| Boolean(meta.pendingElevation && meta.pendingElevation.status === 'pending' && !view?.elevationBusy)
+|| run?.status === 'decision'
+const failed = Boolean(run?.status === 'failed' || run?.status === 'interrupted')
 
-  const events = Array.isArray(run?.events) ? run.events.filter(e => e && !isPrevious(e.start)) : []
-  const lastEvent = events.find(e => e && e.status === 'running') || events.at(-1) || null
-  const activeWorkers = events.filter(e => e && e.kind === 'worker' && e.status === 'running').length
-  const totalWorkers = events.filter(e => e && e.kind === 'worker').length
-  const doneWorkers = events.filter(e => e && e.kind === 'worker' && e.status === 'done').length
+const events = Array.isArray(run?.events) ? run.events.filter(e => e && !isPrevious(e.start)) : []
+const lastEvent = events.find(e => e && e.status === 'running') || events.at(-1) || null
+const activeWorkers = events.filter(e => e && e.kind === 'worker' && e.status === 'running').length
+const totalWorkers = events.filter(e => e && e.kind === 'worker').length
+const doneWorkers = events.filter(e => e && e.kind === 'worker' && e.status === 'done').length
 
-  const running = a => a.status === 'running'
-  const roster = new Map()
-  for (const a of [...peers.filter(p => p.kind === 'subagent'), ...(Array.isArray(view?.subagents) ? view.subagents : [])]) {
-    if (!sid || !a?.id || a.id === sid || a.name === 'lead' || a.isLead || a.isCurrentRoot === false || (a.rootId && a.rootId !== sid)) continue
-    if (a.stale || a.verifiedInstance === false || ['stale','unavailable'].includes(a.status)) roster.delete(a.id)
-    else roster.set(a.id, a)
-  }
-  const agents = [...roster.values()]
-  const recent = at => at > 0 && !isPrevious(at) && at <= now && now - at < 6000
-  const dispatchAt = Number(live?.leadDispatchAt) || 0
-  const mail = (Array.isArray(sec.mailbox) ? sec.mailbox : []).filter(m => m && m.channelType === 'pair'
-    && !m.detachedFromCluster && !['unrouted','stale_target'].includes(m.routedStatus) && recent(m.at)
-    && windows.some(w => (m.fromRootId === sid && m.toRootId === w.id) || (m.toRootId === sid && m.fromRootId === w.id)))
-    .sort((a,b) => b.at - a.at)[0]
-  const inquiry = (Array.isArray(sec.inquiries) ? sec.inquiries : []).find(q => sid && q?.channel === 'advisor'
-    && ['lead','主对话'].includes(String(q.target || 'lead').replace(/^@/, '').toLowerCase())
-    && ['pending','delivered'].includes(q.status) && (!q.expiresAt || q.expiresAt > now))
-  const activeWork = meta.activeWork || sec.activeWork
-  const backendChiefBusy = Boolean(sid && sessionEnabled && !isStopped && activeWork?.id && !isCompactionMaintenanceWork(activeWork))
-  const links = {
-    inquiry, reviewSource: advActive ? active?.source || (active ? 'unknown' : 'chief') : '',
-    agents, windows, runningAgents: agents.filter(running), runningWindows: windows.filter(running),
-    lead: Boolean(live?.running && live.leadRunning) || peers.some(p => p.kind === 'lead' && running(p)) || Boolean(view?.subagents?.some(a => a?.id === sid && running(a))),
-    chief: Boolean(backendChiefBusy || (sid && sessionEnabled && !isStopped && (view?.secBusy || view?.secRegenerating || run?.status === 'running'))),
-    dispatchAt: sid && recent(dispatchAt) ? dispatchAt : 0,
-    mail, holds: (sec.advisorHolds || consult?.holds || []).length,
-    review: advActive && active?.stageLabel || '',
-    tools: activeExternalRuns,
-  }
-  const liveBgRunning = Boolean(live?.running || activeExternalRuns.length > 0)
-  const busy = Boolean(advActive || backendChiefBusy || view?.secBusy || view?.secRegenerating || run?.status === 'running' || output?.direct?.busy || liveBgRunning)
-  const activelyWorking = Boolean(busy || doingTasks > 0 || links.lead || links.chief)
-  const fallbackTaskConclusion = !hasDelivered && !rawConclusion && allTasksDone && !activelyWorking && !waitingUser
-    ? {
-        ready: true,
-        headline: c4StagePlain(tasks.at(-1)?.title, bi('本轮任务已完成', 'Task completed'), 28),
-        summary: tasks.length === 1
-          ? bi('已完成「' + c4StagePlain(tasks[0].title, '本轮步骤', 48) + '」。', 'Completed "' + c4StagePlain(tasks[0].title, 'step', 48) + '".')
-          : bi('已完成全部 ' + tasks.length + ' 项步骤，本轮已收口。', 'All ' + tasks.length + ' steps completed.'),
-        detail: '',
-        detailLevel: 'plain',
-        preferenceNote: '',
-        at: Number(live?.endedAt || maxTaskEnd || Date.now()) || Date.now(),
-      }
-    : null
-  const conclusion = rawConclusion || fallbackTaskConclusion
-  const hasConclusion = Boolean(!hasDelivered && !activelyWorking && !waitingUser && conclusion)
+const running = a => a.status === 'running'
+const roster = new Map()
+for (const a of [...peers.filter(p => p.kind === 'subagent'), ...(Array.isArray(view?.subagents) ? view.subagents : [])]) {
+if (!sid || !a?.id || a.id === sid || a.name === 'lead' || a.isLead || a.isCurrentRoot === false || (a.rootId && a.rootId !== sid)) continue
+if (a.stale || a.verifiedInstance === false || ['stale','unavailable'].includes(a.status)) roster.delete(a.id)
+else roster.set(a.id, a)
+}
+const agents = [...roster.values()]
+const recent = at => at > 0 && !isPrevious(at) && at <= now && now - at < 6000
+const dispatchAt = Number(live?.leadDispatchAt) || 0
+const mail = (Array.isArray(sec.mailbox) ? sec.mailbox : []).filter(m => m && m.channelType === 'pair'
+&& !m.detachedFromCluster && !['unrouted','stale_target'].includes(m.routedStatus) && recent(m.at)
+&& windows.some(w => (m.fromRootId === sid && m.toRootId === w.id) || (m.toRootId === sid && m.fromRootId === w.id)))
+.sort((a,b) => b.at - a.at)[0]
+const inquiry = (Array.isArray(sec.inquiries) ? sec.inquiries : []).find(q => sid && q?.channel === 'advisor'
+&& ['lead','主对话'].includes(String(q.target || 'lead').replace(/^@/, '').toLowerCase())
+&& ['pending','delivered'].includes(q.status) && (!q.expiresAt || q.expiresAt > now))
+const activeWork = meta.activeWork || sec.activeWork
+const backendChiefBusy = Boolean(sid && sessionEnabled && !isStopped && activeWork?.id && !isCompactionMaintenanceWork(activeWork))
+const links = {
+inquiry, reviewSource: advActive ? active?.source || (active ? 'unknown' : 'chief') : '',
+agents, windows, runningAgents: agents.filter(running), runningWindows: windows.filter(running),
+lead: Boolean(live?.running && live.leadRunning) || peers.some(p => p.kind === 'lead' && running(p)) || Boolean(view?.subagents?.some(a => a?.id === sid && running(a))),
+chief: Boolean(backendChiefBusy || (sid && sessionEnabled && !isStopped && (view?.secBusy || view?.secRegenerating || run?.status === 'running'))),
+dispatchAt: sid && recent(dispatchAt) ? dispatchAt : 0,
+mail, holds: (sec.advisorHolds || consult?.holds || []).length,
+review: advActive && active?.stageLabel || '',
+tools: activeExternalRuns,
+}
+const liveBgRunning = Boolean(live?.running || activeExternalRuns.length > 0)
+const busy = Boolean(advActive || backendChiefBusy || view?.secBusy || view?.secRegenerating || run?.status === 'running' || output?.direct?.busy || liveBgRunning)
+const activelyWorking = Boolean(busy || doingTasks > 0 || links.lead || links.chief)
+const fallbackTaskConclusion = !hasDelivered && !rawConclusion && allTasksDone && !activelyWorking && !waitingUser
+? {
+ready: true,
+headline: c4StagePlain(tasks.at(-1)?.title, bi('本轮任务已完成', 'Task completed'), 28),
+summary: tasks.length === 1
+? bi('已完成「' + c4StagePlain(tasks[0].title, '本轮步骤', 48) + '」。', 'Completed "' + c4StagePlain(tasks[0].title, 'step', 48) + '".')
+: bi('已完成全部 ' + tasks.length + ' 项步骤，本轮已收口。', 'All ' + tasks.length + ' steps completed.'),
+detail: '',
+detailLevel: 'plain',
+preferenceNote: '',
+at: Number(live?.endedAt || maxTaskEnd || Date.now()) || Date.now(),
+}
+: null
+const conclusion = rawConclusion || fallbackTaskConclusion
+const hasConclusion = Boolean(!hasDelivered && !activelyWorking && !waitingUser && conclusion)
 
-  let phase = 'ready'
-  let stepStates = ['idle', 'idle', 'idle', 'idle']
-  let caption = bi('准备就绪，随时接收你的需求', 'Ready for your request')
+let phase = 'ready'
+let stepStates = ['idle', 'idle', 'idle', 'idle']
+let caption = bi('准备就绪，随时接收你的需求', 'Ready for your request')
 
-  const hasOpenWork = tasks.length > 0 && (!allTasksDone || doingTasks > 0 || blockedTasks > 0)
-  if (!sid) {
-    phase = 'unbound'
-  } else if (!sessionEnabled) {
-    phase = 'disabled'
-  } else if (failed) {
-    phase = 'failed'
-    stepStates = ['done', 'failed', 'idle', 'idle']
-    caption = c4StagePlain(run?.error, bi('推进遇到异常，可重试或调整方案', 'Encountered an issue — ready to retry'))
-  } else if ((hasDelivered || hasConclusion) && !busy && !waitingUser && !hasOpenWork) {
-    phase = 'delivered'
-    stepStates = ['done', 'done', 'done', 'done']
-    caption = fileCount > 0
-      ? bi(`已交付 ${fileCount} 份成品文件，可直接下载或继续修改`, `${fileCount} deliverable file(s) ready to download`)
-      : (hasOutput
-          ? bi('成品已就绪，可直接导出或继续修改', 'Result ready to export or refine')
-          : c4StagePlain(conclusion.headline || conclusion.summary, bi('本轮任务已完成，结论已就绪', 'Task complete — summary ready'), 56))
-  } else if (waitingUser) {
-    phase = 'waiting_user'
-    stepStates = ['done', 'waiting', 'idle', 'idle']
-    caption = hostPrompt
-      ? c4StagePlain(
-          hostPrompt.uiKind === 'cua_approval'
-            ? bi('主会话请求授权：' + (hostPrompt.subjectName || hostPrompt.title), 'Host approval: ' + (hostPrompt.subjectName || hostPrompt.title))
-            : hostPrompt.title,
-          bi('主会话有待你确认的弹窗', 'Host prompt waiting for your decision'),
-          64,
-        )
-      : bi('需要你确认一个关键选择或权限后继续', 'Waiting for your confirmation to continue')
-  } else if (live?.running && live.phases?.some(p => p?.key === 'verify' && p.segStart && !p.endedAt) && !advActive) {
-    phase = 'running'
-    stepStates = ['done', 'done', 'active', 'idle']
-    caption = bi('正在运行验证', 'Running verification')
-  } else if (advActive || (run?.status === 'running' && lastEvent?.status === 'running' && (lastEvent.kind === 'check' || lastEvent.kind === 'review' || lastEvent.kind === 'repair'))) {
-    phase = 'running'
-    stepStates = ['done', 'done', 'active', 'idle']
-    caption = advActive
-      ? bi('正在核验结果并由顾问独立把关', 'Checking details with independent review')
-      : advisorOn ? bi('正在进行本机核验', 'Running local verification') : bi('正在进行本机核验（已跳过顾问复核）', 'Running local verification (advisor skipped)')
-  } else if (run?.status === 'running' && lastEvent?.status === 'running' && lastEvent.kind === 'deliver') {
-    phase = 'running'
-    stepStates = ['done', 'done', 'done', 'active']
-    caption = bi('正在整理并保存最终成品', 'Saving your final deliverable')
-  } else if (busy || doingTasks > 0 || activeExternalRuns.length > 0) {
-    phase = 'running'
-    stepStates = ['done', 'active', 'idle', 'idle']
-    if (activeExternalRuns.length > 0) {
-      caption = bi(`正在联动 ${activeExternalRuns.length} 个外部工具协同推进`, `Coordinating ${activeExternalRuns.length} external tool(s)`)
-    } else if (totalWorkers > 1) {
-      caption = bi(`并行整理中（已完成 ${doneWorkers}/${totalWorkers} 项）`, `Preparing in parallel (${doneWorkers}/${totalWorkers})`)
-    } else if (tasks.length > 0 && doneTasks < tasks.length) {
-      caption = bi(`正在推进任务（已完成 ${doneTasks}/${tasks.length} 项）`, `Working through tasks (${doneTasks}/${tasks.length})`)
-    } else if (fileCount > 0 && !live?.running) {
-      caption = bi(`已生成 ${fileCount} 份成品文件，正在收尾核对`, `${fileCount} file(s) created — wrapping up`)
-    } else if (live?.running) {
-      caption = bi('正在推进制作并实时同步状态', 'Working and syncing progress live')
-    } else {
-      caption = bi('正在理解需求并协调推进', 'Organizing and working on your request')
-    }
-  } else if (blockedTasks > 0) {
-    phase = 'waiting_user'
-    stepStates = ['done', 'waiting', 'idle', 'idle']
-    caption = bi(`有 ${blockedTasks} 项待处理`, `${blockedTasks} item(s) waiting`)
-  } else if (chatCount > 0 || tasks.length > 0) {
-    phase = 'ready'
-    stepStates = ['done', 'done', 'idle', 'idle']
-    caption = tasks.length > 0
-      ? bi(`已梳理 ${tasks.length} 项步骤，等待下一步指令`, `${tasks.length} step(s) tracked`)
-      : bi('已同步对话，等待下一步需求', 'Synced — ready for your next step')
-  }
+const hasOpenWork = tasks.length > 0 && (!allTasksDone || doingTasks > 0 || blockedTasks > 0)
+if (!sid) {
+phase = 'unbound'
+} else if (!sessionEnabled) {
+phase = 'disabled'
+} else if (failed) {
+phase = 'failed'
+stepStates = ['done', 'failed', 'idle', 'idle']
+caption = c4StagePlain(run?.error, bi('推进遇到异常，可重试或调整方案', 'Encountered an issue — ready to retry'))
+} else if ((hasDelivered || hasConclusion) && !busy && !waitingUser && !hasOpenWork) {
+phase = 'delivered'
+stepStates = ['done', 'done', 'done', 'done']
+caption = fileCount > 0
+? bi(`已交付 ${fileCount} 份成品文件，可直接下载或继续修改`, `${fileCount} deliverable file(s) ready to download`)
+: (hasOutput
+? bi('成品已就绪，可直接导出或继续修改', 'Result ready to export or refine')
+: c4StagePlain(conclusion.headline || conclusion.summary, bi('本轮任务已完成，结论已就绪', 'Task complete — summary ready'), 56))
+} else if (waitingUser) {
+phase = 'waiting_user'
+stepStates = ['done', 'waiting', 'idle', 'idle']
+caption = hostPrompt
+? c4StagePlain(
+hostPrompt.uiKind === 'cua_approval'
+? bi('主会话请求授权：' + (hostPrompt.subjectName || hostPrompt.title), 'Host approval: ' + (hostPrompt.subjectName || hostPrompt.title))
+: hostPrompt.title,
+bi('主会话有待你确认的弹窗', 'Host prompt waiting for your decision'),
+64,
+)
+: bi('需要你确认一个关键选择或权限后继续', 'Waiting for your confirmation to continue')
+} else if (live?.running && live.phases?.some(p => p?.key === 'verify' && p.segStart && !p.endedAt) && !advActive) {
+phase = 'running'
+stepStates = ['done', 'done', 'active', 'idle']
+caption = bi('正在运行验证', 'Running verification')
+} else if (advActive || (run?.status === 'running' && lastEvent?.status === 'running' && (lastEvent.kind === 'check' || lastEvent.kind === 'review' || lastEvent.kind === 'repair'))) {
+phase = 'running'
+stepStates = ['done', 'done', 'active', 'idle']
+caption = advActive
+? bi('正在核验结果并由顾问独立把关', 'Checking details with independent review')
+: advisorOn ? bi('正在进行本机核验', 'Running local verification') : bi('正在进行本机核验（已跳过顾问复核）', 'Running local verification (advisor skipped)')
+} else if (run?.status === 'running' && lastEvent?.status === 'running' && lastEvent.kind === 'deliver') {
+phase = 'running'
+stepStates = ['done', 'done', 'done', 'active']
+caption = bi('正在整理并保存最终成品', 'Saving your final deliverable')
+} else if (busy || doingTasks > 0 || activeExternalRuns.length > 0) {
+phase = 'running'
+stepStates = ['done', 'active', 'idle', 'idle']
+if (activeExternalRuns.length > 0) {
+caption = bi(`正在联动 ${activeExternalRuns.length} 个外部工具协同推进`, `Coordinating ${activeExternalRuns.length} external tool(s)`)
+} else if (totalWorkers > 1) {
+caption = bi(`并行整理中（已完成 ${doneWorkers}/${totalWorkers} 项）`, `Preparing in parallel (${doneWorkers}/${totalWorkers})`)
+} else if (tasks.length > 0 && doneTasks < tasks.length) {
+caption = bi(`正在推进任务（已完成 ${doneTasks}/${tasks.length} 项）`, `Working through tasks (${doneTasks}/${tasks.length})`)
+} else if (fileCount > 0 && !live?.running) {
+caption = bi(`已生成 ${fileCount} 份成品文件，正在收尾核对`, `${fileCount} file(s) created — wrapping up`)
+} else if (live?.running) {
+caption = bi('正在推进制作并实时同步状态', 'Working and syncing progress live')
+} else {
+caption = bi('正在理解需求并协调推进', 'Organizing and working on your request')
+}
+} else if (blockedTasks > 0) {
+phase = 'waiting_user'
+stepStates = ['done', 'waiting', 'idle', 'idle']
+caption = bi(`有 ${blockedTasks} 项待处理`, `${blockedTasks} item(s) waiting`)
+} else if (chatCount > 0 || tasks.length > 0) {
+phase = 'ready'
+stepStates = ['done', 'done', 'idle', 'idle']
+caption = tasks.length > 0
+? bi(`已梳理 ${tasks.length} 项步骤，等待下一步指令`, `${tasks.length} step(s) tracked`)
+: bi('已同步对话，等待下一步需求', 'Synced — ready for your next step')
+}
 
-  const taskStarts = tasks.map(t => Number(t?.startedAt || t?.createdAt || 0)).filter(n => n > 0)
-  const freshTurnPending = Boolean(
-    busy
-    && busyStartedAt > 0
-    && tasks.length > 0
-    && doingTasks === 0
-    && blockedTasks === 0
-    && doneTasks === tasks.length
-    && maxTaskEnd < busyStartedAt,
-  )
-  let lastChiefIdx = -1
-  for (let i = chatList.length - 1; i >= 0; i--) {
-    const m = chatList[i]
-    if (m && m.role === 'chief' && Number(m.at) > 0 && !isCompactionReceiptChat(m)) {
-      lastChiefIdx = i
-      break
-    }
-  }
-  const lastChiefAt = lastChiefIdx >= 0 ? Number(chatList[lastChiefIdx].at) : 0
-  let pairedUserAt = 0
-  if (lastChiefIdx > 0) {
-    for (let i = lastChiefIdx - 1; i >= 0; i--) {
-      const m = chatList[i]
-      if (m && m.role === 'user' && Number(m.at) > 0) {
-        pairedUserAt = Number(m.at)
-        break
-      }
-    }
-  }
-  const lastUserAt = [...chatList].reverse().find(m => m && m.role === 'user' && Number(m.at) > 0)?.at || 0
-  const pureChiefTurnValid = Boolean(
-    pairedUserAt > 0
-    && lastChiefAt >= pairedUserAt
-    && (lastChiefAt - pairedUserAt) <= 6 * 3600 * 1000,
-  )
-  const liveToolStart = (live?.running && Number(live?.startedAt) > 0)
-    ? Number(live.startedAt)
-    : 0
-  const activeRunStart = (run?.status === 'running' && Number(run?.started) > 0)
-    ? Number(run.started)
-    : 0
-  const currentStart = value => value > 0 && value <= now && (!busyStartedAt || value >= busyStartedAt - 2000) ? value : 0
-  const freshProgressStart = busy ? currentStart(Number(progress?.elapsedFrom)) : Number(progress?.elapsedFrom || 0)
-  const validBusyUserAt = lastUserAt > lastChiefAt && !tasks.length ? lastUserAt : 0
-  const activeTaskStarts = tasks
-    .filter(t => t && t.status === 'doing' && Number(t.startedAt) > 0)
-    .map(t => Number(t.startedAt))
-  const startedTasks = tasks
-    .filter(t => t && (t.status === 'doing' || t.status === 'done') && Number(t.startedAt || t.createdAt) > 0)
-  const batchWindowMs = 6 * 3600 * 1000
-  const recentAnchor = maxTaskEnd || now
-  const recentTaskStarts = startedTasks
-    .map(t => Number(t.startedAt || t.createdAt || 0))
-    .filter(ts => ts > 0 && ts <= recentAnchor && (recentAnchor - ts) <= batchWindowMs)
-  const fallbackTaskStart = activeTaskStarts.length
-    ? Math.min(...activeTaskStarts)
-    : (recentTaskStarts.length ? Math.min(...recentTaskStarts) : (taskStarts.length ? Math.min(...taskStarts) : 0))
-  const baseIdleStart = Number(
-    freshProgressStart
-    || run?.started
-    || live?.startedAt
-    || fallbackTaskStart
-    || 0,
-  )
-  const usedPureChiefFallback = !busy && !baseIdleStart && pureChiefTurnValid
-  const elapsedAnchor = busy
-    ? Number(busyStartedAt || activeRunStart || liveToolStart || freshProgressStart || validBusyUserAt || baseIdleStart || 0)
-    : (baseIdleStart || (usedPureChiefFallback ? pairedUserAt : 0))
-  const rawElapsedEnd = busy
-    ? now
-    : (Number(run?.updated || 0) || Number(live?.endedAt || 0) || maxTaskEnd || Number(lastChiefAt || 0) || 0)
-  const elapsedEnd = usedPureChiefFallback && rawElapsedEnd <= elapsedAnchor
-    ? Math.max(lastChiefAt, pairedUserAt + 1000)
-    : (usedPureChiefFallback && lastChiefAt > pairedUserAt && rawElapsedEnd < pairedUserAt + 1000
-        ? Math.max(lastChiefAt, pairedUserAt + 1000)
-        : (usedPureChiefFallback ? Math.max(rawElapsedEnd, pairedUserAt + 1000) : rawElapsedEnd))
+const taskStarts = tasks.map(t => Number(t?.startedAt || t?.createdAt || 0)).filter(n => n > 0)
+const freshTurnPending = Boolean(
+busy
+&& busyStartedAt > 0
+&& tasks.length > 0
+&& doingTasks === 0
+&& blockedTasks === 0
+&& doneTasks === tasks.length
+&& maxTaskEnd < busyStartedAt,
+)
+let lastChiefIdx = -1
+for (let i = chatList.length - 1; i >= 0; i--) {
+const m = chatList[i]
+if (m && m.role === 'chief' && Number(m.at) > 0 && !isCompactionReceiptChat(m)) {
+lastChiefIdx = i
+break
+}
+}
+const lastChiefAt = lastChiefIdx >= 0 ? Number(chatList[lastChiefIdx].at) : 0
+let pairedUserAt = 0
+if (lastChiefIdx > 0) {
+for (let i = lastChiefIdx - 1; i >= 0; i--) {
+const m = chatList[i]
+if (m && m.role === 'user' && Number(m.at) > 0) {
+pairedUserAt = Number(m.at)
+break
+}
+}
+}
+const lastUserAt = [...chatList].reverse().find(m => m && m.role === 'user' && Number(m.at) > 0)?.at || 0
+const pureChiefTurnValid = Boolean(
+pairedUserAt > 0
+&& lastChiefAt >= pairedUserAt
+&& (lastChiefAt - pairedUserAt) <= 6 * 3600 * 1000,
+)
+const liveToolStart = (live?.running && Number(live?.startedAt) > 0)
+? Number(live.startedAt)
+: 0
+const activeRunStart = (run?.status === 'running' && Number(run?.started) > 0)
+? Number(run.started)
+: 0
+const currentStart = value => value > 0 && value <= now && (!busyStartedAt || value >= busyStartedAt - 2000) ? value : 0
+const freshProgressStart = busy ? currentStart(Number(progress?.elapsedFrom)) : Number(progress?.elapsedFrom || 0)
+const validBusyUserAt = lastUserAt > lastChiefAt && !tasks.length ? lastUserAt : 0
+const activeTaskStarts = tasks
+.filter(t => t && t.status === 'doing' && Number(t.startedAt) > 0)
+.map(t => Number(t.startedAt))
+const startedTasks = tasks
+.filter(t => t && (t.status === 'doing' || t.status === 'done') && Number(t.startedAt || t.createdAt) > 0)
+const batchWindowMs = 6 * 3600 * 1000
+const recentAnchor = maxTaskEnd || now
+const recentTaskStarts = startedTasks
+.map(t => Number(t.startedAt || t.createdAt || 0))
+.filter(ts => ts > 0 && ts <= recentAnchor && (recentAnchor - ts) <= batchWindowMs)
+const fallbackTaskStart = activeTaskStarts.length
+? Math.min(...activeTaskStarts)
+: (recentTaskStarts.length ? Math.min(...recentTaskStarts) : (taskStarts.length ? Math.min(...taskStarts) : 0))
+const baseIdleStart = Number(
+freshProgressStart
+|| run?.started
+|| live?.startedAt
+|| fallbackTaskStart
+|| 0,
+)
+const usedPureChiefFallback = !busy && !baseIdleStart && pureChiefTurnValid
+const elapsedAnchor = busy
+? Number(busyStartedAt || activeRunStart || liveToolStart || freshProgressStart || validBusyUserAt || baseIdleStart || 0)
+: (baseIdleStart || (usedPureChiefFallback ? pairedUserAt : 0))
+const rawElapsedEnd = busy
+? now
+: (Number(run?.updated || 0) || Number(live?.endedAt || 0) || maxTaskEnd || Number(lastChiefAt || 0) || 0)
+const elapsedEnd = usedPureChiefFallback && rawElapsedEnd <= elapsedAnchor
+? Math.max(lastChiefAt, pairedUserAt + 1000)
+: (usedPureChiefFallback && lastChiefAt > pairedUserAt && rawElapsedEnd < pairedUserAt + 1000
+? Math.max(lastChiefAt, pairedUserAt + 1000)
+: (usedPureChiefFallback ? Math.max(rawElapsedEnd, pairedUserAt + 1000) : rawElapsedEnd))
 
-  const durationRows = []
-  if (!freshTurnPending || (live?.running && currentStart(liveToolStart))) {
-    const groupLabels = {
-      plan: bi('规划', 'Plan'),
-      worker: bi('制作', 'Build'),
-      merge: bi('汇总', 'Merge'),
-      check: bi('核验', 'Check'),
-      review: bi('复核', 'Review'),
-      repair: bi('修订', 'Fix'),
-      deliver: bi('交付', 'Save'),
-    }
-    const byKind = new Map()
-    for (const ev of events) {
-      if (!ev || !ev.kind) continue
-      const start = Number(ev.start) || 0
-      const end = Number(ev.end) || (ev.status === 'running' ? now : 0)
-      if (!start || end <= start || (busy && !currentStart(start))) continue
-      byKind.set(ev.kind, (byKind.get(ev.kind) || 0) + end - start)
-    }
-    for (const [k, ms] of byKind.entries()) {
-      durationRows.push({ key: k, label: groupLabels[k] || bi('推进', 'Step'), ms })
-    }
-    if (durationRows.length === 0) {
-      const livePhases = Array.isArray(live?.phases) ? live.phases : []
-      const phaseLabels = {
-        plan: bi('规划', 'Plan'),
-        read: bi('查阅资料', 'Read'),
-        write: bi('编写制作', 'Build'),
-        verify: bi('运行验证', 'Verify'),
-        work: bi('推进处理', 'Work'),
-      }
-      for (const p of livePhases) {
-        if (!p || !phaseLabels[p.key] || (busy && busyStartedAt && !currentStart(Number(p.startedAt || p.segStart || liveToolStart)))) continue
-        const liveSeg = (live?.running && !p.endedAt && Number(p.segStart) > 0 && now >= Number(p.segStart))
-          ? (now - Number(p.segStart))
-          : 0
-        const totalMs = (Number(p.ms) || 0) + liveSeg
-        if (!(totalMs > 0)) continue
-        durationRows.push({
-          key: 'phase-' + p.key,
-          label: phaseLabels[p.key],
-          ms: totalMs,
-          active: liveSeg > 0,
-        })
-      }
-    }
-    if (durationRows.length === 0 && tasks.length > 0) {
-      const candidateRows = []
-      for (const t of tasks.slice(-4)) {
-        if (!t || t.status === 'todo' || t.status === 'blocked') continue
-        const startAt = Number(t?.startedAt || (t?.status === 'done' ? t?.createdAt : 0) || 0)
-        const end = Number(t?.completedAt || (t?.status === 'doing' ? now : t?.updatedAt) || 0)
-        if (startAt > 0 && end > startAt && (!busy || currentStart(startAt))) {
-          candidateRows.push({
-            key: t.id || ('task-' + candidateRows.length),
-            label: c4StagePlain(t.title, bi('步骤', 'Step'), 10),
-            ms: end - startAt,
-            active: t.status === 'doing',
-          })
-        }
-      }
-      const flatBatch = candidateRows.length >= 2 && (() => {
-        const vals = candidateRows.map(r => r.ms)
-        const maxV = Math.max(...vals)
-        const minV = Math.min(...vals)
-        return maxV > 60_000 && (minV / maxV) > 0.92
-      })()
-      if (!flatBatch) {
-        durationRows.push(...candidateRows)
-      }
-    }
-  }
+const durationRows = []
+if (!freshTurnPending || (live?.running && currentStart(liveToolStart))) {
+const groupLabels = {
+plan: bi('规划', 'Plan'),
+worker: bi('制作', 'Build'),
+merge: bi('汇总', 'Merge'),
+check: bi('核验', 'Check'),
+review: bi('复核', 'Review'),
+repair: bi('修订', 'Fix'),
+deliver: bi('交付', 'Save'),
+}
+const byKind = new Map()
+for (const ev of events) {
+if (!ev || !ev.kind) continue
+const start = Number(ev.start) || 0
+const end = Number(ev.end) || (ev.status === 'running' ? now : 0)
+if (!start || end <= start || (busy && !currentStart(start))) continue
+byKind.set(ev.kind, (byKind.get(ev.kind) || 0) + end - start)
+}
+for (const [k, ms] of byKind.entries()) {
+durationRows.push({ key: k, label: groupLabels[k] || bi('推进', 'Step'), ms })
+}
+if (durationRows.length === 0) {
+const livePhases = Array.isArray(live?.phases) ? live.phases : []
+const phaseLabels = {
+plan: bi('规划', 'Plan'),
+read: bi('查阅资料', 'Read'),
+write: bi('编写制作', 'Build'),
+verify: bi('运行验证', 'Verify'),
+work: bi('推进处理', 'Work'),
+}
+for (const p of livePhases) {
+if (!p || !phaseLabels[p.key] || (busy && busyStartedAt && !currentStart(Number(p.startedAt || p.segStart || liveToolStart)))) continue
+const liveSeg = (live?.running && !p.endedAt && Number(p.segStart) > 0 && now >= Number(p.segStart))
+? (now - Number(p.segStart))
+: 0
+const totalMs = (Number(p.ms) || 0) + liveSeg
+if (!(totalMs > 0)) continue
+durationRows.push({
+key: 'phase-' + p.key,
+label: phaseLabels[p.key],
+ms: totalMs,
+active: liveSeg > 0,
+})
+}
+}
+if (durationRows.length === 0 && tasks.length > 0) {
+const candidateRows = []
+for (const t of tasks.slice(-4)) {
+if (!t || t.status === 'todo' || t.status === 'blocked') continue
+const startAt = Number(t?.startedAt || (t?.status === 'done' ? t?.createdAt : 0) || 0)
+const end = Number(t?.completedAt || (t?.status === 'doing' ? now : t?.updatedAt) || 0)
+if (startAt > 0 && end > startAt && (!busy || currentStart(startAt))) {
+candidateRows.push({
+key: t.id || ('task-' + candidateRows.length),
+label: c4StagePlain(t.title, bi('步骤', 'Step'), 10),
+ms: end - startAt,
+active: t.status === 'doing',
+})
+}
+}
+const flatBatch = candidateRows.length >= 2 && (() => {
+const vals = candidateRows.map(r => r.ms)
+const maxV = Math.max(...vals)
+const minV = Math.min(...vals)
+return maxV > 60_000 && (minV / maxV) > 0.92
+})()
+if (!flatBatch) {
+durationRows.push(...candidateRows)
+}
+}
+}
 
-  const deliverablesFinal = Boolean(hasDelivered && !busy && !waitingUser && !hasOpenWork)
-  const latestFileMtime = files.reduce((m, f) => Math.max(m, Number(f?.mtimeMs) || 0), 0)
-  const lastActivityAt = Math.max(
-    Number(live?.updatedAt || 0),
-    Number(live?.startedAt || 0),
-    maxTaskEnd,
-    latestFileMtime,
-    Number(lastChiefAt || 0),
-  )
+const deliverablesFinal = Boolean(hasDelivered && !busy && !waitingUser && !hasOpenWork)
+const latestFileMtime = files.reduce((m, f) => Math.max(m, Number(f?.mtimeMs) || 0), 0)
+const lastActivityAt = Math.max(
+Number(live?.updatedAt || 0),
+Number(live?.startedAt || 0),
+maxTaskEnd,
+latestFileMtime,
+Number(lastChiefAt || 0),
+)
 
-  return {
-    sid,
-    sessionEnabled,
-    isAway,
-    isAwayManaged: isAway,
-    autonomy: isAway ? 'away' : 'collab',
-    isManaged,
-    isStopped,
-    phase,
-    advisorOn,
-    advisorSummary,
-    lastActivityAt,
-    autoHarnessOn,
-    multiSessionOn,
-    live,
-    liveBgRunning,
-    run,
-    events,
-    tasks,
-    doneTasks,
-    doingTasks,
-    blockedTasks,
-    totalWorkers,
-    doneWorkers,
-    activeWorkers,
-    enrolledHarnesses,
-    availableHarnesses,
-    activeExternalRuns,
-    otherSessions,
-    linkedPeersCount,
-    links,
-    missionMeta,
-    missionBound,
-    hasCustomCollab,
-    activeCount,
-    fileCount,
-    hasOutput,
-    hasDelivered,
-    deliverablesFinal,
-    allTasksDone,
-    conclusion,
-    hasConclusion,
-    busy,
-    freshTurnPending,
-    advActive,
-    waitingUser,
-    failed,
-    stepStates,
-    caption,
-    capabilities: {
-      advisorOn,
-      advisorGlobalOff: meta.advisorEnabled === false,
-      advisorSessionOff: Boolean(meta.advisorDisabled),
-      autoHarnessOn,
-      multiSessionOn,
-      enrolled: enrolledHarnesses,
-      available: availableHarnesses,
-      otherSessions,
-      linkedCount: linkedPeersCount,
-      missionMeta,
-      missionBound,
-      hasCustomCollab,
-      activeCount,
-    },
-    timing: {
-      elapsedAnchor,
-      elapsedEnd,
-      durationRows,
-    },
-  }
+return {
+sid,
+sessionEnabled,
+isAway,
+isAwayManaged: isAway,
+autonomy: isAway ? 'away' : 'collab',
+isManaged,
+isStopped,
+phase,
+advisorOn,
+advisorSummary,
+lastActivityAt,
+autoHarnessOn,
+multiSessionOn,
+live,
+liveBgRunning,
+run,
+events,
+tasks,
+doneTasks,
+doingTasks,
+blockedTasks,
+totalWorkers,
+doneWorkers,
+activeWorkers,
+enrolledHarnesses,
+availableHarnesses,
+activeExternalRuns,
+otherSessions,
+linkedPeersCount,
+links,
+missionMeta,
+missionBound,
+hasCustomCollab,
+activeCount,
+fileCount,
+hasOutput,
+hasDelivered,
+deliverablesFinal,
+allTasksDone,
+conclusion,
+hasConclusion,
+busy,
+freshTurnPending,
+advActive,
+waitingUser,
+failed,
+stepStates,
+caption,
+capabilities: {
+advisorOn,
+advisorGlobalOff: meta.advisorEnabled === false,
+advisorSessionOff: Boolean(meta.advisorDisabled),
+autoHarnessOn,
+multiSessionOn,
+enrolled: enrolledHarnesses,
+available: availableHarnesses,
+otherSessions,
+linkedCount: linkedPeersCount,
+missionMeta,
+missionBound,
+hasCustomCollab,
+activeCount,
+},
+timing: {
+elapsedAnchor,
+elapsedEnd,
+durationRows,
+},
+}
 }
 // === [module: src/client/simple/host-interactions.js] ===
+
 function c4HostResolveLocalizedText(val, fallback = '') {
 if (typeof val === 'string') return val.trim() || fallback
 if (!val || typeof val !== 'object') return fallback
@@ -46600,12 +47406,14 @@ if (typeof v === 'string' && v.trim()) return v.trim()
 }
 return fallback
 }
+
 function c4HostSummarizeInteraction(sessionId, interaction) {
 const sid = String(sessionId || '').trim()
 if (!sid || !interaction || typeof interaction !== 'object') return null
 const kind = String(interaction.kind || '').trim()
 const key = String(interaction.key || '').trim()
 if (!kind || !key) return null
+
 if (kind === 'approval') {
 if (interaction.answerable === false) return null
 const toolName = String(interaction.toolName || '').trim()
@@ -46623,12 +47431,14 @@ rejectLabel: bi('拒绝', 'Reject'),
 answerable: true,
 }
 }
+
 if (kind === 'question' || kind === 'plan-review') {
 if (Array.isArray(interaction.review)) return null
 const questions = Array.isArray(interaction.questions) ? interaction.questions : []
 if (!questions.length) return null
 const snap = typeof interaction.snapshot === 'function' ? interaction.snapshot() : null
 if (snap && (snap.closed || snap.channel === 'none')) return null
+
 const q0 = questions[0]
 const intent0 = q0 && typeof q0 === 'object' ? q0.intent : null
 if (questions.length === 1 && intent0 && intent0.kind === 'approval') {
@@ -46656,6 +47466,7 @@ alwaysLabel: alwaysVal ? bi('始终允许', 'Always allow') : '',
 alwaysValue: alwaysVal,
 }
 }
+
 if (kind === 'plan-review' || (intent0 && intent0.kind === 'plan-review')) {
 const opts = Array.isArray(q0?.options)
 ? q0.options
@@ -46676,6 +47487,7 @@ approveValue: String(intent0?.approve || opts[0]?.label || ''),
 options: opts,
 }
 }
+
 const serialized = questions.map((  q, idx) => ({
 id: String(q?.id || 'q-' + idx),
 header: String(q?.header || '').trim(),
@@ -46701,10 +47513,14 @@ dismissal: interaction.dismissal === 'hide' ? 'hide' : 'cancel',
 countdownRemainingMs: typeof snap?.countdown?.remainingMs === 'number' ? snap.countdown.remainingMs : undefined,
 }
 }
+
 return null
 }
+
 function c4HostSyncSessionStatusMap(statusMap) {
+
 const liveMap = new Map()
+
 const summaries = {}
 if (statusMap && typeof statusMap.entries === 'function') {
 for (const [sidRaw, status] of statusMap.entries()) {
@@ -46732,12 +47548,14 @@ patch({ hostPendingInteractions: summaries })
 }
 return summaries
 }
+
 function c4HostHoldQuestionTimer(sessionId, key) {
 const live = runtimeRefs.hostInteractions?.get(String(sessionId || '') + '::' + String(key || ''))
 if (live && typeof live.takeTime === 'function') {
 try { live.takeTime() } catch {}
 }
 }
+
 async function c4HostActInteraction(sessionId, key, payload = {}) {
 const mapKey = String(sessionId || '') + '::' + String(key || '')
 const live = runtimeRefs.hostInteractions?.get(mapKey)
@@ -46779,6 +47597,7 @@ const msg = err && typeof err === 'object' && 'message' in err ? String(err.mess
 return { ok: false, error: msg || bi('提交失败，请去主对话查看', 'Failed to submit — please check main chat') }
 }
 }
+
 function mountHostUiSessionBridge(ctx) {
 if (!ctx || typeof ctx.inject !== 'function') return
 try {
@@ -46801,7 +47620,9 @@ try { c4HostSyncSessionStatusMap(null) } catch {}
 } catch {}
 }
 // === [module: src/client/simple/progress.js] ===
+
 const c4InternalTermRe = /\b(?:chief_router|chief_advisor|delegationId|childSessionId|mnemon|subagent|advisor_consult)\b/gi
+
 function c4PlainText(raw, fallback = '', maxLen = 120) {
 const s = String(raw ?? '')
 .replace(/\[dsh-mnemon:[^\]]*\][\s\S]*/gi, '')
@@ -46809,1232 +47630,1230 @@ const s = String(raw ?? '')
 .replace(/^\s*-{3,}\s*$/gm, '')
 .replace(/\*\*([^*]+)\*\*/g, '$1')
 .replace(/`([^`]+)`/g, '$1')
-    .replace(c4InternalTermRe, '')
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-  if (!s) return fallback
-  if (s.length <= maxLen) return s
-  let cut = s.slice(0, maxLen)
-  const nextChar = s[maxLen] || ''
-  if (/[A-Za-z0-9-]/.test(cut.slice(-1)) && /[A-Za-z0-9-]/.test(nextChar)) {
-    const safeBoundary = Math.max(cut.lastIndexOf(' '), cut.lastIndexOf('、'), cut.lastIndexOf('，'), cut.lastIndexOf(','), cut.lastIndexOf('/'))
-    if (safeBoundary >= Math.floor(maxLen * 0.55)) {
-      cut = cut.slice(0, safeBoundary)
-    }
-  }
-  return cut.replace(/[\s,，、/：:;；-]+$/, '').trim() + '…'
+.replace(c4InternalTermRe, '')
+.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+.replace(/\s+/g, ' ')
+.trim()
+if (!s) return fallback
+if (s.length <= maxLen) return s
+let cut = s.slice(0, maxLen)
+const nextChar = s[maxLen] || ''
+if (/[A-Za-z0-9-]/.test(cut.slice(-1)) && /[A-Za-z0-9-]/.test(nextChar)) {
+const safeBoundary = Math.max(cut.lastIndexOf(' '), cut.lastIndexOf('、'), cut.lastIndexOf('，'), cut.lastIndexOf(','), cut.lastIndexOf('/'))
+if (safeBoundary >= Math.floor(maxLen * 0.55)) {
+cut = cut.slice(0, safeBoundary)
+}
+}
+return cut.replace(/[\s,，、/：:;；-]+$/, '').trim() + '…'
 }
 
-
 function c4SameDeliveredResult(output, result) {
-  if (!output || !result || !output.book) return false
-  return output.book.id === result.id
+if (!output || !result || !output.book) return false
+return output.book.id === result.id
 }
 
 function c4TeamRunStatusText(run) {
-  const events = Array.isArray(run?.events) ? run.events : []
-  const workers = events.filter(e => e && e.kind === 'worker')
-  const doneWorkers = workers.filter(e => e.status === 'done').length
-  const active = events.find(e => e && e.status === 'running')
-  const last = active || events.at(-1)
-  if (!last) return bi('正在处理你的请求', 'Working on your request')
-  switch (last.kind) {
-    case 'plan':
-      return bi('正在梳理思路与步骤', 'Planning next steps')
-    case 'worker':
-      return workers.length > 1 && doneWorkers > 0
-        ? bi('正在同步整理内容（已完成 ' + doneWorkers + '/' + workers.length + ' 项）', 'Preparing content (' + doneWorkers + '/' + workers.length + ' ready)')
-        : bi('正在准备内容与数据', 'Preparing content and data')
-    case 'merge':
-      return bi('正在汇总整理成品', 'Putting the result together')
-    case 'check':
-    case 'review':
-      return bi('正在检查内容与细节', 'Checking details')
-    case 'repair':
-      return bi('正在修正细节问题', 'Refining details')
-    case 'deliver':
-      return bi('正在保存成品', 'Saving your result')
-    default:
-      return bi('正在处理你的请求', 'Working on your request')
-  }
+const events = Array.isArray(run?.events) ? run.events : []
+const workers = events.filter(e => e && e.kind === 'worker')
+const doneWorkers = workers.filter(e => e.status === 'done').length
+const active = events.find(e => e && e.status === 'running')
+const last = active || events.at(-1)
+if (!last) return bi('正在处理你的请求', 'Working on your request')
+switch (last.kind) {
+case 'plan':
+return bi('正在梳理思路与步骤', 'Planning next steps')
+case 'worker':
+return workers.length > 1 && doneWorkers > 0
+? bi('正在同步整理内容（已完成 ' + doneWorkers + '/' + workers.length + ' 项）', 'Preparing content (' + doneWorkers + '/' + workers.length + ' ready)')
+: bi('正在准备内容与数据', 'Preparing content and data')
+case 'merge':
+return bi('正在汇总整理成品', 'Putting the result together')
+case 'check':
+case 'review':
+return bi('正在检查内容与细节', 'Checking details')
+case 'repair':
+return bi('正在修正细节问题', 'Refining details')
+case 'deliver':
+return bi('正在保存成品', 'Saving your result')
+default:
+return bi('正在处理你的请求', 'Working on your request')
+}
 }
 
- 
 function aggregateSimpleProgress({ view, board, team, output } = {}) {
-  if (!view?.sessionId) return null
-  const meta = view.chiefMeta || {}
-  if (meta.sessionEnabled === false) return null
+if (!view?.sessionId) return null
+const meta = view.chiefMeta || {}
+if (meta.sessionEnabled === false) return null
 
-  const sid = view.sessionId
-  const activeTeam = team?.sid === sid ? team : null
-  const run = activeTeam?.run || null
-  const activeOutput = output?.sid === sid ? output : null
+const sid = view.sessionId
+const activeTeam = team?.sid === sid ? team : null
+const run = activeTeam?.run || null
+const activeOutput = output?.sid === sid ? output : null
 
-  if (run) {
-    if (run.status === 'running') {
-      return {
-        kind: 'running',
-        tone: 'active',
-        indeterminate: true,
-        showBar: true,
-        statusText: c4TeamRunStatusText(run),
-        canStop: true,
-        stopKind: 'team',
-        elapsedFrom: Number(run.started) || 0,
-      }
-    }
-    if (run.status === 'decision') {
-      return {
-        kind: 'decision',
-        tone: 'warn',
-        indeterminate: false,
-        showBar: false,
-        statusText: bi('需要你确认下一步方向', 'Waiting for your choice'),
-        canStop: true,
-        stopKind: 'team',
-      }
-    }
-    if (run.status === 'failed' || run.status === 'interrupted' || run.status === 'stopped') {
-      const baseText = run.status === 'stopped'
-        ? bi('已停止本次处理', 'Stopped')
-        : run.status === 'interrupted'
-          ? bi('处理已中断，可继续未完成部分', 'Interrupted — you can resume')
-          : bi('未能完成本次交付', 'Could not finish delivery')
-      const detail = run.error ? c4PlainText(run.error, '', 64) : ''
-      const backlog = Array.isArray(run.backlog) ? run.backlog : []
-      return {
-        kind: run.status,
-        tone: run.status === 'stopped' ? 'muted' : 'danger',
-        indeterminate: false,
-        showBar: false,
-        statusText: detail && run.status === 'failed' ? baseText + '：' + detail : baseText,
-        canResume: Boolean(run.resumable),
-        resumeId: run.id,
-        canRestoreDraft: Boolean(!run.result && !run.resumable && run.brief),
-        brief: String(run.brief || ''),
-        backlog,
-      }
-    }
-    if (run.status === 'done' && run.result) {
-      if (c4SameDeliveredResult(activeOutput, run.result)) return null
-      return {
-        kind: 'delivered',
-        tone: 'ok',
-        indeterminate: false,
-        showBar: false,
-        badge: bi('已交付', 'Delivered'),
-        statusText: bi('「' + (c4PlainText(run.result.title, '新作品', 48)) + '」已保存（V' + run.result.version + '）', 'Saved "' + (c4PlainText(run.result.title, 'Result', 48)) + '" (V' + run.result.version + ')'),
-        resultAction: run.result,
-      }
-    }
-  }
+if (run) {
+if (run.status === 'running') {
+return {
+kind: 'running',
+tone: 'active',
+indeterminate: true,
+showBar: true,
+statusText: c4TeamRunStatusText(run),
+canStop: true,
+stopKind: 'team',
+elapsedFrom: Number(run.started) || 0,
+}
+}
+if (run.status === 'decision') {
+return {
+kind: 'decision',
+tone: 'warn',
+indeterminate: false,
+showBar: false,
+statusText: bi('需要你确认下一步方向', 'Waiting for your choice'),
+canStop: true,
+stopKind: 'team',
+}
+}
+if (run.status === 'failed' || run.status === 'interrupted' || run.status === 'stopped') {
+const baseText = run.status === 'stopped'
+? bi('已停止本次处理', 'Stopped')
+: run.status === 'interrupted'
+? bi('处理已中断，可继续未完成部分', 'Interrupted — you can resume')
+: bi('未能完成本次交付', 'Could not finish delivery')
+const detail = run.error ? c4PlainText(run.error, '', 64) : ''
+const backlog = Array.isArray(run.backlog) ? run.backlog : []
+return {
+kind: run.status,
+tone: run.status === 'stopped' ? 'muted' : 'danger',
+indeterminate: false,
+showBar: false,
+statusText: detail && run.status === 'failed' ? baseText + '：' + detail : baseText,
+canResume: Boolean(run.resumable),
+resumeId: run.id,
+canRestoreDraft: Boolean(!run.result && !run.resumable && run.brief),
+brief: String(run.brief || ''),
+backlog,
+}
+}
+if (run.status === 'done' && run.result) {
+if (c4SameDeliveredResult(activeOutput, run.result)) return null
+return {
+kind: 'delivered',
+tone: 'ok',
+indeterminate: false,
+showBar: false,
+badge: bi('已交付', 'Delivered'),
+statusText: bi('「' + (c4PlainText(run.result.title, '新作品', 48)) + '」已保存（V' + run.result.version + '）', 'Saved "' + (c4PlainText(run.result.title, 'Result', 48)) + '" (V' + run.result.version + ')'),
+resultAction: run.result,
+}
+}
+}
 
-  if (activeOutput?.direct?.busy) {
-    const d = activeOutput.direct
-    const text = d.token
-      ? bi('正在保存新版本', 'Saving new version')
-      : d.target?.kind === 'transform'
-        ? bi('正在转换作品格式', 'Converting format')
-        : (activeOutput.journey?.length || activeOutput.version !== activeOutput.book?.head)
-          ? bi('正在核对关联作品', 'Checking linked versions')
-          : bi('正在生成修改预览', 'Preparing edit preview')
-    return {
-      kind: 'running',
-      tone: 'active',
-      indeterminate: true,
-      showBar: true,
-      statusText: text,
-      elapsedFrom: Number(d.start) || 0,
-    }
-  }
+if (activeOutput?.direct?.busy) {
+const d = activeOutput.direct
+const text = d.token
+? bi('正在保存新版本', 'Saving new version')
+: d.target?.kind === 'transform'
+? bi('正在转换作品格式', 'Converting format')
+: (activeOutput.journey?.length || activeOutput.version !== activeOutput.book?.head)
+? bi('正在核对关联作品', 'Checking linked versions')
+: bi('正在生成修改预览', 'Preparing edit preview')
+return {
+kind: 'running',
+tone: 'active',
+indeterminate: true,
+showBar: true,
+statusText: text,
+elapsedFrom: Number(d.start) || 0,
+}
+}
 
-  const busy = Boolean(view.secBusy || view.secRegenerating)
-  const advActive = Boolean(meta.advisorConsults?.active)
-  const liveAct = meta.liveToolActivity && typeof meta.liveToolActivity === 'object' ? meta.liveToolActivity : null
-  const isManaged = Boolean(meta.runMode === 'managed' || meta.tacticalModes?.intervention)
-  if (busy) {
-    const statusText = advActive
-      ? bi('正在复核当前结果', 'Reviewing current result')
-      : liveAct?.running
-        ? c4StageHumanLiveAction(liveAct)
-        : view.secRegenerating
-          ? bi('正在整理最新进展', 'Updating progress summary')
-          : bi('正在处理你的请求', 'Working on your request')
-    return {
-      kind: 'running',
-      tone: 'active',
-      indeterminate: true,
-      showBar: true,
-      statusText,
-      elapsedFrom: Number(liveAct?.startedAt || 0),
-      canStop: isManaged,
-      stopKind: isManaged ? 'managed' : '',
-    }
-  }
+const busy = Boolean(view.secBusy || view.secRegenerating)
+const advActive = Boolean(meta.advisorConsults?.active)
+const liveAct = meta.liveToolActivity && typeof meta.liveToolActivity === 'object' ? meta.liveToolActivity : null
+const isManaged = Boolean(meta.runMode === 'managed' || meta.tacticalModes?.intervention)
+if (busy) {
+const statusText = advActive
+? bi('正在复核当前结果', 'Reviewing current result')
+: liveAct?.running
+? c4StageHumanLiveAction(liveAct)
+: view.secRegenerating
+? bi('正在整理最新进展', 'Updating progress summary')
+: bi('正在处理你的请求', 'Working on your request')
+return {
+kind: 'running',
+tone: 'active',
+indeterminate: true,
+showBar: true,
+statusText,
+elapsedFrom: Number(liveAct?.startedAt || 0),
+canStop: isManaged,
+stopKind: isManaged ? 'managed' : '',
+}
+}
 
-  const tasks = Array.isArray(board?.tasks) ? board.tasks.filter(Boolean) : []
-  if (tasks.length > 0) {
-    const done = tasks.filter(t => t.status === 'done').length
-    if (done < tasks.length) {
-      const blocked = tasks.filter(t => t.status === 'blocked').length
-      const hasDoing = tasks.some(t => t.status === 'doing')
-      const liveRunning = Boolean(liveAct?.running || advActive || hasDoing)
-      const focus = (liveRunning ? ['doing', 'todo', 'blocked'] : ['blocked', 'doing', 'todo'])
-        .map(st => tasks.find(t => t.title && t.status === st))
-        .find(Boolean)
-      const focusTitle = focus ? c4PlainText(focus.title, '', 40) : ''
-      let statusText
-      let isWaiting = false
-      if (liveRunning) {
-        statusText = liveAct?.running && !hasDoing
-          ? bi(`${c4StageHumanLiveAction(liveAct)}（已完成 ${done}/${tasks.length}）`, `${c4StageHumanLiveAction(liveAct)} (${done}/${tasks.length})`)
-          : (focusTitle
-              ? bi('正在推进：' + focusTitle + '（已完成 ' + done + '/' + tasks.length + '）', 'Working on: ' + focusTitle + ' (' + done + '/' + tasks.length + ')')
-              : bi('正在推进（已完成 ' + done + '/' + tasks.length + '）', 'In progress (' + done + '/' + tasks.length + ')'))
-      } else if (blocked > 0) {
-        isWaiting = true
-        statusText = focusTitle
-          ? bi('有事项待处理：' + focusTitle + '（已完成 ' + done + '/' + tasks.length + '）', 'Needs attention: ' + focusTitle + ' (' + done + '/' + tasks.length + ')')
-          : bi('有 ' + blocked + ' 项待处理（已完成 ' + done + '/' + tasks.length + '）', blocked + ' need attention (' + done + '/' + tasks.length + ')')
-      } else {
-        statusText = bi('准备推进（已完成 ' + done + '/' + tasks.length + '）', 'Ready (' + done + '/' + tasks.length + ')')
-      }
-      return {
-        kind: isWaiting ? 'blocked' : 'tasks',
-        tone: isWaiting ? 'warn' : 'active',
-        indeterminate: false,
-        showBar: true,
-        value: done,
-        max: tasks.length,
-        statusText,
-      }
-    }
-  }
+const tasks = Array.isArray(board?.tasks) ? board.tasks.filter(Boolean) : []
+if (tasks.length > 0) {
+const done = tasks.filter(t => t.status === 'done').length
+if (done < tasks.length) {
+const blocked = tasks.filter(t => t.status === 'blocked').length
+const hasDoing = tasks.some(t => t.status === 'doing')
+const liveRunning = Boolean(liveAct?.running || advActive || hasDoing)
+const focus = (liveRunning ? ['doing', 'todo', 'blocked'] : ['blocked', 'doing', 'todo'])
+.map(st => tasks.find(t => t.title && t.status === st))
+.find(Boolean)
+const focusTitle = focus ? c4PlainText(focus.title, '', 40) : ''
+let statusText
+let isWaiting = false
+if (liveRunning) {
+statusText = liveAct?.running && !hasDoing
+? bi(`${c4StageHumanLiveAction(liveAct)}（已完成 ${done}/${tasks.length}）`, `${c4StageHumanLiveAction(liveAct)} (${done}/${tasks.length})`)
+: (focusTitle
+? bi('正在推进：' + focusTitle + '（已完成 ' + done + '/' + tasks.length + '）', 'Working on: ' + focusTitle + ' (' + done + '/' + tasks.length + ')')
+: bi('正在推进（已完成 ' + done + '/' + tasks.length + '）', 'In progress (' + done + '/' + tasks.length + ')'))
+} else if (blocked > 0) {
+isWaiting = true
+statusText = focusTitle
+? bi('有事项待处理：' + focusTitle + '（已完成 ' + done + '/' + tasks.length + '）', 'Needs attention: ' + focusTitle + ' (' + done + '/' + tasks.length + ')')
+: bi('有 ' + blocked + ' 项待处理（已完成 ' + done + '/' + tasks.length + '）', blocked + ' need attention (' + done + '/' + tasks.length + ')')
+} else {
+statusText = bi('准备推进（已完成 ' + done + '/' + tasks.length + '）', 'Ready (' + done + '/' + tasks.length + ')')
+}
+return {
+kind: isWaiting ? 'blocked' : 'tasks',
+tone: isWaiting ? 'warn' : 'active',
+indeterminate: false,
+showBar: true,
+value: done,
+max: tasks.length,
+statusText,
+}
+}
+}
 
-  const waiting = Array.isArray(meta.waitingCenter?.items) ? meta.waitingCenter.items : []
-  const pendingWait = waiting.filter(it => isSimplePendingWait(it, view.dismissedWaitIds))
-  if (advActive || liveAct?.running || pendingWait.length > 0) {
-    let statusText
-    let tone = 'active'
-    if (pendingWait.some(it => it.singleWakeupOwner === 'user')) {
-      statusText = bi('有事项需要你确认', 'Waiting for your confirmation')
-      tone = 'warn'
-    } else if (pendingWait.some(it => it.overallStatus === 'unknown')) {
-      statusText = bi('部分后台进度暂未确认', 'Some background status is unconfirmed')
-      tone = 'warn'
-    } else if (advActive) {
-      statusText = bi('正在检查当前结果', 'Checking current result')
-    } else if (liveAct?.running) {
-      statusText = c4StageHumanLiveAction(liveAct)
-    } else {
-      statusText = bi('正在后台推进中', 'Working in the background')
-    }
-    return {
-      kind: 'background',
-      tone,
-      indeterminate: true,
-      showBar: true,
-      statusText,
-      elapsedFrom: Number(liveAct?.startedAt || 0),
-      canStop: isManaged,
-      stopKind: isManaged ? 'managed' : '',
-    }
-  }
+const waiting = Array.isArray(meta.waitingCenter?.items) ? meta.waitingCenter.items : []
+const pendingWait = waiting.filter(it => isSimplePendingWait(it, view.dismissedWaitIds))
+if (advActive || liveAct?.running || pendingWait.length > 0) {
+let statusText
+let tone = 'active'
+if (pendingWait.some(it => it.singleWakeupOwner === 'user')) {
+statusText = bi('有事项需要你确认', 'Waiting for your confirmation')
+tone = 'warn'
+} else if (pendingWait.some(it => it.overallStatus === 'unknown')) {
+statusText = bi('部分后台进度暂未确认', 'Some background status is unconfirmed')
+tone = 'warn'
+} else if (advActive) {
+statusText = bi('正在检查当前结果', 'Checking current result')
+} else if (liveAct?.running) {
+statusText = c4StageHumanLiveAction(liveAct)
+} else {
+statusText = bi('正在后台推进中', 'Working in the background')
+}
+return {
+kind: 'background',
+tone,
+indeterminate: true,
+showBar: true,
+statusText,
+elapsedFrom: Number(liveAct?.startedAt || 0),
+canStop: isManaged,
+stopKind: isManaged ? 'managed' : '',
+}
+}
 
-  return null
+return null
 }
 
 function c4NormalizeNetworkError(raw) {
-  return c4HumanizeError(raw, bi('发生错误，请稍后重试', 'Something went wrong — please try again'))
+return c4HumanizeError(raw, bi('发生错误，请稍后重试', 'Something went wrong — please try again'))
 }
 
- 
 function aggregateSimpleDecisions({ view, board, team } = {}) {
-  if (!view?.sessionId) return []
-  const sid = view.sessionId
-  const meta = view.chiefMeta || {}
-  const sec = view.secView || {}
-  const items = []
-  const seen = new Set()
-  const push = item => {
-    if (!item || seen.has(item.id)) return
-    seen.add(item.id)
-    items.push(item)
-  }
+if (!view?.sessionId) return []
+const sid = view.sessionId
+const meta = view.chiefMeta || {}
+const sec = view.secView || {}
+const items = []
+const seen = new Set()
+const push = item => {
+if (!item || seen.has(item.id)) return
+seen.add(item.id)
+items.push(item)
+}
 
-  const hostMap = view.hostPendingInteractions && typeof view.hostPendingInteractions === 'object'
-    ? view.hostPendingInteractions
-    : {}
-  const activeHostPrompt = hostMap[sid] || null
-  if (activeHostPrompt && activeHostPrompt.key) {
-    const uiKind = activeHostPrompt.uiKind || 'approval'
-    const isPerm = uiKind === 'approval' || uiKind === 'cua_approval'
-    push({
-      id: 'host:' + sid + ':' + activeHostPrompt.key,
-      kind: 'host_interaction',
-      tone: isPerm ? 'danger' : 'warn',
-      badge: uiKind === 'cua_approval'
-        ? bi('电脑操控授权', 'App control')
-        : uiKind === 'approval'
-          ? bi('主会话权限', 'Host access')
-          : uiKind === 'plan_review'
-            ? bi('计划确认', 'Plan review')
-            : bi('主会话提问', 'Host prompt'),
-      title: c4PlainText(activeHostPrompt.title, bi('主会话需要你的确认', 'Host needs your confirmation'), 96),
-      detail: c4PlainText(activeHostPrompt.detail, '', 180),
-      sessionId: sid,
-      hostPrompt: activeHostPrompt,
-    })
-  }
-  for (const [otherSid, otherPrompt] of Object.entries(hostMap)) {
-    if (!otherSid || otherSid === sid || !otherPrompt || !otherPrompt.key) continue
-    const shortId = otherSid.replace(/^session-/, '').slice(0, 8)
-    const label = String(otherPrompt.subjectName || otherPrompt.toolName || otherPrompt.title || '').trim()
-    push({
-      id: 'host-other:' + otherSid + ':' + otherPrompt.key,
-      kind: 'host_interaction_other',
-      tone: 'warn',
-      badge: bi('其他会话待授权', 'Other chat'),
-      title: bi('会话 ' + shortId + ' 等待确认：', 'Chat ' + shortId + ' waiting: ') + c4PlainText(label, bi('操作权限', 'Permission'), 60),
-      targetSessionId: otherSid,
-      actionLabel: bi('切过去处理', 'Open chat'),
-    })
-  }
+const hostMap = view.hostPendingInteractions && typeof view.hostPendingInteractions === 'object'
+? view.hostPendingInteractions
+: {}
+const activeHostPrompt = hostMap[sid] || null
+if (activeHostPrompt && activeHostPrompt.key) {
+const uiKind = activeHostPrompt.uiKind || 'approval'
+const isPerm = uiKind === 'approval' || uiKind === 'cua_approval'
+push({
+id: 'host:' + sid + ':' + activeHostPrompt.key,
+kind: 'host_interaction',
+tone: isPerm ? 'danger' : 'warn',
+badge: uiKind === 'cua_approval'
+? bi('电脑操控授权', 'App control')
+: uiKind === 'approval'
+? bi('主会话权限', 'Host access')
+: uiKind === 'plan_review'
+? bi('计划确认', 'Plan review')
+: bi('主会话提问', 'Host prompt'),
+title: c4PlainText(activeHostPrompt.title, bi('主会话需要你的确认', 'Host needs your confirmation'), 96),
+detail: c4PlainText(activeHostPrompt.detail, '', 180),
+sessionId: sid,
+hostPrompt: activeHostPrompt,
+})
+}
+for (const [otherSid, otherPrompt] of Object.entries(hostMap)) {
+if (!otherSid || otherSid === sid || !otherPrompt || !otherPrompt.key) continue
+const shortId = otherSid.replace(/^session-/, '').slice(0, 8)
+const label = String(otherPrompt.subjectName || otherPrompt.toolName || otherPrompt.title || '').trim()
+push({
+id: 'host-other:' + otherSid + ':' + otherPrompt.key,
+kind: 'host_interaction_other',
+tone: 'warn',
+badge: bi('其他会话待授权', 'Other chat'),
+title: bi('会话 ' + shortId + ' 等待确认：', 'Chat ' + shortId + ' waiting: ') + c4PlainText(label, bi('操作权限', 'Permission'), 60),
+targetSessionId: otherSid,
+actionLabel: bi('切过去处理', 'Open chat'),
+})
+}
 
-  const allTasksDone = Array.isArray(board?.tasks) && board.tasks.length > 0 && board.tasks.every(t => t && t.status === 'done')
-  const guardReminder = meta.safetyGuardReminder || sec.safetyGuardReminder
+const allTasksDone = Array.isArray(board?.tasks) && board.tasks.length > 0 && board.tasks.every(t => t && t.status === 'done')
+const guardReminder = meta.safetyGuardReminder || sec.safetyGuardReminder
 
-  if (meta.sessionEnabled === false && !meta.missionMeta?.retired) {
-    push({
-      id: 'session-disabled',
-      kind: 'session_disabled',
-      tone: 'muted',
-      badge: bi('未启用', 'Off'),
-      title: bi('当前对话尚未启用，草稿会保留', 'Off in this chat — your draft is kept'),
-      actionLabel: bi('在本对话启用', 'Turn on here'),
-    })
-  }
+if (meta.sessionEnabled === false && !meta.missionMeta?.retired) {
+push({
+id: 'session-disabled',
+kind: 'session_disabled',
+tone: 'muted',
+badge: bi('未启用', 'Off'),
+title: bi('当前对话尚未启用，草稿会保留', 'Off in this chat — your draft is kept'),
+actionLabel: bi('在本对话启用', 'Turn on here'),
+})
+}
 
-  if (meta.missionMeta?.retired) {
-    const activeTargetSid = String(meta.missionMeta.activeSessionId || '').trim()
-    push({
-      id: 'mission-retired',
-      kind: 'mission_retired',
-      tone: 'warn',
-      badge: bi('已归档', 'Archived'),
-      title: bi('当前对话已归档', 'This chat has been archived'),
-      targetSessionId: activeTargetSid,
-      ...(activeTargetSid && activeTargetSid !== sid ? { actionLabel: bi('切换新对话', 'Open new chat') } : {}),
-    })
-  }
+if (meta.missionMeta?.retired) {
+const activeTargetSid = String(meta.missionMeta.activeSessionId || '').trim()
+push({
+id: 'mission-retired',
+kind: 'mission_retired',
+tone: 'warn',
+badge: bi('已归档', 'Archived'),
+title: bi('当前对话已归档', 'This chat has been archived'),
+targetSessionId: activeTargetSid,
+...(activeTargetSid && activeTargetSid !== sid ? { actionLabel: bi('切换新对话', 'Open new chat') } : {}),
+})
+}
 
-  const guard = meta.runtimeGuard || {}
-  const explicitlyStopped = Boolean(guard.circuitBroken || meta.stopped || meta.paceMode === 'stopped')
-  if (meta.sessionEnabled !== false && explicitlyStopped && !view.secBusy) {
-    const blockedTasks = (Array.isArray(board?.tasks) ? board.tasks : [])
-      .filter(t => t && t.status === 'blocked')
-      .map(t => c4PlainText(t.title || t.id, '', 60))
-      .filter(Boolean)
-      .slice(0, 2)
-    const rawReason = String(guard.circuitReason || '').trim()
-    const isBlockerText = /(?:硬阻塞|拍板|外部阻塞|需用户|确认|补充条件|凭证|受阻)/.test(rawReason)
-    const pauseKind = (guard.circuitKind === 'hazard' || guard.hazardAlert)
-      ? 'hazard'
-      : (guard.circuitKind === 'blocker' || isBlockerText || (guard.circuitBroken && blockedTasks.length > 0))
-        ? 'blocker'
-        : guard.circuitBroken
-          ? 'circuit'
-          : 'manual'
-    const stripRawLeak = txt => String(txt || '')
-      .replace(/```(?:json|js|javascript)?\s*\{[\s\S]*?"toolCalls"\s*:\s*\[[\s\S]*?\}\s*```/gi, '')
-      .replace(/^\s*#{1,6}\s*工具\s*#\d+[^\n]*执行回执[^\n]*$/gim, '')
-      .replace(/工具\s*#\d+[^\n]*执行回执[^\n]*/gi, '')
-      .replace(/^\s*#{1,6}\s*$/gm, '')
-      .replace(/^\s*#{1,6}\s+/gm, '')
-      .trim()
-    const alerts = Array.isArray(meta.alertEvents) ? meta.alertEvents : []
-    const latestPauseAlert = [...alerts].reverse().find(ev => ev && (ev.kind === 'blocker_halt' || ev.kind === 'hazard_halt') && ev.body)
-    const cursorBlockedRaw = board?.cursor?.blocked
-    const cursorBlockedText = typeof cursorBlockedRaw === 'string'
-      ? cursorBlockedRaw
-      : (cursorBlockedRaw && typeof cursorBlockedRaw === 'object' ? String(cursorBlockedRaw.reason || cursorBlockedRaw.summary || '') : '')
-    const isLegacyTemplate = /^主对话已上报外部硬阻塞并转呈用户拍板/.test(rawReason)
-    const detailCandidate = stripRawLeak(guard.circuitDetail || '')
-      || stripRawLeak(latestPauseAlert?.body || '')
-      || stripRawLeak(cursorBlockedText || '')
-      || (!isLegacyTemplate ? rawReason : '')
-    const pauseMeta = pauseKind === 'blocker'
-      ? {
-          tone: 'warn',
-          badge: bi('待你决定', 'Needs you'),
-          title: bi('已先停下，等你确认后再继续', 'Paused — waiting for your decision'),
-          hint: bi('说明你的选择或条件即可自动继续，也可以让参谋按稳妥方案接着做。', 'Reply with your choice to resume, or let Chief continue with the safe default.'),
-        }
-      : pauseKind === 'hazard'
-        ? {
-            tone: 'danger',
-            badge: bi('安全暂停', 'Safety pause'),
-            title: bi('检测到高风险操作，已自动停下', 'Paused for a high-risk action'),
-            hint: bi('请确认原因后再恢复运行或补充新要求。', 'Review the reason before resuming or sending new instructions.'),
-          }
-        : pauseKind === 'circuit'
-          ? {
-              tone: 'danger',
-              badge: bi('已暂停保护', 'Auto-paused'),
-              title: bi('连续遇到异常，已自动暂停', 'Paused automatically after repeated issues'),
-              hint: bi('可直接恢复重试，或补充说明调整做法。', 'Resume to retry, or reply with adjustments.'),
-            }
-          : {
-              tone: 'warn',
-              badge: bi('已暂停', 'Paused'),
-              title: bi('当前推进已暂停', 'Execution is paused'),
-              hint: '',
-            }
-    const rawCleanDetail = c4PlainText(detailCandidate, '', 180)
-    const fallbackBlockerDetail = (pauseKind === 'blocker' && blockedTasks.length === 0)
-      ? bi('当前没有标红的受阻步骤，可直接点「恢复运行」继续，或在下方输入新指令。', 'No step is currently marked blocked — click Resume to continue or send a new instruction below.')
-      : ''
-    const cleanDetail = (/[\u4e00-\u9fa5A-Za-z0-9]/.test(rawCleanDetail) ? rawCleanDetail : '') || fallbackBlockerDetail
-    if (!(allTasksDone && pauseKind !== 'hazard')) {
-      push({
-        id: 'stopped',
-        kind: 'stopped',
-        pauseKind,
-        tone: pauseMeta.tone,
-        badge: pauseMeta.badge,
-        title: pauseMeta.title,
-        detail: cleanDetail && cleanDetail !== pauseMeta.title ? cleanDetail : '',
-        hint: pauseMeta.hint,
-        blockedTasks,
-        actionLabel: bi('恢复运行', 'Resume'),
-      })
-    }
-  }
+const guard = meta.runtimeGuard || {}
+const explicitlyStopped = Boolean(guard.circuitBroken || meta.stopped || meta.paceMode === 'stopped')
+if (meta.sessionEnabled !== false && explicitlyStopped && !view.secBusy) {
+const blockedTasks = (Array.isArray(board?.tasks) ? board.tasks : [])
+.filter(t => t && t.status === 'blocked')
+.map(t => c4PlainText(t.title || t.id, '', 60))
+.filter(Boolean)
+.slice(0, 2)
+const rawReason = String(guard.circuitReason || '').trim()
+const isBlockerText = /(?:硬阻塞|拍板|外部阻塞|需用户|确认|补充条件|凭证|受阻)/.test(rawReason)
+const pauseKind = (guard.circuitKind === 'hazard' || guard.hazardAlert)
+? 'hazard'
+: (guard.circuitKind === 'blocker' || isBlockerText || (guard.circuitBroken && blockedTasks.length > 0))
+? 'blocker'
+: guard.circuitBroken
+? 'circuit'
+: 'manual'
+const stripRawLeak = txt => String(txt || '')
+.replace(/```(?:json|js|javascript)?\s*\{[\s\S]*?"toolCalls"\s*:\s*\[[\s\S]*?\}\s*```/gi, '')
+.replace(/^\s*#{1,6}\s*工具\s*#\d+[^\n]*执行回执[^\n]*$/gim, '')
+.replace(/工具\s*#\d+[^\n]*执行回执[^\n]*/gi, '')
+.replace(/^\s*#{1,6}\s*$/gm, '')
+.replace(/^\s*#{1,6}\s+/gm, '')
+.trim()
+const alerts = Array.isArray(meta.alertEvents) ? meta.alertEvents : []
+const latestPauseAlert = [...alerts].reverse().find(ev => ev && (ev.kind === 'blocker_halt' || ev.kind === 'hazard_halt') && ev.body)
+const cursorBlockedRaw = board?.cursor?.blocked
+const cursorBlockedText = typeof cursorBlockedRaw === 'string'
+? cursorBlockedRaw
+: (cursorBlockedRaw && typeof cursorBlockedRaw === 'object' ? String(cursorBlockedRaw.reason || cursorBlockedRaw.summary || '') : '')
+const isLegacyTemplate = /^主对话已上报外部硬阻塞并转呈用户拍板/.test(rawReason)
+const detailCandidate = stripRawLeak(guard.circuitDetail || '')
+|| stripRawLeak(latestPauseAlert?.body || '')
+|| stripRawLeak(cursorBlockedText || '')
+|| (!isLegacyTemplate ? rawReason : '')
+const pauseMeta = pauseKind === 'blocker'
+? {
+tone: 'warn',
+badge: bi('待你决定', 'Needs you'),
+title: bi('已先停下，等你确认后再继续', 'Paused — waiting for your decision'),
+hint: bi('说明你的选择或条件即可自动继续，也可以让参谋按稳妥方案接着做。', 'Reply with your choice to resume, or let Chief continue with the safe default.'),
+}
+: pauseKind === 'hazard'
+? {
+tone: 'danger',
+badge: bi('安全暂停', 'Safety pause'),
+title: bi('检测到高风险操作，已自动停下', 'Paused for a high-risk action'),
+hint: bi('请确认原因后再恢复运行或补充新要求。', 'Review the reason before resuming or sending new instructions.'),
+}
+: pauseKind === 'circuit'
+? {
+tone: 'danger',
+badge: bi('已暂停保护', 'Auto-paused'),
+title: bi('连续遇到异常，已自动暂停', 'Paused automatically after repeated issues'),
+hint: bi('可直接恢复重试，或补充说明调整做法。', 'Resume to retry, or reply with adjustments.'),
+}
+: {
+tone: 'warn',
+badge: bi('已暂停', 'Paused'),
+title: bi('当前推进已暂停', 'Execution is paused'),
+hint: '',
+}
+const rawCleanDetail = c4PlainText(detailCandidate, '', 180)
+const fallbackBlockerDetail = (pauseKind === 'blocker' && blockedTasks.length === 0)
+? bi('当前没有标红的受阻步骤，可直接点「恢复运行」继续，或在下方输入新指令。', 'No step is currently marked blocked — click Resume to continue or send a new instruction below.')
+: ''
+const cleanDetail = (/[\u4e00-\u9fa5A-Za-z0-9]/.test(rawCleanDetail) ? rawCleanDetail : '') || fallbackBlockerDetail
+if (!(allTasksDone && pauseKind !== 'hazard')) {
+push({
+id: 'stopped',
+kind: 'stopped',
+pauseKind,
+tone: pauseMeta.tone,
+badge: pauseMeta.badge,
+title: pauseMeta.title,
+detail: cleanDetail && cleanDetail !== pauseMeta.title ? cleanDetail : '',
+hint: pauseMeta.hint,
+blockedTasks,
+actionLabel: bi('恢复运行', 'Resume'),
+})
+}
+}
 
-  const dismissedApr = view.dismissedApprovalIds || {}
-  const resolvedApr = view.resolvedApprovalIds || {}
-  const nowMs = Date.now()
-  const pendingApprovals = (Array.isArray(meta.pendingApprovals) ? meta.pendingApprovals : [])
-    .filter(a => (
-      a
-      && a.status === 'pending'
-      && a.id
-      && !(Number(a.expiresAt) > 0 && Number(a.expiresAt) < nowMs)
-      && dismissedApr[a.id]
-      && !resolvedApr[a.id]
-      && a.id !== view.approvalBusyId
-    ))
-  for (const apr of pendingApprovals) {
-    push({
-      id: 'approval:' + apr.id,
-      kind: 'approval',
-      tone: 'danger',
-      badge: bi('需要确认', 'Approval'),
-      title: bi('需要确认操作：' + c4PlainText(apr.operationLabel || apr.title || apr.summary, '敏感操作', 56), 'Confirm action: ' + c4PlainText(apr.operationLabel || apr.title || apr.summary, 'Action', 56)),
-      actionLabel: bi('查看并决定', 'Review'),
-      approval: apr,
-    })
-  }
+const dismissedApr = view.dismissedApprovalIds || {}
+const resolvedApr = view.resolvedApprovalIds || {}
+const nowMs = Date.now()
+const pendingApprovals = (Array.isArray(meta.pendingApprovals) ? meta.pendingApprovals : [])
+.filter(a => (
+a
+&& a.status === 'pending'
+&& a.id
+&& !(Number(a.expiresAt) > 0 && Number(a.expiresAt) < nowMs)
+&& dismissedApr[a.id]
+&& !resolvedApr[a.id]
+&& a.id !== view.approvalBusyId
+))
+for (const apr of pendingApprovals) {
+push({
+id: 'approval:' + apr.id,
+kind: 'approval',
+tone: 'danger',
+badge: bi('需要确认', 'Approval'),
+title: bi('需要确认操作：' + c4PlainText(apr.operationLabel || apr.title || apr.summary, '敏感操作', 56), 'Confirm action: ' + c4PlainText(apr.operationLabel || apr.title || apr.summary, 'Action', 56)),
+actionLabel: bi('查看并决定', 'Review'),
+approval: apr,
+})
+}
 
-  const dismissedElev = view.dismissedElevationIds || {}
-  const resolvedElev = view.resolvedElevationIds || {}
-  const elev = meta.pendingElevation && meta.pendingElevation.status === 'pending' ? meta.pendingElevation : null
-  if (elev && elev.id && dismissedElev[elev.id] && !resolvedElev[elev.id] && !view.elevationBusy) {
-    push({
-      id: 'elevation:' + elev.id,
-      kind: 'elevation',
-      tone: 'warn',
-      badge: bi('需要确认', 'Permission'),
-      title: bi('需要确认权限调整', 'Permission change needs your confirmation'),
-      detail: c4PlainText(elev.reason, '', 80),
-      actionLabel: bi('查看并决定', 'Review'),
-      elevation: elev,
-    })
-  }
+const dismissedElev = view.dismissedElevationIds || {}
+const resolvedElev = view.resolvedElevationIds || {}
+const elev = meta.pendingElevation && meta.pendingElevation.status === 'pending' ? meta.pendingElevation : null
+if (elev && elev.id && dismissedElev[elev.id] && !resolvedElev[elev.id] && !view.elevationBusy) {
+push({
+id: 'elevation:' + elev.id,
+kind: 'elevation',
+tone: 'warn',
+badge: bi('需要确认', 'Permission'),
+title: bi('需要确认权限调整', 'Permission change needs your confirmation'),
+detail: c4PlainText(elev.reason, '', 80),
+actionLabel: bi('查看并决定', 'Review'),
+elevation: elev,
+})
+}
 
-  const activeTeam = team?.sid === sid ? team : null
-  const run = activeTeam?.run || null
-  if (run?.status === 'decision' && run.decision?.question && Array.isArray(run.decision.choices) && run.decision.choices.length) {
-    push({
-      id: 'team-decision:' + run.id,
-      kind: 'team_decision',
-      tone: 'warn',
-      badge: bi('需要决定', 'Decision'),
-      title: c4PlainText(run.decision.question, bi('请选择下一步方向', 'Choose how to proceed'), 120),
-      choices: run.decision.choices.slice(0, 4),
-    })
-  }
+const activeTeam = team?.sid === sid ? team : null
+const run = activeTeam?.run || null
+if (run?.status === 'decision' && run.decision?.question && Array.isArray(run.decision.choices) && run.decision.choices.length) {
+push({
+id: 'team-decision:' + run.id,
+kind: 'team_decision',
+tone: 'warn',
+badge: bi('需要决定', 'Decision'),
+title: c4PlainText(run.decision.question, bi('请选择下一步方向', 'Choose how to proceed'), 120),
+choices: run.decision.choices.slice(0, 4),
+})
+}
 
-  const rcpt = meta.receipts || null
-  const rcptQuestion = rcpt?.question || null
-  if (rcptQuestion && (rcptQuestion.id || rcptQuestion.text)) {
-    push({
-      id: 'receipt-question:' + (rcptQuestion.id || 'q'),
-      kind: 'receipt_question',
-      tone: 'warn',
-      badge: bi('待答复', 'Question'),
-      title: c4PlainText(rcptQuestion.text, bi('有一个问题需要你答复', 'A question needs your reply'), 120),
-      questionId: rcptQuestion.id || '',
-    })
-  } else if (!allTasksDone && rcpt?.latest?.testMutated && rcpt.latest.revisionSent !== true && rcpt.latest.id && !(view.dismissedReceiptWarningIds && view.dismissedReceiptWarningIds[rcpt.latest.id])) {
-    const muts = Array.isArray(rcpt.latest.recentTestMutations) && rcpt.latest.recentTestMutations.length
-      ? rcpt.latest.recentTestMutations
-      : (Array.isArray(rcpt.latest.testMutations) ? rcpt.latest.testMutations : [])
-    const weakened = muts.filter(m => m && m.thresholdWeakened)
-    if (weakened.length > 0) {
-      const files = [...new Set(weakened.map(m => String(m.file || '').replace(/\\/g, '/').split('/').pop()).filter(Boolean))].slice(0, 2)
-      const fileLabel = files.length ? files.join('、') : bi('验证脚本', 'verification script')
-      push({
-        id: 'receipt-criteria-weakened:' + rcpt.latest.id,
-        kind: 'receipt_warning',
-        tone: 'danger',
-        badge: bi('需要确认', 'Check'),
-        title: bi('验证条件有变动，请确认是否继续', 'Verification criteria changed — confirm before continuing'),
-        detail: bi(
-          `检测到 ${fileLabel} 的验证条件被放宽（共 ${weakened.length} 处）。如确认无误可点「接受并继续」，或直接输入要求。`,
-          `Relaxed checks detected in ${fileLabel} (${weakened.length} change(s)). Accept & continue or reply with adjustments.`,
-        ),
-        questionId: rcpt.latest.id || '',
-      })
-    }
-  }
+const rcpt = meta.receipts || null
+const rcptQuestion = rcpt?.question || null
+if (rcptQuestion && (rcptQuestion.id || rcptQuestion.text)) {
+push({
+id: 'receipt-question:' + (rcptQuestion.id || 'q'),
+kind: 'receipt_question',
+tone: 'warn',
+badge: bi('待答复', 'Question'),
+title: c4PlainText(rcptQuestion.text, bi('有一个问题需要你答复', 'A question needs your reply'), 120),
+questionId: rcptQuestion.id || '',
+})
+} else if (!allTasksDone && rcpt?.latest?.testMutated && rcpt.latest.revisionSent !== true && rcpt.latest.id && !(view.dismissedReceiptWarningIds && view.dismissedReceiptWarningIds[rcpt.latest.id])) {
+const muts = Array.isArray(rcpt.latest.recentTestMutations) && rcpt.latest.recentTestMutations.length
+? rcpt.latest.recentTestMutations
+: (Array.isArray(rcpt.latest.testMutations) ? rcpt.latest.testMutations : [])
+const weakened = muts.filter(m => m && m.thresholdWeakened)
+if (weakened.length > 0) {
+const files = [...new Set(weakened.map(m => String(m.file || '').replace(/\\/g, '/').split('/').pop()).filter(Boolean))].slice(0, 2)
+const fileLabel = files.length ? files.join('、') : bi('验证脚本', 'verification script')
+push({
+id: 'receipt-criteria-weakened:' + rcpt.latest.id,
+kind: 'receipt_warning',
+tone: 'danger',
+badge: bi('需要确认', 'Check'),
+title: bi('验证条件有变动，请确认是否继续', 'Verification criteria changed — confirm before continuing'),
+detail: bi(
+`检测到 ${fileLabel} 的验证条件被放宽（共 ${weakened.length} 处）。如确认无误可点「接受并继续」，或直接输入要求。`,
+`Relaxed checks detected in ${fileLabel} (${weakened.length} change(s)). Accept & continue or reply with adjustments.`,
+),
+questionId: rcpt.latest.id || '',
+})
+}
+}
 
-  const rawSugs = Array.isArray(sec.suggestions)
-    ? sec.suggestions.filter(s => s && s.status === 'pending')
-    : []
-  if (rawSugs.length > 0) {
-    const urgent = rawSugs.filter(s => s.kind === 'goal_approval' || s.kind === 'wall_removal' || s.kind === 'support_request')
-    const rank = s => (s.kind === 'goal_approval' || s.kind === 'wall_removal' || s.kind === 'support_request') ? 0 : 1
-    const sorted = [...rawSugs].sort((a, b) => rank(a) - rank(b))
-    push({
-      id: 'suggestions:' + sorted.map(s => s.id).join(','),
-      kind: 'suggestions',
-      tone: urgent.length > 0 ? 'warn' : 'info',
-      badge: urgent.length > 0 ? bi('需要确认', 'Confirm') : bi('建议操作', 'Suggested'),
-      title: sorted.length === 1
-        ? c4PlainText(sorted[0].title, bi('有一项建议待你决定', 'One suggested action'), 72)
-        : bi('有 ' + sorted.length + ' 项建议待你确认', sorted.length + ' suggested actions waiting'),
-      suggestions: sorted.slice(0, 6),
-    })
-  }
+const rawSugs = Array.isArray(sec.suggestions)
+? sec.suggestions.filter(s => s && s.status === 'pending')
+: []
+if (rawSugs.length > 0) {
+const urgent = rawSugs.filter(s => s.kind === 'goal_approval' || s.kind === 'wall_removal' || s.kind === 'support_request')
+const rank = s => (s.kind === 'goal_approval' || s.kind === 'wall_removal' || s.kind === 'support_request') ? 0 : 1
+const sorted = [...rawSugs].sort((a, b) => rank(a) - rank(b))
+push({
+id: 'suggestions:' + sorted.map(s => s.id).join(','),
+kind: 'suggestions',
+tone: urgent.length > 0 ? 'warn' : 'info',
+badge: urgent.length > 0 ? bi('需要确认', 'Confirm') : bi('建议操作', 'Suggested'),
+title: sorted.length === 1
+? c4PlainText(sorted[0].title, bi('有一项建议待你决定', 'One suggested action'), 72)
+: bi('有 ' + sorted.length + ' 项建议待你确认', sorted.length + ' suggested actions waiting'),
+suggestions: sorted.slice(0, 6),
+})
+}
 
-  const waiting = Array.isArray(meta.waitingCenter?.items) ? meta.waitingCenter.items : []
-  const userWaits = waiting.filter(it => isSimpleUserWait(it, view.dismissedWaitIds))
-  for (const w of userWaits) {
-    const wTitle = c4PlainText(w.waitingReason || w.title, bi('有事项等待你的确认', 'An item needs your confirmation'), 80)
-    const dup = items.some(existing => existing.title === wTitle)
-    if (dup) continue
-    push({
-      id: 'wait:' + (w.delegationId || wTitle),
-      waitKey: String(w.delegationId || w.waitingReason || w.title || '').trim(),
-      kind: 'waiting_user',
-      tone: 'warn',
-      badge: bi('待确认', 'Pending'),
-      title: wTitle,
-      detail: c4PlainText(w.nextStep, '', 80),
-      actionLabel: bi('知道了', 'Dismiss'),
-    })
-  }
+const waiting = Array.isArray(meta.waitingCenter?.items) ? meta.waitingCenter.items : []
+const userWaits = waiting.filter(it => isSimpleUserWait(it, view.dismissedWaitIds))
+for (const w of userWaits) {
+const wTitle = c4PlainText(w.waitingReason || w.title, bi('有事项等待你的确认', 'An item needs your confirmation'), 80)
+const dup = items.some(existing => existing.title === wTitle)
+if (dup) continue
+push({
+id: 'wait:' + (w.delegationId || wTitle),
+waitKey: String(w.delegationId || w.waitingReason || w.title || '').trim(),
+kind: 'waiting_user',
+tone: 'warn',
+badge: bi('待确认', 'Pending'),
+title: wTitle,
+detail: c4PlainText(w.nextStep, '', 80),
+actionLabel: bi('知道了', 'Dismiss'),
+})
+}
 
-  const errRaw = view.error || view.networkError || activeTeam?.error || ''
-  if (errRaw) {
-    push({
-      id: 'error',
-      kind: 'error',
-      tone: 'danger',
-      badge: bi('提示', 'Notice'),
-      title: c4NormalizeNetworkError(errRaw),
-      actionLabel: bi('关闭', 'Dismiss'),
-      teamError: Boolean(!view.error && !view.networkError && activeTeam?.error),
-    })
-  }
+const errRaw = view.error || view.networkError || activeTeam?.error || ''
+if (errRaw) {
+push({
+id: 'error',
+kind: 'error',
+tone: 'danger',
+badge: bi('提示', 'Notice'),
+title: c4NormalizeNetworkError(errRaw),
+actionLabel: bi('关闭', 'Dismiss'),
+teamError: Boolean(!view.error && !view.networkError && activeTeam?.error),
+})
+}
 
-  if (guardReminder?.disabled) {
-    push({
-      id: 'safety-guard',
-      kind: 'safety_guard',
-      tone: 'warn',
-      badge: bi('安全提醒', 'Safety'),
-      title: guardReminder.globalDisabled
-        ? bi('全局安全保护已关闭', 'Global safety protection is off')
-        : bi('本对话安全保护已关闭', 'Safety protection is off in this chat'),
-      actionLabel: bi('恢复保护', 'Restore'),
-      globalDisabled: Boolean(guardReminder.globalDisabled),
-      sessionDisabled: Boolean(guardReminder.sessionDisabled),
-    })
-  }
+if (guardReminder?.disabled) {
+push({
+id: 'safety-guard',
+kind: 'safety_guard',
+tone: 'warn',
+badge: bi('安全提醒', 'Safety'),
+title: guardReminder.globalDisabled
+? bi('全局安全保护已关闭', 'Global safety protection is off')
+: bi('本对话安全保护已关闭', 'Safety protection is off in this chat'),
+actionLabel: bi('恢复保护', 'Restore'),
+globalDisabled: Boolean(guardReminder.globalDisabled),
+sessionDisabled: Boolean(guardReminder.sessionDisabled),
+})
+}
 
-  return items
+return items
 }
 
 function c4ElapsedTimer({ startAt }) {
-  const [now, setNow] = React.useState(() => Date.now())
-  const baseRef = React.useRef(startAt || Date.now())
-  React.useEffect(() => {
-    baseRef.current = startAt || Date.now()
-    setNow(Date.now())
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [startAt])
-  const elapsed = Math.max(0, Math.floor((now - (startAt || baseRef.current)) / 1000))
-  return elapsed > 0 ? h('span', { className: 'c4-status-time' }, elapsed + 's') : null
+const [now, setNow] = React.useState(() => Date.now())
+const baseRef = React.useRef(startAt || Date.now())
+React.useEffect(() => {
+baseRef.current = startAt || Date.now()
+setNow(Date.now())
+const timer = setInterval(() => setNow(Date.now()), 1000)
+return () => clearInterval(timer)
+}, [startAt])
+const elapsed = Math.max(0, Math.floor((now - (startAt || baseRef.current)) / 1000))
+return elapsed > 0 ? h('span', { className: 'c4-status-time' }, elapsed + 's') : null
 }
 
 function isDuplicateSimpleStatusText(statusText, headline) {
-  const norm = raw => c4PlainText(raw, '', 160)
-    .replace(/^(?:正在推进|Working on)[：:]\s*/i, '')
-    .replace(/[（(](?:已完成\s*)?\d+\s*\/\s*\d+[）)]\s*$/i, '')
-    .replace(/(?:…|\.{3})\s*$/, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-  const a = norm(statusText)
-  const b = norm(headline)
-  if (!a || !b) return false
-  if (a === b) return true
-  if (a.length >= 6 && b.length >= 6 && (a.startsWith(b) || b.startsWith(a))) return true
-  return false
+const norm = raw => c4PlainText(raw, '', 160)
+.replace(/^(?:正在推进|Working on)[：:]\s*/i, '')
+.replace(/[（(](?:已完成\s*)?\d+\s*\/\s*\d+[）)]\s*$/i, '')
+.replace(/(?:…|\.{3})\s*$/, '')
+.replace(/\s+/g, ' ')
+.trim()
+const a = norm(statusText)
+const b = norm(headline)
+if (!a || !b) return false
+if (a === b) return true
+if (a.length >= 6 && b.length >= 6 && (a.startsWith(b) || b.startsWith(a))) return true
+return false
 }
 
 function SimpleProgressBar({ progress, showTimer = true, hideStatusText = false, onStop, onResume, onOpenResult, onRestoreDraft }) {
-  if (!progress) return null
-  const isRunning = progress.kind === 'running'
-  const max = Math.max(1, Number(progress.max) || 1)
-  const val = Math.max(0, Math.min(max, Number(progress.value) || 0))
-  const ratio = val / max
-  const showBar = Boolean(progress.showBar)
-  const backlog = Array.isArray(progress.backlog) ? progress.backlog : []
-  const showText = !hideStatusText && Boolean(progress.statusText)
-  const showTimerEl = isRunning && showTimer
-  const showRow = Boolean(
-    progress.badge
-    || showText
-    || showTimerEl
-    || (progress.canStop && onStop)
-    || (progress.canResume && onResume)
-    || (progress.resultAction && onOpenResult)
-    || (progress.canRestoreDraft && onRestoreDraft),
-  )
+if (!progress) return null
+const isRunning = progress.kind === 'running'
+const max = Math.max(1, Number(progress.max) || 1)
+const val = Math.max(0, Math.min(max, Number(progress.value) || 0))
+const ratio = val / max
+const showBar = Boolean(progress.showBar)
+const backlog = Array.isArray(progress.backlog) ? progress.backlog : []
+const showText = !hideStatusText && Boolean(progress.statusText)
+const showTimerEl = isRunning && showTimer
+const showRow = Boolean(
+progress.badge
+|| showText
+|| showTimerEl
+|| (progress.canStop && onStop)
+|| (progress.canResume && onResume)
+|| (progress.resultAction && onOpenResult)
+|| (progress.canRestoreDraft && onRestoreDraft),
+)
 
-  return h('section', {
-    className: 'c4-status',
-    'data-tone': progress.tone || 'active',
-    'data-kind': progress.kind || 'status',
-    role: 'status',
-    'aria-live': 'polite',
-  },
-    showRow && h('div', { className: 'c4-status-row' },
-      progress.badge && h('span', { className: 'c4-tag', 'data-tone': progress.tone || 'ok' }, progress.badge),
-      showText && h('span', { className: 'c4-status-text' }, progress.statusText),
-      showTimerEl && h(c4ElapsedTimer, { key: 'elapsed-' + String(progress.elapsedFrom || progress.kind || 'run'), startAt: Number(progress.elapsedFrom) || 0 }),
-      progress.canStop && onStop && h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        onClick: () => onStop(progress.stopKind),
-      }, bi('停止', 'Stop')),
-      progress.canResume && onResume && h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        'data-tone': 'accent',
-        onClick: () => onResume(progress.resumeId),
-      }, bi('继续', 'Resume')),
-      progress.resultAction && onOpenResult && h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        'data-tone': 'accent',
-        onClick: () => onOpenResult(progress.resultAction),
-      }, bi('打开作品', 'Open')),
-      progress.canRestoreDraft && onRestoreDraft && h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        onClick: () => onRestoreDraft(progress.brief),
-      }, bi('放回输入框', 'Edit again'))),
-    showBar && h('div', { className: 'c4-progress-wrap' },
-      h('progress', {
-        className: 'c4-sr-progress',
-        'aria-label': progress.statusText,
-        ...(progress.indeterminate ? {} : { value: val, max }),
-      }),
-      h('div', { className: 'c4-progress-track', 'aria-hidden': 'true' },
-        h('div', {
-          className: 'c4-progress-fill',
-          'data-indeterminate': progress.indeterminate ? '1' : '0',
-          style: progress.indeterminate ? undefined : { transform: 'scaleX(' + ratio + ')' },
-        }))),
-    backlog.length > 0 && onResume && h('details', { className: 'c4-fold' },
-      h('summary', null, bi('其他可继续任务（' + backlog.length + '）', 'Other resumable (' + backlog.length + ')')),
-      h('div', { className: 'c4-fold-list' },
-        backlog.map(b => h('button', {
-          type: 'button',
-          className: 'c4-btn',
-          key: b.id,
-          onClick: () => onResume(b.id),
-        }, bi('继续：' + c4PlainText(b.brief, '未完成任务', 26), 'Resume: ' + c4PlainText(b.brief, 'Task', 26)))))))
+return h('section', {
+className: 'c4-status',
+'data-tone': progress.tone || 'active',
+'data-kind': progress.kind || 'status',
+role: 'status',
+'aria-live': 'polite',
+},
+showRow && h('div', { className: 'c4-status-row' },
+progress.badge && h('span', { className: 'c4-tag', 'data-tone': progress.tone || 'ok' }, progress.badge),
+showText && h('span', { className: 'c4-status-text' }, progress.statusText),
+showTimerEl && h(c4ElapsedTimer, { key: 'elapsed-' + String(progress.elapsedFrom || progress.kind || 'run'), startAt: Number(progress.elapsedFrom) || 0 }),
+progress.canStop && onStop && h('button', {
+type: 'button',
+className: 'c4-btn',
+onClick: () => onStop(progress.stopKind),
+}, bi('停止', 'Stop')),
+progress.canResume && onResume && h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+onClick: () => onResume(progress.resumeId),
+}, bi('继续', 'Resume')),
+progress.resultAction && onOpenResult && h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+onClick: () => onOpenResult(progress.resultAction),
+}, bi('打开作品', 'Open')),
+progress.canRestoreDraft && onRestoreDraft && h('button', {
+type: 'button',
+className: 'c4-btn',
+onClick: () => onRestoreDraft(progress.brief),
+}, bi('放回输入框', 'Edit again'))),
+showBar && h('div', { className: 'c4-progress-wrap' },
+h('progress', {
+className: 'c4-sr-progress',
+'aria-label': progress.statusText,
+...(progress.indeterminate ? {} : { value: val, max }),
+}),
+h('div', { className: 'c4-progress-track', 'aria-hidden': 'true' },
+h('div', {
+className: 'c4-progress-fill',
+'data-indeterminate': progress.indeterminate ? '1' : '0',
+style: progress.indeterminate ? undefined : { transform: 'scaleX(' + ratio + ')' },
+}))),
+backlog.length > 0 && onResume && h('details', { className: 'c4-fold' },
+h('summary', null, bi('其他可继续任务（' + backlog.length + '）', 'Other resumable (' + backlog.length + ')')),
+h('div', { className: 'c4-fold-list' },
+backlog.map(b => h('button', {
+type: 'button',
+className: 'c4-btn',
+key: b.id,
+onClick: () => onResume(b.id),
+}, bi('继续：' + c4PlainText(b.brief, '未完成任务', 26), 'Resume: ' + c4PlainText(b.brief, 'Task', 26)))))))
 }
 
 function SimpleSuggestionCard({ item, view }) {
-  const sugs = Array.isArray(item.suggestions) ? item.suggestions : []
-  const [expanded, setExpanded] = React.useState(sugs.length === 1)
-  const [busy, setBusy] = React.useState(false)
+const sugs = Array.isArray(item.suggestions) ? item.suggestions : []
+const [expanded, setExpanded] = React.useState(sugs.length === 1)
+const [busy, setBusy] = React.useState(false)
 
-  const runSelected = async list => {
-    if (busy || !list.length) return
-    setBusy(true)
-    try {
-      await executePendingSuggestions({
-        ids: list.map(s => s.id),
-        includeGoalApproval: list.some(s => s.kind === 'goal_approval'),
-      })
-    } finally {
-      setBusy(false)
-    }
-  }
-  const dismissOne = async sug => {
-    if (busy) return
-    setBusy(true)
-    try {
-      await decideSuggestion(sug, 'dismiss')
-    } finally {
-      setBusy(false)
-    }
-  }
-  const dismissAll = async () => {
-    if (busy) return
-    setBusy(true)
-    try {
-      await dismissPendingSuggestions(sugs)
-    } finally {
-      setBusy(false)
-    }
-  }
+const runSelected = async list => {
+if (busy || !list.length) return
+setBusy(true)
+try {
+await executePendingSuggestions({
+ids: list.map(s => s.id),
+includeGoalApproval: list.some(s => s.kind === 'goal_approval'),
+})
+} finally {
+setBusy(false)
+}
+}
+const dismissOne = async sug => {
+if (busy) return
+setBusy(true)
+try {
+await decideSuggestion(sug, 'dismiss')
+} finally {
+setBusy(false)
+}
+}
+const dismissAll = async () => {
+if (busy) return
+setBusy(true)
+try {
+await dismissPendingSuggestions(sugs)
+} finally {
+setBusy(false)
+}
+}
 
-  return h('div', { className: 'c4-decision-body' },
-    h('div', { className: 'c4-decision-head' },
-      h('span', { className: 'c4-tag', 'data-tone': item.tone || 'info' }, item.badge),
-      h('span', { className: 'c4-decision-title' }, item.title),
-      sugs.length > 1 && h('button', {
-        type: 'button',
-        className: 'c4-btn-ghost',
-        onClick: () => setExpanded(v => !v),
-      }, expanded ? bi('收起', 'Hide') : bi('查看详情', 'Details'))),
-    expanded && h('div', { className: 'c4-sug-list' },
-      sugs.map(s => h('div', { key: s.id, className: 'c4-sug-item' },
-        h('div', { className: 'c4-sug-text' },
-          h('span', { className: 'c4-sug-title' }, c4PlainText(s.title, bi('建议操作', 'Suggested action'), 80)),
-          s.reason && h('span', { className: 'c4-sug-reason' }, c4PlainText(s.reason, '', 120))),
-        h('div', { className: 'c4-sug-ops' },
-          h('button', {
-            type: 'button',
-            className: 'c4-btn',
-            'data-tone': 'accent',
-            disabled: busy || Boolean(view.secBusy),
-            onClick: () => void runSelected([s]),
-          }, bi('采纳', 'Apply')),
-          h('button', {
-            type: 'button',
-            className: 'c4-btn-ghost',
-            disabled: busy || Boolean(view.secBusy),
-            onClick: () => void dismissOne(s),
-          }, bi('忽略', 'Skip')))))),
-    sugs.length > 1 && h('div', { className: 'c4-decision-ops' },
-      h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        'data-tone': 'accent',
-        disabled: busy || Boolean(view.secBusy),
-        onClick: () => void runSelected(sugs),
-      }, bi('全部采纳', 'Apply all')),
-      h('button', {
-        type: 'button',
-        className: 'c4-btn-ghost',
-        disabled: busy || Boolean(view.secBusy),
-        onClick: () => void dismissAll(),
-      }, bi('全部忽略', 'Skip all'))))
+return h('div', { className: 'c4-decision-body' },
+h('div', { className: 'c4-decision-head' },
+h('span', { className: 'c4-tag', 'data-tone': item.tone || 'info' }, item.badge),
+h('span', { className: 'c4-decision-title' }, item.title),
+sugs.length > 1 && h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+onClick: () => setExpanded(v => !v),
+}, expanded ? bi('收起', 'Hide') : bi('查看详情', 'Details'))),
+expanded && h('div', { className: 'c4-sug-list' },
+sugs.map(s => h('div', { key: s.id, className: 'c4-sug-item' },
+h('div', { className: 'c4-sug-text' },
+h('span', { className: 'c4-sug-title' }, c4PlainText(s.title, bi('建议操作', 'Suggested action'), 80)),
+s.reason && h('span', { className: 'c4-sug-reason' }, c4PlainText(s.reason, '', 120))),
+h('div', { className: 'c4-sug-ops' },
+h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+disabled: busy || Boolean(view.secBusy),
+onClick: () => void runSelected([s]),
+}, bi('采纳', 'Apply')),
+h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+disabled: busy || Boolean(view.secBusy),
+onClick: () => void dismissOne(s),
+}, bi('忽略', 'Skip')))))),
+sugs.length > 1 && h('div', { className: 'c4-decision-ops' },
+h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+disabled: busy || Boolean(view.secBusy),
+onClick: () => void runSelected(sugs),
+}, bi('全部采纳', 'Apply all')),
+h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+disabled: busy || Boolean(view.secBusy),
+onClick: () => void dismissAll(),
+}, bi('全部忽略', 'Skip all'))))
 }
 
 function SimpleReceiptReply({ item, sid }) {
-  const [draft, setDraft] = React.useState('')
-  const [busy, setBusy] = React.useState(false)
-  const [note, setNote] = React.useState('')
+const [draft, setDraft] = React.useState('')
+const [busy, setBusy] = React.useState(false)
+const [note, setNote] = React.useState('')
 
-  const submitText = async (rawText) => {
-    const clean = String(rawText || '').trim()
-    if (busy || !clean || !item.questionId || sid !== store.sessionId) return
-    setBusy(true)
-    setNote('')
-    try {
-      const op = item.kind === 'receipt_question' ? 'answer' : 'revision'
-      const out = await call('missions', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ session: sid, op, id: item.questionId, text: clean }),
-      })
-      if (!out?.ok) throw Error(out?.error || bi('发送失败', 'Failed to send'))
-      setDraft('')
-      if (item.kind === 'receipt_warning') {
-        patch({ dismissedReceiptWarningIds: { ...(store.dismissedReceiptWarningIds || {}), [item.questionId]: true } })
-      }
-      setNote(bi('已收到你的答复', 'Reply sent'))
-      const snap = await call('snapshot?session=' + encodeURIComponent(sid))
-      if (store.sessionId === sid && snap?.chiefMeta) {
-        patch({ chiefMeta: { ...store.chiefMeta, receipts: snap.chiefMeta.receipts } })
-      }
-    } catch {
-      setNote(bi('未能确认送达，请刷新后重试', 'Could not confirm delivery — refresh and retry'))
-    } finally {
-      setBusy(false)
-    }
-  }
-  const submit = () => submitText(draft)
-  const dismissWarning = () => {
-    if (!item.questionId) return
-    patch({ dismissedReceiptWarningIds: { ...(store.dismissedReceiptWarningIds || {}), [item.questionId]: true } })
-  }
+const submitText = async (rawText) => {
+const clean = String(rawText || '').trim()
+if (busy || !clean || !item.questionId || sid !== store.sessionId) return
+setBusy(true)
+setNote('')
+try {
+const op = item.kind === 'receipt_question' ? 'answer' : 'revision'
+const out = await call('missions', {
+method: 'POST',
+headers: { 'content-type': 'application/json' },
+body: JSON.stringify({ session: sid, op, id: item.questionId, text: clean }),
+})
+if (!out?.ok) throw Error(out?.error || bi('发送失败', 'Failed to send'))
+setDraft('')
+if (item.kind === 'receipt_warning') {
+patch({ dismissedReceiptWarningIds: { ...(store.dismissedReceiptWarningIds || {}), [item.questionId]: true } })
+}
+setNote(bi('已收到你的答复', 'Reply sent'))
+const snap = await call('snapshot?session=' + encodeURIComponent(sid))
+if (store.sessionId === sid && snap?.chiefMeta) {
+patch({ chiefMeta: { ...store.chiefMeta, receipts: snap.chiefMeta.receipts } })
+}
+} catch {
+setNote(bi('未能确认送达，请刷新后重试', 'Could not confirm delivery — refresh and retry'))
+} finally {
+setBusy(false)
+}
+}
+const submit = () => submitText(draft)
+const dismissWarning = () => {
+if (!item.questionId) return
+patch({ dismissedReceiptWarningIds: { ...(store.dismissedReceiptWarningIds || {}), [item.questionId]: true } })
+}
 
-  return h('div', { className: 'c4-decision-body' },
-    h('div', { className: 'c4-decision-head' },
-      h('span', { className: 'c4-tag', 'data-tone': item.tone || 'warn' }, item.badge),
-      h('span', { className: 'c4-decision-title' }, item.title)),
-    item.detail && h('div', { className: 'c4-decision-detail' }, item.detail),
-    item.questionId && h('div', { className: 'c4-decision-reply' },
-      h('input', {
-        type: 'text',
-        value: draft,
-        disabled: busy,
-        placeholder: bi('输入你的决定…', 'Type your reply…'),
-        'aria-label': bi('输入你的决定', 'Type your reply'),
-        onChange: e => setDraft(e.target.value),
-        onKeyDown: e => {
-          if (e.key === 'Enter' && !e.isComposing) {
-            e.preventDefault()
-            void submit()
-          }
-        },
-      }),
-      h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        'data-tone': 'accent',
-        disabled: busy || !draft.trim(),
-        onClick: () => void submit(),
-      }, busy ? bi('发送中…', 'Sending…') : bi('确认', 'Send'))),
-    item.kind === 'receipt_warning' && item.questionId && h('div', { className: 'c4-decision-ops' },
-      h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        'data-tone': 'accent',
-        disabled: busy,
-        onClick: () => void submitText(bi('确认接受本次验证条件调整，继续推进', 'Accepted verification adjustment — continue')),
-      }, bi('接受并继续', 'Accept & continue')),
-      h('button', {
-        type: 'button',
-        className: 'c4-btn-ghost',
-        disabled: busy,
-        onClick: dismissWarning,
-      }, bi('知道了', 'Dismiss'))),
-    note && h('span', { className: 'c4-status-time' }, note))
+return h('div', { className: 'c4-decision-body' },
+h('div', { className: 'c4-decision-head' },
+h('span', { className: 'c4-tag', 'data-tone': item.tone || 'warn' }, item.badge),
+h('span', { className: 'c4-decision-title' }, item.title)),
+item.detail && h('div', { className: 'c4-decision-detail' }, item.detail),
+item.questionId && h('div', { className: 'c4-decision-reply' },
+h('input', {
+type: 'text',
+value: draft,
+disabled: busy,
+placeholder: bi('输入你的决定…', 'Type your reply…'),
+'aria-label': bi('输入你的决定', 'Type your reply'),
+onChange: e => setDraft(e.target.value),
+onKeyDown: e => {
+if (e.key === 'Enter' && !e.isComposing) {
+e.preventDefault()
+void submit()
+}
+},
+}),
+h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+disabled: busy || !draft.trim(),
+onClick: () => void submit(),
+}, busy ? bi('发送中…', 'Sending…') : bi('确认', 'Send'))),
+item.kind === 'receipt_warning' && item.questionId && h('div', { className: 'c4-decision-ops' },
+h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+disabled: busy,
+onClick: () => void submitText(bi('确认接受本次验证条件调整，继续推进', 'Accepted verification adjustment — continue')),
+}, bi('接受并继续', 'Accept & continue')),
+h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+disabled: busy,
+onClick: dismissWarning,
+}, bi('知道了', 'Dismiss'))),
+note && h('span', { className: 'c4-status-time' }, note))
 }
 
 function SimpleHostInteractionCard({ item }) {
-  const prompt = item.hostPrompt
-  const sid = String(item.sessionId || prompt?.sessionId || '')
-  const key = String(prompt?.key || '')
-  const uiKind = String(prompt?.uiKind || 'approval')
-  const [busy, setBusy] = React.useState(false)
-  const [err, setErr] = React.useState('')
-  const [drafts, setDrafts] = React.useState(  ({}))
+const prompt = item.hostPrompt
+const sid = String(item.sessionId || prompt?.sessionId || '')
+const key = String(prompt?.key || '')
+const uiKind = String(prompt?.uiKind || 'approval')
+const [busy, setBusy] = React.useState(false)
+const [err, setErr] = React.useState('')
+const [drafts, setDrafts] = React.useState(  ({}))
 
-  const runAct = async payload => {
-    if (busy || !sid || !key) return
-    setBusy(true)
-    setErr('')
-    const res = await c4HostActInteraction(sid, key, payload)
-    setBusy(false)
-    if (!res?.ok) setErr(res?.error || bi('提交失败，请去主对话处理', 'Failed — please open main chat'))
-  }
+const runAct = async payload => {
+if (busy || !sid || !key) return
+setBusy(true)
+setErr('')
+const res = await c4HostActInteraction(sid, key, payload)
+setBusy(false)
+if (!res?.ok) setErr(res?.error || bi('提交失败，请去主对话处理', 'Failed — please open main chat'))
+}
 
-  const head = h('div', { className: 'c4-decision-head' },
-    h('span', { className: 'c4-tag', 'data-tone': item.tone || 'warn' }, item.badge),
-    prompt?.subjectName && h('span', { className: 'c4-host-subject' }, prompt.subjectName),
-    h('span', { className: 'c4-decision-title' }, item.title))
+const head = h('div', { className: 'c4-decision-head' },
+h('span', { className: 'c4-tag', 'data-tone': item.tone || 'warn' }, item.badge),
+prompt?.subjectName && h('span', { className: 'c4-host-subject' }, prompt.subjectName),
+h('span', { className: 'c4-decision-title' }, item.title))
 
-  if (uiKind === 'cua_approval') {
-    return h('div', { className: 'c4-decision-body', 'data-host-ui': 'cua_approval' },
-      head,
-      prompt.detail && h('div', { className: 'c4-host-detail' }, c4PlainText(prompt.detail, '', 260)),
-      h('div', { className: 'c4-decision-ops' },
-        h('button', {
-          type: 'button',
-          className: 'c4-btn',
-          'data-tone': 'accent',
-          disabled: busy,
-          onClick: () => void runAct({ answers: [{ id: prompt.questionId, selected: [prompt.approveValue] }] }),
-        }, busy ? bi('提交中…', 'Sending…') : (prompt.approveLabel || bi('允许本次', 'Allow once'))),
-        prompt.alwaysValue && h('button', {
-          type: 'button',
-          className: 'c4-btn',
-          disabled: busy,
-          onClick: () => void runAct({ answers: [{ id: prompt.questionId, selected: [prompt.alwaysValue] }] }),
-        }, prompt.alwaysLabel || bi('始终允许', 'Always allow')),
-        h('button', {
-          type: 'button',
-          className: 'c4-btn',
-          'data-tone': 'danger',
-          disabled: busy,
-          onClick: () => void runAct({ answers: [{ id: prompt.questionId, selected: [prompt.rejectValue] }] }),
-        }, prompt.rejectLabel || bi('拒绝', 'Reject')),
-        h('button', {
-          type: 'button',
-          className: 'c4-btn-ghost',
-          disabled: busy,
-          onClick: () => openHostMainChat(sid),
-        }, bi('去主对话查看', 'Open main chat'))),
-      err && h('div', { className: 'c4-decision-detail', role: 'alert' }, err))
-  }
+if (uiKind === 'cua_approval') {
+return h('div', { className: 'c4-decision-body', 'data-host-ui': 'cua_approval' },
+head,
+prompt.detail && h('div', { className: 'c4-host-detail' }, c4PlainText(prompt.detail, '', 260)),
+h('div', { className: 'c4-decision-ops' },
+h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+disabled: busy,
+onClick: () => void runAct({ answers: [{ id: prompt.questionId, selected: [prompt.approveValue] }] }),
+}, busy ? bi('提交中…', 'Sending…') : (prompt.approveLabel || bi('允许本次', 'Allow once'))),
+prompt.alwaysValue && h('button', {
+type: 'button',
+className: 'c4-btn',
+disabled: busy,
+onClick: () => void runAct({ answers: [{ id: prompt.questionId, selected: [prompt.alwaysValue] }] }),
+}, prompt.alwaysLabel || bi('始终允许', 'Always allow')),
+h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'danger',
+disabled: busy,
+onClick: () => void runAct({ answers: [{ id: prompt.questionId, selected: [prompt.rejectValue] }] }),
+}, prompt.rejectLabel || bi('拒绝', 'Reject')),
+h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+disabled: busy,
+onClick: () => openHostMainChat(sid),
+}, bi('去主对话查看', 'Open main chat'))),
+err && h('div', { className: 'c4-decision-detail', role: 'alert' }, err))
+}
 
-  if (uiKind === 'approval') {
-    return h('div', { className: 'c4-decision-body', 'data-host-ui': 'approval' },
-      head,
-      prompt.detail && h('div', { className: 'c4-host-detail' }, c4PlainText(prompt.detail, '', 260)),
-      h('div', { className: 'c4-decision-ops' },
-        h('button', {
-          type: 'button',
-          className: 'c4-btn',
-          'data-tone': 'accent',
-          disabled: busy,
-          onClick: () => void runAct({ decision: 'allowed-once' }),
-        }, busy ? bi('提交中…', 'Sending…') : (prompt.allowLabel || bi('允许本次', 'Allow once'))),
-        h('button', {
-          type: 'button',
-          className: 'c4-btn',
-          'data-tone': 'danger',
-          disabled: busy,
-          onClick: () => void runAct({ decision: 'rejected' }),
-        }, prompt.rejectLabel || bi('拒绝', 'Reject')),
-        h('button', {
-          type: 'button',
-          className: 'c4-btn-ghost',
-          disabled: busy,
-          onClick: () => openHostMainChat(sid),
-        }, bi('去主对话查看', 'Open main chat'))),
-      err && h('div', { className: 'c4-decision-detail', role: 'alert' }, err))
-  }
+if (uiKind === 'approval') {
+return h('div', { className: 'c4-decision-body', 'data-host-ui': 'approval' },
+head,
+prompt.detail && h('div', { className: 'c4-host-detail' }, c4PlainText(prompt.detail, '', 260)),
+h('div', { className: 'c4-decision-ops' },
+h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+disabled: busy,
+onClick: () => void runAct({ decision: 'allowed-once' }),
+}, busy ? bi('提交中…', 'Sending…') : (prompt.allowLabel || bi('允许本次', 'Allow once'))),
+h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'danger',
+disabled: busy,
+onClick: () => void runAct({ decision: 'rejected' }),
+}, prompt.rejectLabel || bi('拒绝', 'Reject')),
+h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+disabled: busy,
+onClick: () => openHostMainChat(sid),
+}, bi('去主对话查看', 'Open main chat'))),
+err && h('div', { className: 'c4-decision-detail', role: 'alert' }, err))
+}
 
-  if (uiKind === 'plan_review') {
-    const opts = Array.isArray(prompt.options) ? prompt.options : []
-    return h('div', { className: 'c4-decision-body', 'data-host-ui': 'plan_review' },
-      head,
-      prompt.detail && h('details', { className: 'c4-host-detail-fold' },
-        h('summary', null, bi('查看计划摘要', 'View plan')),
-        h('div', { className: 'c4-host-detail' }, String(prompt.detail).slice(0, 600))),
-      h('div', { className: 'c4-decision-ops' },
-        opts.map(opt => h('button', {
-          key: opt.label,
-          type: 'button',
-          className: 'c4-btn',
-          'data-tone': opt.label === prompt.approveValue ? 'accent' : undefined,
-          disabled: busy,
-          onClick: () => void runAct({ answers: [{ id: prompt.questionId, selected: [opt.label] }] }),
-        }, opt.label)),
-        h('button', {
-          type: 'button',
-          className: 'c4-btn-ghost',
-          disabled: busy,
-          onClick: () => openHostMainChat(sid),
-        }, bi('去主对话查看', 'Open main chat'))),
-      err && h('div', { className: 'c4-decision-detail', role: 'alert' }, err))
-  }
+if (uiKind === 'plan_review') {
+const opts = Array.isArray(prompt.options) ? prompt.options : []
+return h('div', { className: 'c4-decision-body', 'data-host-ui': 'plan_review' },
+head,
+prompt.detail && h('details', { className: 'c4-host-detail-fold' },
+h('summary', null, bi('查看计划摘要', 'View plan')),
+h('div', { className: 'c4-host-detail' }, String(prompt.detail).slice(0, 600))),
+h('div', { className: 'c4-decision-ops' },
+opts.map(opt => h('button', {
+key: opt.label,
+type: 'button',
+className: 'c4-btn',
+'data-tone': opt.label === prompt.approveValue ? 'accent' : undefined,
+disabled: busy,
+onClick: () => void runAct({ answers: [{ id: prompt.questionId, selected: [opt.label] }] }),
+}, opt.label)),
+h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+disabled: busy,
+onClick: () => openHostMainChat(sid),
+}, bi('去主对话查看', 'Open main chat'))),
+err && h('div', { className: 'c4-decision-detail', role: 'alert' }, err))
+}
 
-  const questions = Array.isArray(prompt?.questions) ? prompt.questions : []
-  const toggleOpt = (q, label) => {
-    c4HostHoldQuestionTimer(sid, key)
-    setDrafts(cur => {
-      const prev = cur[q.id] || { selected: [], custom: '' }
-      const nextSel = q.multiSelect
-        ? (prev.selected.includes(label) ? prev.selected.filter(x => x !== label) : [...prev.selected, label])
-        : (prev.selected[0] === label ? [] : [label])
-      return { ...cur, [q.id]: { selected: nextSel, custom: q.multiSelect ? prev.custom : '' } }
-    })
-  }
-  const setCustom = (q, val) => {
-    c4HostHoldQuestionTimer(sid, key)
-    setDrafts(cur => {
-      const prev = cur[q.id] || { selected: [], custom: '' }
-      return { ...cur, [q.id]: { selected: q.multiSelect ? prev.selected : [], custom: val } }
-    })
-  }
-  const canSubmit = questions.length > 0 && questions.every(q => {
-    const d = drafts[q.id]
-    return Boolean(d && (d.selected.length > 0 || d.custom.trim()))
-  })
-  const submitAnswers = () => {
-    const answers = questions.map(q => {
-      const d = drafts[q.id] || { selected: [], custom: '' }
-      const custom = d.custom.trim()
-      return {
-        id: q.id,
-        selected: custom && !q.multiSelect ? [] : d.selected,
-        ...(custom ? { custom } : {}),
-      }
-    })
-    void runAct({ answers })
-  }
+const questions = Array.isArray(prompt?.questions) ? prompt.questions : []
+const toggleOpt = (q, label) => {
+c4HostHoldQuestionTimer(sid, key)
+setDrafts(cur => {
+const prev = cur[q.id] || { selected: [], custom: '' }
+const nextSel = q.multiSelect
+? (prev.selected.includes(label) ? prev.selected.filter(x => x !== label) : [...prev.selected, label])
+: (prev.selected[0] === label ? [] : [label])
+return { ...cur, [q.id]: { selected: nextSel, custom: q.multiSelect ? prev.custom : '' } }
+})
+}
+const setCustom = (q, val) => {
+c4HostHoldQuestionTimer(sid, key)
+setDrafts(cur => {
+const prev = cur[q.id] || { selected: [], custom: '' }
+return { ...cur, [q.id]: { selected: q.multiSelect ? prev.selected : [], custom: val } }
+})
+}
+const canSubmit = questions.length > 0 && questions.every(q => {
+const d = drafts[q.id]
+return Boolean(d && (d.selected.length > 0 || d.custom.trim()))
+})
+const submitAnswers = () => {
+const answers = questions.map(q => {
+const d = drafts[q.id] || { selected: [], custom: '' }
+const custom = d.custom.trim()
+return {
+id: q.id,
+selected: custom && !q.multiSelect ? [] : d.selected,
+...(custom ? { custom } : {}),
+}
+})
+void runAct({ answers })
+}
 
-  return h('div', { className: 'c4-decision-body', 'data-host-ui': 'question' },
-    head,
-    questions.map(q => {
-      const d = drafts[q.id] || { selected: [], custom: '' }
-      return h('div', { key: q.id, className: 'c4-host-q-block' },
-        questions.length > 1 && h('div', { className: 'c4-host-q-title' }, q.question),
-        q.detail && h('div', { className: 'c4-host-detail' }, c4PlainText(q.detail, '', 180)),
-        q.options?.length > 0 && h('div', { className: 'c4-host-q-opts' },
-          q.options.map(opt => h('button', {
-            key: opt.label,
-            type: 'button',
-            className: 'c4-host-opt-btn',
-            'aria-pressed': d.selected.includes(opt.label),
-            disabled: busy,
-            title: opt.description || opt.label,
-            onClick: () => toggleOpt(q, opt.label),
-          }, opt.label))),
-        h('input', {
-          type: 'text',
-          className: 'c4-host-q-custom',
-          disabled: busy,
-          value: d.custom,
-          placeholder: q.options?.length ? bi('或输入自定义答复…', 'Or type a custom answer…') : bi('输入你的答复…', 'Type your answer…'),
-          'aria-label': q.question || bi('输入答复', 'Type answer'),
-          onFocus: () => c4HostHoldQuestionTimer(sid, key),
-          onChange: e => setCustom(q, e.target.value),
-        }))
-    }),
-    h('div', { className: 'c4-decision-ops' },
-      h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        'data-tone': 'accent',
-        disabled: busy || !canSubmit,
-        onClick: submitAnswers,
-      }, busy ? bi('提交中…', 'Sending…') : bi('提交答复', 'Submit')),
-      h('button', {
-        type: 'button',
-        className: 'c4-btn-ghost',
-        disabled: busy,
-        onClick: () => void runAct({ action: 'dismiss' }),
-      }, prompt?.dismissal === 'hide' ? bi('先收起', 'Hide') : bi('取消', 'Cancel')),
-      h('button', {
-        type: 'button',
-        className: 'c4-btn-ghost',
-        disabled: busy,
-        onClick: () => openHostMainChat(sid),
-      }, bi('去主对话查看', 'Open main chat'))),
-    err && h('div', { className: 'c4-decision-detail', role: 'alert' }, err))
+return h('div', { className: 'c4-decision-body', 'data-host-ui': 'question' },
+head,
+questions.map(q => {
+const d = drafts[q.id] || { selected: [], custom: '' }
+return h('div', { key: q.id, className: 'c4-host-q-block' },
+questions.length > 1 && h('div', { className: 'c4-host-q-title' }, q.question),
+q.detail && h('div', { className: 'c4-host-detail' }, c4PlainText(q.detail, '', 180)),
+q.options?.length > 0 && h('div', { className: 'c4-host-q-opts' },
+q.options.map(opt => h('button', {
+key: opt.label,
+type: 'button',
+className: 'c4-host-opt-btn',
+'aria-pressed': d.selected.includes(opt.label),
+disabled: busy,
+title: opt.description || opt.label,
+onClick: () => toggleOpt(q, opt.label),
+}, opt.label))),
+h('input', {
+type: 'text',
+className: 'c4-host-q-custom',
+disabled: busy,
+value: d.custom,
+placeholder: q.options?.length ? bi('或输入自定义答复…', 'Or type a custom answer…') : bi('输入你的答复…', 'Type your answer…'),
+'aria-label': q.question || bi('输入答复', 'Type answer'),
+onFocus: () => c4HostHoldQuestionTimer(sid, key),
+onChange: e => setCustom(q, e.target.value),
+}))
+}),
+h('div', { className: 'c4-decision-ops' },
+h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+disabled: busy || !canSubmit,
+onClick: submitAnswers,
+}, busy ? bi('提交中…', 'Sending…') : bi('提交答复', 'Submit')),
+h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+disabled: busy,
+onClick: () => void runAct({ action: 'dismiss' }),
+}, prompt?.dismissal === 'hide' ? bi('先收起', 'Hide') : bi('取消', 'Cancel')),
+h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+disabled: busy,
+onClick: () => openHostMainChat(sid),
+}, bi('去主对话查看', 'Open main chat'))),
+err && h('div', { className: 'c4-decision-detail', role: 'alert' }, err))
 }
 
 function c4OpenModalForDecision(item) {
-  if (item.kind === 'approval' && item.approval?.id) {
-    const nextDismissed = { ...(store.dismissedApprovalIds || {}) }
-    delete nextDismissed[item.approval.id]
-    patch({ dismissedApprovalIds: nextDismissed, openApprovalModalId: item.approval.id })
-  } else if (item.kind === 'elevation' && item.elevation?.id) {
-    const nextDismissed = { ...(store.dismissedElevationIds || {}) }
-    delete nextDismissed[item.elevation.id]
-    patch({
-      dismissedElevationIds: nextDismissed,
-      elevationAgreed: false,
-      elevationChosenMode: item.elevation.targetMode || 'strategist',
-    })
-  }
+if (item.kind === 'approval' && item.approval?.id) {
+const nextDismissed = { ...(store.dismissedApprovalIds || {}) }
+delete nextDismissed[item.approval.id]
+patch({ dismissedApprovalIds: nextDismissed, openApprovalModalId: item.approval.id })
+} else if (item.kind === 'elevation' && item.elevation?.id) {
+const nextDismissed = { ...(store.dismissedElevationIds || {}) }
+delete nextDismissed[item.elevation.id]
+patch({
+dismissedElevationIds: nextDismissed,
+elevationAgreed: false,
+elevationChosenMode: item.elevation.targetMode || 'strategist',
+})
+}
 }
 
 function SimplePausedCard({ item, onResumeStopped, onReplyAndResume, onInspectBlocker }) {
-  const [replyText, setReplyText] = React.useState('')
-  const [busy, setBusy] = React.useState(false)
-  const canInlineReply = Boolean(
-    (item.pauseKind === 'blocker' || item.pauseKind === 'hazard' || item.pauseKind === 'circuit')
-    && typeof onReplyAndResume === 'function',
-  )
-  const sendReply = async text => {
-    const clean = String(text || '').trim()
-    if (!clean || busy || !onReplyAndResume) return
-    setBusy(true)
-    try {
-      await onReplyAndResume(clean)
-      setReplyText('')
-    } finally {
-      setBusy(false)
-    }
-  }
-  const resumeNow = async () => {
-    if (busy || !onResumeStopped) return
-    setBusy(true)
-    try {
-      await onResumeStopped()
-    } finally {
-      setBusy(false)
-    }
-  }
-  return h('div', { className: 'c4-decision-body', 'data-c4-paused-card': item.pauseKind || 'manual' },
-    h('div', { className: 'c4-decision-head' },
-      h('span', { className: 'c4-tag', 'data-tone': item.tone || 'warn' }, item.badge),
-      h('span', { className: 'c4-decision-title' }, item.title),
-      !canInlineReply && item.actionLabel && h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        'data-tone': item.tone === 'danger' ? 'danger' : 'accent',
-        disabled: busy,
-        onClick: () => void resumeNow(),
-      }, item.actionLabel)),
-    item.detail && h('div', { className: 'c4-decision-detail' }, item.detail),
-    Array.isArray(item.blockedTasks) && item.blockedTasks.length > 0 && h('div', { className: 'c4-decision-tasks' },
-      bi('卡在：', 'Blocked on: ') + item.blockedTasks.join('；')),
-    item.hint && h('div', { className: 'c4-decision-hint' }, item.hint),
-    canInlineReply && h('div', { className: 'c4-decision-reply' },
-      h('input', {
-        type: 'text',
-        value: replyText,
-        disabled: busy,
-        placeholder: bi('输入你的决定或补充要求…', 'Type your decision or follow-up…'),
-        'aria-label': bi('输入你的决定或补充要求', 'Type your decision or follow-up'),
-        onChange: e => setReplyText(e.target.value),
-        onKeyDown: e => {
-          if (e.key === 'Enter' && !e.isComposing) {
-            e.preventDefault()
-            void sendReply(replyText)
-          }
-        },
-      }),
-      h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        'data-tone': 'accent',
-        disabled: busy || !replyText.trim(),
-        onClick: () => void sendReply(replyText),
-      }, busy ? bi('处理中…', 'Sending…') : bi('回复并继续', 'Reply & resume'))),
-    canInlineReply && h('div', { className: 'c4-decision-ops' },
-      item.pauseKind === 'blocker' && h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        'data-tone': 'accent',
-        disabled: busy,
-        onClick: () => void sendReply(bi('请按当前最稳妥的默认方案处理阻塞项并继续推进。', 'Proceed using the safest default option for the blocker and continue.')),
-      }, bi('按稳妥方案继续', 'Continue with safe default')),
-      item.actionLabel && h('button', {
-        type: 'button',
-        className: 'c4-btn-ghost',
-        disabled: busy,
-        onClick: () => void resumeNow(),
-      }, item.actionLabel),
-      onInspectBlocker && h('button', {
-        type: 'button',
-        className: 'c4-btn-ghost',
-        disabled: busy,
-        onClick: onInspectBlocker,
-      }, bi('查看详情', 'View details'))))
+const [replyText, setReplyText] = React.useState('')
+const [busy, setBusy] = React.useState(false)
+const canInlineReply = Boolean(
+(item.pauseKind === 'blocker' || item.pauseKind === 'hazard' || item.pauseKind === 'circuit')
+&& typeof onReplyAndResume === 'function',
+)
+const sendReply = async text => {
+const clean = String(text || '').trim()
+if (!clean || busy || !onReplyAndResume) return
+setBusy(true)
+try {
+await onReplyAndResume(clean)
+setReplyText('')
+} finally {
+setBusy(false)
+}
+}
+const resumeNow = async () => {
+if (busy || !onResumeStopped) return
+setBusy(true)
+try {
+await onResumeStopped()
+} finally {
+setBusy(false)
+}
+}
+return h('div', { className: 'c4-decision-body', 'data-c4-paused-card': item.pauseKind || 'manual' },
+h('div', { className: 'c4-decision-head' },
+h('span', { className: 'c4-tag', 'data-tone': item.tone || 'warn' }, item.badge),
+h('span', { className: 'c4-decision-title' }, item.title),
+!canInlineReply && item.actionLabel && h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': item.tone === 'danger' ? 'danger' : 'accent',
+disabled: busy,
+onClick: () => void resumeNow(),
+}, item.actionLabel)),
+item.detail && h('div', { className: 'c4-decision-detail' }, item.detail),
+Array.isArray(item.blockedTasks) && item.blockedTasks.length > 0 && h('div', { className: 'c4-decision-tasks' },
+bi('卡在：', 'Blocked on: ') + item.blockedTasks.join('；')),
+item.hint && h('div', { className: 'c4-decision-hint' }, item.hint),
+canInlineReply && h('div', { className: 'c4-decision-reply' },
+h('input', {
+type: 'text',
+value: replyText,
+disabled: busy,
+placeholder: bi('输入你的决定或补充要求…', 'Type your decision or follow-up…'),
+'aria-label': bi('输入你的决定或补充要求', 'Type your decision or follow-up'),
+onChange: e => setReplyText(e.target.value),
+onKeyDown: e => {
+if (e.key === 'Enter' && !e.isComposing) {
+e.preventDefault()
+void sendReply(replyText)
+}
+},
+}),
+h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+disabled: busy || !replyText.trim(),
+onClick: () => void sendReply(replyText),
+}, busy ? bi('处理中…', 'Sending…') : bi('回复并继续', 'Reply & resume'))),
+canInlineReply && h('div', { className: 'c4-decision-ops' },
+item.pauseKind === 'blocker' && h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+disabled: busy,
+onClick: () => void sendReply(bi('请按当前最稳妥的默认方案处理阻塞项并继续推进。', 'Proceed using the safest default option for the blocker and continue.')),
+}, bi('按稳妥方案继续', 'Continue with safe default')),
+item.actionLabel && h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+disabled: busy,
+onClick: () => void resumeNow(),
+}, item.actionLabel),
+onInspectBlocker && h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+disabled: busy,
+onClick: onInspectBlocker,
+}, bi('查看详情', 'View details'))))
 }
 
 function SimpleTeamDecisionCard({ item, onAnswerTeam, onStopTeam }) {
-  const [busy, setBusy] = React.useState(false)
-  const choose = c => {
-    if (busy || !onAnswerTeam) return
-    setBusy(true)
-    void Promise.resolve(onAnswerTeam(c)).finally(() => setBusy(false))
-  }
-  const stop = () => {
-    if (busy || !onStopTeam) return
-    setBusy(true)
-    void Promise.resolve(onStopTeam()).finally(() => setBusy(false))
-  }
-  return h('div', { className: 'c4-decision-body' },
-    h('div', { className: 'c4-decision-head' },
-      h('span', { className: 'c4-tag', 'data-tone': 'warn' }, item.badge),
-      h('span', { className: 'c4-decision-title' }, item.title)),
-    h('div', { className: 'c4-decision-ops' },
-      item.choices.map(c => h('button', {
-        type: 'button',
-        className: 'c4-btn',
-        'data-tone': 'accent',
-        disabled: busy,
-        key: c,
-        onClick: () => choose(c),
-      }, c)),
-      onStopTeam && h('button', {
-        type: 'button',
-        className: 'c4-btn-ghost',
-        disabled: busy,
-        onClick: stop,
-      }, bi('停止', 'Stop'))))
+const [busy, setBusy] = React.useState(false)
+const choose = c => {
+if (busy || !onAnswerTeam) return
+setBusy(true)
+void Promise.resolve(onAnswerTeam(c)).finally(() => setBusy(false))
+}
+const stop = () => {
+if (busy || !onStopTeam) return
+setBusy(true)
+void Promise.resolve(onStopTeam()).finally(() => setBusy(false))
+}
+return h('div', { className: 'c4-decision-body' },
+h('div', { className: 'c4-decision-head' },
+h('span', { className: 'c4-tag', 'data-tone': 'warn' }, item.badge),
+h('span', { className: 'c4-decision-title' }, item.title)),
+h('div', { className: 'c4-decision-ops' },
+item.choices.map(c => h('button', {
+type: 'button',
+className: 'c4-btn',
+'data-tone': 'accent',
+disabled: busy,
+key: c,
+onClick: () => choose(c),
+}, c)),
+onStopTeam && h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+disabled: busy,
+onClick: stop,
+}, bi('停止', 'Stop'))))
 }
 
 function SimpleDecisionStrip({ items, view, onEnableSession, onResumeStopped, onRestoreSafetyGuard, onStopTeam, onAnswerTeam, onReplyAndResume, onInspectBlocker }) {
-  const [showAll, setShowAll] = React.useState(false)
-  if (!Array.isArray(items) || !items.length) return null
+const [showAll, setShowAll] = React.useState(false)
+if (!Array.isArray(items) || !items.length) return null
 
-  const sidKey = String(view?.sessionId || '')
-  const head = items[0]
-  const rest = items.slice(1)
-  const renderOne = item => {
-    if (item.kind === 'stopped') {
-      return h(SimplePausedCard, { key: sidKey + ':' + item.id, item, onResumeStopped, onReplyAndResume, onInspectBlocker })
-    }
-    if (item.kind === 'host_interaction') return h(SimpleHostInteractionCard, { key: sidKey + ':' + item.id, item })
-    if (item.kind === 'suggestions') return h(SimpleSuggestionCard, { key: sidKey + ':suggestions', item, view })
-    if (item.kind === 'receipt_question' || item.kind === 'receipt_warning') {
-      return h(SimpleReceiptReply, { key: sidKey + ':' + item.id, item, sid: view.sessionId })
-    }
-    if (item.kind === 'team_decision') {
-      return h(SimpleTeamDecisionCard, { key: sidKey + ':' + item.id, item, onAnswerTeam, onStopTeam })
-    }
+const sidKey = String(view?.sessionId || '')
+const head = items[0]
+const rest = items.slice(1)
+const renderOne = item => {
+if (item.kind === 'stopped') {
+return h(SimplePausedCard, { key: sidKey + ':' + item.id, item, onResumeStopped, onReplyAndResume, onInspectBlocker })
+}
+if (item.kind === 'host_interaction') return h(SimpleHostInteractionCard, { key: sidKey + ':' + item.id, item })
+if (item.kind === 'suggestions') return h(SimpleSuggestionCard, { key: sidKey + ':suggestions', item, view })
+if (item.kind === 'receipt_question' || item.kind === 'receipt_warning') {
+return h(SimpleReceiptReply, { key: sidKey + ':' + item.id, item, sid: view.sessionId })
+}
+if (item.kind === 'team_decision') {
+return h(SimpleTeamDecisionCard, { key: sidKey + ':' + item.id, item, onAnswerTeam, onStopTeam })
+}
 
-    const onAction = () => {
-      if ((item.kind === 'host_interaction_other' || item.kind === 'mission_retired') && item.targetSessionId) return openHostMainChat(item.targetSessionId)
-      if (item.kind === 'safety_guard' && onRestoreSafetyGuard) return onRestoreSafetyGuard(item)
-      if (item.kind === 'session_disabled' && onEnableSession) return onEnableSession()
-      if (item.kind === 'stopped' && onResumeStopped) return onResumeStopped()
-      if (item.kind === 'approval' || item.kind === 'elevation') return c4OpenModalForDecision(item)
-      if (item.kind === 'waiting_user' && item.waitKey) {
-        patch({ dismissedWaitIds: { ...(store.dismissedWaitIds || {}), [item.waitKey]: true } })
-        return undefined
-      }
-      if (item.kind === 'error') {
-        if (item.teamError) patch({ c4Team: view.c4Team ? { ...view.c4Team, error: '' } : null })
-        else patch({ error: '', networkError: '' })
-      }
-      return undefined
-    }
+const onAction = () => {
+if ((item.kind === 'host_interaction_other' || item.kind === 'mission_retired') && item.targetSessionId) return openHostMainChat(item.targetSessionId)
+if (item.kind === 'safety_guard' && onRestoreSafetyGuard) return onRestoreSafetyGuard(item)
+if (item.kind === 'session_disabled' && onEnableSession) return onEnableSession()
+if (item.kind === 'stopped' && onResumeStopped) return onResumeStopped()
+if (item.kind === 'approval' || item.kind === 'elevation') return c4OpenModalForDecision(item)
+if (item.kind === 'waiting_user' && item.waitKey) {
+patch({ dismissedWaitIds: { ...(store.dismissedWaitIds || {}), [item.waitKey]: true } })
+return undefined
+}
+if (item.kind === 'error') {
+if (item.teamError) patch({ c4Team: view.c4Team ? { ...view.c4Team, error: '' } : null })
+else patch({ error: '', networkError: '' })
+}
+return undefined
+}
 
-    return h('div', { key: item.id, className: 'c4-decision-body' },
-      h('div', { className: 'c4-decision-head' },
-        h('span', { className: 'c4-tag', 'data-tone': item.tone || 'warn' }, item.badge),
-        h('span', { className: 'c4-decision-title' }, item.title),
-        item.actionLabel && h('button', {
-          type: 'button',
-          className: (item.kind === 'error' || item.kind === 'waiting_user') ? 'c4-btn-ghost' : 'c4-btn',
-          'data-tone': item.tone === 'danger' ? 'danger' : ((item.kind === 'error' || item.kind === 'waiting_user') ? undefined : 'accent'),
-          onClick: e => {
-            if (item.kind === 'approval' || item.kind === 'elevation') e.stopPropagation()
-            onAction()
-          },
-        }, item.actionLabel === bi('关闭', 'Dismiss') ? h(Icon, { name: 'x', size: 14 }) : item.actionLabel)),
-      item.detail && h('div', { className: 'c4-decision-detail' }, item.detail))
-  }
+return h('div', { key: item.id, className: 'c4-decision-body' },
+h('div', { className: 'c4-decision-head' },
+h('span', { className: 'c4-tag', 'data-tone': item.tone || 'warn' }, item.badge),
+h('span', { className: 'c4-decision-title' }, item.title),
+item.actionLabel && h('button', {
+type: 'button',
+className: (item.kind === 'error' || item.kind === 'waiting_user') ? 'c4-btn-ghost' : 'c4-btn',
+'data-tone': item.tone === 'danger' ? 'danger' : ((item.kind === 'error' || item.kind === 'waiting_user') ? undefined : 'accent'),
+onClick: e => {
+if (item.kind === 'approval' || item.kind === 'elevation') e.stopPropagation()
+onAction()
+},
+}, item.actionLabel === bi('关闭', 'Dismiss') ? h(Icon, { name: 'x', size: 14 }) : item.actionLabel)),
+item.detail && h('div', { className: 'c4-decision-detail' }, item.detail))
+}
 
-  return h('section', {
-    className: 'c4-decision',
-    'data-tone': head.tone || 'warn',
-    'aria-label': bi('待确认事项', 'Pending decisions'),
-  },
-    renderOne(head),
-    rest.length > 0 && h('div', { className: 'c4-decision-more' },
-      h('button', {
-        type: 'button',
-        className: 'c4-btn-ghost',
-        'aria-expanded': showAll,
-        onClick: () => setShowAll(v => !v),
-      }, showAll ? bi('收起其余 ' + rest.length + ' 项', 'Hide ' + rest.length + ' more') : bi('其余 ' + rest.length + ' 项', rest.length + ' more'))),
-    showAll && rest.length > 0 && h('div', { className: 'c4-decision-stack' }, rest.map(renderOne)))
+return h('section', {
+className: 'c4-decision',
+'data-tone': head.tone || 'warn',
+'aria-label': bi('待确认事项', 'Pending decisions'),
+},
+renderOne(head),
+rest.length > 0 && h('div', { className: 'c4-decision-more' },
+h('button', {
+type: 'button',
+className: 'c4-btn-ghost',
+'aria-expanded': showAll,
+onClick: () => setShowAll(v => !v),
+}, showAll ? bi('收起其余 ' + rest.length + ' 项', 'Hide ' + rest.length + ' more') : bi('其余 ' + rest.length + ' 项', rest.length + ' more'))),
+showAll && rest.length > 0 && h('div', { className: 'c4-decision-stack' }, rest.map(renderOne)))
 }
 // === [module: src/client/simple/stage-inspector.js] ===
+
 function stagePhaseLabel(key) {
 const k = String(key || '').trim().toLowerCase()
 if (k === 'plan') return bi('规划', 'Plan')
@@ -48045,6 +48864,7 @@ if (k === 'work') return bi('推进处理', 'Process')
 if (k === 'dispatch') return bi('派发协调', 'Dispatch')
 return bi('执行步骤', 'Step')
 }
+
 const STAGE_PHASE_LABELS = {
 get plan() { return stagePhaseLabel('plan') },
 get read() { return stagePhaseLabel('read') },
@@ -48053,6 +48873,7 @@ get verify() { return stagePhaseLabel('verify') },
 get work() { return stagePhaseLabel('work') },
 get dispatch() { return stagePhaseLabel('dispatch') },
 }
+
 function humanParticipantLabel(raw, fallback = '') {
 const s = String(raw || '').trim()
 if (!s) return fallback || bi('系统', 'System')
@@ -48081,12 +48902,14 @@ if (low === 'aider') return 'Aider'
 if (low.startsWith('inq-') || low.startsWith('advc-')) return bi('顾问', 'Advisor')
 return c4StagePlain(clean, fallback || bi('系统', 'System'), 22)
 }
+
 function formatAuditEntryHuman(audit) {
 const op = String(audit?.operation || audit?.kind || audit?.stage || '').trim()
 const target = String(audit?.target || audit?.tool || '').trim()
 const reason = String(audit?.reason || '').trim()
 const by = String(audit?.by || '').trim()
 const opLow = op.toLowerCase()
+
 if (opLow === 'advisor.inquiry_enqueued') {
 return { from: bi('顾问', 'Advisor'), to: bi('主对话', 'Main chat'), label: bi('发起无感问询', 'Silent inquiry'), detail: reason }
 }
@@ -48125,6 +48948,7 @@ label: c4StagePlain(op || audit?.stage || bi('内部调度', 'Internal step'), b
 detail: reason || target,
 }
 }
+
 function fmtTime(ts) {
 const n = Number(ts) || 0
 if (!(n > 0)) return ''
@@ -48132,6 +48956,7 @@ const d = new Date(n)
 if (!Number.isFinite(d.valueOf())) return ''
 return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
 }
+
 function verdictMeta(verdict, blocked) {
 const v = String(verdict || '').toLowerCase()
 if (blocked || v === 'block') return { label: bi('待补证', 'On hold'), tone: 'warn' }
@@ -48140,6 +48965,7 @@ if (v === 'advise') return { label: bi('建议', 'Advice'), tone: 'info' }
 if (v === 'unverified') return { label: bi('待核验', 'Unverified'), tone: 'warn' }
 return { label: bi('已复核', 'Reviewed'), tone: 'normal' }
 }
+
 function statusMeta(status) {
 const s = String(status || '').toLowerCase()
 if (s === 'running') return { label: bi('执行中', 'Running'), tone: 'info' }
@@ -48152,12 +48978,14 @@ if (s === 'delivered') return { label: bi('已送达', 'Delivered'), tone: 'info
 if (s === 'answered') return { label: bi('已答复', 'Answered'), tone: 'ok' }
 return { label: bi('待命', 'Idle'), tone: 'normal' }
 }
+
 function roleGlyph(label) {
 const s = String(label || '').trim()
 if (!s) return '系'
 if (/^[A-Za-z]/.test(s)) return s[0].toUpperCase()
 return s[0]
 }
+
 function roleTone(label) {
 const s = String(label || '')
 if (s.includes('顾问') || s === 'Advisor') return 'ok'
@@ -48165,9 +48993,11 @@ if (s.includes('参谋') || s === 'Chief') return 'info'
 if (s.includes('你') || s === 'You') return 'warn'
 return 'normal'
 }
+
 function RouteBadge({ from, to }) {
 return h('span', { className: 'c4-route-badge' }, `${from} → ${to}`)
 }
+
 function DialogBubble({ from, to, meta = '', tone = 'normal', text = '', badge = null }) {
 const cls = 'c4-dialog-bubble' + (tone === 'reply' ? ' is-reply' : '')
 return h('div', { className: cls },
@@ -48179,6 +49009,7 @@ badge ? h('span', { className: 'c4-detail-badge', 'data-tone': badge.tone }, bad
 meta && h('span', { className: 'c4-detail-muted' }, meta)),
 h('div', { className: 'c4-detail-rich' }, renderStructuredText(String(text || '').trim()))))
 }
+
 function FlowBanner({ left, right, arrow = '⇄', stats = [] }) {
 return h('div', { className: 'c4-flow-banner' },
 h('div', { className: 'c4-flow-pair' },
@@ -48191,6 +49022,7 @@ h('span', { key: i, className: 'c4-flow-kpi', 'data-tone': st.tone || 'normal' }
 h('strong', null, String(st.value)),
 h('span', null, st.label)))))
 }
+
 function C4ConclusionCard({ conclusion, onOpenDetail = null, onCopy = null, onFollowup = null }) {
 if (!conclusion || !conclusion.summary) return null
 return h('div', { className: 'c4-conclusion-card', 'data-c4-conclusion': '1', 'data-level': conclusion.detailLevel || 'plain' },
@@ -48206,6 +49038,7 @@ bi('复制结论', 'Copy')),
 onFollowup && h('button', { type: 'button', className: 'c4-detail-btn', onClick: onFollowup },
 h(Icon, { name: 'edit', size: 12 }), bi('继续补充', 'Follow up'))))
 }
+
 function collectAdvisorDialogue(view) {
 const sec = view?.secView || {}
 const meta = view?.chiefMeta || {}
@@ -48231,6 +49064,7 @@ toLabel: humanParticipantLabel(q.target || 'lead', bi('主对话', 'Main chat'))
 asker: bi('顾问', 'Advisor'),
 responder: humanParticipantLabel(q.answeredBy || q.target || 'lead', bi('主对话', 'Main chat')),
 }))
+
 const seenIds = new Set()
 const records = []
 const pushRec = (rec) => {
@@ -48240,6 +49074,7 @@ if (key && seenIds.has(key)) return
 if (key) seenIds.add(key)
 records.push(rec)
 }
+
 const hist = Array.isArray(consult.history) ? consult.history : []
 for (const item of hist) {
 if (!item || typeof item !== 'object') continue
@@ -48260,6 +49095,7 @@ at: Number(item.finishedAt || item.startedAt) || 0,
 elapsedMs: Number(item.elapsedMs) || 0,
 })
 }
+
 const chatList = Array.isArray(sec.chat) ? sec.chat : []
 for (const m of chatList) {
 if (!m || m.kind !== 'consult') continue
@@ -48284,6 +49120,7 @@ at: Number(m.at) || 0,
 elapsedMs: 0,
 })
 }
+
 records.sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))
 return {
 advisorOn: Boolean(meta.tacticalModes?.advisorReviewEnabled !== false && !meta.advisorDisabled && meta.advisorEnabled !== false),
@@ -48294,6 +49131,7 @@ records,
 totalCount: (active ? 1 : 0) + holds.length + inquiries.length + records.length,
 }
 }
+
 function collectLeadLiveDetail(view, board = null, consoleState = null) {
 const sid = String(view?.sessionId || '')
 const sec = view?.secView || {}
@@ -48309,6 +49147,7 @@ const rawMailbox = (Array.isArray(sec.mailbox) ? sec.mailbox : [])
 fromLabel: humanParticipantLabel(m.from || m.fromSession, bi('参谋', 'Chief')),
 toLabel: humanParticipantLabel(m.to || m.toSession, bi('主对话', 'Main chat')),
 }))
+
 const internalMsgs = []
 for (const m of (Array.isArray(sec.chat) ? sec.chat : [])) {
 if (!m || m.role !== 'chief') continue
@@ -48328,6 +49167,7 @@ at: Number(m.at) || 0,
 const mailbox = [...rawMailbox, ...internalMsgs]
 .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))
 .slice(0, 8)
+
 const narrativeText = String(sec.narrative?.text || '').trim()
 const cursor = board?.cursor || null
 const recentAssistants = Array.isArray(leadConv?.recentAssistants) && leadConv.recentAssistants.length > 0
@@ -48335,6 +49175,7 @@ const recentAssistants = Array.isArray(leadConv?.recentAssistants) && leadConv.r
 : (leadConv?.lastAssistant ? [leadConv.lastAssistant] : [])
 const recentTools = Array.isArray(leadConv?.recentTools) ? leadConv.recentTools.filter(Boolean) : []
 const recentFiles = Array.isArray(live?.recentFiles) ? live.recentFiles.filter(Boolean) : []
+
 return {
 running: Boolean(live?.running || leadConv?.status === 'running' || consoleState?.links?.lead),
 liveAction: live?.running ? c4StageHumanLiveAction(live) : '',
@@ -48353,6 +49194,7 @@ narrativeText,
 cursor,
 }
 }
+
 function C4StageInspector({
 view,
 board,
@@ -48379,6 +49221,7 @@ onClose()
 document.addEventListener('keydown', onKey)
 return () => document.removeEventListener('keydown', onKey)
 }, [Boolean(inspector), onClose])
+
 const backdropRef = React.useRef(null)
 React.useLayoutEffect(() => {
 const el = backdropRef.current
@@ -48392,11 +49235,13 @@ if (typeof el.hidePopover === 'function' && (!el.matches || el.matches(':popover
 } catch {}
 }
 }, [Boolean(inspector && inspector.kind)])
+
 React.useEffect(() => {
 if (inspector && String(inspector.kind) === 'deliver' && onRevealDeliver) {
 onRevealDeliver()
 }
 }, [Boolean(inspector), inspector?.kind, onRevealDeliver])
+
 if (!inspector || !inspector.kind || String(inspector.kind) === 'deliver') return null
 const kind = String(inspector.kind)
 const sec = view?.secView || {}
@@ -48405,6 +49250,7 @@ const live = consoleState?.live || meta.liveToolActivity || sec.liveToolActivity
 const liveConvs = Array.isArray(sec.liveConversations) ? sec.liveConversations : []
 const advisorData = collectAdvisorDialogue(view)
 const leadData = collectLeadLiveDetail(view, board, consoleState)
+
 const tabs = [
 { kind: 'lead', label: bi('主对话', 'Main chat'), count: leadData.mailbox.length },
 { kind: 'advisor', label: bi('顾问对话', 'Advisor'), count: advisorData.totalCount },
@@ -48422,6 +49268,7 @@ tabs.push({ kind: 'harness', label: bi('外部工具', 'Tools') })
 if (kind === 'peers' || consoleState?.linkedPeersCount > 0) {
 tabs.push({ kind: 'peers', label: bi('跨窗联络', 'Peers') })
 }
+
 const renderLead = () => h('div', { className: 'c4-detail-body' },
 h(FlowBanner, {
 left: bi('参谋', 'Chief'),
@@ -48480,6 +49327,7 @@ onFocusInput && h('button', { type: 'button', className: 'c4-detail-btn is-prima
 h(Icon, { name: 'edit', size: 12 }), bi('给主对话发指令', 'Message main chat')),
 onQuickPrompt && h('button', { type: 'button', className: 'c4-detail-btn', onClick: () => onQuickPrompt(bi('补充一点要求：', 'Additional note: ')) },
 bi('补充要求', 'Add note'))))
+
 const renderAdvisor = () => h('div', { className: 'c4-detail-body' },
 h(FlowBanner, {
 left: bi('主对话', 'Main chat'),
@@ -48545,6 +49393,7 @@ advisorData.advisorOn
 h('div', { className: 'c4-detail-actions' },
 onOpenCollab && h('button', { type: 'button', className: 'c4-detail-btn is-primary', onClick: () => onOpenCollab('advisor') },
 h(Icon, { name: 'sliders', size: 12 }), bi('顾问开关与设置', 'Advisor settings'))))
+
 const renderMode = () => {
 const audits = (Array.isArray(sec.auditLog) ? sec.auditLog : []).slice(0, 10)
 return h('div', { className: 'c4-detail-body' },
@@ -48580,6 +49429,7 @@ h('div', { className: 'c4-detail-actions' },
 onOpenCollab && h('button', { type: 'button', className: 'c4-detail-btn is-primary', onClick: () => onOpenCollab('mode') },
 h(Icon, { name: 'sliders', size: 12 }), bi('切换协作模式', 'Change mode'))))
 }
+
 const renderWorkers = () => {
 const tasks = Array.isArray(board?.tasks) ? board.tasks.filter(Boolean) : []
 const workerConvs = liveConvs.filter(c => c && c.kind !== 'lead')
@@ -48609,6 +49459,7 @@ t.owner && h('span', { className: 'c4-detail-muted' }, humanParticipantLabel(t.o
 }))
 : (!workerConvs.length && h('div', { className: 'c4-detail-empty' }, bi('当前暂无子代理或拆分任务。', 'No subagents or tasks yet.'))))
 }
+
 const renderPhase = () => {
 const id = String(inspector.id || '')
 const task = (Array.isArray(board?.tasks) ? board.tasks : []).find(t => t && t.id === id) || null
@@ -48632,6 +49483,7 @@ bi('查看主对话实况', 'Main chat live')),
 onSelectInspect && h('button', { type: 'button', className: 'c4-detail-btn', onClick: () => onSelectInspect({ kind: 'advisor' }) },
 bi('查看顾问对话', 'Advisor dialogue'))))
 }
+
 const renderHarness = () => {
 const enrolled = Array.isArray(sec.bubble?.enrolledHarnesses) ? sec.bubble.enrolledHarnesses : []
 const activeRuns = Array.isArray(sec.bubble?.activeExternalRuns) ? sec.bubble.activeExternalRuns : []
@@ -48667,6 +49519,7 @@ h('div', { className: 'c4-detail-actions' },
 onOpenCollab && h('button', { type: 'button', className: 'c4-detail-btn is-primary', onClick: () => onOpenCollab('harness') },
 h(Icon, { name: 'sliders', size: 12 }), bi('管理外部协同', 'Manage tools'))))
 }
+
 const renderPeers = () => {
 const pairMails = (Array.isArray(sec.mailbox) ? sec.mailbox : [])
 .filter(m => m && m.channelType === 'pair' && !String(m.fromRootId || '').startsWith('harness:') && !String(m.toRootId || '').startsWith('harness:'))
@@ -48695,6 +49548,7 @@ h('div', { className: 'c4-detail-actions' },
 onOpenCollab && h('button', { type: 'button', className: 'c4-detail-btn is-primary', onClick: () => onOpenCollab('sessions') },
 h(Icon, { name: 'network', size: 12 }), bi('管理跨窗协同', 'Manage sessions'))))
 }
+
 let bodyNode = renderLead()
 if (kind === 'advisor') bodyNode = renderAdvisor()
 else if (kind === 'mode') bodyNode = renderMode()
@@ -48702,6 +49556,7 @@ else if (kind === 'workers') bodyNode = renderWorkers()
 else if (kind === 'phase') bodyNode = renderPhase()
 else if (kind === 'harness') bodyNode = renderHarness()
 else if (kind === 'peers') bodyNode = renderPeers()
+
 return h('div', {
 ref: backdropRef,
 popover: 'manual',
@@ -48743,6 +49598,7 @@ onClick: onClose,
 bodyNode))
 }
 // === [module: src/client/simple/stage-visuals.js] ===
+
 function C4StagePipeline({ view, board, team, output, deliveredFiles, consoleState = null, compact = false, showCaption = true, phaseIndex = null, onPhase = null, onInspect = null, onJumpRequest = null }) {
 const snap = consoleState || deriveSimpleConsoleState({ view, board, team, output, deliveredFiles })
 const [localPhase, setLocalPhase] = React.useState(-1)
@@ -48850,6 +49706,7 @@ h(Icon, { name: 'chevron', size: 11 }))
 : bi('暂无阶段记录', 'No records yet')),
 !compact && showCaption && h('div', { className: 'c4-pipeline-caption', 'aria-live': 'polite' }, snap.caption))
 }
+
 function useCollaborationRoutes(snap) {
 const { links: l } = snap
 const [, tick] = React.useState(0)
@@ -48910,6 +49767,7 @@ inbound ? 'receive' : 'send', 'active', bi('联络','Link'),
 l.windows.find(w => w.id === (inbound ? mail.fromRootId : mail.toRootId))?.name)
 return rows
 }
+
 function C4LiveTopology({ view, board, team, output, deliveredFiles, consoleState = null, v3Theme = 'class', onSelectNode = null, activeInspect = '' }) {
 const snap = consoleState || deriveSimpleConsoleState({ view, board, team, output, deliveredFiles })
 const dialog = React.useRef(null)
@@ -49178,16 +50036,19 @@ h('button', { type: 'button', 'aria-label': bi('关闭', 'Close'), onClick: () =
 h(Icon, { name: 'x', size: 16 }))),
 expanded && map, expanded && preview))
 }
+
 function C4ProgressMetrics({ view, board, team, output, progress, deliveredFiles, consoleState = null, onInspect = null, activeInspectId = '' }) {
 const [nowTick, setNowTick] = React.useState(() => Date.now())
 const lastElapsedRef = React.useRef({ sid: '', ms: 0 })
 const snap = consoleState || deriveSimpleConsoleState({ view, board, team, output, deliveredFiles, progress, now: Math.max(nowTick, Date.now()) })
 const { elapsedAnchor, elapsedEnd, durationRows } = snap.timing
+
 React.useEffect(() => {
 if (!snap.busy) return undefined
 const timer = setInterval(() => setNowTick(Date.now()), 1000)
 return () => clearInterval(timer)
 }, [elapsedAnchor, snap.busy])
+
 const hasExactCount = !snap.freshTurnPending && ((snap.tasks.length > 0) || (snap.totalWorkers > 0))
 const doneCount = snap.tasks.length > 0 ? snap.doneTasks : snap.doneWorkers
 const totalCount = snap.tasks.length > 0 ? snap.tasks.length : snap.totalWorkers
@@ -49211,9 +50072,11 @@ elapsedMs = lastElapsedRef.current.ms
 const runElapsed = elapsedMs > 0
 ? c4StageFormatElapsed(elapsedMs)
 : '—'
+
 const ringDisplay = hasExactCount
 ? `${doneCount}/${totalCount}`
 : (snap.busy ? bi('推进', 'Run') : (snap.hasDelivered ? bi('完成', 'Done') : bi('待命', 'Idle')))
+
 return h('div', { className: 'c4-metrics', 'data-c4-metrics': '1', 'data-busy': snap.busy },
 h('div', { className: 'c4-metrics-ring-wrap' },
 h('svg', { viewBox: '0 0 56 56', className: 'c4-metrics-ring', 'aria-hidden': 'true' },
@@ -49280,11 +50143,13 @@ h('span', { className: 'c4-dur-fill', style: { width: (row.ms / maxMs) * 100 + '
 h('span', { className: 'c4-dur-time' }, c4StageFormatElapsed(row.ms)))
 }))))
 }
+
 function c4VisibleTarget(value) {
 const file = String(value || '').trim()
 if (!/^[\p{L}\p{N}._:/\\ ()-]+\.[a-z0-9]{1,12}$/iu.test(file) || /^(?:npm|node|python|git|bash|cmd|cd|cat|ls|sh|pwd) /i.test(file)) return ''
 return c4StagePlain(file.split(/[\\/]/).pop(), '', 32)
 }
+
 function C4LiveActivityFeed({ view, board, team, progress, consoleState = null, embedded = false, compact = false, overview = false, onOpenCollab, onStop, onQuickPrompt, onInspect = null }) {
 const snap = consoleState || deriveSimpleConsoleState({ view, board, team, progress })
 const meta = { liveToolActivity: snap.live }
@@ -49354,6 +50219,7 @@ inspect: { kind: 'phase', id: t.id, title: t.title },
 const canPause = Boolean(progress?.canStop || snap.isAwayManaged)
 const visible = snap.busy || snap.waitingUser || snap.isAwayManaged || items.length > 0
 if (!visible) return null
+
 const activeRunningItem = items.find(it => it.status === 'running') || null
 const pulseText = snap.busy
 ? (activeRunningItem?.text || bi('正在理解需求并安排下一步', 'Understanding request & planning next step'))
@@ -49378,6 +50244,7 @@ const showActionRow = Boolean(
 (onQuickPrompt || onOpenCollab || (canPause && onStop))
 && (!overview || snap.busy || snap.waitingUser || snap.isAwayManaged),
 )
+
 return h('div', { className: 'c4-live-feed', 'data-c4-live-feed': '1' },
 showTicker && (onInspect
 ? h('button', {
@@ -49440,15 +50307,18 @@ onClick: () => onStop(progress?.stopKind || 'managed'),
 }, h(Icon, { name: 'stop', size: 12 }), snap.isAwayManaged ? bi('暂停接管', 'Take over') : bi('暂停', 'Pause'))))
 }
 // === [module: src/client/simple/collab-controls.js] ===
+
 function c4CollabIsAwayManaged(view) {
 return deriveSimpleConsoleState({ view }).isAway
 }
+
 function C4AutonomySwitch({ view, compact = false, variant = '', onStopManaged = null }) {
 const sid = view?.sessionId || ''
 const meta = view?.chiefMeta || {}
 const enabled = meta.sessionEnabled !== false
 const isAway = Boolean(sid && c4CollabIsAwayManaged(view))
 const [busy, setBusy] = React.useState(false)
+
 const pickCollab = async () => {
 if (!enabled || busy) return
 if (sid && !isAway && meta.permissionMode === 'strategist' && meta.runMode === 'patrol') return
@@ -49466,6 +50336,7 @@ await applyScenarioPreset('collab')
 setBusy(false)
 }
 }
+
 const pickAway = async () => {
 if (!enabled || busy || isAway) return
 if (!sid) {
@@ -49479,6 +50350,7 @@ setBusy(false)
 }
 patch({ awayPresetModalOpen: true, awayPresetAgreed: false })
 }
+
 if (variant === 'cards') {
 return h('div', {
 className: 'c4-welcome-tiers',
@@ -49510,6 +50382,7 @@ onClick: () => void pickAway(),
 h('strong', { className: 'c4-tier-title' }, bi('离桌托管', 'Away Mode')),
 h('span', { className: 'c4-tier-desc' }, bi('自动推进免确认，守住安全线', 'Auto-runs with safety guardrails'))))
 }
+
 const group = h('div', {
 className: 'c4-autonomy' + (compact ? ' is-compact' : ''),
 role: 'radiogroup',
@@ -49537,7 +50410,9 @@ disabled: !enabled || busy,
 title: bi('离桌托管：自动推进无需每步确认（保留安全红线，遇死循环或硬阻塞自动暂停）', 'Away mode: auto-runs with safety guardrails; pauses on loops or blockers'),
 onClick: () => void pickAway(),
 }, bi('离桌托管', 'Away')))
+
 if (compact) return group
+
 return h('div', { className: 'c4-autonomy-block', 'data-away': isAway ? '1' : '0' },
 group,
 h('div', { className: 'c4-autonomy-desc' },
@@ -49552,9 +50427,11 @@ disabled: busy,
 onClick: () => void pickCollab(),
 }, bi('暂停并切回协作', 'Pause & return to Collab')))
 }
+
 function c4CollabStateSummary(view) {
 return deriveSimpleConsoleState({ view }).capabilities
 }
+
 function C4CollabRibbon({ view, onOpenCollab, compact = false }) {
 const st = c4CollabStateSummary(view)
 const openSec = sec => { if (onOpenCollab) onOpenCollab(sec) }
@@ -49587,6 +50464,7 @@ val: st.missionBound ? bi(`第${st.missionMeta.generation || 1}段`, `Gen ${st.m
 active: st.missionBound,
 },
 ]
+
 return h('div', {
 className: 'c4-collab-ribbon' + (compact ? ' is-compact' : ''),
 'data-c4-collab-ribbon': '1',
@@ -49606,6 +50484,7 @@ h('span', { className: 'c4-collab-chip-dot', 'aria-hidden': 'true' }),
 h('span', { className: 'c4-collab-chip-k' }, ch.label),
 h('span', { className: 'c4-collab-chip-v' }, ch.val))))
 }
+
 function C4CollabDrawer({ view, open, focusSection = '', onClose, onStopManaged = null }) {
 const sid = view?.sessionId || ''
 const [missions, setMissions] = React.useState([])
@@ -49614,7 +50493,9 @@ const [missionTitle, setMissionTitle] = React.useState('')
 const [busyKey, setBusyKey] = React.useState('')
 const [feedback, setFeedback] = React.useState('')
 const drawerRef = React.useRef(null)
+
 const st = c4CollabStateSummary(view)
+
 React.useEffect(() => {
 if (!open) return undefined
 const onKey = e => {
@@ -49626,6 +50507,7 @@ if (onClose) onClose()
 document.addEventListener('keydown', onKey)
 return () => document.removeEventListener('keydown', onKey)
 }, [open, onClose])
+
 const loadMissions = React.useCallback(async () => {
 if (!sid) {
 setMissions([])
@@ -49642,6 +50524,7 @@ setMissions([])
 setMissionsLoading(false)
 }
 }, [sid])
+
 React.useEffect(() => {
 if (!open) return undefined
 setFeedback('')
@@ -49654,7 +50537,9 @@ secEl.scrollIntoView({ block: 'nearest' })
 }
 return undefined
 }, [open, focusSection, loadMissions])
+
 if (!open) return null
+
 const ensureReadySid = async () => {
 if (sid) return sid
 const r = await ensureSimpleSession()
@@ -49663,6 +50548,7 @@ throw new Error((r && r.error) || bi('暂时无法自动新建对话，请先点
 }
 return r.sessionId
 }
+
 const runAction = async (key, fn, okMsg = '') => {
 setBusyKey(key)
 setFeedback('')
@@ -49681,6 +50567,7 @@ return null
 setBusyKey('')
 }
 }
+
 const toggleRow = (id, title, desc, on, disabled, onToggle) => h('div', { className: 'c4-collab-row' },
 h('div', { className: 'c4-collab-row-copy' },
 h('strong', null, title),
@@ -49694,10 +50581,12 @@ className: 'c4-switch',
 disabled: disabled || busyKey === id,
 onClick: onToggle,
 }, h('span', { className: 'c4-switch-knob', 'aria-hidden': 'true' }), on ? bi('已开', 'On') : bi('已关', 'Off')))
+
 const allHarnesses = [
 ...st.enrolled.map(x => ({ ...x, joined: true })),
 ...st.available.filter(a => !st.enrolled.some(e => e.provider === a.provider)).map(x => ({ ...x, joined: false })),
 ]
+
 return h('div', {
 className: 'c4-collab-backdrop',
 onClick: e => { if (e.target === e.currentTarget && onClose) onClose() },
@@ -49904,6 +50793,7 @@ bi('已接入任务线', 'Joined mission'),
 }, bi('接入', 'Join')))))))))
 }
 // === [module: src/client/simple/deliverables.js] ===
+
 const c4DeliverIconByKind = {
 web: 'globe',
 image: 'image',
@@ -49912,6 +50802,7 @@ data: 'layers',
 code: 'fileText',
 file: 'fileText',
 }
+
 function c4DeliverKindLabel(kind) {
 if (kind === 'web') return bi('网页', 'Web')
 if (kind === 'image') return bi('图片', 'Image')
@@ -49920,6 +50811,7 @@ if (kind === 'data') return bi('数据', 'Data')
 if (kind === 'code') return bi('代码', 'Code')
 return bi('文件', 'File')
 }
+
 function c4DeliverFormatMtime(mtimeMs) {
 const ts = Number(mtimeMs) || 0
 if (ts <= 0) return { label: '', isFresh: false }
@@ -49937,12 +50829,14 @@ return { label: d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', h
 }
 return { label: `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, isFresh }
 }
+
 function c4DeliverFormatSize(bytes) {
 const n = Math.max(0, Number(bytes) || 0)
 if (n < 1024) return n + ' B'
 if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB'
 return (n / (1024 * 1024)).toFixed(2) + ' MB'
 }
+
 function c4DeliverDecodeBase64(b64) {
 const bin = atob(String(b64 || ''))
 const len = bin.length
@@ -49950,9 +50844,11 @@ const out = new Uint8Array(len)
 for (let i = 0; i < len; i++) out[i] = bin.charCodeAt(i)
 return out
 }
+
 function c4DefaultAppOption() {
 return { id: 'default', label: bi('用默认应用打开', 'Open with default app'), icon: 'globe', isDefault: true }
 }
+
 function computeDeliverMenuPosition(triggerRect, rootRect = null, viewport = { width: 1280, height: 720 }, estHeight = 320) {
 const bounds = (rootRect && rootRect.width > 0 && rootRect.height > 0)
 ? rootRect
@@ -49976,6 +50872,7 @@ bottom: 'auto',
 maxHeight: Math.max(160, Math.min(360, Math.floor(spaceBelow))),
 }
 }
+
 function findFixedContainingRect(el) {
 if (!el || typeof window === 'undefined' || typeof window.getComputedStyle !== 'function') return null
 let cur = el.parentElement
@@ -49994,6 +50891,7 @@ cur = cur.parentElement
 }
 return null
 }
+
 function C4DeliveredFilesCard({ view, files, showActions = false, isFinal = true }) {
 const [busyPath, setBusyPath] = React.useState('')
 const [errMsg, setErrMsg] = React.useState('')
@@ -50002,12 +50900,15 @@ const [openMenuPath, setOpenMenuPath] = React.useState('')
 const [openMenuPos, setOpenMenuPos] = React.useState(null)
 const [appsByPath, setAppsByPath] = React.useState({})
 const cardRef = React.useRef(null)
+
 const list = Array.isArray(files) ? files.filter(f => f && f.relPath && f.name) : []
+
 React.useEffect(() => {
 if (!okMsg) return undefined
 const timer = setTimeout(() => setOkMsg(''), 4000)
 return () => clearTimeout(timer)
 }, [okMsg])
+
 React.useLayoutEffect(() => {
 if (!openMenuPath) return
 const menu = cardRef.current?.querySelector('.c4-deliver-menu')
@@ -50052,7 +50953,9 @@ window.removeEventListener('scroll', onScrollOrResize, true)
 window.removeEventListener('resize', onScrollOrResize)
 }
 }, [openMenuPath])
+
 if (!list.length) return null
+
 const openWithApp = async (file, appId = 'default') => {
 setOpenMenuPath('')
 setBusyPath(file.relPath)
@@ -50077,6 +50980,7 @@ setErrMsg(c4HumanizeError(err, bi('打开失败，请稍后重试', 'Open failed
 setBusyPath('')
 }
 }
+
 const revealFile = async file => {
 setOpenMenuPath('')
 setBusyPath(file.relPath)
@@ -50098,6 +51002,7 @@ setErrMsg(c4HumanizeError(err, bi('定位失败，请稍后重试', 'Reveal fail
 setBusyPath('')
 }
 }
+
 const downloadFile = async file => {
 setOpenMenuPath('')
 setBusyPath(file.relPath)
@@ -50128,18 +51033,21 @@ setErrMsg(c4HumanizeError(err, bi('下载失败，请稍后重试', 'Download fa
 setBusyPath('')
 }
 }
+
 const reviseFile = file => {
 setOpenMenuPath('')
 const prefix = bi(`继续修改 ${file.relPath}：`, `Update ${file.relPath}: `)
 if (!view.secInput?.startsWith(prefix)) patch({ secInput: prefix + (view.secInput || '') })
 focusSecInput()
 }
+
 const reviseBatch = () => {
 setOpenMenuPath('')
 const prefix = bi('继续调整刚才交付的成品：', 'Refine the delivered files: ')
 if (!view.secInput?.startsWith(prefix)) patch({ secInput: prefix + (view.secInput || '') })
 focusSecInput()
 }
+
 const toggleMenu = async (file, e) => {
 if (openMenuPath === file.relPath) {
 setOpenMenuPath('')
@@ -50166,10 +51074,12 @@ setAppsByPath(prev => ({ ...prev, [file.relPath]: res.apps }))
 }
 } catch {}
 }
+
 const openFile = openMenuPath ? list.find(f => f.relPath === openMenuPath) || null : null
 const openAppList = openFile && Array.isArray(appsByPath[openFile.relPath]) && appsByPath[openFile.relPath].length
 ? appsByPath[openFile.relPath]
 : [c4DefaultAppOption()]
+
 return h('section', {
 ref: cardRef,
 className: 'c4-deliver-card',
@@ -50329,6 +51239,7 @@ onClick: run,
 // === [module: src/client/simple/direct-edit.js] ===
 const intentViews=new WeakMap()
 function rememberView(output,state){intentViews.set(output,state)}
+
 function transformTarget(v){
 const text=String(v.secInput||'').trim(),out=v.c4Output
 if(!out?.book||!out.spec||out.sid!==v.sessionId||v.uiExperienceMode==='expert'||v.secImages?.length||v.secQuoteTask||v.voiceModeActive||v.c4Visual||v.c4Shelf||v.secTarget&&v.secTarget!=='auto'||/^[@/]|[?？]|如何|怎么|不要转|别做|新建|另做|无关|重新做/.test(text))return ''
@@ -50339,6 +51250,7 @@ const last=types.at(-1)[0]
 if(last==='网页'&&!/转|变成|改成|改为|汇报|报告|老板|根据|按照|基于|这份|这个|上述|当前|给.{1,8}看/.test(text))return ''
 return /网页|汇报页/.test(last)?'report':/清单/.test(last)?'checklist':/简报|汇报材料/.test(last)?'brief':'plan'
 }
+
 function namedEditRow(spec,text){
 if(!/只(?:将|把|改|调整)|(?:其余|其他|其它).{0,6}(?:不变|别动|不动)/.test(text)||!/改为|改成|调整为|换成|设为/.test(text))return -1
 const matches=[]
@@ -50363,11 +51275,13 @@ const output={...out,receipt:null,edit:false,direct:{target:to?{kind:'transform'
 patch({c4Output:output})
 return sendDirectEdit(output)
 }
+
 function targetResult(output,target,label,state){
 if(output!==store.c4Output||store.secBusy)return
 patch({c4Output:{...output,edit:false,receipt:null,direct:target?{target,label,state}:null}})
 if(target)focusSecInput()
 }
+
 async function sendDirectEdit(output,apply=false){
 const d=output.direct
 if(!d||output!==store.c4Output||d.busy||store.uiExperienceMode==='expert'||store.sessionId!==output.sid||store.chiefMeta?.sessionEnabled===false)return
@@ -50394,6 +51308,7 @@ if(current())patch({c4Output:{...output,direct:{...d,token:null,changes:null,err
 ...(apply&&!store.secInput?{secInput:d.request}:{})})
 }
 }
+
 function WorkDiff({changes,summary}){
 if(summary?.transform)return h('div',{className:'c4-diff',style:{fontSize:'13px'}},
 h('div',null,'沿用 V'+summary.from+' · '+summary.unchanged+' 格原数据不变'),
@@ -50429,6 +51344,7 @@ summary?.locks?.length>0&&h('div',null,'锁定 · '+summary.locks.join('、')),
 h('details',{open:!t||changes.length<4},h('summary',null,'逐项对比 · '+changes.length),
 changes.map((c,i)=>h('div',{key:i,className:'c4-diff-item'},h('small',null,(c.row?'第 '+c.row+' 行 · ':'')+c.label),h('div',null,h('del',null,fmt(c.before)),' → ',h('ins',null,fmt(c.after)))))))
 }
+
 function DirectStatus({output}){
 const d=output.direct
 const [now,tick]=React.useState(Date.now())
@@ -50454,6 +51370,7 @@ btn(d.summary?.stages?'确认全部更新':'确认并保存',()=>sendDirectEdit(
 btn('取消选择',end)))
 }
 // === [module: src/client/simple/result-card.js] ===
+
 const resultNames={bars:'条形图',table:'对比表',steps:'时间线',cards:'卡片',md:'Markdown',csv:'CSV',html:'互动网页'}
 const formatFieldLabel=name=>String(name||'').replace(/^预算元$/,'预算（元）')
 const C4_REC_POS_RE=/建议删|建议清理|建议移除|建议执行|推荐|优先|首选|必做|立即处理|待清理/
@@ -50461,6 +51378,7 @@ const C4_REC_NEG_RE=/保留|不删|跳过|不建议|忽略|暂不|不选|维持|
 const C4_CLEAN_INTENT_RE=/清理|删除|死产物|残留|无用|建议删/
 const C4_OPTION_TITLE_RE=/方案|选项|候选|清单|策略|建议|计划|路线/
 const C4_OPTION_COL_RE=/方案|选项|候选|举措|操作/
+
 function c4ResultRecommendedIds(spec){
 if(!spec||!Array.isArray(spec.rows)||spec.rows.length<2)return []
 const cols=Array.isArray(spec.columns)?spec.columns:[]
@@ -50474,12 +51392,14 @@ if(C4_REC_POS_RE.test(targetText)&&!C4_REC_NEG_RE.test(targetText))matched.push(
 }
 return matched.length>0&&matched.length<spec.rows.length?matched:[]
 }
+
 function c4ResultIsOptionList(spec){
 if(!spec||spec.check||!Array.isArray(spec.rows)||spec.rows.length<2||spec.rows.length>20)return false
 const title=String(spec.title||'')
 const firstCol=String(spec.columns?.[0]||'')
 return C4_OPTION_TITLE_RE.test(title)||C4_OPTION_COL_RE.test(firstCol)
 }
+
 function c4ResultBuildSelectionPrompt(spec,selectedIds,{mode='apply'}={}){
 if(!spec||!Array.isArray(spec.rows))return ''
 const set=new Set(Array.isArray(selectedIds)?selectedIds:[])
@@ -50503,6 +51423,7 @@ lines.push('未勾选的 '+skipped.length+' 项'+keepNames+'请保持原样/跳�
 }
 return mode==='quote'?lines.join('\n')+'\n补充要求：':lines.join('\n')
 }
+
 function c4ResultBuildOptionPrompt(spec,rowIdx,{mode='apply'}={}){
 const row=spec?.rows?.[rowIdx]
 if(!Array.isArray(row))return ''
@@ -50512,6 +51433,7 @@ const title=String(spec.title||'候选清单').trim()
 const base='基于「'+title+'」，我选择「'+name+'」'+(extra?'（'+extra+'）':'')+'，请按此项继续推进。'
 return mode==='quote'?base+'\n补充要求：':base
 }
+
 function c4ResultToggleRange(visibleIds,selectedIds,anchorId,targetId,shiftKey){
 const cur=Array.isArray(selectedIds)?selectedIds:[]
 const vis=Array.isArray(visibleIds)?visibleIds:[]
@@ -50555,6 +51477,7 @@ const [expanded,setExpanded]=React.useState(false)
 const dialogRef=React.useRef(null)
 const lastClickedRowRef=React.useRef(null)
 const checkboxShiftRef=React.useRef(false)
+
 React.useEffect(()=>{
 const nextState={group,filter,view,order,selected,format}
 rememberView(output,nextState)
@@ -50783,11 +51706,13 @@ h('span',null,g.key),h('div',{className:'out-track'},h('div',{style:{width:100*M
 }
 const outputStyle='.out-dash .out-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:5px 0}.out-dash .out-metrics div{background:var(--c4-wash);border-radius:8px;padding:8px}.out-dash .out-metrics strong{display:block;font-size:18px;font-weight:500}.out-dash small{font-size:12px;color:var(--c4-muted,var(--cui-muted))}.out-dash .out-groups{max-height:155px;overflow:auto}.out-dash .out-groups button{display:grid;grid-template-columns:minmax(56px,26%) minmax(0,1fr) minmax(56px,30%);align-items:center;width:100%;text-align:right;gap:8px;background:transparent;border-color:transparent}.out-dash .out-groups span{text-align:left;overflow-wrap:anywhere}.out-dash .out-groups button[aria-pressed=true]{border-color:var(--c4-accent,var(--cui-accent))}.c4-output{padding:12px;border:1px solid var(--c4-edge);border-radius:14px;line-height:1.55;font-size:13px;color:var(--c4-text,var(--cui-text));overflow-wrap:anywhere;min-width:0;max-width:100%;box-sizing:border-box}.c4-output .out-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:6px 0}.c4-output strong{flex:1;min-width:0;font-size:16px;font-weight:500}.c4-output :is(select,button){max-width:100%;font:inherit;font-weight:400;color:inherit;background:var(--c4-wash);border:1px solid var(--c4-edge);padding:5px 9px;border-radius:9px;cursor:pointer}.c4-output [data-on=true]{border-color:currentColor;color:var(--c4-accent,var(--cui-accent));font-weight:500}.c4-root .c4-output progress+span{width:auto}.c4-output .out-content{max-height:min(300px,38vh);overflow:auto;margin:10px 0}.c4-output table{width:100%;border-collapse:collapse}.c4-output :is(th,td){text-align:left;padding:7px;min-width:4em;max-width:18em;border-bottom:1px solid var(--c4-edge);font-weight:400}.c4-output th{font-weight:500;background:var(--c4-wash)}.c4-output .out-item{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--c4-edge);padding:9px 0}.c4-output details{flex:1;min-width:0}.c4-output summary{cursor:pointer;font-weight:500}.c4-output .out-item>span,.c4-output .out-item summary>span{color:var(--c4-accent,var(--cui-accent))}.c4-output .out-index{width:24px;text-align:center;background:var(--c4-wash);border-radius:12px}.c4-output .out-track{width:100%;border-radius:5px;background:var(--c4-wash)}.c4-output .out-track div{background:var(--c4-accent,var(--cui-accent));border-radius:5px;height:8px}.c4-output :is(input,progress){accent-color:var(--c4-accent,var(--cui-accent))}.c4-output progress{width:80px;height:8px}'
 // === [module: src/client/v3/voice-quick-settings.js] ===
+
 const CUI_VQ_TTS_OPTIONS = [
 { key: 'deepseek', zh: 'DeepSeek 合成', en: 'DeepSeek' },
 { key: 'browser', zh: '本机语音', en: 'Local OS' },
 { key: 'openai-compat', zh: '云端 / 本地', en: 'Cloud / Local' },
 ]
+
 const CUI_VQ_TTS_PRESETS = [
 {
 key: 'openai',
@@ -50802,6 +51727,7 @@ en: 'Local Kokoro / Edge',
 patch: { baseUrl: 'http://127.0.0.1:8880/v1', model: 'kokoro', voiceId: 'zf_xiaobei', format: 'mp3' },
 },
 ]
+
 const CUI_VQ_STT_OPTIONS = [
 { key: 'auto', zh: '自动兜底', en: 'Auto' },
 { key: 'dsh-local', zh: '本机离线', en: 'Local' },
@@ -50809,6 +51735,7 @@ const CUI_VQ_STT_OPTIONS = [
 { key: 'openai-compatible', zh: '云端兼容', en: 'Cloud API' },
 { key: 'browser', zh: '浏览器', en: 'Browser' },
 ]
+
 const CUI_VQ_STT_PRESETS = [
 {
 key: 'openai',
@@ -50831,7 +51758,9 @@ zh: 'faster-whisper',
 patch: { baseUrl: 'http://127.0.0.1:8000/v1', model: 'large-v3', apiKeyEnv: '' },
 },
 ]
+
 const CUI_VQ_SPEEDS = [0.85, 1.0, 1.15, 1.3]
+
 function CuiVoiceQuickSettings({ view, surface = 'popover', onSaveConfig = null }) {
 const [browserVoices, setBrowserVoices] = React.useState([])
 const [ttsDraft, setTtsDraft] = React.useState(null)
@@ -50842,6 +51771,7 @@ const [probeMsg, setProbeMsg] = React.useState('')
 const [probeTone, setProbeTone] = React.useState('')
 const [saveMsg, setSaveMsg] = React.useState('')
 const [confirmClearKey, setConfirmClearKey] = React.useState(false)
+
 React.useEffect(() => {
 void fetchChiefTtsStatusApi()
 if (typeof window === 'undefined' || !window.speechSynthesis) return undefined
@@ -50857,6 +51787,7 @@ try { window.speechSynthesis.removeEventListener('voiceschanged', refreshVoices)
 }
 return undefined
 }, [])
+
 const meta = (view && view.chiefMeta) || {}
 const savedTts = (meta.tts && typeof meta.tts === 'object') ? meta.tts : {}
 const savedStt = (meta.stt && typeof meta.stt === 'object') ? meta.stt : {}
@@ -50874,22 +51805,28 @@ const customDsBase = String(effTts.baseUrl || '').trim()
 const customDsNonOfficial = Boolean(
 customDsBase && !/^https:\/\/api\.deepseek\.com(?:\/|$)/i.test(customDsBase),
 )
+
 const saveCfg = onSaveConfig || updateSecConfig
+
 const flashMsg = (text, tone = 'ok') => {
 setProbeMsg(text)
 setProbeTone(tone)
 }
+
 const updateTtsDraft = (fields) => {
 setTtsDraft(prev => ({ ...savedTts, ...(prev || {}), ...fields }))
 }
+
 const updateSttDraft = (fields) => {
 setSttDraft(prev => ({ ...savedStt, ...(prev || {}), ...fields }))
 }
+
 const buildTtsPayload = (extraPatch = null) => {
 const merged = { ...savedTts, ...(ttsDraft || {}), ...(extraPatch || {}) }
 delete merged.hasApiKey
 return merged
 }
+
 const saveTtsNow = async (extraPatch = null, feedback = '') => {
 const payload = buildTtsPayload(extraPatch)
 const res = await saveCfg({ tts: payload })
@@ -50903,6 +51840,7 @@ setSaveMsg((res && res.error) || bi('保存失败', 'Save failed'))
 }
 return res
 }
+
 const saveSttNow = async (extraPatch = null, feedback = '') => {
 const merged = { ...savedStt, ...(sttDraft || {}), ...(extraPatch || {}) }
 delete merged.hasApiKey
@@ -50918,6 +51856,7 @@ setSaveMsg((res && res.error) || bi('保存失败', 'Save failed'))
 }
 return res
 }
+
 const onSwitchTtsProvider = (nextProv) => {
 const patchObj = {
 provider: nextProv,
@@ -50936,6 +51875,7 @@ return
 }
 void saveTtsNow(patchObj, '')
 }
+
 const runProbe = async () => {
 setProbeBusy(true)
 setProbeMsg('')
@@ -50975,6 +51915,7 @@ void fetchChiefTtsStatusApi()
 setProbeBusy(false)
 }
 }
+
 let dsStatusText = bi('可直连 DSH 登录态，或填自定义 Key / 改用本机语音', 'Uses DSH login, custom key, or Local OS')
 let dsStatusTone = 'warn'
 if (savedTts.hasApiKey) {
@@ -50996,7 +51937,9 @@ dsStatusText = lastDsErr
 : bi(`已检测到 ${hostDs.apiKeyEnv || 'DEEPSEEK_API_KEY'}`, `Detected ${hostDs.apiKeyEnv || 'DEEPSEEK_API_KEY'}`)
 dsStatusTone = lastDsErr ? 'warn' : 'ok'
 }
+
 return h('div', { className: 'cui-vq-root', 'data-surface': surface },
+
 h('div', { className: 'cui-vq-row' },
 h('span', { className: 'cui-vq-lbl' }, bi('自动朗读回复', 'Auto-read replies')),
 h('button', {
@@ -51021,6 +51964,7 @@ onClick: () => {
 if (typeof runtimeRefs.toggleWakeWord === 'function') void runtimeRefs.toggleWakeWord()
 },
 }, view && view.voiceWakeEnabled ? bi('已开启', 'On') : bi('已关闭', 'Off'))),
+
 h('div', { className: 'cui-vq-sec', 'data-cui-vq-tts': '1' },
 h('div', { className: 'cui-vq-head' }, bi('发音引擎（TTS）', 'Speech Engine (TTS)')),
 h('div', { className: 'cui-vq-seg', role: 'group', 'aria-label': bi('发音引擎', 'Speech Engine') },
@@ -51033,6 +51977,7 @@ className: 'cui-vq-seg-btn',
 'aria-pressed': ttsProv === opt.key,
 onClick: () => onSwitchTtsProvider(opt.key),
 }, bi(opt.zh, opt.en)))),
+
 ttsProv === 'deepseek' && h('div', { className: 'cui-vq-pane' },
 h('div', { className: 'cui-vq-status', 'data-tone': dsStatusTone }, dsStatusText),
 h('div', { className: 'cui-vq-row' },
@@ -51084,6 +52029,7 @@ if (!confirmClearKey) { setConfirmClearKey(true); return }
 void saveTtsNow({ apiKey: '', clearApiKey: true }, bi('已清除密钥', 'Key cleared'))
 },
 }, confirmClearKey ? bi('确认清除?', 'Confirm?') : bi('清除密钥', 'Clear key'))))),
+
 ttsProv === 'browser' && h('div', { className: 'cui-vq-pane' },
 h('div', { className: 'cui-vq-hint' }, bi('完全本机离线合成，零 API 费用。', 'Offline OS speech synthesis, zero API cost.')),
 h('select', {
@@ -51094,6 +52040,7 @@ onChange: e => void saveTtsNow({ provider: 'browser', browserVoice: e.target.val
 },
 h('option', { value: '' }, bi('自动按中/英文匹配系统声线', 'Auto-match system voice')),
 browserVoices.map(v => h('option', { key: v.name, value: v.name }, `${v.name}${v.lang ? ` (${v.lang})` : ''}`)))),
+
 ttsProv === 'openai-compat' && h('div', { className: 'cui-vq-pane' },
 h('div', { className: 'cui-vq-chips' },
 CUI_VQ_TTS_PRESETS.map(p => h('button', {
@@ -51155,6 +52102,7 @@ if (!confirmClearKey) { setConfirmClearKey(true); return }
 void saveTtsNow({ apiKey: '', clearApiKey: true }, bi('已清除密钥', 'Key cleared'))
 },
 }, confirmClearKey ? bi('确认清除?', 'Confirm?') : bi('清除密钥', 'Clear key'))))),
+
 h('div', { className: 'cui-vq-row' },
 h('span', { className: 'cui-vq-sub-lbl' }, bi('语速', 'Speed')),
 h('div', { className: 'cui-vq-chips' },
@@ -51176,6 +52124,7 @@ onClick: () => void runProbe(),
 h(Icon, { name: 'volume', size: 13 }),
 h('span', null, probeBusy ? bi('正在试听…', 'Testing…') : bi('试听测试', 'Test Voice'))),
 (probeMsg || saveMsg) && h('span', { className: 'cui-vq-msg', 'data-tone': probeTone || 'ok' }, probeMsg || saveMsg))),
+
 h('div', { className: 'cui-vq-sec', 'data-cui-vq-stt': '1' },
 h('div', { className: 'cui-vq-head' }, bi('语音识别（STT）', 'Speech Input (STT)')),
 h('div', { className: 'cui-vq-chips' },
@@ -51234,6 +52183,7 @@ onClick: () => void saveSttNow({ provider: 'openai-compatible' }, bi('已保存�
 }, bi('保存识别配置', 'Save STT')))))))
 }
 // === [module: src/client/simple/home.js] ===
+
 const QUICK_PROMPT_PREFIXES = [
 '补充一点要求：',
 '请调整配色风格：',
@@ -51244,6 +52194,7 @@ const QUICK_PROMPT_PREFIXES = [
 'Please add more details: ',
 'Please make the result more concise: ',
 ]
+
 function applyQuickPromptPrefix(current, prefix) {
 let rest = String(current || '')
 let stripped = true
@@ -51259,16 +52210,20 @@ break
 }
 return String(prefix || '') + rest
 }
+
 function sampleCubicAxis(p0, p1, p2, p3, t) {
 const mt = 1 - t
 return mt * mt * mt * p0 + 3 * mt * mt * t * p1 + 3 * mt * t * t * p2 + t * t * t * p3
 }
+
 function sampleCubicDeriv(p0, p1, p2, p3, t) {
 const mt = 1 - t
 return 3 * mt * mt * (p1 - p0) + 6 * mt * t * (p2 - p1) + 3 * t * t * (p3 - p2)
 }
+
 function sampleRibbonPoint(x) {
 const clamped = Math.max(0, Math.min(720, x))
+
 const seg = clamped <= 320
 ? { x0: 0, x1: 150, x2: 188, x3: 320, y0: 98, y1: 46, y2: 70.5, y3: 95 }
 : { x0: 320, x1: 452, x2: 560, x3: 720, y0: 95, y1: 119.5, y2: 64.5, y3: 90 }
@@ -51285,7 +52240,9 @@ const dydt = sampleCubicDeriv(seg.y0, seg.y1, seg.y2, seg.y3, t)
 const dydx = Math.abs(dxdt) > 1e-4 ? dydt / dxdt : 0
 return { y, dydx }
 }
+
 const HORIZON_BASE_Y = sampleRibbonPoint(360).y
+
 function evalHorizonTrack(dx) {
 const pt = sampleRibbonPoint(360 + dx)
 const dy = (pt.y - HORIZON_BASE_Y) * 0.62
@@ -51293,12 +52250,14 @@ const tilt = Math.max(-13, Math.min(13, Math.atan(pt.dydx * 0.62) * (180 / Math.
 const needleBias = Math.max(-24, Math.min(24, dx * 0.085))
 return { dy, tilt, needleBias }
 }
+
 function rubberBandHorizon(raw) {
 const limit = 215
 const abs = Math.abs(raw)
 if (abs <= limit) return raw
 return Math.sign(raw) * (limit + Math.tanh((abs - limit) / 55) * 32)
 }
+
 function StartHorizon() {
 const svgRef = React.useRef(null)
 const sunRef = React.useRef(null)
@@ -51315,6 +52274,7 @@ moved: false,
 rafId: 0,
 clearTimer: 0,
 })
+
 const applyPose = (dx) => {
 const sun = sunRef.current
 if (!sun) return
@@ -51330,12 +52290,14 @@ sun.style.transform = 'translate(' + dx.toFixed(2) + 'px, ' + dy.toFixed(2) + 'p
 sun.style.setProperty('--cui-drag-dx', dx.toFixed(2))
 if (needle) needle.style.transform = 'rotate(' + (28 + needleBias).toFixed(2) + 'deg)'
 }
+
 const prefersStill = () => {
 const svg = svgRef.current
 if (svg && svg.closest && svg.closest('[data-motion="still"]')) return true
 return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
 && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
+
 const cancelSpring = () => {
 const st = dragRef.current
 if (st.rafId) {
@@ -51343,6 +52305,7 @@ cancelAnimationFrame(st.rafId)
 st.rafId = 0
 }
 }
+
 const startSpringBack = () => {
 cancelSpring()
 const st = dragRef.current
@@ -51374,6 +52337,7 @@ st.rafId = requestAnimationFrame(step)
 }
 st.rafId = requestAnimationFrame(step)
 }
+
 React.useEffect(() => () => {
 cancelSpring()
 if (dragRef.current.clearTimer) {
@@ -51381,6 +52345,7 @@ clearTimeout(dragRef.current.clearTimer)
 dragRef.current.clearTimer = 0
 }
 }, [])
+
 const onPointerDown = (e) => {
 if (e.pointerType === 'mouse' && e.button !== 0) return
 const sun = sunRef.current
@@ -51406,6 +52371,7 @@ try { e.currentTarget.setPointerCapture(e.pointerId) } catch (_) {}
 }
 e.stopPropagation()
 }
+
 const onPointerMove = (e) => {
 const st = dragRef.current
 if (!st.active || st.pointerId !== e.pointerId) return
@@ -51426,6 +52392,7 @@ st.lastTime = now
 applyPose(nextDx)
 e.stopPropagation()
 }
+
 const finishDrag = (e) => {
 const st = dragRef.current
 if (!st.active || (e && st.pointerId !== null && e.pointerId !== st.pointerId)) return
@@ -51447,6 +52414,7 @@ st.clearTimer = 0
 }
 startSpringBack()
 }
+
 return h('svg', { ref: svgRef, className: 'c4-horizon', viewBox: '0 0 720 122', fill: 'none', stroke: 'currentColor' },
 h('defs', null,
 h('linearGradient', { id: 'c4-horizon-fade-g', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
@@ -51478,8 +52446,10 @@ h('circle', { cx: 360, cy: 66, r: 34, fill: 'var(--c4-bg)', fillOpacity: .86, st
 h('path', { d: 'M300 66H320 M400 66H420 M360 9V23 M360 109V120', opacity: .62 }),
 h('g', { transform: 'translate(324 30)' }, h(Icon, { name: 'compass', size: 72 }))))
 }
+
 const StableResult = React.memo ? React.memo(ResultCard) : ResultCard
 const StableShelf = React.memo ? React.memo(ResultShelf) : ResultShelf
+
 function SimpleHeader({
 view,
 board,
@@ -51566,6 +52536,7 @@ document.removeEventListener('pointerdown', outside)
 document.removeEventListener('keydown', onEsc)
 }
 }, [open])
+
 const meta = view.chiefMeta || {}
 const headerState = deriveSimpleConsoleState({ view, board })
 const sessionEnabled = headerState.sessionEnabled
@@ -51585,6 +52556,7 @@ const hasChatOrWork = Boolean(
 || Boolean(board?.cursor && (board.cursor.step || board.cursor.next || board.cursor.blocked))
 || hasBookOpen,
 )
+
 const item = (label, action, glyph, opts = {}) => h('button', {
 type: 'button',
 'data-menu-item': opts.id,
@@ -51593,9 +52565,11 @@ if (!opts.keepOpen) setOpen(false)
 action()
 },
 }, glyph && h(Icon, { name: glyph, size: 15 }), label)
+
 const icon = (label, glyph, action, props = {}) => h('button', {
 type: 'button', title: label, 'aria-label': label, onClick: action, ...props,
 }, h(Icon, { name: glyph, size: 16 }), props['data-caption'] && h('span', { className: 'c4-tool-label' }, props['data-caption']))
+
 return h('header', { className: 'c4-head' },
 h('div', { className: 'c4-head-brand' },
 h('span', { className: 'c4-head-mark', 'aria-hidden': 'true' },
@@ -51857,7 +52831,9 @@ bi('智选压缩与隔夜冷压已自动开启，通常无需手动调整。', '
 icon(isPage ? bi('切回右侧栏', 'Sidebar') : bi('全屏打开', 'Full page'), isPage ? 'sidebarRight' : 'maximize', onLayout),
 icon(isPage ? bi('回到对话', 'Back to chat') : bi('收起面板', 'Close panel'), 'x', onClose))
 }
+
 const C4_SPLIT_STORAGE_KEY = 'dsh-chief:c4-split-pct'
+
 function c4ClampSplitPct(value) {
 const num = Number(value)
 if (!Number.isFinite(num)) return 48
@@ -51872,6 +52848,7 @@ return c4ClampSplitPct(raw)
 return 48
 }
 }
+
 function SimpleConversation({
 view,
 board,
@@ -52064,21 +53041,25 @@ root.removeEventListener('pointerdown', retry, true)
 delete root.dataset.motion
 }
 }, [])
+
 const sid = view.sessionId
 const sessionEnabled = view.chiefMeta?.sessionEnabled !== false
 const team = sid && view.c4Team?.sid === sid ? view.c4Team : null
 const teamStatus = team?.run?.status
 const teamRunId = team?.run?.id
+
 React.useEffect(() => {
 if (!sid || !sessionEnabled) return undefined
 void syncTeam()
 return undefined
 }, [sid, sessionEnabled])
+
 React.useEffect(() => {
 if (!sid || !sessionEnabled || teamStatus !== 'running') return undefined
 const timer = setInterval(() => { void syncTeam() }, 1100)
 return () => clearInterval(timer)
 }, [sid, sessionEnabled, teamRunId, teamStatus])
+
 const liveBgActive = Boolean(
 view.chiefMeta?.liveToolActivity?.running
 || view.chiefMeta?.advisorConsults?.active
@@ -52089,21 +53070,25 @@ view.chiefMeta?.liveToolActivity?.running
 || (Array.isArray(view.subagents) && view.subagents.some(a => a && a.id !== sid && a.status === 'running'))
 || (Array.isArray(view.secView?.peers) && view.secView.peers.some(p => p && p.kind === 'peer-session' && p.status === 'running')),
 )
+
 React.useEffect(() => {
 if (!sid || !sessionEnabled || !liveBgActive) return undefined
 const timer = setInterval(() => { void loadChiefView(false) }, 2800)
 return () => clearInterval(timer)
 }, [sid, sessionEnabled, liveBgActive])
+
 const feedRef = React.useRef(null)
 const stickBottomRef = React.useRef(true)
 const lastSessionRef = React.useRef(sid)
 const lastMessage = view.secView?.chat?.at(-1)
+
 const handleFeedScroll = React.useCallback(() => {
 const el = feedRef.current
 if (!el) return
 stickBottomRef.current = (el.scrollHeight - el.scrollTop - el.clientHeight) <= 96
 setAwayFromLatest(!stickBottomRef.current)
 }, [])
+
 React.useLayoutEffect(() => {
 const sessionChanged = lastSessionRef.current !== sid
 lastSessionRef.current = sid
@@ -52125,8 +53110,10 @@ const latest = el.querySelector('[data-latest="1"]')
 if (latest) el.scrollTop += latest.getBoundingClientRect().top - el.getBoundingClientRect().top
 }
 }, [sid, isPage, lastMessage?.id, view.c4Output?.id, view.c4Shelf])
+
 const output = !view.voiceModeActive && sessionEnabled && view.c4Output?.sid === sid && view.c4Output
 const shelf = !view.voiceModeActive && sessionEnabled && view.c4Shelf?.sid === sid && view.c4Shelf
+
 const files = view.secView?.deliveredFiles ?? view.chiefMeta?.deliveredFiles
 const deliveredFiles = sid && Array.isArray(files) ? files : []
 const progress = sid ? aggregateSimpleProgress({ view, board, team, output }) : null
@@ -52145,6 +53132,7 @@ sid
 && (!view.secPendingPrompt.sessionId || view.secPendingPrompt.sessionId === sid),
 )
 const empty = !sid || (!progress && (!decisions.length || onlyAmbientDecisions) && !shelf && !output && !feed && !hasLatestReply && !hasPendingPrompt && !deliveredFiles.length)
+
 React.useLayoutEffect(() => {
 if (!pendingJumpTurnIdRef.current) return
 const targetId = pendingJumpTurnIdRef.current
@@ -52153,11 +53141,13 @@ const els = feedRef.current ? Array.from(feedRef.current.querySelectorAll('.cui-
 const matched = els.find(el => el.dataset && el.dataset.turnId === targetId)
 if (matched) reveal(matched)
 }, [displayedTurns.length])
+
 React.useLayoutEffect(() => {
 if (isPage && (shelf || output) && deliverDeckRef.current?.scrollIntoView) {
 deliverDeckRef.current.scrollIntoView({ block: 'nearest', behavior: 'instant' })
 }
 }, [isPage, sid, shelf?.sid, output?.id])
+
 const handleStop = kind => {
 if (kind === 'team') return void syncTeam('stop')
 if (onStopManaged) return void onStopManaged()
@@ -52169,6 +53159,7 @@ const handleRestoreDraft = brief => {
 patch({ secInput: brief + (view.secInput ? '\n' + view.secInput : '') })
 focusSecInput()
 }
+
 const live = consoleState.live
 const doneTaskIds = new Set(consoleState.tasks.filter(t => t && t.status === 'done' && t.id).map(t => t.id))
 const blocked = consoleState.tasks.find(t => (
@@ -52195,6 +53186,7 @@ h('span', { className: 'c4-pb-2' }),
 h('span', { className: 'c4-pb-3' }),
 h('span', { className: 'c4-pb-4' }))
 : null
+
 const handleApplySelection = React.useCallback(text => {
 void submitChiefBar(text, '', { target: 'auto', interactiveResult: true })
 }, [])
@@ -52202,6 +53194,7 @@ const deliverableNodes = h(React.Fragment, null,
 shelf && h(StableShelf, { shelf }),
 !shelf && output && h(StableResult, { key: output.id, output, onApplySelection: handleApplySelection, busy: Boolean(view.secBusy) }),
 deliveredFiles.length > 0 && h(C4DeliveredFilesCard, { key: 'files-' + sid, view, files: deliveredFiles, showActions: isPage && !consoleState.busy && sessionEnabled, isFinal: consoleState.deliverablesFinal }))
+
 const hasAnyDeliverable = Boolean(shelf || output || deliveredFiles.length > 0)
 deliverHintRef.current = (!hasAnyDeliverable && !consoleState.hasConclusion && (consoleState.busy || consoleState.doingTasks > 0))
 ? (() => {
@@ -52248,6 +53241,7 @@ lastFlashedSigRef.current = { sid, sig: deliverSig }
 }
 prevBusyRef.current = { sid, busy: false }
 }, [sid, consoleState.busy, deliverSig])
+
 const decisionNode = decisions.length > 0 && h(SimpleDecisionStrip, {
 items: decisions,
 view,
@@ -52284,6 +53278,7 @@ onRestoreSafetyGuard,
 onStopTeam: () => void syncTeam('stop'),
 onAnswerTeam: answer => void syncTeam('answer', answer),
 })
+
 const jumpLatest = awayFromLatest && h('button', {
 type: 'button', className: 'c4-jump-latest',
 onClick: () => {
@@ -52302,6 +53297,7 @@ onResume: handleResume,
 onOpenResult: handleOpenResult,
 onRestoreDraft: handleRestoreDraft,
 })
+
 const inspectorModalNode = inspector && h(C4StageInspector, {
 view,
 board,
@@ -52317,6 +53313,7 @@ onQuickPrompt: p => { setInspector(null); handleQuickPrompt(p) },
 onOpenCollab: sec => { setInspector(null); if (onOpenCollab) onOpenCollab(sec) },
 onRevealDeliver: () => { setInspector(null); revealDeliverDeck() },
 })
+
 if (isPage && !empty) {
 const sourceTurns = Array.isArray(allTurns) && allTurns.length ? allTurns : displayedTurns
 const requests = sourceTurns.filter(turn => turn.question?.text)
@@ -52333,6 +53330,7 @@ key: id, type: 'button', title: bi('定位到原文', 'Jump to request'),
 onClick: () => jumpToTurnId(id, index),
 }, h('span', null, label), h('span', null, question.text), h(Icon, { name: 'chevron', size: 12 }))
 })))
+
 const ctaMeta = (blocked || consoleState.waitingUser)
 ? { tone: 'warn', text: bi('等你决定', 'Action needed') }
 : consoleState.busy
@@ -52343,6 +53341,7 @@ const ctaMeta = (blocked || consoleState.waitingUser)
 const freshnessText = (consoleState.busy || consoleState.doingTasks > 0)
 ? c4StageFormatFreshness(consoleState.lastActivityAt)
 : ''
+
 return h('div', {
 className: 'c4-flow c4-flow-page',
 ref: flowRef,
@@ -52444,6 +53443,7 @@ bi('成品将在这里显示', 'Results will appear here')))),
 recall))),
 inspectorModalNode)
 }
+
 return h('div', {
 className: 'c4-flow',
 ref: flowRef,
@@ -52473,6 +53473,7 @@ empty && onOpenCollab && h(C4CollabRibbon, { view, onOpenCollab, compact: !isPag
 inspectorModalNode)
 }
 // === [module: src/client/simple/styles/base.js] ===
+
 const C4_STYLE_BASE = `
 .dnb-panel .cui-root.c4-root,
 .dnb-panel.cui-v3-host .cui-root.c4-root {
@@ -54466,6 +55467,7 @@ const C4_STYLE_BASE = `
 .c4-root .c4-flow .dnb-sec-usage-note { margin: 0; font-size: 11px; font-weight: 400; color: var(--c4-muted); }
 `
 // === [module: src/client/simple/styles/cards.js] ===
+
 const C4_STYLE_CARDS = `/* Result library, result card & diff integration */
 .c4-root .c4-flow .c4-shelf {
   display: flex;
@@ -55439,6 +56441,7 @@ const C4_STYLE_CARDS = `/* Result library, result card & diff integration */
 }
 `
 // === [module: src/client/simple/styles/stage.js] ===
+
 const C4_STYLE_STAGE = `/* Visual stage: pipeline, topology, metrics */
 .c4-root .c4-pipeline {
   display: flex;
@@ -56926,6 +57929,7 @@ const C4_STYLE_STAGE = `/* Visual stage: pipeline, topology, metrics */
 }
 `
 // === [module: src/client/simple/styles/stage-extras.js] ===
+
 const C4_STYLE_STAGE_EXTRAS = `.c4-root .c4-head:has(.c4-menu) { z-index: 100; }
 .c4-root:has(.c4-welcome-tiers) .c4-head .c4-autonomy { display: none; }
 .c4-root details.c4-live-feed-list { display: block; }
@@ -58376,8 +59380,10 @@ const C4_STYLE_STAGE_EXTRAS = `.c4-root .c4-head:has(.c4-menu) { z-index: 100; }
 }
 `
 // === [module: src/client/simple/style.js] ===
+
 const simpleStyle = [C4_STYLE_BASE, C4_STYLE_CARDS, C4_STYLE_STAGE, C4_STYLE_STAGE_EXTRAS].join('\n')
 // === [module: src/client/components/PortabilityPanel.js] ===
+
 const CUI_PORTABILITY_SCOPE_OPTIONS = [
 {
 key: 'config',
@@ -58407,6 +59413,7 @@ zhHint: '仅勾此项时导出无隐私排障日志；导入时严格忽略。',
 enHint: 'Selecting only this exports a zero-privacy diagnostics zip; ignored on import.',
 },
 ]
+
 function cuiPortabilityPlanExport(scopesMap) {
 const m = scopesMap && typeof scopesMap === 'object' ? scopesMap : {}
 const selected = ['config', 'vault', 'runtime'].filter(k => Boolean(m[k]))
@@ -58441,12 +59448,14 @@ labelEn,
 label: bi(labelZh, labelEn),
 }
 }
+
 function cuiPortabilityFormatBytes(bytes) {
 const n = Math.max(0, Number(bytes) || 0)
 if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + ' MB'
 if (n >= 1024) return (n / 1024).toFixed(1) + ' KB'
 return `${n} B`
 }
+
 function cuiPortabilityFormatTime(ts) {
 const n = Number(ts) || 0
 if (!n) return '—'
@@ -58456,17 +59465,20 @@ return new Date(n).toLocaleString()
 return String(n)
 }
 }
+
 function cuiPortabilityRunModeLabel(rm) {
 if (rm === 'managed') return bi('自动托管', 'Managed')
 if (rm === 'patrol') return bi('自动巡检', 'Patrol')
 return bi('手动响应', 'Standby')
 }
+
 function cuiPortabilityPermLabel(perm) {
 if (perm === 'chief') return bi('L3 自主', 'L3 Autonomous')
 if (perm === 'strategist') return bi('L2 确认', 'L2 Ask First')
 if (perm === 'assistant') return bi('L1 记事', 'L1 Board & Notes')
 return bi('L0 只读', 'L0 Read-Only')
 }
+
 function cuiPortabilityDownloadBase64Zip(base64, filename) {
 if (typeof document === 'undefined' || typeof window === 'undefined' || !base64) return false
 const bin = atob(base64)
@@ -58487,6 +59499,7 @@ try { URL.revokeObjectURL(url) } catch {}
 }, 1500)
 return true
 }
+
 async function cuiPortabilityFileToBase64(file) {
 const buf = await file.arrayBuffer()
 const bytes = new Uint8Array(buf)
@@ -58497,6 +59510,7 @@ binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
 }
 return btoa(binary)
 }
+
 function PortabilityPanel({ view, themeId = '' }) {
 const [diagInfo, setDiagInfo] = React.useState(null)
 const [busyAction, setBusyAction] = React.useState('')
@@ -58524,12 +59538,15 @@ const [statusBanner, setStatusBanner] = React.useState('')
 const [statusBannerDetail, setStatusBannerDetail] = React.useState('')
 const [errorMsg, setErrorMsg] = React.useState('')
 const [confirmRbId, setConfirmRbId] = React.useState('')
+
 React.useEffect(() => {
 if (!confirmRbId) return undefined
 const timer = setTimeout(() => setConfirmRbId(''), 3000)
 return () => clearTimeout(timer)
 }, [confirmRbId])
+
 const sessionId = (view && view.sessionId) || ''
+
 const refreshDiag = React.useCallback(async () => {
 setBusyAction(prev => prev || 'refresh')
 try {
@@ -58544,9 +59561,11 @@ setErrorMsg((res && res.error) || bi('加载数据概览失败', 'Failed to load
 setBusyAction('')
 }
 }, [sessionId])
+
 React.useEffect(() => {
 void refreshDiag()
 }, [refreshDiag])
+
 const runPreview = async (b64, nextCfgMode = configMode, nextVaultMode = vaultMode) => {
 if (!b64) return
 setBusyAction('preview')
@@ -58572,6 +59591,7 @@ setErrorMsg((res && res.error) || bi('校验备份包失败', 'Invalid bundle'))
 setBusyAction('')
 }
 }
+
 const processSelectedFile = async file => {
 if (!file) return
 setImportFileName(file.name)
@@ -58584,10 +59604,12 @@ await runPreview(b64, configMode, vaultMode)
 setErrorMsg(String((err && err.message) || err || '读取文件失败'))
 }
 }
+
 const handleFileChange = async event => {
 const file = event && event.target && event.target.files && event.target.files[0]
 await processSelectedFile(file)
 }
+
 const clearSelectedFile = () => {
 setImportB64('')
 setImportFileName('')
@@ -58597,6 +59619,7 @@ setStrategyOpen(false)
 setSecConfirmChecked(false)
 setExportOpen(true)
 }
+
 const handleExportSelected = async () => {
 const plan = cuiPortabilityPlanExport(exportScopes)
 if (plan.disabled) return
@@ -58620,6 +59643,7 @@ bi(
 setBusyAction('')
 }
 }
+
 const handleCopySnapshot = async () => {
 setBusyAction('snap')
 setErrorMsg('')
@@ -58642,6 +59666,7 @@ bi(
 setBusyAction('')
 }
 }
+
 const handleApplyImport = async () => {
 if (!importB64 || !previewData || !previewData.hasImportableData) return
 if (previewData.requiresSecurityConfirm && !secConfirmChecked) return
@@ -58678,6 +59703,7 @@ await refreshDiag()
 setBusyAction('')
 }
 }
+
 const handleRollback = async rollbackId => {
 setBusyAction('rollback')
 setErrorMsg('')
@@ -58699,6 +59725,7 @@ await refreshDiag()
 setBusyAction('')
 }
 }
+
 const rs = (diagInfo && diagInfo.runtimeStatus) || {}
 const cnt = (diagInfo && diagInfo.counts) || {}
 const rollbacks = (diagInfo && Array.isArray(diagInfo.rollbacks)) ? diagInfo.rollbacks : []
@@ -58718,6 +59745,7 @@ const summaryLine = diagInfo
 `当前本地缓存 · 防线 ${wallsFallbackCount} · 记忆 ${memFallbackCount}（点右侧详情或刷新查看完整统计）`,
 `Local snapshot · Guards ${wallsFallbackCount} · Memory ${memFallbackCount} (click Refresh for full counts)`,
 ))
+
 const hiddenFileInput = h('input', {
 type: 'file',
 accept: '.zip,.chief-bundle.zip',
@@ -58733,6 +59761,7 @@ cursor: 'pointer',
 margin: 0,
 },
 })
+
 return h(
 'div',
 {
@@ -58740,6 +59769,7 @@ className: 'cui-port-root',
 'data-cui-portability': '1',
 'data-cui-theme': themeId,
 },
+
 statusBanner
 ? h(
 'div',
@@ -58764,6 +59794,7 @@ h(Icon, { name: 'x', size: 12 }),
 ),
 )
 : null,
+
 errorMsg
 ? h(
 'div',
@@ -58785,6 +59816,7 @@ h(Icon, { name: 'x', size: 12 }),
 ),
 )
 : null,
+
 h(
 'div',
 { className: 'cui-port-card', 'data-open': overviewOpen ? '1' : '0' },
@@ -58903,6 +59935,7 @@ bi(
 : null
 })(),
 ),
+
 h(
 'div',
 { className: 'cui-port-card', 'data-open': exportOpen ? '1' : '0' },
@@ -59062,6 +60095,7 @@ diagInfo.markdown,
 )
 : null,
 ),
+
 h(
 'div',
 { className: 'cui-port-card', 'data-open': importOpen ? '1' : '0' },
@@ -59146,6 +60180,7 @@ h(Icon, { name: 'x', size: 12 }),
 ),
 ),
 ),
+
 previewData
 ? h(
 'div',
@@ -59168,6 +60203,7 @@ bi(
 `记忆 +${previewData.vault.memoryAdded}（去重跳过 ${previewData.vault.memorySkipped}），档案 +${previewData.vault.globalArchiveAdded}，冷库 +${previewData.vault.precipitatedAdded}；已保护锁定画像 ${previewData.vault.protectedProfileSections.length} 栏。`,
 `Vault: +${previewData.vault.memoryAdded} mem, +${previewData.vault.globalArchiveAdded} archives, +${previewData.vault.precipitatedAdded} cold; ${previewData.vault.protectedProfileSections.length} locked profile sections untouched.`,
 )),
+
 h(
 'div',
 { style: { display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 2 } },
@@ -59258,6 +60294,7 @@ if (importB64) void runPreview(importB64, configMode, 'replace')
 )
 : null,
 ),
+
 previewData.requiresSecurityConfirm
 ? h(
 'label',
@@ -59276,6 +60313,7 @@ bi(
 )),
 )
 : null,
+
 h(
 'button',
 {
@@ -59289,6 +60327,7 @@ h('span', null, bi('确认安全导入（自动备份当前状态）', 'Confirm 
 ),
 )
 : null,
+
 h(
 'div',
 { className: 'cui-port-rb-foot', 'data-cui-rollback-list': '1' },
@@ -59356,6 +60395,7 @@ setConfirmRbId(rb.id)
 )
 }
 // === [module: src/client/components/modals/pickers.js] ===
+
 function ModelPickerPopover({ view, simple = false }) {
 const normSlot = s => (s === 'lead' || s === 'advisor' ? s : 'chief')
 const [modelSlot, setModelSlot] = React.useState(normSlot(view && view.secModelMenuSlot))
@@ -59395,6 +60435,7 @@ const advisorContextTier = ['compact', 'standard', 'wide'].includes(advisorMeta.
 const advisorVisionOn = advisorMeta.advisorVision !== false
 const followProvider = followRef.includes('/') ? followRef.split('/')[0] : ''
 const followSubtitle = (catalog && catalog.followLabel) || fullModelWithChannel(followRef, catalog)
+
 const providers = []
 if (catalog && Array.isArray(catalog.providers) && catalog.providers.length) {
 providers.push(...catalog.providers)
@@ -59417,6 +60458,7 @@ needsKey: Boolean(item.needsKey),
 })
 }
 providers.push(...byProv.values())
+
 providers.sort((a, b) => {
 const aLead = a.id === followProvider ? 1 : 0
 const bLead = b.id === followProvider ? 1 : 0
@@ -59426,10 +60468,12 @@ const bUnkeyed = b.needsKey ? 1 : 0
 return aUnkeyed - bUnkeyed
 })
 }
+
 const menuPos = simple && view && view.secModelMenuPos && typeof view.secModelMenuPos === 'object'
 ? view.secModelMenuPos
 : null
 const isComposerAnchor = Boolean(simple && menuPos && menuPos.anchor === 'composer')
+
 return h(
 React.Fragment,
 null,
@@ -59785,7 +60829,9 @@ onChange: e => void updateSecConfig({ advisorVision: Boolean(e.target.checked) }
 ),
 )
 }
+
 const DIRTY_SUGGESTION_TARGET_RE = /^(?:助手建议|参谋建议|参谋长建议|行动建议)$/
+
 function resolveSuggestionTargetLabel(sug) {
 if (!sug) return ''
 const rawLabel = String(sug.targetLabel || '').trim()
@@ -59795,6 +60841,7 @@ return shortAgentName(sug.target || 'lead', true) || '主对话'
 if (rawLabel === '主代理' || rawLabel === 'lead' || rawLabel === 'agent') return '主对话'
 return shortAgentName(rawLabel, true)
 }
+
 function describeSuggestionMeta(sug) {
 if (!sug) return { typeLabel: '建议', impact: '调整协作方式', expect: '按建议继续', tone: 'var(--dnb-accent)', bg: 'rgba(10, 132, 255, 0.12)' }
 if (sug.kind === 'archive_op') {
@@ -59888,6 +60935,7 @@ tone: 'var(--dnb-accent)',
 bg: 'rgba(10, 132, 255, 0.10)',
 }
 }
+
 function SuggestionBanner({ view }) {
 const rawSuggestions = (view.secView && Array.isArray(view.secView.suggestions))
 ? view.secView.suggestions.filter(s => s && s.status === 'pending')
@@ -59897,15 +60945,18 @@ const suggestions = [...rawSuggestions].sort((a, b) => rankSug(a) - rankSug(b))
 const [expandedId, setExpandedId] = React.useState('')
 const [unselectedIds, setUnselectedIds] = React.useState({})
 const [showAllSugs, setShowAllSugs] = React.useState(false)
+
 if (!suggestions.length) return null
 const maxDefaultSugs = 2
 const cappedSuggestions = suggestions.slice(0, 6)
 const visibleSuggestions = showAllSugs ? cappedSuggestions : cappedSuggestions.slice(0, maxDefaultSugs)
 const hiddenSugCount = Math.max(0, cappedSuggestions.length - maxDefaultSugs)
+
 const selectedList = suggestions.filter(s => !unselectedIds[s.id])
 const selectedGoalCount = selectedList.filter(s => s.kind === 'goal_approval').length
 const selectedNonGoalCount = selectedList.length - selectedGoalCount
 const canExecuteCount = selectedList.length
+
 const toggleSelect = (id) => {
 setUnselectedIds(prev => {
 const next = { ...prev }
@@ -59914,9 +60965,11 @@ else next[id] = true
 return next
 })
 }
+
 return h(
 'div',
 { className: 'dnb-sug-group' },
+
 h(
 'div',
 { className: 'dnb-sug-top' },
@@ -59954,12 +61007,14 @@ includeGoalApproval: selectedGoalCount > 0,
 }, view.secBusy ? '执行中…' : `▶ 执行建议 (${canExecuteCount})`),
 ),
 ),
+
 visibleSuggestions.map(sug => {
 const meta = describeSuggestionMeta(sug)
 const isChecked = !unselectedIds[sug.id]
 const openDraft = expandedId === sug.id
 const replacesList = Array.isArray(sug.replaces) ? sug.replaces.filter(Boolean) : []
 const statusLabel = sug.status === 'applied' ? '已执行' : (sug.status === 'dismissed' ? '已忽略' : '待执行')
+
 return h(
 'div',
 {
@@ -60061,6 +61116,7 @@ onClick: () => setShowAllSugs(v => !v),
 )
 }
 // === [module: src/client/components/modals/intervention.js] ===
+
 const MODAL_WALL_TYPE_TAG = {
 forbid_cmd: '🚫 禁跑命令',
 forbid_path: '🚧 禁碰路径',
@@ -60068,6 +61124,7 @@ restrict_write: '🔐 仅限目录可写',
 require_approval_cmd: '🛡️ 高危命令先请示',
 deny_tool: '⛔ 禁用工具',
 }
+
 function InterventionConfirmModal({ view, board }) {
 const meta = view.chiefMeta || {}
 const tm = meta.tacticalModes || {}
@@ -60079,6 +61136,7 @@ const forbiddenList = (Array.isArray(rawBounds.forbidden) ? rawBounds.forbidden 
 const allWalls = Array.isArray(view.guardWalls) ? view.guardWalls : []
 const activeWalls = allWalls.filter(w => w && w.scope !== 'paused' && w.activeNow !== false)
 const pausedWallsCount = allWalls.filter(w => w && w.scope === 'paused').length
+
 const [objDraft, setObjDraft] = React.useState(savedBoardObj)
 const [objLocked, setObjLocked] = React.useState(false)
 const [objFlashRed, setObjFlashRed] = React.useState(false)
@@ -60092,6 +61150,7 @@ const [confirmBusy, setConfirmBusy] = React.useState(false)
 const [wallsSecCollapsed, setWallsSecCollapsed] = React.useState(false)
 const [redlinesSecCollapsed, setRedlinesSecCollapsed] = React.useState(false)
 const objBoxRef = React.useRef(null)
+
 React.useEffect(() => {
 if (!view.interventionModalOpen) return
 setObjDraft(savedBoardObj)
@@ -60107,6 +61166,7 @@ setConfirmBusy(false)
 setWallsSecCollapsed(false)
 setRedlinesSecCollapsed(false)
 }, [view.interventionModalOpen])
+
 if (!view.interventionModalOpen) return null
 const permMode = ['advisor', 'assistant', 'strategist', 'chief'].includes(meta.permissionMode) ? meta.permissionMode : 'advisor'
 const trimmedDraft = String(objDraft || '').trim()
@@ -60129,6 +61189,7 @@ const next = !allDefenseCollapsed
 setWallsSecCollapsed(next)
 setRedlinesSecCollapsed(next)
 }
+
 const handleSuggestObjective = async () => {
 if (suggestBusy) return
 if (objLocked) {
@@ -60164,6 +61225,7 @@ patch({ error: String((error && error.message) || error) })
 setSuggestBusy(false)
 }
 }
+
 return h(
 'div',
 {
@@ -60187,6 +61249,7 @@ disabled: confirmBusy,
 onClick: () => patch({ interventionModalOpen: false }),
 }, h(Icon, { name: 'x', size: 13 })),
 ),
+
 h(
 'div',
 {
@@ -60285,6 +61348,7 @@ h('div', { style: { fontSize: 11, color: 'var(--dnb-text-3)', lineHeight: 1.4 } 
 ? h('span', { style: { color: '#ff6961', fontWeight: 600 } }, objGuardHint || '⚠ 还差一步：点右上角「🔓 锁定目标」，才能开启强介入。')
 : '✓ 目标已锁定，点击下方按钮即可按此目标推进。')),
 ),
+
 h(
 'div',
 {
@@ -60337,6 +61401,7 @@ onClick: () => patch({ interventionModalOpen: false, tab: 'boundaries', settings
 }, '管理边界'),
 ),
 ),
+
 h(
 'div',
 {
@@ -60404,6 +61469,7 @@ activeWalls.length > 4
 )
 : null,
 ),
+
 h(
 'div',
 {
@@ -60462,6 +61528,7 @@ forbiddenList.length > 4
 : null,
 ),
 ),
+
 h(
 'div',
 { style: { fontSize: 11.5, color: 'var(--dnb-text-2)', lineHeight: 1.55 } },
@@ -60472,6 +61539,7 @@ h('div', null, '• 会多花 Token：主对话每次停下来，助手都会检
 h('div', null, '• 会主动插话：助手可主动催办或纠偏，点「⏹ 急停」随时中止。'),
 h('div', null, `• 卡住会自动停：到 ${normalizeMaxTurnsVal(tm.maxInterventionTurns) === 0 ? '♾️ 不限轮数' : (normalizeMaxTurnsVal(tm.maxInterventionTurns) + ' 轮')} 或连续没进展时，会自动停下来防止死循环。`),
 ),
+
 h(
 'div',
 { className: 'dnb-disclaimer-box' },
@@ -60484,6 +61552,7 @@ h('strong', null, '规则冲突：'),
 '项目若另有大量自定义 Rules，可能与插件指令冲突导致提前停机。',
 ),
 ),
+
 h(
 'label',
 { style: { display: 'flex', alignItems: 'flex-start', gap: 7, fontSize: 11.5, color: 'var(--dnb-text)', cursor: 'pointer', lineHeight: 1.45 } },
@@ -60551,6 +61620,7 @@ setConfirmBusy(false)
 ),
 )
 }
+
 function UnlimitedTurnsConfirmModal({ view }) {
 if (!view.unlimitedTurnsModalOpen) return null
 const meta = view.chiefMeta || {}
@@ -60614,6 +61684,7 @@ if (ok) patch({ unlimitedTurnsModalOpen: false })
 ),
 )
 }
+
 function AutoPilotConfirmModal({ view }) {
 if (!view.autoPilotConfirmOpen) return null
 return h(
@@ -60691,6 +61762,7 @@ if (ok) patch({ autoPilotConfirmOpen: false })
 ),
 )
 }
+
 function AwayPresetConfirmModal({ view }) {
 if (!view.awayPresetModalOpen) return null
 const isSimple = view?.uiExperienceMode !== 'expert' && !view?.classicSimple
@@ -60807,6 +61879,7 @@ patch({ chiefRiskBusy: false })
 )
 }
 // === [module: src/client/components/modals/workflow.js] ===
+
 function ArchiveRelayModal({ view }) {
 const m = view.archiveRelayModal
 if (!m) return null
@@ -60926,6 +61999,7 @@ onClick: () => void relayArchivesWithChiefApi(m),
 ),
 )
 }
+
 function DistillToGlobalModal({ view }) {
 const m = view.distillGlobalModal
 if (!m) return null
@@ -61003,6 +62077,7 @@ onClick: () => void distillToGlobalApi(m),
 ),
 )
 }
+
 function ChiefAdviceModal({ view }) {
 const m = view.chiefAdviceModal
 if (!m) return null
@@ -61111,6 +62186,7 @@ patch({ chiefAdviceModal: null })
 ),
 )
 }
+
 function HazardHaltModal({ view }) {
 const m = view.hazardHaltModal
 const [ackBusy, setAckBusy] = React.useState(false)
@@ -61233,6 +62309,7 @@ onClick: () => void dismissAndAck(''),
 ),
 )
 }
+
 function PrecipitateConfirmModal({ view }) {
 const m = view.precipitateModal
 if (!m) return null
@@ -61306,6 +62383,7 @@ clearSource: Boolean(m.clearSource),
 ),
 )
 }
+
 function PeerLinkConfirmModal({ view }) {
 const m = view.peerLinkConfirmModal
 if (!m) return null
@@ -61380,6 +62458,7 @@ await togglePeerSessionLink(pid, true)
 ),
 )
 }
+
 function HandoffWarnModal({ view }) {
 const m = view.handoffWarnModal
 if (!m) return null
@@ -61449,6 +62528,7 @@ await transfer(m.target, m.opts)
 )
 }
 // === [module: src/client/components/modals/safety.js] ===
+
 function ChiefRiskConfirmModal({ view }) {
 if (!view.chiefRiskModalOpen) return null
 const agreed = Boolean(view.chiefRiskAgreed)
@@ -61547,6 +62627,7 @@ h('div', { style: { fontSize: 10.5, color: 'var(--dnb-text-3)', lineHeight: 1.4 
 ),
 )
 }
+
 function SafetyGuardConfirmModal({ view }) {
 if (!view.safetyGuardModalOpen) return null
 const isGlobal = view.safetyGuardModalScope === 'global'
@@ -61721,6 +62802,7 @@ patch({ safetyGuardBusy: false })
 ),
 )
 }
+
 function OperationApprovalModal({ view }) {
 const meta = view.chiefMeta || {}
 const nowMs = Date.now()
@@ -61896,6 +62978,7 @@ onClick: () => void decideApproval(active.id, 'approve'),
 ),
 )
 }
+
 function ElevationRequestModal({ view }) {
 const meta = view.chiefMeta || {}
 const req = meta.pendingElevation
@@ -62052,6 +63135,7 @@ onClick: () => void decideElevation(req.id, 'approve', chosenMode, needsRiskChec
 ),
 )
 }
+
 function AuditLogModal({ view }) {
 if (!view.auditLogModalOpen) return null
 const meta = view.chiefMeta || {}
@@ -62135,10 +63219,12 @@ detailText
 )
 }
 // === [module: src/client/v3/diy/hub-store.js] ===
+
 const CUI_DIY_COMMUNITY_INDEX_URL = 'https://raw.githubusercontent.com/gluztm/dsh-chief-hub/main/registry/index.json'
 const CUI_HUB_CACHE_KEY = 'dsh-chief-hub-index-v5'
 const CUI_HUB_CACHE_TTL_MS = 5 * 60 * 1000
 const CUI_HUB_PREFS_KEY = 'dsh-chief-hub-prefs-v1'
+
 const CUI_DIY_SORT_OPTIONS = [
 { id: 'recommended', zh: '综合推荐', en: 'Recommended' },
 { id: 'likes', zh: '最多点赞', en: 'Most Liked' },
@@ -62146,7 +63232,9 @@ const CUI_DIY_SORT_OPTIONS = [
 { id: 'newest', zh: '最近更新', en: 'Newest' },
 { id: 'name', zh: '名称排序', en: 'Name A–Z' },
 ]
+
 const CUI_DIY_WALLPAPER_SEEDS = []
+
 function buildSeedHubIndex(colorPresets = []) {
 return {
 version: 2,
@@ -62233,6 +63321,7 @@ discussionUrl: 'https://github.com/gluztm/dsh-chief-hub/discussions/5',
 plugins: [],
 }
 }
+
 function readCachedHubIndex() {
 try {
 if (typeof localStorage === 'undefined') return null
@@ -62249,12 +63338,14 @@ fresh: (Date.now() - (Number(parsed.fetchedAt) || 0)) < CUI_HUB_CACHE_TTL_MS,
 return null
 }
 }
+
 function writeCachedHubIndex(data) {
 try {
 if (typeof localStorage === 'undefined') return
 localStorage.setItem(CUI_HUB_CACHE_KEY, JSON.stringify({ fetchedAt: Date.now(), data }))
 } catch {}
 }
+
 function normalizeHubPrefs(raw) {
 const obj = raw && typeof raw === 'object' ? raw : {}
 return {
@@ -62263,6 +63354,7 @@ favorites: obj.favorites && typeof obj.favorites === 'object' && !Array.isArray(
 hubSort: CUI_DIY_SORT_OPTIONS.some(o => o.id === obj.hubSort) ? obj.hubSort : 'recommended',
 }
 }
+
 function readHubPrefs() {
 try {
 if (typeof localStorage === 'undefined') return normalizeHubPrefs(null)
@@ -62273,12 +63365,14 @@ return normalizeHubPrefs(JSON.parse(raw))
 return normalizeHubPrefs(null)
 }
 }
+
 function writeHubPrefs(prefs) {
 try {
 if (typeof localStorage === 'undefined') return
 localStorage.setItem(CUI_HUB_PREFS_KEY, JSON.stringify(normalizeHubPrefs(prefs)))
 } catch {}
 }
+
 function cuiDiySortEntries(entries, sortBy = 'recommended', prefs = null) {
 const list = Array.isArray(entries) ? entries : []
 const norm = normalizeHubPrefs(prefs)
@@ -62289,6 +63383,7 @@ const isFav = item => Boolean(norm.favorites[entryKey(item)])
 const updatedMs = item => Number((item && item.updatedAt) || 0)
 const titleStr = item => String((item && (item.title || item.zh || item.en || item.id)) || '')
 const indexed = list.map((item, idx) => ({ item, idx }))
+
 indexed.sort((a, b) => {
 const ia = a.item
 const ib = b.item
@@ -62298,6 +63393,7 @@ const likeDiff = likesCount(ib) - likesCount(ia)
 const commentDiff = commentsCount(ib) - commentsCount(ia)
 const timeDiff = updatedMs(ib) - updatedMs(ia)
 const nameCmp = titleStr(ia).localeCompare(titleStr(ib), 'zh-Hans-CN')
+
 if (sortBy === 'likes') {
 return likeDiff || commentDiff || offDiff || timeDiff || nameCmp || (a.idx - b.idx)
 }
@@ -62312,8 +63408,10 @@ return nameCmp || offDiff || (a.idx - b.idx)
 }
 return offDiff || favDiff || likeDiff || commentDiff || timeDiff || (a.idx - b.idx)
 })
+
 return indexed.map(x => x.item)
 }
+
 function normalizeHubIndexData(raw) {
 const seed = buildSeedHubIndex()
 if (!raw || typeof raw !== 'object') return seed
@@ -62327,6 +63425,7 @@ walls: Array.isArray(raw.walls) ? raw.walls : seed.walls,
 plugins: Array.isArray(raw.plugins) ? raw.plugins : seed.plugins,
 }
 }
+
 async function fetchCommunityHubIndex({ force = false } = {}) {
 const cached = !force ? readCachedHubIndex() : null
 if (cached && cached.fresh) {
@@ -62360,6 +63459,7 @@ return { ok: false, source: 'seed', fetchedAt: 0, data: buildSeedHubIndex() }
 if (timer) clearTimeout(timer)
 }
 }
+
 function cuiOpenExternalUrl(url) {
 if (!url) return
 try {
@@ -62376,6 +63476,7 @@ window.open(url, '_blank', 'noopener,noreferrer')
 }
 } catch {}
 }
+
 async function copyTextSafe(text) {
 try {
 if (typeof copyText === 'function') {
@@ -62389,6 +63490,7 @@ return true
 } catch {}
 return false
 }
+
 function hubThemeToPreset(item) {
 const id = String((item && (item.id || item.slug)) || '').trim()
 const accent = String((item && item.accentHex) || '#4ea874')
@@ -62440,6 +63542,7 @@ discussionUrl: String((item && item.discussionUrl) || ''),
 updatedAt: Number((item && item.updatedAt) || 0),
 }
 }
+
 function cuiDiyIsPresetActive(preset, view) {
 const activeSkin = String((view && view.uiSkin) || '').trim()
 if (preset.skinKey && activeSkin === preset.skinKey) return true
@@ -62452,6 +63555,7 @@ String(cur.accentHex || '').toLowerCase() === String(seed.accentHex || '').toLow
 && String(cur.bgTintHex || '').toLowerCase() === String(seed.bgTintHex || '').toLowerCase()
 )
 }
+
 function cuiDiyBuildSkinBundle(view, draftSkin = null, colorPresets = []) {
 const src = (draftSkin && typeof draftSkin === 'object' && draftSkin.accentHex)
 ? draftSkin
@@ -62491,6 +63595,7 @@ bgImageFit: src.bgImageFit || 'cover',
 } : {}),
 }
 }
+
 function cuiDiyIsWallpaperActive(wp, view) {
 const activeSkin = String((view && view.uiSkin) || '').trim()
 if (activeSkin !== 'custom') return false
@@ -62500,8 +63605,10 @@ if (wp.bgImageUrl && cur.bgImageUrl && cur.bgImageUrl === wp.bgImageUrl) return 
 if (wp.bgGradient && !cur.bgImageUrl && cur.bgGradient === wp.bgGradient) return true
 return false
 }
+
 const CUI_DIY_PREV_SKIN_STORAGE_KEY = 'dsh-chief:diy-prev-skin-v1'
 const cuiDiyPreApplySnapshots = new Map()
+
 function readSessionPreApplyMap() {
 try {
 if (typeof sessionStorage === 'undefined' || typeof sessionStorage.getItem !== 'function') return {}
@@ -62513,6 +63620,7 @@ return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed :
 return {}
 }
 }
+
 function writeSessionPreApplyMap(mapObj) {
 try {
 if (typeof sessionStorage === 'undefined') return
@@ -62526,6 +63634,7 @@ sessionStorage.setItem(CUI_DIY_PREV_SKIN_STORAGE_KEY, JSON.stringify(mapObj))
 }
 } catch {}
 }
+
 function toSessionSafeSnapshot(snap) {
 if (!snap || typeof snap !== 'object') return null
 if (!snap.customSkin || typeof snap.customSkin !== 'object') return { ...snap, customSkin: null }
@@ -62535,6 +63644,7 @@ cs.bgImageUrl = ''
 }
 return { ...snap, customSkin: cs }
 }
+
 function cuiDiyCapturePreApplySnapshot(slot, view) {
 const key = slot === 'wallpaper' ? 'wallpaper' : 'preset'
 const activeSkin = String((view && view.uiSkin) || '').trim() || 'classic'
@@ -62550,6 +63660,7 @@ stored[key] = toSessionSafeSnapshot(snap)
 writeSessionPreApplyMap(stored)
 return snap
 }
+
 function cuiDiyConsumePreApplySnapshot(slot) {
 const key = slot === 'wallpaper' ? 'wallpaper' : 'preset'
 const memSnap = cuiDiyPreApplySnapshots.get(key) || null
@@ -62562,10 +63673,12 @@ writeSessionPreApplyMap(stored)
 }
 return memSnap || diskSnap || null
 }
+
 function cuiDiyClearPreApplySnapshots() {
 cuiDiyPreApplySnapshots.clear()
 writeSessionPreApplyMap({})
 }
+
 function cuiDiyUnapplyPreset(view, v3Theme = CUI_DEFAULT_THEME) {
 const snap = cuiDiyConsumePreApplySnapshot('preset')
 if (snap && snap.hadCustom && snap.customSkin) {
@@ -62578,6 +63691,7 @@ const targetSkin = (snap && snap.uiSkin && snap.uiSkin !== 'custom')
 saveCustomSkin(null, { nextUiSkin: targetSkin })
 return { restored: 'base', uiSkin: targetSkin }
 }
+
 function cuiDiyUnapplyWallpaper(view, v3Theme = CUI_DEFAULT_THEME) {
 const snap = cuiDiyConsumePreApplySnapshot('wallpaper')
 if (snap && !snap.hadCustom) {
@@ -62600,6 +63714,7 @@ bgImageEnabled: false,
 }, { activate: true })
 return { restored: 'cleared-wallpaper', uiSkin: 'custom' }
 }
+
 function cuiDiyBuildWallpaperBundle(view, draftSkin = null) {
 const src = (draftSkin && typeof draftSkin === 'object') ? draftSkin : ((view && view.customSkin) || {})
 const httpsUrl = (src.bgImageUrl && String(src.bgImageUrl).startsWith('https://')) ? String(src.bgImageUrl) : ''
@@ -62617,6 +63732,7 @@ bgImageFit: src.bgImageFit || 'cover',
 moodNote: src.moodNote || '',
 }
 }
+
 function cuiDiyBuildCategoryTemplate(catId, view, draftSkin = null, colorPresets = []) {
 if (catId === 'theme') return cuiDiyBuildSkinBundle(view, draftSkin, colorPresets)
 if (catId === 'wallpaper') return cuiDiyBuildWallpaperBundle(view, draftSkin)
@@ -62651,6 +63767,7 @@ repo: 'https://github.com/your-name/my-chief-plugin',
 capabilities: ['events', 'slots'],
 }
 }
+
 function cuiDiyTriggerJsonDownload(filename, dataObj) {
 try {
 if (typeof document === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
@@ -62670,6 +63787,7 @@ return true
 return false
 }
 }
+
 function useDiyCommunityHub({ colorPresets = [], repoUrl = 'https://github.com/gluztm/dsh-chief-hub' }) {
 const [hubState, setHubState] = React.useState(() => ({
 loading: false,
@@ -62682,7 +63800,9 @@ const [copyingHubKey, setCopyingHubKey] = React.useState('')
 const [copiedHubKey, setCopiedHubKey] = React.useState('')
 const [applyingHubKey, setApplyingHubKey] = React.useState('')
 const [hubPrefs, setHubPrefs] = React.useState(() => readHubPrefs())
+
 const hubSort = hubPrefs.hubSort
+
 const updateHubPrefs = React.useCallback(updater => {
 setHubPrefs(prev => {
 const next = normalizeHubPrefs(typeof updater === 'function' ? updater(prev) : updater)
@@ -62690,6 +63810,7 @@ writeHubPrefs(next)
 return next
 })
 }, [])
+
 const toggleHubLike = React.useCallback(key => {
 if (!key) return
 let justLiked = false
@@ -62703,6 +63824,7 @@ if (justLiked) {
 patch({ notice: bi('已本机点赞（点「讨论」可在 GitHub 提交公开赞与评论）', 'Liked locally (open Discuss to post public upvote/comment on GitHub)') })
 }
 }, [updateHubPrefs])
+
 const toggleHubFavorite = React.useCallback(key => {
 if (!key) return
 updateHubPrefs(prev => {
@@ -62712,17 +63834,21 @@ else favorites[key] = 1
 return { ...prev, favorites }
 })
 }, [updateHubPrefs])
+
 const setHubSort = React.useCallback(nextSort => {
 updateHubPrefs(prev => ({ ...prev, hubSort: nextSort }))
 }, [updateHubPrefs])
+
 const refreshHub = React.useCallback(async (force = false) => {
 setHubState(prev => ({ ...prev, loading: true }))
 const res = await fetchCommunityHubIndex({ force })
 setHubState({ loading: false, source: res.source, data: res.data })
 }, [])
+
 React.useEffect(() => {
 void refreshHub(false)
 }, [refreshHub])
+
 const mergedPalettes = React.useMemo(() => {
 const byId = new Map()
 for (const p of colorPresets) {
@@ -62750,6 +63876,7 @@ byId.set(p.id, p)
 }
 return [...byId.values()]
 }, [hubState.data])
+
 const hubEntries = React.useMemo(() => {
 const d = hubState.data || buildSeedHubIndex(colorPresets)
 const list = []
@@ -62851,6 +63978,7 @@ updatedAt: Number(item.updatedAt || 0),
 }
 return list
 }, [hubState.data, mergedPalettes])
+
 const hubCounts = React.useMemo(() => {
 const counts = { all: hubEntries.length, favorites: 0, appearance: 0, theme: 0, wallpaper: 0, prompt: 0, wall: 0, plugin: 0 }
 for (const e of hubEntries) {
@@ -62860,6 +63988,7 @@ if (hubPrefs.favorites[e.key]) counts.favorites += 1
 }
 return counts
 }, [hubEntries, hubPrefs.favorites])
+
 const filteredHubEntries = React.useMemo(() => {
 const q = hubQuery.trim().toLowerCase()
 const matched = hubEntries.filter(e => {
@@ -62875,6 +64004,7 @@ return true
 })
 return cuiDiySortEntries(matched, hubSort, hubPrefs)
 }, [hubEntries, hubCat, hubQuery, hubSort, hubPrefs])
+
 const hubFilterItems = [
 { id: 'all', zh: '全部', en: 'All', count: hubCounts.all },
 { id: 'appearance', zh: '外观', en: 'Appearance', count: hubCounts.appearance },
@@ -62885,6 +64015,7 @@ const hubFilterItems = [
 ? [{ id: 'favorites', zh: '收藏', en: 'Saved', count: hubCounts.favorites }]
 : []),
 ]
+
 return {
 hubState, setHubState,
 hubCat, setHubCat,
@@ -62899,24 +64030,28 @@ hubEntries, hubCounts, filteredHubEntries, hubFilterItems,
 }
 }
 // === [module: src/client/components/modals/theme-diy.js] ===
+
 const AI_STYLE_INSPIRATIONS = [
 { labelZh: '赛博雨夜樱花', labelEn: 'Cyber Sakura', prompt: '赛博雨夜樱花霓虹，粉紫与青蓝撞色但不刺眼' },
 { labelZh: '京都雨抹茶', labelEn: 'Kyoto Matcha', prompt: '京都抹茶与原木古纸，书卷护眼松弛感' },
 { labelZh: '敦煌石青金', labelEn: 'Dunhuang', prompt: '敦煌飞天壁画石青配泥金朱砂，东方国风' },
 { labelZh: '北欧冰川极光', labelEn: 'Arctic Aurora', prompt: '北欧极简冰川晴蓝配极光薄荷绿，通透玻璃感' },
 ]
+
 function isVideoWallpaperFile(file) {
 if (!file) return false
 const t = String(file.type || '').toLowerCase()
 const n = String(file.name || '').toLowerCase()
 return t.startsWith('video/') || /\.(?:mp4|webm|mov|m4v|ogv|mkv)$/.test(n)
 }
+
 function isSupportedWallpaperFile(file) {
 if (!file) return false
 const t = String(file.type || '').toLowerCase()
 const n = String(file.name || '').toLowerCase()
 return isVideoWallpaperFile(file) || t.startsWith('image/') || /\.(?:png|jpe?g|webp|gif|avif)$/.test(n)
 }
+
 function extractDroppedMediaFile(dataTransfer) {
 if (!dataTransfer) return null
 const files = dataTransfer.files ? Array.from(dataTransfer.files) : []
@@ -62938,6 +64073,7 @@ if (f) return f
 }
 return null
 }
+
 function applyDomSkinAttr(skinKey) {
 try {
 if (typeof document === 'undefined') return
@@ -62947,6 +64083,7 @@ const panels = document.querySelectorAll('.dnb-panel')
 for (const p of panels) p.setAttribute('data-dnb-skin', skinKey)
 } catch {}
 }
+
 const CUI_HUB_STAGE_FALLBACK_PRESETS = [
 {
 id: 'eye-care-green',
@@ -62970,6 +64107,7 @@ stage: { ...DEFAULT_CUSTOM_STAGE, atmosphere: 'mist', motionStyle: 'calm' },
 },
 },
 ]
+
 const STAGE_ATMOS_LABELS = {
 auto: ['自动', 'Auto'],
 none: ['纯净', 'None'],
@@ -62980,6 +64118,7 @@ starfield: ['星点', 'Starfield'],
 'cyber-grid': ['赛博格', 'Cyber'],
 mist: ['柔雾', 'Mist'],
 }
+
 const STAGE_MOTION_LABELS = {
 standard: ['标准', 'Std'],
 still: ['静止', 'Still'],
@@ -62987,18 +64126,21 @@ calm: ['舒缓', 'Calm'],
 lively: ['灵动', 'Lively'],
 pulse: ['呼吸脉冲', 'Pulse'],
 }
+
 const STAGE_EDGE_LABELS = {
 solid: ['实线', 'Solid'],
 dashed: ['虚线', 'Dashed'],
 dotted: ['点线', 'Dotted'],
 glow: ['高亮', 'Glow'],
 }
+
 const STAGE_ACCENT_LABELS = {
 accent: ['主色', 'Accent'],
 secondary: ['辅色', 'Secondary'],
 warm: ['暖色', 'Warm'],
 spectrum: ['光谱', 'Spectrum'],
 }
+
 function ThemeDiyWorkshop({ view, embedded = false, active = true, onRequestClose, onCommitted, onDraftChange = null, externalSeed = null }) {
 const [mode, setMode] = React.useState('wallpaper')
 const hub = useDiyCommunityHub({ colorPresets: CUI_HUB_STAGE_FALLBACK_PRESETS })
@@ -63017,6 +64159,7 @@ const [aiStatusNote, setAiStatusNote] = React.useState('')
 const [localError, setLocalError] = React.useState('')
 const [jsonBoxOpen, setJsonBoxOpen] = React.useState(false)
 const [jsonImportText, setJsonImportText] = React.useState('')
+
 const entrySnapshotRef = React.useRef(null)
 const snapshotRef = React.useRef(null)
 const savedInSessionRef = React.useRef(false)
@@ -63025,6 +64168,7 @@ const imageInputRef = React.useRef(null)
 const aiImageInputRef = React.useRef(null)
 const pendingBlobRef = React.useRef(null)
 const draftPreviewUrlRef = React.useRef('')
+
 const revokeDraftPreviewUrl = () => {
 const u = draftPreviewUrlRef.current
 if (u && u.startsWith('blob:') && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
@@ -63032,6 +64176,7 @@ try { URL.revokeObjectURL(u) } catch {}
 }
 draftPreviewUrlRef.current = ''
 }
+
 const restoreSnapshot = (force = false) => {
 pendingBlobRef.current = null
 revokeDraftPreviewUrl()
@@ -63056,6 +64201,7 @@ patch({ diyPreviewCustom: false })
 }
 previewingCustomRef.current = false
 }
+
 React.useEffect(() => {
 if (!active) return undefined
 const prevSkin = (view && view.uiSkin) || 'glass'
@@ -63086,6 +64232,7 @@ if (!savedInSessionRef.current) restoreSnapshot(false)
 else patch({ diyPreviewCustom: false })
 }
 }, [active])
+
 React.useEffect(() => {
 if (!active) return undefined
 if (previewingCustomRef.current) {
@@ -63098,6 +64245,7 @@ try { onDraftChange(draft) } catch {}
 }
 return undefined
 }, [active, draft])
+
 React.useEffect(() => {
 if (!active || !externalSeed || !externalSeed.seq || !externalSeed.data) return
 previewingCustomRef.current = true
@@ -63113,13 +64261,17 @@ if (externalSeed.label) {
 setAiStatusNote(bi(`已载入「${externalSeed.label}」，可继续微调并保存`, `Loaded "${externalSeed.label}" into the editor below`))
 }
 }, [active, externalSeed && externalSeed.seq])
+
 React.useEffect(() => () => revokeDraftPreviewUrl(), [])
+
 if (!active) return null
+
 const cancelAndClose = () => {
 restoreSnapshot(true)
 savedInSessionRef.current = false
 if (typeof onRequestClose === 'function') onRequestClose()
 }
+
 const handleSaveAndApply = () => {
 const pendingBlob = pendingBlobRef.current
 pendingBlobRef.current = null
@@ -63138,6 +64290,7 @@ notice: bi(`已应用并同步自定义主题「${saved.name}」`, `Custom theme
 })
 if (typeof onCommitted === 'function') onCommitted(saved)
 }
+
 const handleExportColorJson = async () => {
 const payload = cuiDiyBuildSkinBundle(view, draft, CUI_HUB_STAGE_FALLBACK_PRESETS)
 const serialized = JSON.stringify(payload, null, 2)
@@ -63157,6 +64310,7 @@ copied
 : bi('已生成下方配色 JSON，可全选复制分享', 'Palette JSON generated below'),
 )
 }
+
 const handleImportColorJson = () => {
 const raw = String(jsonImportText || '').trim()
 if (!raw) {
@@ -63193,10 +64347,12 @@ setAiStatusNote(bi('已导入配色 JSON 并实时预览，记得点「保存并
 setLocalError(bi('JSON 格式无效，请检查括号或引号', 'Invalid JSON format'))
 }
 }
+
 const updateDraft = nextPartial => {
 previewingCustomRef.current = true
 setDraft(prev => normalizeCustomSkinConfig({ ...prev, ...(nextPartial || {}) }))
 }
+
 const applyCommunitySkin = opt => {
 if (!opt || !opt.key) return
 pendingBlobRef.current = null
@@ -63208,6 +64364,7 @@ applyDomSkinAttr(opt.key)
 snapshotRef.current = { prevSkin: opt.key, prevCustom: normalizeCustomSkinConfig(view && view.customSkin) }
 patch({ diyPreviewCustom: false, notice: bi('已切换色调：', 'Palette applied: ') + bi(opt.zh, opt.en) + bi('（保留当前主题架构）', ' (current layout kept)') })
 }
+
 const applyExtractedWallpaper = res => {
 const previewUrl = res.previewObjectUrl || res.wallpaperUrl || ''
 if (previewUrl && previewUrl.startsWith('blob:') && previewUrl !== draftPreviewUrlRef.current) {
@@ -63236,6 +64393,7 @@ bgImageEnabled: true,
 : {},
 }
 }
+
 const handleExtractImage = async (file, { applyColors = syncPaletteOnImage, customLabel = '' } = {}) => {
 if (!file) return
 setLocalError('')
@@ -63285,6 +64443,7 @@ setLocalError(String((err && err.message) || err || '壁纸加载失败'))
 setMediaLoading(false)
 }
 }
+
 const rotateExtractedCombo = () => {
 const sw = extracted.swatches || []
 if (sw.length < 2) return
@@ -63299,6 +64458,7 @@ bgTintHex: pick(Math.min(3, sw.length - 1)),
 source: 'image',
 })
 }
+
 const handleAttachAiRefImage = async file => {
 if (!file) return
 setLocalError('')
@@ -63321,6 +64481,7 @@ setExtracted(prev => ({ ...prev, previewUrl: wp.previewUrl }))
 setLocalError(String((err && err.message) || err || '加载参考图失败'))
 }
 }
+
 const handleAskChiefDiy = async (overridePrompt = '') => {
 if (aiBusy) return
 const usePrompt = String(overridePrompt || aiPrompt || '').trim()
@@ -63367,6 +64528,7 @@ setLocalError(String((err && err.message) || err || '请求失败'))
 setAiBusy(false)
 }
 }
+
 const handlePaste = e => {
 try {
 const items = e && e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : []
@@ -63388,6 +64550,7 @@ void handleExtractImage(file)
 }
 } catch {}
 }
+
 const hasDraggedFiles = e => {
 try {
 const types = e && e.dataTransfer && e.dataTransfer.types ? Array.from(e.dataTransfer.types) : []
@@ -63396,6 +64559,7 @@ return types.includes('Files') || (e.dataTransfer && e.dataTransfer.files && e.d
 return false
 }
 }
+
 const handleWallpaperDrop = e => {
 e.preventDefault()
 e.stopPropagation()
@@ -63408,18 +64572,23 @@ return
 if (mode !== 'wallpaper') setMode('wallpaper')
 void handleExtractImage(file)
 }
+
 const colorSlots = [
 { key: 'accentHex', zh: '主色', en: 'Accent' },
 { key: 'secondaryHex', zh: '辅色', en: 'Secondary' },
 { key: 'warmHex', zh: '点缀色', en: 'Warm' },
 { key: 'bgTintHex', zh: '背景色', en: 'Bg Tint' },
 ]
+
 const communityOptions = UI_SKIN_OPTIONS.filter(o => o && o.community)
 const curActiveSkin = (view && view.uiSkin) || 'glass'
+
 const hasActiveWallpaper = Boolean(draft.bgImageUrl || draft.bgGradient)
+
 const updateStage = stagePatch => {
 updateDraft({ stage: normalizeCustomStageConfig({ ...(draft.stage || DEFAULT_CUSTOM_STAGE), ...(stagePatch || {}) }) })
 }
+
 const workshopBody = h(
 React.Fragment,
 null,
@@ -63458,6 +64627,7 @@ onClick: () => setMode('hub'),
 h(Icon, { name: 'network', size: 12 }),
 h('span', null, bi('社区商店 (Chief Hub)', 'Chief Hub'))),
 ),
+
 mode === 'wallpaper'
 ? h(
 'div',
@@ -63543,6 +64713,7 @@ h('span', { style: { fontSize: 10.5, color: 'var(--dnb-text-3)', lineHeight: 1.4
 bi('支持最高 150MB 高清动态视频与 GIF，默认保留当前配色，仅存于本机 IndexedDB。', 'Supports up to 150MB MP4/WebM/GIF locally in IndexedDB; keeps current palette by default.')),
 ),
 ),
+
 h(
 'div',
 { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap' } },
@@ -63569,6 +64740,7 @@ h(Icon, { name: 'palette', size: 11 }),
 h('span', null, bi('从当前壁纸提色', 'Extract Colors')))
 : null,
 ),
+
 hasActiveWallpaper
 ? h(
 'div',
@@ -63751,6 +64923,7 @@ h('span', { style: { fontSize: 10.5, color: 'var(--dnb-text-2)', minWidth: 32, t
 : null,
 )
 : null,
+
 mode === 'palette'
 ? h(
 'div',
@@ -64035,6 +65208,7 @@ onChange: e => updateStage({ cardBlur: Number(e.target.value) }),
 })))),
 )
 : null,
+
 !embedded && mode === 'hub'
 ? h(
 'div',
@@ -64111,9 +65285,11 @@ hub.hubEntries.filter(entry => entry && (entry.kind === 'theme' || entry.kind ==
 && h('div', { style: { fontSize: 11.5, color: 'var(--dnb-text-3)', padding: '12px 0', textAlign: 'center' } },
 bi('暂无社区主题或壁纸，欢迎去 Chief Hub 投稿！', 'No community themes yet — submit one on Chief Hub!'))))
 : null,
+
 localError
 ? h('div', { style: { fontSize: 11, color: 'var(--dnb-coral)', padding: '4px 8px', borderRadius: 8, background: 'var(--dnb-coral-soft)' } }, localError)
 : null,
+
 !embedded
 ? h(
 'div',
@@ -64164,6 +65340,7 @@ onClick: handleImportColorJson,
 : null,
 )
 : null,
+
 h(
 'div',
 { className: 'dnb-diy-preview' },
@@ -64225,6 +65402,7 @@ fontWeight: 600,
 }, bi('主按钮', 'Primary')),
 ),
 ),
+
 h(
 'div',
 { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingTop: 2, flexWrap: 'wrap' } },
@@ -64256,6 +65434,7 @@ onClick: handleSaveAndApply,
 ),
 ),
 )
+
 if (embedded) {
 return h(
 'div',
@@ -64266,6 +65445,7 @@ onPaste: handlePaste,
 workshopBody,
 )
 }
+
 return h(
 'div',
 {
@@ -64343,6 +65523,7 @@ workshopBody,
 ),
 )
 }
+
 function CustomThemeModal({ view }) {
 const open = Boolean(view && view.customThemeModalOpen)
 if (!open) return null
@@ -64356,8 +65537,10 @@ onCommitted: () => patch({ customThemeModalOpen: false }),
 }
 // === [module: src/client/components/modals.js] ===
 // === [module: src/client/v3/blocker-bar.js] ===
+
 const CUI_BLOCKER_DOCK_STYLE_ID = 'dsh-chief-blocker-dock-style'
 const CUI_COLD_TTL_PRESETS = [15, 30, 60, 120, 240]
+
 function cuiFormatIdleDuration(idleMin) {
 const m = Math.max(0, Math.round(Number(idleMin) || 0))
 if (m < 60) return bi(`${m} 分钟`, `${m}m`)
@@ -64370,6 +65553,7 @@ const days = Math.floor(m / 1440)
 const remHours = Math.floor((m % 1440) / 60)
 return remHours > 0 ? bi(`${days} 天 ${remHours} 小时`, `${days}d ${remHours}h`) : bi(`${days} 天`, `${days}d`)
 }
+
 function cuiResolveHostDockThemeVars(view) {
 const v = view && typeof view === 'object' ? view : {}
 const uiSkin = String(v.uiSkin || 'glass').trim().toLowerCase()
@@ -64377,6 +65561,7 @@ const hostGlass = Boolean(v.hostGlass)
 const light = isHostLightTheme()
 const v3Theme = cuiThemeFromSkin(uiSkin)
 const spec = cuiGetThemeSpec(v3Theme)
+
 let bg = ''
 let well = ''
 let border = ''
@@ -64396,6 +65581,7 @@ let shadow = ''
 let cardRadius = spec.cardRadius || '12px'
 let btnRadius = spec.btnRadius || '8px'
 const fontSans = spec.fontSans || 'inherit'
+
 if (uiSkin === 'custom' || uiSkin === 'tide') {
 const tideSeed = uiSkin === 'tide'
 ? (UI_SKIN_OPTIONS.find(x => x && x.key === 'tide')?.diySeed || null)
@@ -64440,9 +65626,11 @@ green = pal.green
 bevel = pal.bevel || 'none'
 shadow = light ? '0 10px 26px rgba(15, 23, 42, 0.08)' : '0 12px 30px rgba(0, 0, 0, 0.42)'
 }
+
 const glassSurface = hostGlass
 ? `color-mix(in srgb, ${bg} ${light ? '84%' : '76%'}, transparent)`
 : bg
+
 return {
 v3Theme,
 hostGlass,
@@ -64471,6 +65659,7 @@ styleVars: {
 },
 }
 }
+
 const CUI_BLOCKER_DOCK_CSS = `
 .cui-host-blocker-dock {
   position: relative;
@@ -64777,6 +65966,7 @@ const CUI_BLOCKER_DOCK_CSS = `
   color: var(--cui-dk-green, #34d399);
 }
 `
+
 function ensureBlockerDockStyle() {
 ensureHeadStyleTag(
 CUI_BLOCKER_DOCK_STYLE_ID,
@@ -64785,6 +65975,7 @@ CUI_BLOCKER_DOCK_STYLE_ID,
 expandLightThemeSelectors(CUI_BLOCKER_DOCK_CSS),
 )
 }
+
 function isTrulyBlockedTask(task, allTasks = []) {
 if (!task || task.status !== 'blocked') return false
 if (String(task.blockedReason || '').trim()) return true
@@ -64814,15 +66005,18 @@ if (hasActiveTask) return false
 const firstBlocked = list.find(t => t && t.status === 'blocked')
 return Boolean(firstBlocked && firstBlocked === task)
 }
+
 function buildUnifiedBlockerQueue(view, board) {
 const v = view && typeof view === 'object' ? view : {}
 const meta = v.chiefMeta && typeof v.chiefMeta === 'object' ? v.chiefMeta : {}
 if (!v.sessionId || meta.sessionEnabled === false) return []
+
 const b = board && typeof board === 'object'
 ? board
 : (v.board && typeof v.board === 'object' ? v.board : {})
 const guard = meta.runtimeGuard && typeof meta.runtimeGuard === 'object' ? meta.runtimeGuard : {}
 const items = []
+
 if (guard.circuitBroken === true) {
 items.push({
 id: 'circuit-broken',
@@ -64834,6 +66028,7 @@ detail: String(guard.circuitReason || ''),
 actionLabel: bi('打开控制', 'Controls'),
 })
 }
+
 const pendingApprovals = (Array.isArray(meta.pendingApprovals) ? meta.pendingApprovals : [])
 .filter(item => item && item.status === 'pending')
 if (pendingApprovals.length > 0) {
@@ -64854,6 +66049,7 @@ approval: first,
 approvalCount: pendingApprovals.length,
 })
 }
+
 const pendingElevation = meta.pendingElevation && meta.pendingElevation.status === 'pending'
 ? meta.pendingElevation
 : null
@@ -64871,6 +66067,7 @@ actionLabel: bi('去确认', 'Review'),
 elevation: pendingElevation,
 })
 }
+
 const rawSugs = (v.secView && Array.isArray(v.secView.suggestions))
 ? v.secView.suggestions.filter(s => s && s.status === 'pending')
 : []
@@ -64901,6 +66098,7 @@ goalApproval: pendingGoalApproval,
 urgentCount: urgentSugs.length,
 })
 }
+
 const allTasks = Array.isArray(b.tasks) ? b.tasks : []
 const blockedTasks = allTasks.filter(t => isTrulyBlockedTask(t, allTasks))
 if (blockedTasks.length > 0) {
@@ -64921,6 +66119,7 @@ task: firstTask,
 blockedCount: blockedTasks.length,
 })
 }
+
 const otherSugs = rawSugs.filter(s =>
 s.kind !== 'goal_approval' && s.kind !== 'wall_removal' && s.kind !== 'support_request',
 )
@@ -64942,6 +66141,7 @@ actionLabel: bi('查看建议', 'View'),
 suggestionCount: remainingSugCount,
 })
 }
+
 const coldResume = meta.coldResume && typeof meta.coldResume === 'object' ? meta.coldResume : null
 const chiefMutedNow = Boolean(meta.stopped || meta.paceMode === 'stopped')
 if (coldResume && coldResume.eligible && !chiefMutedNow) {
@@ -64966,8 +66166,10 @@ actionLabel: bi('立即压缩', 'Compact'),
 coldResume,
 })
 }
+
 return items
 }
+
 function cuiBlockerScrollTop() {
 try {
 const root = runtimeRefs.panelEl
@@ -64978,6 +66180,7 @@ scroller.scrollTo({ top: 0, behavior: 'smooth' })
 }
 } catch {}
 }
+
 async function cuiBlockerRunColdResume({ fromHostDock = false, onBusy, onFeedback } = {}) {
 if (fromHostDock) ensureChiefVisibleForAction()
 if (onBusy) onBusy(true)
@@ -64990,6 +66193,7 @@ if (onFeedback) onFeedback(fb)
 if (onBusy) onBusy(false)
 }
 }
+
 function cuiBlockerRunPrimary(item, opts = {}) {
 if (!item) return
 if (item.kind === 'cold_resume') {
@@ -65049,6 +66253,7 @@ cuiBlockerScrollTop()
 return
 }
 }
+
 function cuiBlockerRunQuote(item, opts = {}) {
 if (!item || !item.task) return
 if (opts.fromHostDock) {
@@ -65058,6 +66263,7 @@ quoteTaskForSteer(item.task, {
 targetLead: !item.task.subagent && !item.task.owner,
 })
 }
+
 function HostBlockerDock(props) {
 const view = useStoreSelector(s => ({
 sessionId: s.sessionId,
@@ -65078,19 +66284,23 @@ const [dockTip, setDockTip] = React.useState(null)
 const [ttlDraft, setTtlDraft] = React.useState('')
 const [dockFeedback, setDockFeedback] = React.useState(null)
 const feedbackTimerRef = React.useRef(null)
+
 React.useEffect(() => {
 ensureBlockerDockStyle()
 return () => {
 if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current)
 }
 }, [])
+
 const showDockFeedback = fb => {
 if (!fb || !fb.text) return
 setDockFeedback(fb)
 if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current)
 feedbackTimerRef.current = setTimeout(() => setDockFeedback(null), 5000)
 }
+
 if (props && props.session && props.session.subagent) return null
+
 const propSid = String(
 (props && props.session && (props.session.sessionId || props.session.id))
 || (props && props.sessionId)
@@ -65099,6 +66309,7 @@ const propSid = String(
 const effectiveSid = propSid || String(view.sessionId || '').trim()
 if (!effectiveSid || isSubagentSessionId(effectiveSid)) return null
 if (propSid && view.sessionId && propSid !== view.sessionId) return null
+
 const meta = view.chiefMeta && typeof view.chiefMeta === 'object' ? view.chiefMeta : {}
 const tm = meta.tacticalModes && typeof meta.tacticalModes === 'object' ? meta.tacticalModes : {}
 const permMode = String(meta.permissionMode || 'advisor')
@@ -65110,6 +66321,7 @@ const coldEnabled = tm.coldResumeEnabled !== false
 const coldAutoEnabled = Boolean(tm.coldResumeAutoSilent)
 const dockTheme = cuiResolveHostDockThemeVars(view)
 const coldMeta = COMPACT_MODES_META.cold
+
 const queue = buildUnifiedBlockerQueue(
 { ...view, sessionId: effectiveSid },
 view.board,
@@ -65118,6 +66330,7 @@ const onlyLowInfo = queue.length === 1 && queue[0].severity === 'info'
 const dismissKey = onlyLowInfo ? queue[0].id : ''
 const queueHidden = !queue.length || (onlyLowInfo && view.blockerDockDismissKey && view.blockerDockDismissKey === dismissKey)
 if (queueHidden && !dockFeedback) return null
+
 const saveColdTtl = rawMin => {
 const cleanMin = Math.min(720, Math.max(5, Math.round(Number(rawMin) || 60)))
 setTtlDraft(String(cleanMin))
@@ -65129,6 +66342,7 @@ text: isChiefTier && coldAutoEnabled
 : bi(`⏱ 已设 ${cleanMin}m 冷对话阈值（${permLabel} 仅建议）`, `⏱ Cold TTL set to ${cleanMin}m (${permLabel}: suggest only)`),
 })
 }
+
 if (queueHidden && dockFeedback) {
 return h(
 'div',
@@ -65151,6 +66365,7 @@ onClick: () => setDockFeedback(null),
 ),
 )
 }
+
 const head = queue[0]
 const rest = queue.slice(1)
 const isColdHead = head.kind === 'cold_resume'
@@ -65163,6 +66378,7 @@ meta: isChiefTier && coldAutoEnabled
 why: bi(coldMeta.tipWhyZh, coldMeta.tipWhyEn),
 how: bi(coldMeta.tipHowZh, coldMeta.tipHowEn),
 })
+
 return h(
 'div',
 {
@@ -65433,6 +66649,7 @@ onFeedback: showDockFeedback,
 : null,
 )
 }
+
 function ChiefBlockerBar({ view, board, compact = false }) {
 const [expanded, setExpanded] = React.useState(false)
 const [coldBusy, setColdBusy] = React.useState(false)
@@ -65456,12 +66673,14 @@ const items = (compact
 : rawQueue.filter(it => it.kind !== 'suggestion' && (it.kind !== 'goal_approval' || Boolean(it.goalApproval && !it.suggestion)))
 ).filter(it => !isModalCurrentlyOpen(it))
 if (!items.length) return null
+
 const head = items[0]
 const rest = items.slice(1)
 const triggerItem = item => {
 if (!item || (item.kind === 'cold_resume' && coldBusy)) return
 cuiBlockerRunPrimary(item, { onBusy: setColdBusy })
 }
+
 return h(
 'div',
 {
@@ -65563,7 +66782,9 @@ onClick: () => triggerItem(item),
 )
 }
 // === [module: src/client/tabs/tasks-flow/layout-model.js] ===
+
 const FLOW_CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫']
+
 const FLOW_STATUS_META = {
 done: { label: '已完成', agentLabel: '已完成', hex: 'var(--dnb-sage, #63d1b0)', lightHex: 'var(--dnb-sage, #2b9b7b)', bg: 'var(--dnb-sage-soft, rgba(99, 209, 176, 0.14))' },
 doing: { label: '推进中', agentLabel: '运行中', hex: 'var(--dnb-accent, #9f8eff)', lightHex: 'var(--dnb-accent, #6f5ce8)', bg: 'var(--dnb-accent-soft, rgba(159, 142, 255, 0.16))' },
@@ -65571,11 +66792,13 @@ blocked: { label: '受阻', agentLabel: '卡住/待确认', hex: 'var(--dnb-cora
 waiting: { label: '等前序任务', agentLabel: '排队中', hex: 'var(--dnb-amber, #eab308)', lightHex: '#b45309', bg: 'var(--dnb-amber-soft, rgba(245, 158, 11, 0.14))' },
 todo: { label: '待开始', agentLabel: '待命', hex: 'var(--dnb-text-3, #8e8e93)', lightHex: 'var(--dnb-text-3, #64748b)', bg: 'var(--dnb-fill, rgba(142, 142, 147, 0.12))' },
 }
+
 function resolveTaskVisualStatus(task, allTasks = []) {
 if (!task) return 'todo'
 if (task.status === 'blocked' && !isTrulyBlockedTask(task, allTasks)) return 'waiting'
 return task.status || 'todo'
 }
+
 function flowStatusLabel(status) {
 switch (status) {
 case 'done': return bi('已完成', 'Done')
@@ -65585,6 +66808,7 @@ case 'waiting': return bi('等前序任务', 'Waiting')
 default: return bi('待开始', 'To Do')
 }
 }
+
 function flowAgentStatusLabel(status) {
 switch (status) {
 case 'done': return bi('已完成', 'Returned')
@@ -65594,9 +66818,11 @@ case 'waiting': return bi('排队中', 'Queued')
 default: return bi('等待中', 'Waiting')
 }
 }
+
 function flowCircledNum(idx) {
 return FLOW_CIRCLED[idx - 1] || String(idx)
 }
+
 function flowTopoSortRoots(roots) {
 if (roots.length <= 1) return roots.slice()
 const byId = new Map(roots.map(t => [t.id, t]))
@@ -65632,6 +66858,7 @@ if (!placed.has(t.id)) ordered.push(t)
 }
 return ordered
 }
+
 function flowResolveActiveStepId(board, stages) {
 if (!stages.length) return ''
 const cursorStep = String((board && board.cursor && board.cursor.step) || '').trim().toLowerCase()
@@ -65647,6 +66874,7 @@ if (prefix) return prefix.id
 const firstOpen = stages.find(s => !s.done)
 return firstOpen ? firstOpen.id : stages[stages.length - 1].id
 }
+
 function buildTaskFlowModel(board, allTasksRaw, filteredTasksRaw, hier, opts = {}) {
 const safeBoard = board && typeof board === 'object' ? board : {}
 const allTasks = Array.isArray(allTasksRaw) ? allTasksRaw.filter(Boolean) : []
@@ -65657,10 +66885,13 @@ const planEntries = rawPlan.map((s, rawIdx) => ({ s, rawIdx })).filter(({ s }) =
 const childrenAgents = (hier && Array.isArray(hier.children))
 ? hier.children.filter(a => a && a.name && !(isInternalProbeName(a.name) && a.status !== 'running' && opts.filterAgent !== a.name))
 : []
+
 const focusedTaskScopeSet = opts.focusedTaskScopeSet || new Set()
 const focusedAgentSet = opts.focusedAgentSet || new Set()
+
 let mode = 'empty'
 let stages = []
+
 if (planEntries.length > 0) {
 mode = 'plan'
 stages = planEntries.map(({ s, rawIdx }, idx) => ({
@@ -65712,6 +66943,7 @@ agentBranches: [],
 status: 'todo',
 }]
 }
+
 if (!stages.length) {
 return {
 mode: 'empty',
@@ -65721,11 +66953,13 @@ activeStageId: '',
 stats: { totalStages: 0, doneStages: 0, doingStages: 0, blockedStages: 0, totalAgents: 0, runningAgents: 0, doneAgents: 0 },
 }
 }
+
 const stageById = new Map(stages.map(s => [s.id, s]))
 const taskById = new Map(allTasks.map(t => [t.id, t]))
 const activeStageId = flowResolveActiveStepId(safeBoard, stages)
 const doneRev = [...stages].reverse().find(s => s.done)
 const lastDoneStageId = doneRev ? doneRev.id : activeStageId
+
 const taskStageCache = new Map()
 const resolveTaskStageId = (task, seen = new Set()) => {
 if (!task) return activeStageId
@@ -65749,14 +66983,17 @@ hitId = task.status === 'done' ? (lastDoneStageId || activeStageId) : activeStag
 taskStageCache.set(task.id, hitId)
 return hitId
 }
+
 for (const t of allTasks) {
 const sid = resolveTaskStageId(t)
 const st = stageById.get(sid) || stages[0]
 st.allTasks.push(t)
 }
+
 const tasksByAgent = new Map()
 for (const a of childrenAgents) tasksByAgent.set(a.name, [])
 const claimedTaskIds = new Set()
+
 for (const t of allTasks) {
 const hit = hier && typeof hier.matchAgentRef === 'function'
 ? (hier.matchAgentRef(t.subagent || t.owner || t.session)
@@ -65774,6 +67011,7 @@ claimedTaskIds.add(t.id)
 }
 }
 }
+
 const deriveAgentStatus = (agentObj, ownTasks, childNodes) => {
 const rawSt = String((agentObj && agentObj.status) || '').trim().toLowerCase()
 const hasTrueBlocked = ownTasks.some(t => isTrulyBlockedTask(t, allTasks))
@@ -65796,12 +67034,15 @@ return 'done'
 }
 return 'todo'
 }
+
 let runningAgents = 0
 let doneAgents = 0
 const visitedAgents = new Set()
+
 const buildBranchNode = (agentObj, fallbackStageId) => {
 if (!agentObj || !agentObj.name || visitedAgents.has(agentObj.name)) return null
 visitedAgents.add(agentObj.name)
+
 const rawKids = (hier && hier.kidsMap && hier.kidsMap.get(agentObj.name)) || []
 const ownAllTasks = tasksByAgent.get(agentObj.name) || []
 const primaryTask = ownAllTasks.find(t => t.status === 'doing' || isTrulyBlockedTask(t, allTasks))
@@ -65809,22 +67050,26 @@ const primaryTask = ownAllTasks.find(t => t.status === 'doing' || isTrulyBlocked
 || ownAllTasks.find(t => t.status === 'todo')
 || ownAllTasks[0]
 || null
+
 let ownStageId = primaryTask ? resolveTaskStageId(primaryTask) : ''
 const preliminaryChildNodes = rawKids
 .filter(k => !opts.filterAgent || k.name === opts.filterAgent)
 .map(k => buildBranchNode(k, ownStageId || fallbackStageId))
 .filter(Boolean)
+
 if (!ownStageId && preliminaryChildNodes.length) {
 ownStageId = preliminaryChildNodes[0].fromStepId
 }
 const status = deriveAgentStatus(agentObj, ownAllTasks, preliminaryChildNodes)
 if (status === 'doing') runningAgents += 1
 else if (status === 'done') doneAgents += 1
+
 if (!ownStageId || !stageById.has(ownStageId)) {
 ownStageId = status === 'done'
 ? (lastDoneStageId || fallbackStageId || activeStageId)
 : (fallbackStageId || activeStageId)
 }
+
 const rawTargetId = primaryTask && primaryTask.targetPlanStepId ? primaryTask.targetPlanStepId : ''
 const returnTargetId = (rawTargetId && stageById.has(rawTargetId)) ? rawTargetId : ownStageId
 const returnStage = stageById.get(returnTargetId) || stageById.get(ownStageId) || stages[0]
@@ -65832,6 +67077,7 @@ const visibleOwnTasks = ownAllTasks.filter(t => filteredSet.has(t.id))
 const isFocused = focusedAgentSet.has(agentObj.name)
 || ownAllTasks.some(t => focusedTaskScopeSet.has(t.id))
 || preliminaryChildNodes.some(c => c.isFocused)
+
 return {
 name: agentObj.name,
 id: String(agentObj.id || ''),
@@ -65849,9 +67095,11 @@ isFocused,
 children: preliminaryChildNodes,
 }
 }
+
 const tier1Agents = opts.filterAgent
 ? childrenAgents.filter(a => a.name === opts.filterAgent)
 : ((hier && hier.kidsMap && hier.kidsMap.get('lead')) || childrenAgents.filter(a => !hier || !hier.byName.has(hier.parentKeyOf.get(a.name))))
+
 for (const ag of tier1Agents) {
 const branch = buildBranchNode(ag, activeStageId)
 if (!branch) continue
@@ -65862,6 +67110,7 @@ if (!hasFiltered) continue
 const st = stageById.get(branch.fromStepId) || stages[0]
 st.agentBranches.push(branch)
 }
+
 for (const [agentName, aTasks] of tasksByAgent.entries()) {
 if (visitedAgents.has(agentName) || !aTasks.length) continue
 if (opts.filterAgent && agentName !== opts.filterAgent) continue
@@ -65877,18 +67126,22 @@ if (opts.statusFilter && opts.statusFilter !== 'all' && !branch.tasks.length && 
 const st = stageById.get(branch.fromStepId) || stages[0]
 st.agentBranches.push(branch)
 }
+
 for (const st of stages) {
 st.leadTasks = st.allTasks.filter(t => {
 if (!filteredSet.has(t.id) || claimedTaskIds.has(t.id)) return false
+
 return true
 })
 }
+
 const firstOpen = stages.find(s => !s.done) || null
 const hasAnyDone = stages.some(s => s.done)
 const hasAnyActivity = hasAnyDone
 || Boolean(String((safeBoard.cursor && safeBoard.cursor.step) || '').trim())
 || allTasks.some(t => t.status !== 'todo')
 || childrenAgents.length > 0
+
 let doneStages = 0
 let doingStages = 0
 let blockedStages = 0
@@ -65926,6 +67179,7 @@ st.status = 'todo'
 st.hasBlockedConflict = false
 }
 }
+
 return {
 mode,
 stages,
@@ -65943,6 +67197,7 @@ doneAgents,
 },
 }
 }
+
 function beamFlattenBranches(list, depth = 0, out = []) {
 for (const b of (Array.isArray(list) ? list : [])) {
 if (!b) continue
@@ -65953,11 +67208,13 @@ beamFlattenBranches(b.children, depth + 1, out)
 }
 return out
 }
+
 function cleanFlowTitle(raw) {
 return String(raw || '')
 .replace(/^(?:\s*\[\s*[xX✓✔]?\s*\]\s*)+/, '')
 .trim() || String(raw || '').trim()
 }
+
 function splitSvgLines(text, maxChars = 15.5, maxLines = 2) {
 const clean = cleanFlowTitle(text)
 if (!clean) return ['']
@@ -65984,6 +67241,7 @@ curW += w
 if (cur) lines.push(cur)
 return lines.slice(0, maxLines)
 }
+
 function computeFlowCanvasLayout(flowModel, isLR = false, options = {}) {
 const stages = (flowModel && Array.isArray(flowModel.stages)) ? flowModel.stages : []
 const STAGE_W = 246
@@ -65995,6 +67253,7 @@ const COL_GAP = 68
 const ROW_GAP = 26
 const AGENT_GAP = 12
 const NEST_OFFSET_X = 22
+
 const stageBoxes = []
 const stageBoxById = new Map()
 const agentBoxes = []
@@ -66004,12 +67263,15 @@ const returnEdges = []
 let maxTurnX = 0
 let cols = stages.length
 let totalRows = stages.length ? 1 : 0
+
 if (!stages.length) {
 return { stages, stageBoxes, agentBoxes, spineEdges, dispatchEdges, returnEdges, svgW: 320, svgH: 150, cols: 0, rows: 0 }
 }
+
 if (!isLR) {
 cols = 1
 totalRows = stages.length
+
 let curY = PAD
 for (const stage of stages) {
 const flat = beamFlattenBranches(stage.agentBranches)
@@ -66019,6 +67281,7 @@ const stageY = curY + Math.max(0, Math.round((bandH - STAGE_H) / 2))
 const sb = { stage, x: PAD, y: stageY, w: STAGE_W, h: STAGE_H }
 stageBoxes.push(sb)
 stageBoxById.set(stage.id, sb)
+
 flat.forEach((entry, bIdx) => {
 const ax = PAD + STAGE_W + COL_GAP + entry.depth * NEST_OFFSET_X
 const ay = curY + bIdx * (AGENT_H + AGENT_GAP)
@@ -66034,6 +67297,7 @@ h: AGENT_H,
 })
 curY += bandH + ROW_GAP
 }
+
 for (const ab of agentBoxes) {
 const srcStage = stageBoxById.get(ab.stageId)
 const dstStage = stageBoxById.get(ab.returnTargetId) || srcStage
@@ -66068,6 +67332,7 @@ d: `M ${ax} ${ay} C ${ax - ctrl} ${ay + 10}, ${tx + ctrl} ${ty + 8}, ${tx} ${ty}
 })
 }
 }
+
 for (let i = 0; i < stageBoxes.length - 1; i += 1) {
 const sb = stageBoxes[i]
 const nxt = stageBoxes[i + 1]
@@ -66084,6 +67349,7 @@ d: `M ${sb.x + sb.w / 2} ${sb.y + sb.h} L ${nxt.x + nxt.w / 2} ${nxt.y - 4}`,
 })
 }
 } else {
+
 const LR_PAD = 18
 const H_GAP = 38
 const AGENT_TOP_GAP = 52
@@ -66091,12 +67357,14 @@ const TURN_LANE = 38
 const ROW_GAP_PLAIN = 34
 const ROW_GAP_AGENTS = 44
 const CORNER_R = 12
+
 const stageMeta = stages.map(stage => {
 const flat = beamFlattenBranches(stage.agentBranches)
 const maxDepth = flat.reduce((m, e) => Math.max(m, e.depth), 0)
 const bandW = Math.max(STAGE_W, AGENT_W + maxDepth * NEST_OFFSET_X)
 return { stage, flat, bandW }
 })
+
 const maxRowWidth = Number(options && options.maxRowWidth) || 0
 if (maxRowWidth <= 0 || stages.length <= 1) {
 cols = Math.max(1, stages.length)
@@ -66119,9 +67387,11 @@ pickedCols = 2
 }
 cols = pickedCols
 }
+
 totalRows = Math.ceil(stages.length / cols)
 const leftTurnLane = totalRows > 2 ? TURN_LANE : 0
 const colWidths = Array.from({ length: cols }, () => STAGE_W)
+
 stageMeta.forEach((meta, idx) => {
 const row = Math.floor(idx / cols)
 const posInRow = idx % cols
@@ -66131,12 +67401,14 @@ meta.col = col
 meta.dir = row % 2 === 0 ? 1 : -1
 colWidths[col] = Math.max(colWidths[col], meta.bandW)
 })
+
 const colX = []
 let cx = LR_PAD + leftTurnLane
 for (let c = 0; c < cols; c += 1) {
 colX.push(cx)
 cx += colWidths[c] + H_GAP
 }
+
 let curY = LR_PAD
 for (let r = 0; r < totalRows; r += 1) {
 const rowMetas = stageMeta.filter(m => m.row === r)
@@ -66144,6 +67416,7 @@ const maxBranches = rowMetas.reduce((m, item) => Math.max(m, item.flat.length), 
 const rowStageH = maxBranches > 0
 ? STAGE_H + AGENT_TOP_GAP + maxBranches * AGENT_H + (maxBranches - 1) * AGENT_GAP
 : STAGE_H
+
 for (const meta of rowMetas) {
 const sx = colX[meta.col] + Math.round((colWidths[meta.col] - STAGE_W) / 2)
 const sb = {
@@ -66158,6 +67431,7 @@ dir: meta.dir,
 }
 stageBoxes.push(sb)
 stageBoxById.set(meta.stage.id, sb)
+
 meta.flat.forEach((entry, bIdx) => {
 const ax = colX[meta.col] + entry.depth * NEST_OFFSET_X
 const ay = curY + STAGE_H + AGENT_TOP_GAP + bIdx * (AGENT_H + AGENT_GAP)
@@ -66173,8 +67447,10 @@ h: AGENT_H,
 })
 })
 }
+
 curY += rowStageH + (maxBranches > 0 ? ROW_GAP_AGENTS : ROW_GAP_PLAIN)
 }
+
 for (const ab of agentBoxes) {
 const srcStage = stageBoxById.get(ab.stageId)
 const dstStage = stageBoxById.get(ab.returnTargetId) || srcStage
@@ -66221,6 +67497,7 @@ d: dPath,
 })
 }
 }
+
 for (let i = 0; i < stageBoxes.length - 1; i += 1) {
 const sb = stageBoxes[i]
 const nxt = stageBoxes[i + 1]
@@ -66282,6 +67559,7 @@ d,
 })
 }
 }
+
 const finalPad = isLR ? 18 : PAD
 const maxX = Math.max(...stageBoxes.map(b => b.x + b.w), ...agentBoxes.map(b => b.x + b.w), maxTurnX, 260)
 const maxY = Math.max(...stageBoxes.map(b => b.y + b.h), ...agentBoxes.map(b => b.y + b.h), 120)
@@ -66290,6 +67568,7 @@ const svgH = maxY + finalPad
 return { stages, stageBoxes, agentBoxes, spineEdges, dispatchEdges, returnEdges, svgW, svgH, cols, rows: totalRows }
 }
 // === [module: src/client/tabs/tasks-flow/stage-cards.js] ===
+
 function flowAppendPlanStep(board, text, stepApi) {
 const txt = String(text || '').trim()
 if (!txt) return false
@@ -66305,6 +67584,7 @@ const steps = [
 void act({ action: 'plan.set', steps })
 return true
 }
+
 function flowRenderAddStepRow({ stageCount, draft, setDraft, onAppend }) {
 return h(
 'div',
@@ -66326,6 +67606,7 @@ onClick: onAppend,
 }, bi('加一步', 'Add Step')),
 )
 }
+
 function flowRenderStepActionsRow({ stage, canBindStepMenu, stepApi, inlineExtra, onOpenMenu }) {
 return h(
 React.Fragment,
@@ -66350,6 +67631,7 @@ onClick: e => (onOpenMenu ? onOpenMenu(stage, stepApi, e) : undefined),
 inlineExtra || null,
 )
 }
+
 function flowRenderStageChildrenBody({
 stage,
 board,
@@ -66471,6 +67753,7 @@ renderInspector,
 : null,
 )
 }
+
 function flowStageToggleAction(board, stage, stepApi) {
 if (!stage) return
 const canBindStepMenu = stage.source === 'plan' && stepApi && typeof stage.planIndex === 'number' && stage.planIndex >= 0
@@ -66480,6 +67763,7 @@ stepApi.onToggleStep(stage.planIndex)
 flowToggleStageDone(board, stage)
 }
 }
+
 function flowToggleStageDone(board, stage) {
 if (!stage) return
 if (stage.source === 'plan' && board && Array.isArray(board.plan)) {
@@ -66494,6 +67778,7 @@ void act({ action: 'plan.set', steps })
 void act({ action: 'task.update', id: stage.rootTask.id, status: stage.done ? 'todo' : 'done' })
 }
 }
+
 function FlowAgentBranchCard({
 branch,
 board,
@@ -66517,6 +67802,7 @@ const returnText = branch.status === 'done'
 : branch.status === 'waiting'
 ? bi(`⏳ 待前置 · 就绪后回到步骤 ${targetCircle}`, `⏳ Waiting deps · Back to Step ${targetCircle}`)
 : bi(`⇢ 待开始 · 做完回到步骤 ${targetCircle}`, `⇢ Waiting · Back to Step ${targetCircle}`)
+
 return h(
 'div',
 {
@@ -66567,6 +67853,7 @@ onClick: () => patch({ selectedTaskId: store.selectedTaskId === branch.primaryTa
 : null,
 ),
 ),
+
 branch.tasks.length > 0
 ? h(
 'div',
@@ -66585,6 +67872,7 @@ renderInspector,
 ),
 )
 : null,
+
 h(
 'button',
 {
@@ -66600,6 +67888,7 @@ branch.isCrossStep
 : null,
 ),
 ),
+
 branch.children && branch.children.length > 0
 ? h(
 'div',
@@ -66624,6 +67913,7 @@ MiniTaskComponent,
 )
 }
 // === [module: src/client/tabs/tasks-flow.js] ===
+
 function FlowMiniTaskItem({ task, board, stageById, onExplainTask, onOpenEditor, onContextMenu, renderInspector }) {
 const isSelected = store.selectedTaskId === task.id
 const isFocused = store.focusTaskId === task.id
@@ -66635,6 +67925,7 @@ const meta = FLOW_STATUS_META[visualStatus] || FLOW_STATUS_META.todo
 const targetStage = task.targetPlanStepId && task.targetPlanStepId !== task.planStepId && stageById
 ? stageById.get(task.targetPlanStepId)
 : null
+
 return h(
 'div',
 { className: 'dnb-flow-task-wrap', 'data-flow-spotlight': isFocused ? '1' : undefined },
@@ -66746,6 +68037,7 @@ onClick: () => onOpenEditor(task),
 isSelected && renderInspector ? renderInspector(task) : null,
 )
 }
+
 function TaskBeamFlowView({
 simple = false,
 flowModel,
@@ -66771,6 +68063,7 @@ const [selectedStageId, setSelectedStageId] = React.useState('')
 const [drawerOpen, setDrawerOpen] = React.useState(true)
 const [openDoneStages, setOpenDoneStages] = React.useState({})
 const [newStepDraft, setNewStepDraft] = React.useState('')
+
 const rankLeadTask = t => {
 const vst = resolveTaskVisualStatus(t, (board && board.tasks) || [])
 return vst === 'blocked' ? 0 : vst === 'doing' ? 1 : vst === 'waiting' ? 2 : 3
@@ -66780,6 +68073,7 @@ const flat = beamFlattenBranches(s.agentBranches)
 const agSig = flat.map(e => `${e.branch.name}:${e.branch.status}:${e.branch.returnTargetId || ''}`).join(',')
 return `${s.id}:${s.status}:${s.title.length}:${agSig}`
 }).join('|')
+
 React.useEffect(() => {
 const el = canvasRef.current
 if (!el || typeof window === 'undefined') return undefined
@@ -66799,12 +68093,14 @@ return () => window.removeEventListener('resize', measure)
 }
 return undefined
 }, [isLR, stages.length])
+
 React.useEffect(() => {
 if (externalSelectStage && externalSelectStage.id && stages.some(s => s.id === externalSelectStage.id)) {
 setSelectedStageId(externalSelectStage.id)
 setDrawerOpen(true)
 }
 }, [externalSelectStage && externalSelectStage.seq])
+
 React.useEffect(() => {
 if (selectedTask) {
 const hitStage = stages.find(st => st.allTasks.some(t => t && t.id === selectedTask.id))
@@ -66822,18 +68118,21 @@ if (!selectedStageId || !stages.some(s => s.id === selectedStageId)) {
 setSelectedStageId(flowModel?.activeStageId || stages[0].id)
 }
 }, [stageSig, flowModel?.activeStageId, selectedTask?.id])
+
 const appendPlanStep = () => {
 const txt = newStepDraft.trim()
 if (!txt) return
 setNewStepDraft('')
 flowAppendPlanStep(board, txt, stepApi)
 }
+
 const addStepRow = flowRenderAddStepRow({
 stageCount: stages.length,
 draft: newStepDraft,
 setDraft: setNewStepDraft,
 onAppend: appendPlanStep,
 })
+
 if (!stages.length) {
 return h(
 'div',
@@ -66856,12 +68155,14 @@ onClick: onTriggerAiPlan,
 addStepRow,
 )
 }
+
 const availRowW = isLR
 ? (canvasWidth > 0 ? Math.max(320, Math.floor((canvasWidth - 22) / zoom)) : 620)
 : 0
 const layout = computeFlowCanvasLayout(flowModel, isLR, { maxRowWidth: availRowW })
 const { stageBoxes, agentBoxes, spineEdges, dispatchEdges, returnEdges, svgW, svgH, rows = 1 } = layout
 const zoomPct = Math.round(zoom * 100)
+
 const selectedStage = stages.find(s => s.id === selectedStageId) || stages.find(s => s.id === flowModel?.activeStageId) || stages[0]
 const selCanBindMenu = selectedStage && selectedStage.source === 'plan' && stepApi && typeof selectedStage.planIndex === 'number' && selectedStage.planIndex >= 0
 const selCanToggle = selectedStage && (selectedStage.source === 'plan' || Boolean(selectedStage.rootTask))
@@ -66885,11 +68186,13 @@ openDoneStages[selectedStage.id]
 || (store.focusTaskId && selDoneLeadTasks.some(t => t.id === store.focusTaskId))
 ),
 )
+
 const innerAvailW = canvasWidth > 120 ? Math.max(240, canvasWidth - 22) : 0
 const fitScale = (zoom <= 1.001 && innerAvailW > 0 && svgW * zoom > innerAvailW)
 ? (innerAvailW / svgW)
 : zoom
 const canvasMinH = Math.min(480, Math.max(210, Math.round(svgH * fitScale) + 20))
+
 const canvasTools = h(
 'div',
 { className: 'dnb-flow-canvas-bar' },
@@ -66948,6 +68251,7 @@ onClick: () => setZoom(z => Math.min(1.5, +(z + 0.1).toFixed(2))),
 }, '+'),
 ),
 )
+
 return h(
 'div',
 { className: 'dnb-beam-pipeline' },
@@ -67034,6 +68338,7 @@ d: 'M 0.8 1.5 L 9 5 L 0.8 8.5 z',
 ),
 ),
 ),
+
 spineEdges.map(edge =>
 h(
 React.Fragment,
@@ -67053,6 +68358,7 @@ d: edge.d,
 : null,
 ),
 ),
+
 spineEdges
 .filter(edge => edge.isTurn)
 .map(edge =>
@@ -67087,6 +68393,7 @@ fontWeight: 700,
 ),
 ),
 ),
+
 dispatchEdges.map(edge =>
 h(
 React.Fragment,
@@ -67105,6 +68412,7 @@ d: edge.d,
 : null,
 ),
 ),
+
 returnEdges.map(edge =>
 h(
 React.Fragment,
@@ -67125,6 +68433,7 @@ d: edge.d,
 : null,
 ),
 ),
+
 stageBoxes.map(sb => {
 const st = sb.stage
 const isSelected = Boolean(drawerOpen && selectedStage && selectedStage.id === st.id)
@@ -67293,6 +68602,7 @@ fontWeight: 600,
 : null,
 )
 }),
+
 agentBoxes.map(ab => {
 const stKey = ['done', 'doing', 'blocked', 'waiting'].includes(ab.status) ? ab.status : 'todo'
 const hovered = hoveredKey === `agent:${ab.stageId}:${ab.name}`
@@ -67382,6 +68692,7 @@ retLabel,
 ),
 ),
 ),
+
 drawerOpen && selectedStage
 ? h(
 'div',
@@ -67465,12 +68776,15 @@ MiniTaskComponent: FlowMiniTaskItem,
 : null,
 )
 : null,
+
 addStepRow,
+
 selectedTask && renderInspector && (!selectedStage || !selectedStage.allTasks.some(t => t.id === selectedTask.id) || !drawerOpen)
 ? h('div', { style: { marginTop: 8 } }, renderInspector(selectedTask))
 : null,
 )
 }
+
 function flowOpenStageMenu(stage, stepApi, e) {
 if (e) {
 if (typeof e.stopPropagation === 'function') e.stopPropagation()
@@ -67486,6 +68800,7 @@ const cy = isBtnClick ? rect.bottom + 4 : (e.clientY || (rect ? rect.bottom + 4 
 stepApi.onOpenStepMenu(stage.planIndex, cx, cy)
 }
 // === [module: src/client/v3/page-chrome.js] ===
+
 function CuiTooltipLayer() {
 const anchorRef = React.useRef(null)
 const tipRef = React.useRef(null)
@@ -67493,20 +68808,24 @@ const timerRef = React.useRef(null)
 const targetRef = React.useRef(null)
 const [tip, setTip] = React.useState(null)
 const [pos, setPos] = React.useState(null)
+
 React.useEffect(() => {
 if (typeof document === 'undefined') return undefined
+
 const clearTimer = () => {
 if (timerRef.current) {
 clearTimeout(timerRef.current)
 timerRef.current = null
 }
 }
+
 const hide = () => {
 clearTimer()
 targetRef.current = null
 setTip(null)
 setPos(null)
 }
+
 const isSuppressedTarget = el => {
 if (!el || !el.isConnected) return true
 if (el.getAttribute('data-patting') === '1' || el.getAttribute('data-cui-pat-toggle') === '1') {
@@ -67515,6 +68834,7 @@ return Boolean(host && host.querySelector('.cui-pat-layer'))
 }
 return false
 }
+
 const scheduleShow = el => {
 if (isSuppressedTarget(el)) {
 hide()
@@ -67545,6 +68865,7 @@ setTip({ title, text, meta, rect })
 }
 timerRef.current = setTimeout(showNow, 210)
 }
+
 const findOwnTarget = rawTarget => {
 if (!rawTarget || typeof rawTarget.closest !== 'function') return null
 const el = rawTarget.closest('[data-cui-tip],[data-cui-tip-title]')
@@ -67553,6 +68874,7 @@ const host = anchorRef.current && anchorRef.current.closest('.dnb-panel.cui-v3-h
 if (host && !host.contains(el)) return null
 return el
 }
+
 const onOver = e => {
 const el = findOwnTarget(e.target)
 if (!el) {
@@ -67561,6 +68883,7 @@ return
 }
 scheduleShow(el)
 }
+
 const onOut = e => {
 const cur = targetRef.current
 if (!cur) return
@@ -67571,6 +68894,7 @@ if (nextTipEl === cur || (cur.contains(next) && (!nextTipEl || nextTipEl === cur
 }
 hide()
 }
+
 const onFocusIn = e => {
 const el = findOwnTarget(e.target)
 if (!el) return
@@ -67579,9 +68903,11 @@ if (typeof el.matches === 'function' && !el.matches(':focus-visible')) return
 } catch {}
 scheduleShow(el)
 }
+
 const onKeyDown = e => {
 if (e.key === 'Escape') hide()
 }
+
 document.addEventListener('mouseover', onOver)
 document.addEventListener('mouseout', onOut)
 document.addEventListener('focusin', onFocusIn)
@@ -67602,6 +68928,7 @@ document.removeEventListener('scroll', hide, true)
 document.removeEventListener('keydown', onKeyDown)
 }
 }, [])
+
 React.useLayoutEffect(() => {
 if (!tip || !tipRef.current || typeof window === 'undefined') return undefined
 const tipEl =   (tipRef.current)
@@ -67618,9 +68945,11 @@ const minLeft = Math.max(8, hr ? hr.left + 8 : 8)
 const maxRight = Math.min(window.innerWidth - 8, hr ? hr.right - 8 : window.innerWidth - 8)
 const minTop = Math.max(8, hr ? hr.top + 8 : 8)
 const maxBottom = Math.min(window.innerHeight - 8, hr ? hr.bottom - 8 : window.innerHeight - 8)
+
 const r = tip.rect
 let left = r.left + r.width / 2 - tw / 2
 left = Math.max(minLeft, Math.min(maxRight - tw, left))
+
 let top = r.bottom + 8
 let placement = 'bottom'
 if (top + th > maxBottom && r.top - 8 - th >= minTop) {
@@ -67638,6 +68967,7 @@ tipEl.hidePopover()
 } catch {}
 }
 }, [tip])
+
 return h(
 React.Fragment,
 null,
@@ -67669,6 +68999,7 @@ tip.text ? h('div', { className: 'cui-tooltip-body' }, tip.text) : null,
 : null,
 )
 }
+
 function cuiSegClassForTheme(themeId = CUI_DEFAULT_THEME) {
 if (themeId === 'linen') return 'cui-ed-seg'
 if (themeId === 'glass') return 'cui-cdx-seg'
@@ -67676,6 +69007,7 @@ if (themeId === 'prism') return 'cui-prm-seg'
 if (themeId === 'class') return 'cui-cls-seg'
 return 'cui-seg'
 }
+
 function CuiPageLeadBand({
 themeId = CUI_DEFAULT_THEME,
 code = '01 BRIEF',
@@ -67699,6 +69031,7 @@ const metaTipProps = metaTip
 ...(metaTipMeta ? { 'data-cui-tip-meta': metaTipMeta } : {}),
 }
 : {}
+
 if (themeId === 'linen') {
 return h(
 'div',
@@ -67711,6 +69044,7 @@ h('span', { className: 'cui-pg-ed-title', ...(sub ? { 'data-cui-tip': sub } : {}
 metaText ? h('span', { className: 'cui-pg-ed-meta', ...metaTipProps }, metaText) : null,
 )
 }
+
 if (themeId === 'glass') {
 const cubeColor = spec && spec.cubeAccent ? spec.cubeAccent : 'var(--cui-accent)'
 return h(
@@ -67725,6 +69059,7 @@ h('span', { className: 'cui-pg-cdx-title', ...(sub ? { 'data-cui-tip': sub } : {
 metaText ? h('span', { className: 'cui-pg-cdx-meta', ...metaTipProps }, metaText) : null,
 )
 }
+
 if (themeId === 'prism') {
 return h(
 'div',
@@ -67750,6 +69085,7 @@ metaText ? h('span', { className: 'cui-pg-prm-meta', ...metaTipProps }, metaText
 ),
 )
 }
+
 if (themeId === 'class') {
 return h(
 'div',
@@ -67758,6 +69094,7 @@ h('span', { className: 'cui-pg-cls-title', ...(sub ? { 'data-cui-tip': sub } : {
 metaText ? h('span', { className: 'cui-pg-cls-meta', ...metaTipProps }, metaText) : null,
 )
 }
+
 return h(
 'div',
 { className: 'cui-pg-classic-band', 'data-tone': tone },
@@ -67771,6 +69108,7 @@ metaText ? h('span', { className: 'cui-pg-classic-meta', ...metaTipProps }, meta
 )
 }
 // === [module: src/client/v3/settings-shared.js] ===
+
 function renderCuiSessionSetup({ view, simple, save, saving, refresh, confirmAutonomy, native = false }) {
 const meta = view.chiefMeta || {}
 const catalog = view.secModelsCatalog || view.secView?.models
@@ -67832,11 +69170,13 @@ h('span', null, h('span', { className: 'cui-setup-title' }, name),
 h('span', { className: 'cui-setup-hint' }, detail)))),
 h('span', { className: 'cui-setup-hint' }, bi('主对话权限由 DSH 单独管理。', 'DSH manages main chat permissions separately.')))))
 }
+
 const CUI_SETTINGS_LANG_OPTIONS = [
 { key: 'auto', panelZh: '自动 Auto', nativeZh: '自动', en: 'Auto' },
 { key: 'zh', panelZh: '简体中文', nativeZh: '简体中文', en: '简体中文' },
 { key: 'en', panelZh: 'English', nativeZh: 'English', en: 'English' },
 ]
+
 const CUI_SETTINGS_PLACEMENT_OPTIONS = [
 {
 key: 'both',
@@ -67866,6 +69206,7 @@ hintZh: '始终作为右侧伴随边栏存在',
 hintEn: 'Compact sidekick dock',
 },
 ]
+
 const CUI_SETTINGS_TOKEN_CAPS = [
 { val: 100_000, zh: '100K', en: '100K' },
 { val: 300_000, zh: '300K', en: '300K' },
@@ -67873,6 +69214,7 @@ const CUI_SETTINGS_TOKEN_CAPS = [
 { val: 1_000_000, zh: '1M', en: '1M' },
 { val: 0, zh: '不限', en: '∞' },
 ]
+
 function renderCuiNicknameEditorBlock({
 variant = 'native',
 draft = '',
@@ -67933,6 +69275,7 @@ onClick: onReset,
 ),
 )
 }
+
 return h(
 'div',
 { key, className: 'cui-ns-row', style: { flexWrap: 'wrap' } },
@@ -67979,6 +69322,7 @@ onClick: onReset,
 ),
 )
 }
+
 function renderCuiLanguageSelectorBlock({
 variant = 'native',
 uiLangVal = 'auto',
@@ -68018,6 +69362,7 @@ onClick: () => onSelect(opt.key),
 ),
 )
 }
+
 return h(
 'div',
 { key, className: 'cui-ns-row' },
@@ -68037,6 +69382,7 @@ onClick: () => onSelect(opt.key),
 ),
 )
 }
+
 function renderCuiPlacementSelectorBlock({
 variant = 'native',
 placementMode = 'both',
@@ -68061,6 +69407,7 @@ onClick: () => onSelect(opt.key, label),
 }),
 )
 }
+
 return h(
 'div',
 { key, className: 'cui-ns-grid-3' },
@@ -68082,6 +69429,7 @@ h('span', null, bi(opt.hintZh, opt.hintEn))),
 ),
 )
 }
+
 function renderCuiAdvisorSettingsBlock({
 variant = 'native',
 meta = {},
@@ -68097,6 +69445,7 @@ const tiers = [
 { key: 'standard', zh: '标准', en: 'Standard', tipZh: '顾问窗口：标准（推荐）', tipEn: 'Advisor context: Standard' },
 { key: 'wide', zh: '宽窗', en: 'Wide', tipZh: '顾问窗口：宽窗（含更多近期背景）', tipEn: 'Advisor context: Wide' },
 ]
+
 return h(
 'div',
 {
@@ -68253,6 +69602,7 @@ nextVal ? 'Advisor vision enabled' : 'Advisor vision disabled',
 ),
 )
 }
+
 function renderCuiManagedBudgetCapBlock({
 variant = 'native',
 maxCalls = 0,
@@ -68371,6 +69721,7 @@ onClick: () => onSelectMaxTokens(opt.val, label),
 )
 }
 // === [module: src/client/tabs/settings/general-and-layout.js] ===
+
 function renderSettingsGeneralAndLayout({ view, meta, mode, sections, layout }) {
 const { isSimpleMode, settingsTab } = mode
 const { appearanceOpen, setAppearanceOpen, presetsOpen, setPresetsOpen, placementOpen, setPlacementOpen } = sections
@@ -68394,6 +69745,7 @@ bodyStyle: { padding: '8px 11px 10px', display: 'flex', flexDirection: 'column',
 },
 personalSettings,
 ),
+
 h(
 AccCard,
 {
@@ -68430,6 +69782,7 @@ h('div', { className: 'dnb-preset-desc' }, p.desc),
 }),
 ),
 ),
+
 h(
 AccCard,
 {
@@ -68645,6 +69998,7 @@ bi('提示：点边栏左下角（或顶栏右侧）⊞ 图标，还可按住拖
 : null
 }
 // === [module: src/client/v3/stt-settings.js] ===
+
 const CUI_STT_QUICK_PRESETS = [
 {
 id: 'dsh-local',
@@ -68715,6 +70069,7 @@ labelEn: 'Browser',
 patch: { provider: 'browser' },
 },
 ]
+
 const CUI_STT_PROVIDER_OPTIONS = [
 { id: 'auto', zh: 'auto（自动兜底链）', en: 'auto (fallback chain)' },
 { id: 'dsh-local', zh: 'dsh-local（DSH 内置本机识别）', en: 'dsh-local (Built-in)' },
@@ -68724,6 +70079,7 @@ const CUI_STT_PROVIDER_OPTIONS = [
 { id: 'extension', zh: 'extension（扩展插件注册源）', en: 'extension (Plugin)' },
 { id: 'browser', zh: 'browser（浏览器 WebSpeech）', en: 'browser' },
 ]
+
 function cuiSttDefaults(src) {
 const s = src && typeof src === 'object' ? src : {}
 return {
@@ -68758,6 +70114,7 @@ clearWakeApiKey: false,
 wakeTimeoutMs: Number(s.wakeTimeoutMs || 6000),
 }
 }
+
 function cuiSttBuildPayload(draft) {
 const chain = String(draft.fallbackChain || '')
 .split(',')
@@ -68791,6 +70148,7 @@ if (draft.clearWakeApiKey) payload.clearWakeApiKey = true
 else if (draft.wakeApiKey) payload.wakeApiKey = draft.wakeApiKey
 return payload
 }
+
 function CuiSttSettingsPanel({ view, flashNote, compactHeader = false }) {
 const meta = (view && view.chiefMeta) || store.chiefMeta || {}
 const serverStt = meta.stt || null
@@ -68800,9 +70158,11 @@ const [saving, setSaving] = React.useState(false)
 const [probeBusy, setProbeBusy] = React.useState('')
 const [probeResult, setProbeResult] = React.useState(null)
 const [advOpen, setAdvOpen] = React.useState(false)
+
 React.useEffect(() => {
 setDraft(cuiSttDefaults(serverStt))
 }, [JSON.stringify(serverStt)])
+
 React.useEffect(() => {
 let alive = true
 void fetchSttProvidersApi(view && view.sessionId).then(res => {
@@ -68812,6 +70172,7 @@ setExtList(exts)
 })
 return () => { alive = false }
 }, [view && view.sessionId])
+
 const patchDraft = patchObj => {
 setProbeResult(null)
 setDraft(prev => ({ ...prev, ...patchObj }))
@@ -68820,6 +70181,7 @@ const isAuto = draft.provider === 'auto'
 const showDirectEndpoint = ['openai-compatible', 'local-http', 'deepseek'].includes(draft.provider)
 const showDirectLocalHttp = draft.provider === 'local-http'
 const showDirectExtension = draft.provider === 'extension'
+
 const renderField = (labelZh, labelEn, control, spanAll = false) => h(
 'label',
 {
@@ -68834,6 +70196,7 @@ minWidth: 0,
 h('span', { style: { fontSize: 10.5, fontWeight: 500, color: 'var(--dnb-text-3)' } }, bi(labelZh, labelEn)),
 control,
 )
+
 const renderEndpointInputs = () => h(
 'div',
 { style: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 } },
@@ -68880,6 +70243,7 @@ onClick: () => patchDraft({ clearApiKey: !draft.clearApiKey, apiKey: '' }),
 true,
 ),
 )
+
 const renderLocalHttpInputs = () => h(
 'div',
 { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))', gap: 8 } },
@@ -68908,6 +70272,7 @@ placeholder: bi('默认 text / data.result', 'Default: text / data.result'),
 onChange: e => patchDraft({ localHttpTextPath: e.target.value }),
 })),
 )
+
 const renderExtensionSelect = () => h(
 'div',
 { style: { display: 'flex', gap: 8, alignItems: 'center' } },
@@ -68924,6 +70289,7 @@ h('option', { value: '' }, bi('（自动选择首个可用插件 STT）', '(Auto
 extList.map(ext => h('option', { key: ext.id, value: ext.id }, `${ext.name || ext.id} (${ext.id})`)),
 ),
 )
+
 return h(
 'div',
 {
@@ -68942,6 +70308,7 @@ compactHeader
 ? null
 : h('div', { style: { fontSize: 12.5, fontWeight: 700 } },
 bi('🎤 开放语音识别引擎（Open STT · 本地 / 云端 / 插件 DIY）', '🎤 Open STT Engine (Local / Cloud / Extension DIY)')),
+
 h(
 'div',
 { style: { display: 'flex', flexWrap: 'wrap', gap: 5 } },
@@ -68956,6 +70323,7 @@ onClick: () => patchDraft(p.patch),
 }, bi(p.labelZh, p.labelEn)),
 ),
 ),
+
 h(
 'div',
 { style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(88px, 112px)', gap: 8 } },
@@ -68977,9 +70345,11 @@ placeholder: 'zh-CN',
 onChange: e => patchDraft({ language: e.target.value }),
 })),
 ),
+
 showDirectEndpoint ? renderEndpointInputs() : null,
 showDirectLocalHttp ? renderLocalHttpInputs() : null,
 showDirectExtension ? renderExtensionSelect() : null,
+
 h(
 'div',
 null,
@@ -69012,6 +70382,7 @@ draft.wakeSeparateEngine
 : (isAuto ? bi('含回落顺位与热词', 'Fallback & hotwords') : bi('环境变量 · 热词 · 超时', 'Env · Hotword · Timeout'))),
 ),
 ),
+
 advOpen
 ? h(
 'div',
@@ -69070,6 +70441,7 @@ value: draft.timeoutMs,
 onChange: e => patchDraft({ timeoutMs: Number(e.target.value || 15000) }),
 })),
 ),
+
 h(
 'div',
 {
@@ -69178,6 +70550,7 @@ setProbeBusy('')
 ),
 )
 : null,
+
 h(
 'div',
 { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
@@ -69218,6 +70591,7 @@ setProbeBusy('')
 },
 }, probeBusy === 'main' ? bi('探测中…', 'Probing…') : bi('🔊 探测主 STT 连通性', '🔊 Probe Main STT')),
 ),
+
 probeResult
 ? h(
 'div',
@@ -69244,6 +70618,7 @@ probeResult.ok
 )
 }
 // === [module: src/client/tabs/settings/voice-and-alerts.js] ===
+
 function renderSettingsVoiceAndAlerts({ view, meta, settingsTab, tts, pager, notify }) {
 const {
 ttsOpen, setTtsOpen, sttOpen, setSttOpen, ttsDraft, setTtsDraft,
@@ -69263,6 +70638,7 @@ notifPerm, setNotifPerm, confirmClearKey, setConfirmClearKey, notifPermLabel,
 return h(
 React.Fragment,
 null,
+
 settingsTab === 'voice'
 ? (() => {
 const savedTts = (meta.tts && typeof meta.tts === 'object') ? meta.tts : {}
@@ -69336,6 +70712,7 @@ setTtsProbeBusy(false)
 const provBadge = ttsProv === 'deepseek'
 ? `DeepSeek · ${ttsVoice}`
 : (ttsProv === 'openai-compat' ? `OpenAI · ${ttsVoice}` : bi('本机系统语音', 'System Voice'))
+
 const sttMeta = (meta.stt && typeof meta.stt === 'object') ? meta.stt : {}
 const sttProv = sttMeta.provider || 'auto'
 const sttProvLabels = {
@@ -69348,6 +70725,7 @@ extension: bi('扩展插件', 'Extension'),
 browser: bi('浏览器', 'Browser'),
 }
 const sttLang = String(sttMeta.language || 'zh-CN').trim() || 'zh-CN'
+
 return h(
 React.Fragment,
 null,
@@ -69368,6 +70746,7 @@ effTts.autoSpeakReplies ? bi('新回复自动播', 'Auto replies') : '',
 : bi('按需点读可用，自动播报未开', 'Manual click ready · Auto off'),
 bodyStyle: { padding: '9px 11px 11px', display: 'flex', flexDirection: 'column', gap: 9 },
 },
+
 h(
 'div',
 null,
@@ -69400,6 +70779,7 @@ format: opt.key === 'deepseek' ? 'wav' : (opt.key === 'openai-compat' ? 'mp3' : 
 ),
 ),
 ),
+
 ttsProv === 'deepseek'
 ? h(
 'div',
@@ -69550,6 +70930,7 @@ void saveTtsNow({ apiKey: '', clearApiKey: true })
 : null,
 )
 : null,
+
 ttsProv === 'openai-compat'
 ? h(
 'div',
@@ -69636,6 +71017,7 @@ void saveTtsNow({ apiKey: '', clearApiKey: true })
 ),
 )
 : null,
+
 ttsProv === 'browser'
 ? h(
 'div',
@@ -69654,6 +71036,7 @@ h('option', { key: v.name, value: v.name }, `${v.name}${v.lang ? ` (${v.lang})` 
 ),
 )
 : null,
+
 h(
 'div',
 { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', paddingTop: 6, borderTop: '1px solid var(--dnb-border)' } },
@@ -69685,6 +71068,7 @@ onChange: e => setTtsField({ volume: Number(e.target.value) }),
 h('span', { style: { fontSize: 11, color: 'var(--dnb-text-3)', minWidth: 30 } }, `${Math.round((effTts.volume ?? 0.9) * 100)}%`),
 ),
 ),
+
 h(
 'div',
 { className: 'dnb-cell', style: { justifyContent: 'space-between', padding: '4px 0' } },
@@ -69803,6 +71187,7 @@ onClick: () => void saveTtsNow({ vadSilenceMs: opt.ms }),
 ),
 )
 : null,
+
 h(
 'div',
 { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', paddingTop: 4 } },
@@ -69856,6 +71241,7 @@ h(CuiSttSettingsPanel, { view, compactHeader: true }),
 )
 })()
 : null,
+
 settingsTab === 'notify'
 ? h(
 React.Fragment,
@@ -69945,6 +71331,7 @@ patch({ notice: res.toast })
 }, bi('测试桌面提醒与标题角标', 'Test Alert & Tab Badge')),
 ),
 ),
+
 (() => {
 const savedPager = (meta.remotePager && typeof meta.remotePager === 'object') ? meta.remotePager : {}
 const effPager = pagerDraft ? { ...savedPager, ...pagerDraft } : savedPager
@@ -70023,6 +71410,7 @@ setPagerMsg(res && res.ok
 setPagerBusy(false)
 }
 }
+
 return h(
 AccCard,
 {
@@ -70241,12 +71629,14 @@ lineHeight: 1.35,
 )
 }
 // === [module: src/client/tabs/settings.js] ===
+
 function HandoffTab({ view, themeId = '' }) {
 const resolvedTheme = themeId || cuiThemeFromSkin((view && view.uiSkin) || 'glass')
 const meta = view.chiefMeta || {}
 const ledger = (view.secView && view.secView.llmLedger) || meta.llmLedgerSummary || {}
 const byCat = ledger.byCategory || {}
 const mr = ledger.managedRun || {}
+
 const isSimpleMode = (view.uiExperienceMode || store.uiExperienceMode || 'simple') !== 'expert'
 const rawSettingsTab = (view && view.settingsSubTab) || 'basics'
 const allowedSettingsTabs = isSimpleMode
@@ -70264,6 +71654,7 @@ React.useEffect(() => {
 if ((settingsTab === 'basics' || settingsTab === 'safety') && view.sessionId && meta.sessionEnabled !== false) void loadChiefModels()
 }, [settingsTab, view.sessionId, meta.sessionEnabled])
 const setSettingsTab = next => patch({ settingsSubTab: next })
+
 const [appearanceOpen, setAppearanceOpen] = React.useState(false)
 const [presetsOpen, setPresetsOpen] = React.useState(false)
 const [placementOpen, setPlacementOpen] = React.useState(false)
@@ -70297,17 +71688,21 @@ const savedChiefName = String(
 (view.chiefMeta && view.chiefMeta.chiefName) || '',
 ).trim()
 const [chiefNameDraft, setChiefNameDraft] = React.useState(savedChiefName)
+
 React.useEffect(() => {
 if (!confirmClearKey) return undefined
 const t = setTimeout(() => setConfirmClearKey(''), 3000)
 return () => clearTimeout(t)
 }, [confirmClearKey])
+
 React.useEffect(() => {
 setChiefNameDraft(savedChiefName)
 }, [savedChiefName])
+
 React.useEffect(() => {
 if (!isSimpleMode) void loadTargets()
 }, [view.sessionId, isSimpleMode])
+
 React.useEffect(() => {
 if (settingsTab !== 'voice') return undefined
 void fetchChiefTtsStatusApi()
@@ -70319,12 +71714,15 @@ return () => window.speechSynthesis.removeEventListener('voiceschanged', onVoice
 }
 return undefined
 }, [settingsTab])
+
 React.useEffect(() => {
 if (settingsTab === 'notify') void fetchRemotePagerStatusApi()
 }, [settingsTab])
+
 React.useEffect(() => {
 if (mr.tripped) setLedgerOpen(true)
 }, [mr.tripped])
+
 const perm = meta.permissionMode || 'advisor'
 const rm = meta.runMode || 'off'
 const activePreset = (perm === 'advisor' && rm === 'off')
@@ -70332,15 +71730,18 @@ const activePreset = (perm === 'advisor' && rm === 'off')
 : ((perm === 'strategist' && rm === 'patrol')
 ? 'collab'
 : ((perm === 'chief' && rm === 'managed') ? 'away' : ''))
+
 const presets = presetList()
 const maxCalls = Number(meta.managedBudgetMaxCalls ?? (ledger.budget && ledger.budget.maxCalls) ?? 0)
 const maxTokens = Number(meta.managedBudgetMaxTokens ?? (ledger.budget && ledger.budget.maxTokens) ?? 0)
+
 const fmtTok = (n) => {
 const val = Math.max(0, Math.round(Number(n) || 0))
 if (val >= 1_000_000) return (val / 1_000_000).toFixed(2).replace(/\.00$/, '') + 'M'
 if (val >= 1_000) return (val / 1_000).toFixed(1).replace(/\.0$/, '') + 'K'
 return String(val)
 }
+
 const callsPct = maxCalls > 0 ? Math.min(100, Math.round(((mr.calls || 0) / maxCalls) * 100)) : 0
 const tokensPct = maxTokens > 0 ? Math.min(100, Math.round(((mr.tokens || 0) / maxTokens) * 100)) : 0
 const uiLangVal = view.uiLangPref || meta.uiLang || getUiLangPref()
@@ -70352,6 +71753,7 @@ const notifPermLabel = notifPerm === 'granted'
 : notifPerm === 'default'
 ? bi('待授权', 'Prompt')
 : bi('仅面板内提醒', 'In-Panel Only')
+
 const commitCallsCap = () => {
 if (callsDraft === null) return
 const raw = Math.max(0, Math.round(Number(callsDraft) || 0))
@@ -70359,6 +71761,7 @@ const val = raw === 0 ? 0 : Math.min(500, Math.max(3, raw))
 setCallsDraft(null)
 void updateSecConfig({ managedBudgetMaxCalls: val })
 }
+
 const placementPref = (view && view.placementPref) || { placement: 'both', showComposerEntry: true, showCornerTrigger: false, autoOpenRightbar: false, hideInSubagent: true, subagentOpenMode: 'tab' }
 const placementMode = placementPref.placement || 'both'
 const subOpenMode = placementPref.subagentOpenMode === 'split' ? 'split' : 'tab'
@@ -70368,6 +71771,7 @@ const effectiveSafetyOn = Boolean(globalSafetyOn && sessionSafetyOn && (!meta.ta
 const placementLabel = placementMode === 'topTab'
 ? bi('仅主页面', 'Main Tab Only')
 : (placementMode === 'sidebar' ? bi('仅右侧栏', 'Sidebar Only') : bi('右侧栏 + 主页面', 'Sidebar + Main Tab'))
+
 const personalSettings = h(React.Fragment, null,
 renderCuiNicknameEditorBlock({
 variant: 'panel',
@@ -70386,6 +71790,7 @@ setChiefNameDraft('')
 void updateSecConfig({ chiefName: '' })
 },
 }),
+
 renderCuiLanguageSelectorBlock({
 variant: 'panel',
 key: 'basics-lang',
@@ -70403,6 +71808,7 @@ const settingsTabs = isSimpleMode ? [
 { key: 'maintenance', icon: 'refresh', label: bi('维护', 'Upkeep'), tip: bi('上下文压缩、子代理沉淀与自动化设置', 'Context compaction, subagent retire & automation') },
 { key: 'safety', icon: 'shield', label: bi('安全', 'Safety'), tip: bi('安全拦截总开关、用量统计与自动托管上限', 'Safety guards, usage & budget cap') },
 ]
+
 return h(
 'div',
 {
@@ -70436,6 +71842,7 @@ t.icon && h(Icon, { name: t.icon, size: 12 }),
 h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, t.label)),
 ),
 ),
+
 settingsTab === 'basics' && renderCuiSessionSetup({ view, simple: isSimpleMode, save, saving,
 refresh: () => void loadChiefModels(true),
 confirmAutonomy: () => patch({ chiefRiskModalOpen: true, chiefRiskAgreed: false }),
@@ -70460,6 +71867,7 @@ h('button', { type: 'button', className: 'cui-btn', onClick: () => {
 setSettingsTab(rawSettingsTab === 'safety' ? 'safety' : settingsTab === 'preferences' ? 'notify' : 'basics')
 saveUiExperienceMode('expert')
 } }, bi('切到专家模式', 'Expert mode'))),
+
 renderSettingsGeneralAndLayout({
 view,
 meta,
@@ -70487,10 +71895,12 @@ notifyOpen, setNotifyOpen, tabBadgeOn, setTabBadgeOn,
 notifPerm, setNotifPerm, confirmClearKey, setConfirmClearKey, notifPermLabel,
 },
 }),
+
 settingsTab === 'safety'
 ? h(
 React.Fragment,
 null,
+
 h(
 AccCard,
 {
@@ -70593,6 +72003,7 @@ onCommitCalls: commitCallsCap,
 onSelectMaxTokens: val => void updateSecConfig({ managedBudgetMaxTokens: val }),
 }),
 ),
+
 h(
 AccCard,
 {
@@ -70693,6 +72104,7 @@ onChange: on => void updateSecConfig({ tacticalModes: { cleanIntermediateArtifac
 ),
 )
 : null,
+
 settingsTab === 'maintenance'
 ? h(
 React.Fragment,
@@ -71037,6 +72449,7 @@ onClick: () => setHygieneFeedback(null),
 ),
 )
 })(),
+
 h(
 AccCard,
 {
@@ -71126,7 +72539,9 @@ void act({ action: 'settings.set', guardShortAnswer: next })
 : null,
 )
 }
+
 // === [module: src/client/tabs/plan.js] ===
+
 function PlanTab({
 board,
 topSlot = null,
@@ -71151,6 +72566,7 @@ const [secAskingIdx, setSecAskingIdx] = React.useState(-1)
 const [rejectingGoal, setRejectingGoal] = React.useState(false)
 const [rejectReason, setRejectReason] = React.useState('')
 const [goalMenuOpen, setGoalMenuOpen] = React.useState(false)
+
 const savedObj = String((board && board.objective) || '').trim()
 const isInterventionLocked = Boolean(view.chiefMeta && view.chiefMeta.tacticalModes && view.chiefMeta.tacticalModes.intervention === true)
 const current = isInterventionLocked ? savedObj : (objective === null ? ((board && board.objective) || '') : objective)
@@ -71158,6 +72574,7 @@ const steps = (board && Array.isArray(board.plan)) ? board.plan : []
 const doneCount = steps.filter(s => s && s.done).length
 const isGoalMode = (board && board.mode) === 'goal'
 const goalApproval = (board && board.goalApproval) || null
+
 const commitObjective = async (setGoal = false, resetStalePlan = false) => {
 const nextVal = String(current || '').trim()
 setObjective(null)
@@ -71172,6 +72589,7 @@ if (res && res.ok) {
 patch({ notice: setGoal ? bi('已设为目标，会帮你盯着做完', 'Goal locked') : bi('目标已保存', 'Goal saved') })
 }
 }
+
 const saveObjective = () => {
 if (objective === null) return
 const nextVal = String(objective || '').trim()
@@ -71182,6 +72600,7 @@ return
 }
 void commitObjective(false, false)
 }
+
 const toggleGoalMode = () => {
 const cleanCurrent = String(current || '').trim()
 if (!isGoalMode) {
@@ -71200,8 +72619,10 @@ return
 void act({ action: 'mode.set', mode: 'plan' })
 patch({ notice: '已取消目标锁定，切回普通计划模式' })
 }
+
 const keepIds = list => list.map(s => (s && s.summary ? { id: s.id, text: s.text, done: s.done, summary: s.summary } : { id: s.id, text: s.text, done: s.done }))
 const pushSteps = next => void act({ action: 'plan.set', steps: next })
+
 const addStepWithText = rawText => {
 const text = String(rawText || '').trim()
 if (!text) return
@@ -71209,16 +72630,19 @@ const next = keepIds(steps)
 next.push({ text, done: false })
 pushSteps(next)
 }
+
 const toggleStepDone = idx => {
 const next = keepIds(steps)
 if (!next[idx]) return
 next[idx] = { ...next[idx], done: !next[idx].done }
 pushSteps(next)
 }
+
 const buildExplainPrompt = (stepText, idx) => {
 const goalCtx = (current || '').trim() ? `（当前核心目标：${String(current).trim().slice(0, 90)}）` : ''
 return `请用通俗易懂的大白话给我解释一下小任务板第 ${idx + 1} 步「${String(stepText || '').slice(0, 80)}」${goalCtx}：\n1. 这条具体是什么意思？\n2. 为什么需要有这个步骤（它解决什么问题、不做会怎样）？`
 }
+
 const askStepViaChief = async (idx, stepText, customQuestion = '') => {
 setSecAskingIdx(idx)
 try {
@@ -71239,6 +72663,7 @@ patch({ error: String((error && error.message) || error) })
 setSecAskingIdx(-1)
 }
 }
+
 const notifyChiefAboutStepAction = async (promptText, fallbackNotice, saveAnswerIdx = -1) => {
 if (saveAnswerIdx >= 0) setSecAskingIdx(saveAnswerIdx)
 try {
@@ -71258,6 +72683,7 @@ patch({ error: String((error && error.message) || error) })
 if (saveAnswerIdx >= 0) setSecAskingIdx(-1)
 }
 }
+
 const renderStepConsult = (i, stepObj = null) => {
 const step = steps[i] || (stepObj ? { text: stepObj.title, done: stepObj.done } : null)
 if (!step) return null
@@ -71265,6 +72691,7 @@ const isConsulting = consultIdx === i
 const secReply = secAnswers[i] || ''
 const isSecAsking = secAskingIdx === i
 if (!isConsulting && !isSecAsking && !secReply) return null
+
 const stepLabel = String(step.text || '').slice(0, 80)
 const goalCtx = (current || '').trim() ? `（核心目标：${String(current).trim().slice(0, 80)}）` : ''
 const activeMode = consultMode === 'subagent' || consultMode === 'toggle' || consultMode === 'delete'
@@ -71273,6 +72700,7 @@ const activeMode = consultMode === 'subagent' || consultMode === 'toggle' || con
 const existingSubagents = Array.isArray(view.subagents)
 ? Array.from(new Set(view.subagents.filter(a => a && a.name && a.name !== 'lead' && !a.retired).map(a => String(a.name).trim()))).slice(0, 6)
 : []
+
 const closeConsult = () => {
 setConsultIdx(-1)
 setConsultDraft('')
@@ -71281,6 +72709,7 @@ setSubagentName('')
 setSubagentProvider('spawn')
 setSubagentBusy(false)
 }
+
 const submitAskLead = () => {
 const q = consultDraft.trim()
 closeConsult()
@@ -71290,11 +72719,13 @@ void askLeadModel(`关于小任务板第 ${i + 1} 步「${stepLabel}」${goalCtx
 void askLeadModel(buildExplainPrompt(stepLabel, i), '询问步骤')
 }
 }
+
 const submitAskChief = () => {
 const q = consultDraft.trim()
 closeConsult()
 void askStepViaChief(i, step.text, q)
 }
+
 const commitAddSubagent = async (dispatchNow = true) => {
 if (subagentBusy) return
 const cleanAgent = String(subagentName || '').trim().replace(/^@/, '')
@@ -71337,6 +72768,7 @@ patch({ error: (dispRes && dispRes.error) || bi('任务已挂入本步，但子�
 setSubagentBusy(false)
 }
 }
+
 const commitToggle = (relayTarget = '') => {
 const note = consultDraft.trim()
 const nextDone = !step.done
@@ -71357,6 +72789,7 @@ void askLeadModel(msg, nextDone ? '标记完成并递话' : '标未完成并递�
 void notifyChiefAboutStepAction(msg, nextDone ? '已标完成并通知助手' : '已标未完成并通知助手', i)
 }
 }
+
 const commitDelete = (relayTarget = '') => {
 const note = consultDraft.trim()
 const next = keepIds(steps)
@@ -71380,6 +72813,7 @@ void askLeadModel(msg, '删除步骤并递话')
 void notifyChiefAboutStepAction(msg, '已删除步骤并通知助手')
 }
 }
+
 return h(
 React.Fragment,
 null,
@@ -71679,6 +73113,7 @@ isSecAsking ? null : renderStructuredText(secReply),
 : null,
 )
 }
+
 const stepApi = {
 consultIdx,
 secAskingIdx,
@@ -71698,6 +73133,7 @@ onOpenStepMenu: (i, x, y) => setContextMenu({ stepIndex: i, x, y }),
 onAppendStep: addStepWithText,
 renderStepConsult,
 }
+
 React.useEffect(() => {
 if (!contextMenu && !goalMenuOpen) return undefined
 const close = () => {
@@ -71713,11 +73149,14 @@ document.removeEventListener('click', close)
 document.removeEventListener('keydown', onKey)
 }
 }, [contextMenu, goalMenuOpen])
+
 const objCollapsed = Boolean(view.planObjCollapsed)
+
 return h(
 'div',
 { className: 'dnb-view' },
 topSlot || null,
+
 (() => {
 const hasGoalText = Boolean((current || '').trim())
 const showTextarea = !isInterventionLocked && (editingGoal || !hasGoalText)
@@ -71739,6 +73178,7 @@ const ringColor = pct >= 100
 ? 'var(--dnb-sage)'
 : (blockedTasks > 0 ? 'var(--dnb-coral)' : 'var(--dnb-accent)')
 const activeStage = bentoMeta && bentoMeta.activeStage ? bentoMeta.activeStage : null
+
 return h(
 'div',
 {
@@ -71748,6 +73188,7 @@ className: 'dnb-obj-card dnb-bento-hero',
 'data-locked': (isInterventionLocked || isGoalMode) ? '1' : '0',
 'data-collapsed': objCollapsed ? '1' : '0',
 },
+
 h(
 'div',
 { className: 'dnb-bento-goal' },
@@ -71966,6 +73407,7 @@ saveObjective()
 )
 : h('div', { className: 'dnb-bento-collapsed-preview' }, hasGoalText ? clampTitle(String(current).trim(), 48) : bi('还没填目标', 'No goal yet')),
 ),
+
 !compactGoal && !objCollapsed && bentoMeta
 ? h(
 'div',
@@ -72058,6 +73500,7 @@ runningAgents > 0
 : null,
 )
 })(),
+
 view.planResetPrompt
 ? h(
 'div',
@@ -72098,6 +73541,7 @@ onClick: () => patch({ planResetPrompt: null }),
 ),
 )
 : null,
+
 (goalApproval && goalApproval.status === 'pending')
 ? h(
 'div',
@@ -72179,8 +73623,11 @@ setRejectReason('')
 ),
 )
 : null,
+
 taskTopologySlot || null,
+
 typeof renderUnifiedBoard === 'function' ? renderUnifiedBoard(stepApi) : null,
+
 contextMenu && contextMenu.stepIndex !== undefined
 ? (() => {
 const idx = contextMenu.stepIndex
@@ -72237,11 +73684,13 @@ setConsultDraft('')
 )
 }
 // === [module: src/client/tabs/tasks-widgets.js] ===
+
 function TaskInspectorDrawer({ board, task }) {
 const [dispatchAgent, setDispatchAgent] = React.useState('')
 const [dispatchProvider, setDispatchProvider] = React.useState('spawn')
 const [dispatchPrompt, setDispatchPrompt] = React.useState('')
 const [newAssumption, setNewAssumption] = React.useState('')
+
 React.useEffect(() => {
 if (!task) return
 const suggested = String(task.subagent || task.owner || '').trim()
@@ -72251,6 +73700,7 @@ const clean = suggested && !['agent', 'operator', 'user'].includes(suggested)
 setDispatchAgent(clean)
 setDispatchProvider(task.preset === 'fork' ? 'fork' : 'spawn')
 }, [task && task.id, task && task.owner, task && task.subagent])
+
 if (!task) return null
 const allTasks = (board && Array.isArray(board.tasks)) ? board.tasks : []
 const byId = new Map(allTasks.map(t => [t.id, t]))
@@ -72258,6 +73708,7 @@ const editing = store.editTaskId === task.id
 const subagents = Array.isArray(store.subagents) ? store.subagents.filter(a => a && a.name && a.name !== 'lead') : []
 const assignedName = task.subagent || task.owner || ''
 const matchedAgent = subagents.find(a => a.name === assignedName) || null
+
 const saveTask = () => {
 const title = (store.editTaskTitle || '').trim()
 if (!title) return
@@ -72275,6 +73726,7 @@ targetPlanStepId: store.editTaskTargetPlanStepId || '',
 blockedBy: store.editTaskBlockedBy || [],
 })
 }
+
 const triggerDispatch = (force = false) => {
 const agentName = (dispatchAgent || '').trim() || ('worker-' + String(task.id).slice(-4))
 const promptText = dispatchPrompt.trim()
@@ -72288,14 +73740,17 @@ provider: dispatchProvider,
 ...(force ? { force: true } : {}),
 })
 }
+
 const unresolvedDeps = (Array.isArray(task.blockedBy) ? task.blockedBy : []).filter(depId => {
 const d = byId.get(depId)
 return d && d.status !== 'done'
 })
+
 const removeDep = depId => {
 const next = (task.blockedBy || []).filter(id => id !== depId)
 void act({ action: 'task.update', id: task.id, blockedBy: next })
 }
+
 const addDep = depId => {
 if (!depId || depId === task.id) return
 const cur = Array.isArray(task.blockedBy) ? task.blockedBy : []
@@ -72303,16 +73758,19 @@ if (!cur.includes(depId)) {
 void act({ action: 'task.update', id: task.id, blockedBy: [...cur, depId] })
 }
 }
+
 const addAssumption = () => {
 const txt = newAssumption.trim()
 if (!txt) return
 setNewAssumption('')
 void act({ action: 'task.update', id: task.id, assumption: txt })
 }
+
 return h(
 'div',
 { className: 'dnb-sheet' },
 h('div', { className: 'dnb-sheet-handle' }),
+
 h(
 'div',
 { style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
@@ -72363,6 +73821,7 @@ onClick: () => patch({ selectedTaskId: '', editTaskId: '' }),
 }, h(Icon, { name: 'x', size: 14 })),
 ),
 ),
+
 h(
 'div',
 { className: 'dnb-seg', style: { marginBottom: 10 } },
@@ -72378,6 +73837,7 @@ STATUS_LABEL[st],
 ),
 ),
 ),
+
 h(
 'div',
 { className: 'dnb-group', style: { padding: '8px 10px', marginBottom: 8 } },
@@ -72471,6 +73931,7 @@ void act({ action: 'team.steer', id: task.id, agent: assignedName, message: msg 
 : null,
 ),
 ),
+
 h(
 'div',
 { style: { display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 } },
@@ -72550,6 +74011,7 @@ allTasks
 .map(t => h('option', { key: t.id, value: t.id }, clampTitle(t.title, 11))),
 ),
 ),
+
 editing
 ? h(
 'div',
@@ -72592,6 +74054,7 @@ task.intent ? h('div', null, '目的 · ' + task.intent) : null,
 task.evidence ? h('div', { style: { color: '#30d158' } }, '验收结论 · ' + task.evidence) : null,
 task.note ? h('div', null, task.note) : null,
 ),
+
 (Array.isArray(task.assumptions) && task.assumptions.length > 0) || editing
 ? h(
 'div',
@@ -72632,6 +74095,7 @@ h('button', { className: 'dnb-pill', style: { height: 26 }, onClick: addAssumpti
 : null,
 )
 }
+
 function explainTaskMeaning(task, board) {
 if (!task) return
 const title = String(task.title || task.id || '').trim()
@@ -72642,6 +74106,7 @@ void askLeadModel(
 '咨询任务含义',
 )
 }
+
 function AddTask({ board }) {
 const [text, setText] = React.useState('')
 const [parentId, setParentId] = React.useState('')
@@ -72654,7 +74119,9 @@ const planSteps = (board && Array.isArray(board.plan)) ? board.plan.filter(Boole
 const openTasks = allTasks.filter(task => task.status !== 'done')
 const hier = buildAgentHierarchy(store.subagents, store.agentIdentity)
 const knownAgents = hier.children
+
 const resolvedOwner = ownerPick === '__custom__' ? customOwner.trim().replace(/^@/, '') : ownerPick.trim().replace(/^@/, '')
+
 const submit = () => {
 const title = text.trim()
 if (!title) return
@@ -72670,6 +74137,7 @@ if (blockedById) args.blockedBy = [blockedById]
 setBlockedById('')
 void act(args)
 }
+
 return h(
 'div',
 { className: 'dnb-group', style: { padding: '9px 10px', marginBottom: 10 } },
@@ -72691,6 +74159,7 @@ disabled: !text.trim(),
 onClick: submit,
 }, h(Icon, { name: 'plus', size: 12 }), '添加'),
 ),
+
 h(
 'div',
 { style: { display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 7 } },
@@ -72753,6 +74222,7 @@ onKeyDown: e => { if (e.key === 'Enter') submit() },
 )
 }
 // === [module: src/client/tabs/tasks.js] ===
+
 function TasksTab({ board, view = null, themeId = '' }) {
 const simple = (view?.uiExperienceMode || store.uiExperienceMode || 'simple') !== 'expert'
 const resolvedTheme = themeId || cuiThemeFromSkin((view && view.uiSkin) || store.uiSkin || 'glass')
@@ -72762,6 +74232,7 @@ const statusFilter = store.taskStatusFilter || 'all'
 const boardCollapsed = Boolean(store.boardSectionCollapsed)
 const subagentsRaw = Array.isArray(store.subagents) ? store.subagents : []
 const hier = buildAgentHierarchy(subagentsRaw, store.agentIdentity)
+
 const tasks = allTasks.filter(t => {
 if (!t) return false
 if (filterAgent) {
@@ -72780,14 +74251,17 @@ return false
 }
 return true
 })
+
 const focusedTask = store.focusTaskId ? (allTasks.find(t => t && t.id === store.focusTaskId) || null) : null
 const focusInfo = focusedTask ? resolveTaskAgents(focusedTask, allTasks, subagentsRaw, store.agentIdentity) : null
 const focusedAgentSet = new Set(focusInfo ? focusInfo.agentNames : [])
 const focusedTaskScopeSet = new Set(focusInfo ? focusInfo.scopeTaskIds : [])
+
 const [contextMenu, setContextMenu] = React.useState(null)
 const [addTaskOpen, setAddTaskOpen] = React.useState(false)
 const [stageFocusReq, setStageFocusReq] = React.useState(null)
 const boardSectionRef = React.useRef(null)
+
 React.useEffect(() => {
 if (!contextMenu) return undefined
 const close = () => setContextMenu(null)
@@ -72800,6 +74274,7 @@ document.removeEventListener('click', close)
 document.removeEventListener('keydown', onKey)
 }
 }, [contextMenu])
+
 const planSteps = (board && Array.isArray(board.plan)) ? board.plan.filter(Boolean) : []
 const hasFlowContent = tasks.length > 0 || hier.children.length > 0 || Boolean(board && board.objective) || planSteps.length > 0
 const flowModel = hasFlowContent
@@ -72810,6 +74285,7 @@ focusedTaskScopeSet,
 focusedAgentSet,
 })
 : null
+
 const selectedTask = allTasks.find(t => t && t.id === store.selectedTaskId) || null
 const doneTotal = allTasks.filter(t => t && t.status === 'done').length
 const doingTotal = allTasks.filter(t => t && t.status === 'doing').length
@@ -72817,6 +74293,7 @@ const blockedTotal = allTasks.filter(t => t && t.status === 'blocked').length
 const trulyBlockedTotal = allTasks.filter(t => isTrulyBlockedTask(t, allTasks)).length
 const waitingDepsTotal = Math.max(0, blockedTotal - trulyBlockedTotal)
 const todoTotal = allTasks.filter(t => t && t.status === 'todo').length
+
 const triggerAiPlanGraph = () => {
 const goal = (board && board.objective ? `针对「${board.objective.slice(0, 80)}」，` : '')
 void askLeadModel(
@@ -72824,6 +74301,7 @@ goal + '请先帮我把目标拆成 3–5 个清晰的顺序推进步骤，再�
 '拆解任务图',
 )
 }
+
 const STATUS_FILTERS = [
 { key: 'all', label: bi('全部', 'All'), count: allTasks.length, tip: bi('查看全部任务', 'Show all tasks') },
 { key: 'doing', label: statusLabel('doing'), count: doingTotal, color: 'var(--dnb-accent, #9f8eff)', tip: bi('当前正在推进的任务', 'Tasks currently in progress') },
@@ -72832,6 +74310,7 @@ const STATUS_FILTERS = [
 { key: 'todo', label: statusLabel('todo'), count: todoTotal, color: 'var(--dnb-text-3, #8e8e93)', tip: bi('尚未开始的任务', 'Tasks not yet started') },
 { key: 'done', label: statusLabel('done'), count: doneTotal, color: 'var(--dnb-sage, #63d1b0)', tip: bi('已完成的任务', 'Completed tasks') },
 ]
+
 const jumpToBoardStage = stageId => {
 if (!stageId) return
 if (boardCollapsed) patch({ boardSectionCollapsed: false })
@@ -72850,6 +74329,7 @@ el.scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
 }, boardCollapsed ? 60 : 0)
 }
+
 const flowStages = (flowModel && Array.isArray(flowModel.stages)) ? flowModel.stages : []
 const planDoneCount = planSteps.filter(s => s && s.done).length
 const runningAgentsCount = hier.children.filter(a => a && a.status === 'running').length
@@ -72867,6 +74347,7 @@ runningAgents: runningAgentsCount,
 activeStage: activeFlowStage,
 onJumpActive: stageId => jumpToBoardStage(stageId),
 }
+
 const renderUnifiedBoard = stepApi => {
 const taskMetaParts = []
 if (allTasks.length > 0) taskMetaParts.push(bi(`任务 ${doneTotal}/${allTasks.length}`, `${doneTotal}/${allTasks.length} tasks`))
@@ -72874,6 +74355,7 @@ if (trulyBlockedTotal > 0) taskMetaParts.push(bi(`${trulyBlockedTotal} 受阻`, 
 if (doingTotal > 0) taskMetaParts.push(bi(`${doingTotal} 进行中`, `${doingTotal} active`))
 if (waitingDepsTotal > 0) taskMetaParts.push(bi(`${waitingDepsTotal} 等前序`, `${waitingDepsTotal} waiting`))
 const taskCountLabel = taskMetaParts.join(' · ')
+
 return h(
 'div',
 { 'data-dnb-section': 'tasks-board' },
@@ -72978,7 +74460,9 @@ onClick: () => patch({ focusTaskId: '' }),
 )
 })()
 : null,
+
 addTaskOpen ? h(AddTask, { board }) : null,
+
 allTasks.length > 0
 ? h(
 'div',
@@ -73021,6 +74505,7 @@ bi('重置 ×', 'Reset ×'),
 ),
 )
 : null,
+
 h(TaskBeamFlowView, {
 simple,
 flowModel,
@@ -73038,6 +74523,7 @@ externalSelectStage: stageFocusReq,
 ),
 )
 }
+
 return h(
 'div',
 {
@@ -73077,6 +74563,7 @@ const prompt = (cleanGoal ? `针对长期目标「${cleanGoal.slice(0, 100)}」�
 void askLeadModel(prompt, '拆解任务图')
 },
 }),
+
 contextMenu && contextMenu.task
 ? h(
 FixedContextMenu,
@@ -73168,6 +74655,7 @@ void act({ action: 'task.remove', id })
 )
 }
 // === [module: src/client/tabs/boundaries.js] ===
+
 const WALL_TYPE_META = {
 forbid_cmd: { label: '禁跑命令', placeholder: '输入禁跑的命令关键词（如 npm publish、git push --force）…' },
 forbid_path: { label: '禁碰路径', placeholder: '输入禁止读写的文件夹或文件（如 .github/workflows、infra/prod）…' },
@@ -73175,9 +74663,11 @@ restrict_write: { label: '仅限某目录可写', placeholder: '输入唯一允�
 require_approval_cmd: { label: '高危命令先请示', placeholder: '输入运行前要先问你的命令（如 prisma migrate）…' },
 deny_tool: { label: '禁用工具', placeholder: '输入要禁用的工具名（如 run_command、write_file）…' },
 }
+
 function GuardWallsCard({ view }) {
 const [wallMenuOpen, setWallMenuOpen] = React.useState(false)
 const [confirmDeleteWallId, setConfirmDeleteWallId] = React.useState('')
+
 React.useEffect(() => {
 if (!confirmDeleteWallId) return undefined
 const t = setTimeout(() => setConfirmDeleteWallId(''), 3000)
@@ -73193,6 +74683,7 @@ clearTimeout(timer)
 document.removeEventListener('click', close)
 }
 }, [wallMenuOpen])
+
 const allWalls = Array.isArray(view.guardWalls) ? view.guardWalls.filter(Boolean) : []
 const walls = allWalls.filter(w => !isWallPack(w))
 const packs = allWalls.filter(isWallPack)
@@ -73206,6 +74697,7 @@ const draftPattern = view.wallDraftPattern || ''
 const selectedIds = (Array.isArray(view.wallSelectedIds) ? view.wallSelectedIds : [])
 .filter(id => walls.some(w => w && w.id === id))
 const selectedSet = new Set(selectedIds)
+
 const bucketCounts = {}
 for (const w of walls) {
 if (!w || !w.ruleType) continue
@@ -73213,6 +74705,7 @@ const k = (w.scope === 'paused' ? 'paused|' : 'active|') + w.ruleType
 bucketCounts[k] = (bucketCounts[k] || 0) + 1
 }
 const hasMergeableWallGroup = !packs.length && Object.values(bucketCounts).some(c => c >= 2)
+
 const submitNewWall = () => {
 void saveGuardWallApi({
 title: draftTitle,
@@ -73221,6 +74714,7 @@ pattern: draftPattern,
 scope: draftScope,
 })
 }
+
 const exportWallsJson = () => {
 const clean = allWalls.map(w => ({
 ...(isWallPack(w) ? { packId: w.id } : {}),
@@ -73251,6 +74745,7 @@ return
 } catch {}
 copyText(jsonText, bi('📋 已复制拦截规则 JSON 到剪贴板', '📋 Copied block rules JSON'))
 }
+
 const handleImportWalls = async (e) => {
 const file = e && e.target && e.target.files && e.target.files[0]
 if (e && e.target) e.target.value = ''
@@ -73285,6 +74780,7 @@ patch({ notice: bi(`📥 已导入 ${added} 条自定义拦截规则（重复项
 patch({ error: bi('导入拦截规则失败：', 'Import failed: ') + String((err && err.message) || err) })
 }
 }
+
 return h(
 AccCard,
 {
@@ -73521,14 +75017,17 @@ bi(
 ),
 )
 }
+
 function BoundCard({ field, label, dot, items, pinnedItems, pausedItems, pausedPinnedItems, view }) {
 const [editingItem, setEditingItem] = React.useState('')
 const [editingVal, setEditingVal] = React.useState('')
+
 const collapsedCols = (view && view.boundCollapsedCols) || store.boundCollapsedCols || {}
 const isColCollapsed = Boolean(collapsedCols[field])
 const toggleColCollapsed = () => patch({
 boundCollapsedCols: { ...collapsedCols, [field]: !isColCollapsed },
 })
+
 const activeList = Array.isArray(items) ? items : []
 const pausedList = Array.isArray(pausedItems) ? pausedItems : []
 const pinnedSet = new Set(Array.isArray(pinnedItems) ? pinnedItems : [])
@@ -73536,11 +75035,13 @@ const pausedPinnedSet = new Set(Array.isArray(pausedPinnedItems) ? pausedPinnedI
 const selected = ((store.boundSelected && store.boundSelected[field]) || []).filter(x => activeList.includes(x))
 const isConsolidatingCol = store.boundConsolidating === field
 const [confirmDeleteBoundItem, setConfirmDeleteBoundItem] = React.useState('')
+
 React.useEffect(() => {
 if (!confirmDeleteBoundItem) return undefined
 const t = setTimeout(() => setConfirmDeleteBoundItem(''), 3000)
 return () => clearTimeout(t)
 }, [confirmDeleteBoundItem])
+
 const saveInlineEdit = () => {
 const nextText = editingVal.trim()
 const prevText = editingItem
@@ -73550,11 +75051,13 @@ if (prevText && nextText && nextText !== prevText) {
 void editBoundRule(field, prevText, nextText)
 }
 }
+
 const pinnedCountInCol = activeList.filter(x => pinnedSet.has(x)).length
 const combinedEntries = [
 ...activeList.map(item => ({ item, isPaused: false })),
 ...pausedList.map(item => ({ item, isPaused: true })),
 ]
+
 const uiLabel = (label === '必须做' || label === '必做事项' || field === 'allowed')
 ? bi('必须做', 'Must Do')
 : ((label === '不要做' || label === '禁止红线' || field === 'forbidden')
@@ -73567,6 +75070,7 @@ const softDot = field === 'allowed' ? 'var(--dnb-sage, #63d1b0)' : (field === 'f
 const countLabel = pausedList.length > 0
 ? `${activeList.length} ${bi('生效', 'on')} · ${pausedList.length} ${bi('暂挂', 'paused')}`
 : (activeList.length ? String(activeList.length) : '')
+
 return h(
 AccCard,
 {
@@ -73633,6 +75137,7 @@ const isPinned = isPaused ? pausedPinnedSet.has(item) : pinnedSet.has(item)
 const isChecked = !isPaused && selected.includes(item)
 const isRowEditing = editingItem === item
 const currentScope = isPaused ? 'paused' : (isPinned ? 'global' : 'session')
+
 return h(
 'div',
 {
@@ -73753,6 +75258,7 @@ if (currentScope !== opt.key) void setBoundScope(field, item, opt.key, { isPinne
 }),
 )
 }
+
 function BoundariesTab({ store: view, themeId = '' }) {
 const resolvedTheme = themeId || cuiThemeFromSkin((view && view.uiSkin) || 'glass')
 const [showEnv, setShowEnv] = React.useState(() => (view && view.boundSubTab) === 'env')
@@ -73771,6 +75277,7 @@ clearTimeout(timer)
 document.removeEventListener('click', close)
 }
 }, [view.boundMoreMenuOpen])
+
 const bounds = (view.board && view.board.bounds) || {}
 const pinnedBounds = (view.board && view.board.pinnedBounds) || {}
 const pausedBounds = (view.board && view.board.pausedBounds) || {}
@@ -73815,6 +75322,7 @@ const rows = [
 [bi('数据文件', 'Board File'), info.boardFile],
 [bi('会话 ID', 'Session ID'), view.sessionId],
 ].filter(([, val]) => val)
+
 return h(
 'div',
 {
@@ -73832,6 +75340,7 @@ subEn: safetyDisabled ? 'Built-in guardrails paused' : 'Pre-tool blocks & AI gui
 metaText: `${activeWallCount} ${bi('条拦截规则', 'block rules')} · ${totalPinnedCount} ${bi('条全局规矩', 'global notes')}`,
 tone: safetyDisabled ? 'warn' : 'ok',
 }),
+
 h(
 'div',
 { 'data-dnb-section': 'bound-walls' },
@@ -73921,6 +75430,7 @@ safetyGuardPauseWalls: activeWallCount > 0,
 h(InstalledWallPacks, { packs: wallsList.filter(isWallPack), busy: view.busy }),
 h(GuardWallsCard, { view }),
 ),
+
 h(
 'div',
 { 'data-dnb-section': 'bound-rules' },
@@ -74116,8 +75626,11 @@ maxWidth: '68%',
 ),
 )
 }
+
 // === [module: src/client/v3/advisor-turn-tail.js] ===
+
 const ADVISOR_TAIL_STYLE_ID = 'dsh-chief-advisor-tail-style'
+
 function ensureAdvisorTailStyle() {
 if (typeof document === 'undefined' || !document.head) return
 if (document.getElementById(ADVISOR_TAIL_STYLE_ID)) return
@@ -74235,6 +75748,7 @@ style.textContent = `
 `
 document.head.appendChild(style)
 }
+
 function fmtAdvClock(sec) {
 const s = Math.max(0, Math.floor(Number(sec) || 0))
 if (s < 60) return `${s}s`
@@ -74242,6 +75756,7 @@ const m = Math.floor(s / 60)
 const rem = s % 60
 return `${m}m${rem > 0 ? ` ${rem}s` : ''}`
 }
+
 function pickConsultForTurn(consults, turnNum) {
 if (!consults || typeof consults !== 'object') return null
 const active = consults.active && typeof consults.active === 'object' ? consults.active : null
@@ -74261,10 +75776,12 @@ return null
 if (active) return active
 return list.length > 0 ? list[list.length - 1] : null
 }
+
 function buildAdvisorTurnTailModel(consults, turnNum = null, nowMs = Date.now()) {
 if (!consults || consults.sessionEnabled === false || consults.enabled === false) return null
 const rec = pickConsultForTurn(consults, turnNum)
 if (!rec) return null
+
 const status = String(rec.status || 'done')
 if (status === 'running') {
 const startedAt = Number(rec.startedAt) || nowMs
@@ -74298,6 +75815,7 @@ longWaitTip: showLongWaitTip
 : '',
 }
 }
+
 const elapsedSec = Math.max(0, Math.round((Number(rec.elapsedMs) || 0) / 1000))
 const truncated = Boolean(rec.truncated)
 const imageCount = Number(rec.imageCount) || 0
@@ -74338,8 +75856,10 @@ headline: `🩺 ${rec.stageLabel || '复核检查'} · ${advModelDisp} · ${stat
 longWaitTip: truncated ? '仅截取了上限内的关键建议，主模型可按需针对未完部分继续追问。' : '',
 }
 }
+
 const _advTailShared = new Map()
 let _advTailSubSeq = 0
+
 function _advTailSnapshotSig(val) {
 if (!val || typeof val !== 'object') return ''
 const hist = Array.isArray(val.history) ? val.history : []
@@ -74348,6 +75868,7 @@ const holds = Array.isArray(val.holds) ? val.holds : []
 const act = val.active && typeof val.active === 'object' ? val.active : null
 return `${val.enabled === false ? 0 : 1}|${act ? `${act.id}:${act.status}:${act.startedAt || ''}` : '-'}|${hist.length}|${last ? `${last.id}:${last.status}:${last.verdict || ''}:${last.blocked ? 1 : 0}:${last.truncated ? 1 : 0}` : '-'}|h${holds.length}`
 }
+
 function _advTailGetEntry(sid) {
 let entry = _advTailShared.get(sid)
 if (!entry) {
@@ -74364,6 +75885,7 @@ _advTailShared.set(sid, entry)
 }
 return entry
 }
+
 function _advTailNotify(entry) {
 for (const fn of entry.listeners) {
 try { fn(entry.sid, entry.data) } catch {}
@@ -74385,6 +75907,7 @@ advisorConsults: entry.data,
 }
 }
 }
+
 function _advTailSchedule(entry) {
 if (entry.timer) {
 clearTimeout(entry.timer)
@@ -74398,6 +75921,7 @@ entry.timer = null
 void _advTailPollOnce(entry.sid)
 }, 1200)
 }
+
 function _advTailPollOnce(sid) {
 const entry = _advTailShared.get(sid)
 if (!entry || entry.listeners.size === 0 || typeof fetch !== 'function') return Promise.resolve(null)
@@ -74428,6 +75952,7 @@ if (_advTailShared.get(sid) === entry) _advTailSchedule(entry)
 })()
 return entry.inFlight
 }
+
 function _advTailSubscribe(sid, listener, wantInitialFetch) {
 const entry = _advTailGetEntry(sid)
 entry.listeners.add(listener)
@@ -74449,6 +75974,7 @@ _advTailShared.delete(sid)
 }
 }
 }
+
 function _advTailSetFastPoll(sid, token, active) {
 const entry = _advTailShared.get(sid)
 if (!entry) return
@@ -74456,6 +75982,7 @@ if (active) entry.fastTokens.add(token)
 else entry.fastTokens.delete(token)
 _advTailSchedule(entry)
 }
+
 function AdvisorTurnTail(props) {
 const storeView = useStoreSelector(s => ({
 sessionId: s.sessionId,
@@ -74475,6 +76002,7 @@ const rawTurn = turnObj
 const turnNum = variant === 'panel'
 ? null
 : ((typeof rawTurn === 'number' && Number.isFinite(rawTurn) && rawTurn > 0) ? rawTurn : null)
+
 const [remoteState, setRemoteState] = React.useState(null)
 const [expanded, setExpanded] = React.useState(false)
 const [stopping, setStopping] = React.useState(false)
@@ -74485,14 +76013,17 @@ if (!subTokenRef.current) {
 _advTailSubSeq += 1
 subTokenRef.current = `adv-sub-${_advTailSubSeq}`
 }
+
 React.useEffect(() => {
 ensureAdvisorTailStyle()
 }, [])
+
 const propConsults = (props && props.consults && typeof props.consults === 'object') ? props.consults : null
 const storeConsults = (storeView && storeView.sessionId === sid && storeView.chiefMeta && storeView.chiefMeta.advisorConsults)
 ? storeView.chiefMeta.advisorConsults
 : null
 const baseConsults = propConsults || storeConsults
+
 React.useEffect(() => {
 setDismissedId('')
 if (!sid) {
@@ -74508,31 +76039,38 @@ sid,
 wantInitialFetch,
 )
 }, [sid, variant])
+
 React.useEffect(() => {
 if (remoteState && remoteState.sid === sid && baseConsults && baseConsults !== remoteState.data) {
 setRemoteState(null)
 }
 }, [sid, baseConsults])
+
 const liveRemote = (remoteState && remoteState.sid === sid) ? remoteState.data : null
 const mergedConsults = liveRemote || baseConsults
 const isRunning = Boolean(mergedConsults && mergedConsults.active)
+
 React.useEffect(() => {
 if (!sid) return undefined
 const token = subTokenRef.current
 _advTailSetFastPoll(sid, token, isRunning)
 return () => _advTailSetFastPoll(sid, token, false)
 }, [sid, isRunning])
+
 React.useEffect(() => {
 if (!isRunning) return undefined
 const iv = setInterval(() => setNowTick(Date.now()), 1000)
 return () => clearInterval(iv)
 }, [isRunning])
+
 const model = buildAdvisorTurnTailModel(mergedConsults, turnNum, nowTick)
 if (!model || !model.visible) return null
 if (variant === 'panel' && model.status !== 'running' && dismissedId && dismissedId === model.id) {
 return null
 }
+
 const histList = mergedConsults && Array.isArray(mergedConsults.history) ? mergedConsults.history : []
+
 const onStop = async (e) => {
 if (e && e.stopPropagation) e.stopPropagation()
 if (!sid || stopping) return
@@ -74544,6 +76082,7 @@ if (sid) void _advTailPollOnce(sid)
 setStopping(false)
 }
 }
+
 return h(
 'div',
 {
@@ -74614,6 +76153,7 @@ expanded && model.advice
 )
 }
 // === [module: src/client/voice-phonetics.js] ===
+
 const VP_GB2312_BOUNDARIES = [
 ['啊', 'a'], ['哎', 'ai'], ['鞍', 'an'], ['肮', 'ang'], ['凹', 'ao'],
 ['芭', 'ba'], ['白', 'bai'], ['斑', 'ban'], ['邦', 'bang'], ['苞', 'bao'],
@@ -74702,6 +76242,7 @@ const VP_GB2312_BOUNDARIES = [
 ['邹', 'zou'], ['租', 'zu'], ['钻', 'zuan'], ['嘴', 'zui'], ['尊', 'zun'],
 ['昨', 'zuo'],
 ]
+
 const VP_EXTRA_CJK_PINYIN = Object.freeze({
 橘: 'ju', 喵: 'miao', 咪: 'mi', 哒: 'da', 啵: 'bo', 啾: 'jiu',
 鲲: 'kun', 鹭: 'lu', 娅: 'ya', 琪: 'qi', 璇: 'xuan', 昊: 'hao',
@@ -74710,6 +76251,7 @@ const VP_EXTRA_CJK_PINYIN = Object.freeze({
 瑾: 'jin', 宸: 'chen', 轩: 'xuan', 曜: 'yao', 翎: 'ling', 咩: 'mie',
 噜: 'lu', 哇: 'wa', 呀: 'ya', 咯: 'ge',
 })
+
 const VP_POLYPHONES = Object.freeze({
 长: ['chang', 'zhang'], 参: ['can', 'shen'], 奇: ['qi', 'ji'], 阿: ['a', 'e'],
 重: ['chong', 'zhong'], 行: ['xing', 'hang'], 乐: ['le', 'yue'], 和: ['he', 'huo'],
@@ -74721,11 +76263,13 @@ const VP_POLYPHONES = Object.freeze({
 校: ['xiao', 'jiao'], 降: ['jiang', 'xiang'], 说: ['shuo', 'shui'], 血: ['xue', 'xie'],
 率: ['lv', 'shuai'], 宁: ['ning'],
 })
+
 let vpTablesReady = false
 let vpL1Map = null
 let vpIcuCollator = null
 let vpIcuAnchors = null
 const vpCharCache = new Map()
+
 function vpEnsureTables() {
 if (vpTablesReady) return
 vpTablesReady = true
@@ -74771,6 +76315,7 @@ vpIcuCollator = null
 vpIcuAnchors = null
 }
 }
+
 function vpIcuLookupPinyin(ch) {
 if (!vpIcuCollator || !vpIcuAnchors || !vpIcuAnchors.length) return ''
 let lo = 0
@@ -74787,6 +76332,7 @@ hi = mid - 1
 }
 return ans >= 0 ? vpIcuAnchors[ans].py : ''
 }
+
 function vpCharToPinyins(ch) {
 if (!ch || !/^[\u4e00-\u9fff]$/.test(ch)) return []
 const cached = vpCharCache.get(ch)
@@ -74808,6 +76354,7 @@ if (icu) out.push(icu)
 vpCharCache.set(ch, out)
 return out
 }
+
 const VP_INITIAL_GROUPS = [
 ['b', 'p'],
 ['d', 't'],
@@ -74820,6 +76367,7 @@ const VP_INITIAL_GROUPS = [
 ['y', ''],
 ['w', ''],
 ]
+
 const VP_FINAL_GROUPS = [
 ['ao', 'ou', 'o'],
 ['ai', 'ei', 'e'],
@@ -74831,12 +76379,14 @@ const VP_FINAL_GROUPS = [
 ['ui', 'ei', 'i'],
 ['iu', 'ou', 'u'],
 ]
+
 function vpSplitSyllable(py) {
 const s = String(py || '').toLowerCase()
 if (/^(?:zh|ch|sh)/.test(s)) return { initial: s.slice(0, 2), final: s.slice(2) }
 if (/^[bpmfdtnlgkhjqxrzcsyw]/.test(s)) return { initial: s[0], final: s.slice(1) }
 return { initial: '', final: s }
 }
+
 function vpNormalizeFuzzyPinyin(py) {
 const { initial, final } = vpSplitSyllable(py)
 let fi = initial
@@ -74845,6 +76395,7 @@ else if (fi === 'ch') fi = 'c'
 else if (fi === 'sh') fi = 's'
 else if (fi === 'l' || fi === 'r') fi = 'n'
 else if (fi === 'f') fi = 'h'
+
 let ff = final
 .replace(/ve/g, 'ue')
 .replace(/v/g, 'u')
@@ -74857,6 +76408,7 @@ else if (ff === 'iong') ff = 'un'
 else if (ff === 'uo') ff = 'o'
 return fi + ff
 }
+
 function vpSameGroup(a, b, groups) {
 if (a === b) return true
 for (const grp of groups) {
@@ -74864,7 +76416,9 @@ if (grp.includes(a) && grp.includes(b)) return true
 }
 return false
 }
+
 const VP_JQ_SHORT_I_FINALS = new Set(['i', 'ie'])
+
 const VP_FH_CONFUSABLE = new Set([
 'fa|hua', 'hua|fa',
 'fan|huan', 'huan|fan',
@@ -74874,6 +76428,7 @@ const VP_FH_CONFUSABLE = new Set([
 'feng|hong', 'hong|feng',
 'fo|huo', 'huo|fo',
 ])
+
 function vpPairNearScore(pa, pb) {
 if (!pa || !pb) return 0
 if (vpNormalizeFuzzyPinyin(pa) === vpNormalizeFuzzyPinyin(pb)) return 2
@@ -74896,6 +76451,7 @@ return 1
 }
 return 0
 }
+
 function vpAcousticCharScore(a, b) {
 if (a === b) return 2
 const pya = vpCharToPinyins(a)
@@ -74911,6 +76467,7 @@ if (sc > best) best = sc
 }
 return best
 }
+
 function vpMatchCjkSliceFuzzy(cand, slice, extraStrictFn = null) {
 if (!cand || !slice || cand.length !== slice.length || cand.length < 2) return false
 if (!/^[\u4e00-\u9fff]+$/.test(slice)) return false
@@ -74927,6 +76484,7 @@ if (sc >= 2) strictCount += 1
 if (len <= 2) return strictCount === len
 return strictCount >= len - 1
 }
+
 function vpBuildLeadPinyinPrefixes(firstChar) {
 const pys = vpCharToPinyins(firstChar)
 if (!pys.length) return []
@@ -74941,6 +76499,7 @@ const { initial: fi } = vpSplitSyllable(fuzzy)
 if (fi) set.add(fi)
 set.add(py[0])
 if (fuzzy[0]) set.add(fuzzy[0])
+
 if (initial === 'z') set.add('zh')
 else if (initial === 'c') set.add('ch')
 else if (initial === 's') set.add('sh')
@@ -74949,6 +76508,7 @@ else if (initial === 'l') set.add('n')
 }
 return Array.from(set).filter(Boolean).sort((a, b) => b.length - a.length)
 }
+
 function vpNormalizeAsciiKey(str) {
 return String(str || '')
 .toLowerCase()
@@ -74958,12 +76518,14 @@ return String(str || '')
 .replace(/y/g, 'i')
 .replace(/([a-z])\1+/g, '$1')
 }
+
 function vpAsciiFirstGroupMatch(a, b) {
 if (!a || !b) return false
 if (a === b) return true
 const groups = [['c', 'k', 's'], ['j', 'g'], ['f', 'p']]
 return groups.some(g => g.includes(a) && g.includes(b))
 }
+
 function vpLevenshtein(a, b) {
 const m = a.length
 const n = b.length
@@ -74980,6 +76542,7 @@ for (let j = 0; j <= n; j += 1) prev[j] = cur[j]
 }
 return prev[n]
 }
+
 function vpFuzzyAsciiMatch(candAscii, tokenAscii) {
 const c = String(candAscii || '').toLowerCase()
 const t = String(tokenAscii || '').toLowerCase()
@@ -74993,7 +76556,9 @@ if (Math.abs(kc.length - kt.length) > 1) return false
 return vpLevenshtein(kc, kt) <= 1
 }
 // === [module: src/client/voice-recorder.js] ===
+
 const TARGET_SAMPLE_RATE = 16000
+
 function voiceRecCanRecord() {
 try {
 return Boolean(
@@ -75007,6 +76572,7 @@ typeof navigator !== 'undefined'
 return false
 }
 }
+
 function voiceRecHasBrowserStt() {
 try {
 return Boolean(
@@ -75017,6 +76583,7 @@ typeof window !== 'undefined'
 return false
 }
 }
+
 function voiceRecPeakOf(floatSamples) {
 if (!floatSamples || !floatSamples.length) return 0
 let peak = 0
@@ -75026,6 +76593,7 @@ if (a > peak) peak = a
 }
 return peak
 }
+
 function voiceRecRmsOf(floatSamples) {
 const len = floatSamples && floatSamples.length ? floatSamples.length : 0
 if (!len) return 0
@@ -75039,6 +76607,7 @@ sq += d * d
 }
 return Math.sqrt(sq / len)
 }
+
 function voiceRecRemoveDcAndNormalize(
 floatSamples,
 { targetPeak = 0.72, maxGain = 6.0, minRmsForBoost = 0.004 } = {},
@@ -75071,6 +76640,7 @@ out[i] = s > 1 ? 1 : (s < -1 ? -1 : s)
 }
 return out
 }
+
 function downsampleFloat32(samples, inRate, outRate = TARGET_SAMPLE_RATE) {
 const src = samples instanceof Float32Array ? samples : new Float32Array(samples || 0)
 const srIn = Number(inRate) || outRate
@@ -75090,6 +76660,7 @@ out[i] = v > 1 ? 1 : (v < -1 ? -1 : v)
 }
 return out
 }
+
 function voiceRecFloatToPcm16(floatSamples) {
 const src = floatSamples || []
 const out = new Int16Array(src.length)
@@ -75099,6 +76670,7 @@ out[i] = s < 0 ? Math.round(s * 0x8000) : Math.round(s * 0x7fff)
 }
 return out
 }
+
 function voiceRecEncodeWave(pcm16, sampleRate = TARGET_SAMPLE_RATE) {
 const samples = pcm16 instanceof Int16Array ? pcm16 : voiceRecFloatToPcm16(pcm16)
 const sr = Number(sampleRate) || TARGET_SAMPLE_RATE
@@ -75106,6 +76678,7 @@ const dataBytes = samples.length * 2
 const buf = new ArrayBuffer(44 + dataBytes)
 const view = new DataView(buf)
 const bytes = new Uint8Array(buf)
+
 const writeAscii = (offset, str) => {
 for (let i = 0; i < str.length; i += 1) bytes[offset + i] = str.charCodeAt(i)
 }
@@ -75122,11 +76695,13 @@ view.setUint16(32, 2, true)
 view.setUint16(34, 16, true)
 writeAscii(36, 'data')
 view.setUint32(40, dataBytes, true)
+
 for (let i = 0; i < samples.length; i += 1) {
 view.setInt16(44 + i * 2, samples[i], true)
 }
 return bytes
 }
+
 function voiceRecUint8ToBase64(bytes) {
 const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || 0)
 if (typeof Buffer === 'function') {
@@ -75139,6 +76714,7 @@ bin += String.fromCharCode(...arr.subarray(i, i + chunk))
 }
 return btoa(bin)
 }
+
 function createVoiceVadTracker({
 speechThreshold = 0.018,
 silenceMs = 1300,
@@ -75150,9 +76726,11 @@ const th = Math.max(0.004, Number(speechThreshold) || 0.018)
 const silWait = Math.max(400, Number(silenceMs) || 1300)
 const minSpeak = Math.max(120, Number(minSpeechMs) || 320)
 const idleLimit = Math.max(3000, Number(maxIdleMs) || 12000)
+
 let firstSpeechAt = 0
 let lastSpeechAt = 0
 let ended = false
+
 return {
 get heardSpeech() {
 return firstSpeechAt > 0
@@ -75162,6 +76740,7 @@ if (ended) return { vadEvent: 'none', heardSpeech: firstSpeechAt > 0 }
 const p = Number(peak) || 0
 const now = Number(nowMs) || Date.now()
 let vadEvent = 'none'
+
 if (p >= th) {
 if (!firstSpeechAt) {
 firstSpeechAt = now
@@ -75170,6 +76749,7 @@ vadEvent = 'speech_start'
 lastSpeechAt = now
 return { vadEvent, heardSpeech: true }
 }
+
 if (firstSpeechAt > 0) {
 const spokenDuration = Math.max(0, lastSpeechAt - firstSpeechAt)
 const quietDuration = Math.max(0, now - lastSpeechAt)
@@ -75183,6 +76763,7 @@ return { vadEvent: 'silence_end', heardSpeech: true }
 }
 return { vadEvent: 'none', heardSpeech: true }
 }
+
 if ((now - startedAt) >= idleLimit) {
 ended = true
 return { vadEvent: 'idle_timeout', heardSpeech: false }
@@ -75191,6 +76772,7 @@ return { vadEvent: 'none', heardSpeech: false }
 },
 }
 }
+
 function createAdaptiveWakeSegmenter({
 sampleRate = TARGET_SAMPLE_RATE,
 preRollMs = 600,
@@ -75210,6 +76792,7 @@ const reqConfirm = Math.max(1, Math.round(Number(confirmFrames) || 2))
 const silWait = Math.max(250, Number(silenceMs) || 550)
 const minSpeak = Math.max(100, Number(minSpeechMs) || 180)
 const maxSpeak = Math.max(1500, Number(maxSpeechMs) || 6500)
+
 let noiseFloor = 0.003
 let preRollFrames = []
 let preRollSamples = 0
@@ -75220,6 +76803,7 @@ let consecAbove = 0
 let firstAboveAt = 0
 let speechStartedAt = 0
 let lastVoiceAt = 0
+
 const pushPreRoll = (frame, maxSamp) => {
 preRollFrames.push(frame)
 preRollSamples += frame.length
@@ -75228,6 +76812,7 @@ const dropped = preRollFrames.shift()
 preRollSamples -= dropped.length
 }
 }
+
 return {
 get speaking() {
 return speaking
@@ -75253,6 +76838,7 @@ const now = Number(nowMs) || Date.now()
 const rms = voiceRecRmsOf(frame)
 const enterTh = Math.max(minRms, noiseFloor * mult + 0.0025)
 const exitTh = Math.max(minRms * 0.62, noiseFloor * 1.65 + 0.0015)
+
 if (!speaking) {
 pushPreRoll(frame, preMaxSamples)
 if (rms >= enterTh) {
@@ -75277,6 +76863,7 @@ firstAboveAt = 0
 noiseFloor = Math.max(0.001, Math.min(0.03, noiseFloor * 0.94 + rms * 0.06))
 return { event: 'none', rms, noiseFloor, threshold: enterTh }
 }
+
 speechFrames.push(frame)
 speechSamples += frame.length
 if (rms >= exitTh) {
@@ -75314,6 +76901,7 @@ return { event: 'none', rms, noiseFloor, threshold: exitTh }
 },
 }
 }
+
 async function startChiefVoiceRecording({
 onLevel = null,
 onMaxDuration = null,
@@ -75364,6 +76952,7 @@ if (audioCtx && audioCtx.state !== 'closed') void audioCtx.close()
 } catch {}
 throw initErr
 }
+
 const chunks = []
 let totalSamples = 0
 let stopped = false
@@ -75379,6 +76968,7 @@ maxIdleMs: vad.maxIdleMs || 12000,
 startedAt,
 })
 : null
+
 const cleanup = () => {
 if (maxTimer) {
 clearTimeout(maxTimer)
@@ -75395,6 +76985,7 @@ try {
 if (audioCtx && audioCtx.state !== 'closed') void audioCtx.close()
 } catch {}
 }
+
 processor.onaudioprocess = (ev) => {
 if (stopped) return
 const input = ev && ev.inputBuffer ? ev.inputBuffer.getChannelData(0) : null
@@ -75419,9 +77010,11 @@ vad.onAutoStop('idle-timeout')
 }
 }
 }
+
 source.connect(processor)
 processor.connect(silentGain)
 silentGain.connect(audioCtx.destination)
+
 if (maxDurationMs > 0) {
 maxTimer = setTimeout(() => {
 if (!stopped && typeof onMaxDuration === 'function') {
@@ -75429,6 +77022,7 @@ onMaxDuration()
 }
 }, maxDurationMs)
 }
+
 return {
 stop() {
 if (stopped) return null
@@ -75463,6 +77057,7 @@ cleanup()
 },
 }
 }
+
 async function startContinuousWakeMonitor({
 onSegment = null,
 onSpeechStart = null,
@@ -75517,6 +77112,7 @@ if (audioCtx && audioCtx.state !== 'closed') void audioCtx.close()
 } catch {}
 throw initErr
 }
+
 const segmenter = createAdaptiveWakeSegmenter({
 sampleRate: TARGET_SAMPLE_RATE,
 preRollMs,
@@ -75527,6 +77123,7 @@ maxSpeechMs,
 })
 let stopped = false
 let paused = false
+
 const cleanup = () => {
 try { processor.onaudioprocess = null } catch {}
 try { processor.disconnect() } catch {}
@@ -75540,6 +77137,7 @@ if (audioCtx && audioCtx.state !== 'closed') void audioCtx.close()
 } catch {}
 segmenter.reset()
 }
+
 processor.onaudioprocess = (ev) => {
 if (stopped || paused) return
 const input = ev && ev.inputBuffer ? ev.inputBuffer.getChannelData(0) : null
@@ -75571,14 +77169,17 @@ rms,
 })
 }
 }
+
 source.connect(processor)
 processor.connect(silentGain)
 silentGain.connect(audioCtx.destination)
+
 const stopAll = () => {
 if (stopped) return
 stopped = true
 cleanup()
 }
+
 return {
 pause() {
 paused = true
@@ -75591,6 +77192,7 @@ stop: stopAll,
 cancel: stopAll,
 }
 }
+
 function startBrowserSpeechDictation({
 lang = 'zh-CN',
 continuous = false,
@@ -75606,6 +77208,7 @@ rec.lang = lang
 rec.interimResults = true
 rec.continuous = Boolean(continuous)
 let finalText = ''
+
 rec.onresult = (event) => {
 let interim = ''
 let deltaFinal = ''
@@ -75635,6 +77238,7 @@ stop() { try { rec.stop() } catch {} },
 abort() { try { rec.abort() } catch {} },
 }
 }
+
 async function transcribeRecordedWaveApi({
 audioBase64 = '',
 mimeType = 'audio/wav',
@@ -75658,6 +77262,7 @@ saveToInbox: saveToInbox !== false,
 }),
 })
 }
+
 const WAKE_PREFIX_RE = /^(?:(?:嗨|嘿|喂|喂喂|哎|哎呀|诶|欸|那个|嗯|额|呃|你好|您好|哈喽|早安|晚安|麻烦|请问|请|叫一下|喊一下|叫|喊|hey|hi|hello)[\s,，。!！、~～]*)+/i
 const WAKE_GREETING_ONLY_RE = /^(?:在吗|在不在|在不在啊|在吗啊|你在吗|你好|您好|你好呀|哈喽|醒醒|出来|听得到吗|听得见吗|听见了吗|能听到吗|帮我个忙|聊聊|聊聊天|啊|呀|呐|呢|吧|哈|欸|诶|哦|喔|hello|hi|hey|there)?[\s,，。!！?？~～]*$/i
 const WAKE_PARTICLE_TAIL = '(?:[啊呀呐呢吧哈哦喔欸诶]+)?'
@@ -75670,6 +77275,7 @@ const WAKE_HOMOPHONE_GROUPS = [
 ['小克', '小可', '晓克', 'claude', '克劳德'],
 ['鲸鱼娘', '小鲸鱼', '经语娘', '金鱼娘', '京语娘', '金语娘', 'deepseek'],
 ]
+
 const WAKE_HOMOPHONE_CLUSTERS = [
 '鲸金京晶精经静景惊竞劲进紧',
 '宝保抱包报爆豹饱',
@@ -75691,10 +77297,12 @@ const WAKE_HOMOPHONE_CLUSTERS = [
 '糖唐堂',
 '豆斗逗',
 ]
+
 const WAKE_CHAR_TO_CLUSTER = new Map()
 WAKE_HOMOPHONE_CLUSTERS.forEach((grp, idx) => {
 for (const ch of grp) WAKE_CHAR_TO_CLUSTER.set(ch, idx)
 })
+
 const WAKE_LEAD_CHAR_PINYIN = new Map([
 ...['鲸', '金', '京', '晶', '精', '经', '静', '景', '惊'].map(c => [c, ['jing', 'jin', 'j']]),
 ...['参', '餐', '三'].map(c => [c, ['can', 'chan', 'san', 'c']]),
@@ -75703,6 +77311,7 @@ const WAKE_LEAD_CHAR_PINYIN = new Map([
 ...['星', '新', '心'].map(c => [c, ['xing', 'xin', 'x']]),
 ['杰', ['jie', 'j']],
 ])
+
 function voiceRecCharsMatchAcoustic(a, b) {
 if (a === b) return true
 const ca = WAKE_CHAR_TO_CLUSTER.get(a)
@@ -75710,11 +77319,13 @@ const cb = WAKE_CHAR_TO_CLUSTER.get(b)
 if (ca !== undefined && ca === cb) return true
 return vpAcousticCharScore(a, b) >= 2
 }
+
 function voiceRecNormalizeCjkPunct(text) {
 return String(text || '')
 .replace(/([\u4e00-\u9fff])[\s,，、·.]+(?=[\u4e00-\u9fff])/g, '$1')
 .trim()
 }
+
 function voiceRecStripBpePinyinNoise(text) {
 return voiceRecNormalizeCjkPunct(text)
 .replace(
@@ -75723,9 +77334,11 @@ return voiceRecNormalizeCjkPunct(text)
 )
 .trim()
 }
+
 function voiceRecIsUnsafeBefore(prefixText) {
 return /(?:[的了着过在是从把被对给]|改一下|修改|关于|查看)\s*$/.test(prefixText || '')
 }
+
 function voiceRecExtractWakeTail(tailRaw) {
 let rem = String(tailRaw || '').trim()
 rem = rem.replace(/^[啊呀呐呢吧哈哦喔欸诶]+(?=[\s,，。!！?？:：~～、]|$)/, '').trim()
@@ -75736,6 +77349,7 @@ rem = rem.replace(/^[啊呀呐呢吧哈哦喔欸诶]+[\s,，。!！?？:：~～�
 const isGreetingOnly = !rem || WAKE_GREETING_ONLY_RE.test(rem)
 return { remainder: rem, isGreetingOnly }
 }
+
 function matchChiefWakeCall(rawText, chiefNames = [], opts = {}) {
 const raw = String(rawText || '').trim()
 if (!raw) return { matched: false, matchedName: '', remainder: '', isGreetingOnly: false }
@@ -75752,6 +77366,7 @@ for (const alias of grp) expanded.add(alias)
 }
 }
 const candidates = Array.from(expanded).sort((a, b) => b.length - a.length)
+
 const variants = [raw.replace(WAKE_PREFIX_RE, '').trim()]
 const dePunctRaw = voiceRecNormalizeCjkPunct(raw)
 const dePunctStripped = dePunctRaw.replace(WAKE_PREFIX_RE, '').trim()
@@ -75759,6 +77374,7 @@ if (dePunctStripped && !variants.includes(dePunctStripped)) variants.push(dePunc
 const deBpeRaw = voiceRecStripBpePinyinNoise(raw)
 const deBpeStripped = deBpeRaw.replace(WAKE_PREFIX_RE, '').trim()
 if (deBpeStripped && !variants.includes(deBpeStripped)) variants.push(deBpeStripped)
+
 for (const textVar of variants) {
 for (const candidate of candidates) {
 const escaped = candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -75773,6 +77389,7 @@ return { matched: true, matchedName: candidate, remainder: tail.remainder, isGre
 }
 }
 }
+
 if (opts && opts.allowAnywhere) {
 const rawVariants = [raw]
 if (dePunctRaw && !rawVariants.includes(dePunctRaw)) rawVariants.push(dePunctRaw)
@@ -75794,6 +77411,7 @@ return { matched: true, matchedName: candidate, remainder: tail.remainder, isGre
 }
 }
 }
+
 const cjkSeeds = candidates.filter(c => /^[\u4e00-\u9fff]{2,6}$/.test(c))
 for (const cand of cjkSeeds) {
 const len = cand.length
@@ -75823,6 +77441,7 @@ return { matched: true, matchedName: cand, remainder: tail.remainder, isGreeting
 }
 }
 }
+
 for (const cand of cjkSeeds) {
 const mergedPrefixes = Array.from(new Set([
 ...(WAKE_LEAD_CHAR_PINYIN.get(cand[0]) || []),
@@ -75864,6 +77483,7 @@ return { matched: true, matchedName: cand, remainder: tail.remainder, isGreeting
 }
 }
 }
+
 const asciiSeeds = candidates.filter(c => /^[a-z]{4,16}$/i.test(c))
 if (asciiSeeds.length) {
 const tokenRe = /(?<![a-z0-9])([a-z]{3,16})(?![a-z0-9])(?:$|[\s,，。!！?？:：~～、\u4e00-\u9fff]([\s\S]*))/ig
@@ -75887,8 +77507,10 @@ return { matched: true, matchedName: cand, remainder: tail.remainder, isGreeting
 }
 }
 }
+
 return { matched: false, matchedName: '', remainder: '', isGreetingOnly: false }
 }
+
 function shouldRunWakeStandby(state) {
 if (!state || typeof state !== 'object') return false
 if (state.secBusy) return false
@@ -75903,6 +77525,7 @@ return Boolean(state.voiceWakeEnabled)
 return Boolean(state.voiceWakeEnabled)
 }
 // === [module: src/client/tabs/chief-voice-controller.js] ===
+
 function ChiefVoiceController({ view }) {
 const ownerRef = React.useRef(Symbol('voice-ctrl'))
 const voiceRecCtrlRef = React.useRef(null)
@@ -75945,6 +77568,7 @@ const resolveSttLang = () => {
 const s = (store.chiefMeta && store.chiefMeta.stt) || sttRaw || {}
 return String(s.language || '').trim() || 'zh-CN'
 }
+
 const getWakeNames = () => {
 const meta = store.chiefMeta || {}
 const customView = String((view && view.chiefMeta && view.chiefMeta.chiefName) || '').trim()
@@ -75953,10 +77577,12 @@ const shortN = chiefShortName(store || view)
 const dispN = chiefDisplayName(store || view)
 return Array.from(new Set([customView, customStore, shortN, dispN, '助手', '小助手', '参谋长', '小参谋'].filter(Boolean)))
 }
+
 const formatWakeCallHint = () => {
 const shortN = chiefShortName(store || view)
 return shortN && shortN !== '参谋长' ? `${shortN} / 助手` : '助手'
 }
+
 const checkMicUnavailable = async () => {
 try {
 if (typeof navigator !== 'undefined' && navigator.permissions && typeof navigator.permissions.query === 'function') {
@@ -75972,6 +77598,7 @@ return true
 } catch {}
 return false
 }
+
 const stopActiveVoiceCapture = (cancelOnly = false) => {
 recStartSeqRef.current += 1
 if (browserRecCtrlRef.current) {
@@ -75991,6 +77618,7 @@ try { return ctrl.stop() } catch { return null }
 }
 return null
 }
+
 const stopWakeWordListener = (disableSetting = false) => {
 wakeStartSeqRef.current += 1
 wakeLoopActiveRef.current = false
@@ -76013,6 +77641,7 @@ voiceWakeError: '',
 ...(disableSetting ? { voiceWakeEnabled: false } : {}),
 })
 }
+
 const cancelVoiceCapture = ({ enterStandby = false } = {}) => {
 stopActiveVoiceCapture(true)
 const shouldStandby = Boolean(enterStandby && store.voiceModeActive && store.voiceHandsFree)
@@ -76026,6 +77655,7 @@ voiceVadHeardSpeech: false,
 voiceHandsFreeStandby: shouldStandby,
 })
 }
+
 const handleVoiceCaptureFinish = async (captured, purpose) => {
 const canEnterStandby = () => purpose === 'voice_chat' && Boolean(store.voiceModeActive && store.voiceHandsFree)
 if (!captured || !captured.audioBase64 || captured.durationMs < 250 || captured.peak < 0.002) {
@@ -76113,6 +77743,7 @@ notice: `⚠️ ${String((err && err.message) || err || bi('语音识别异常',
 })
 }
 }
+
 const handleVoiceAction = async (purpose = 'dictation') => {
 if (store.secBusy || store.voiceRecState === 'transcribing') return
 if (store.voiceRecState === 'recording') {
@@ -76132,6 +77763,7 @@ voiceHandsFreeStandby: false,
 }
 return
 }
+
 stopWakeWordListener(false)
 stopChiefSpeech()
 voiceLevelTickRef.current = 0
@@ -76139,6 +77771,7 @@ const meta = store.chiefMeta || {}
 const vadActive = purpose === 'voice_chat' && Boolean(store.voiceHandsFree)
 const vadSilenceMs = Number(meta.tts && meta.tts.vadSilenceMs) || 1300
 const recSeq = ++recStartSeqRef.current
+
 if (voiceRecCanRecord() && !voiceUseBrowserSttRef.current && !resolveBrowserSttPref(false)) {
 try {
 patch({
@@ -76217,6 +77850,7 @@ return
 }
 }
 }
+
 if (voiceRecHasBrowserStt()) {
 patch({
 voiceRecState: 'recording',
@@ -76297,11 +77931,13 @@ voiceHandsFreeStandby: isHfChat,
 })
 return
 }
+
 patch({
 voiceHandsFreeStandby: false,
 notice: bi('当前环境未检测到可用麦克风接口，请检查系统录音权限。', 'No microphone capture API detected in current environment.'),
 })
 }
+
 const activateVoiceByWakeCall = async (matchInfo, rawText, fromMic = false) => {
 stopWakeWordListener(false)
 const micUnavailable = await checkMicUnavailable()
@@ -76358,6 +77994,7 @@ return
 const prompt = (matchInfo && matchInfo.remainder) ? matchInfo.remainder : rawText
 await submitChiefBar(prompt, '', { voiceChat: true })
 }
+
 const startBrowserWakeFallback = (standbyOnly = false) => {
 if (!voiceRecHasBrowserStt()) return false
 const handleWakeTranscript = (txt) => {
@@ -76398,6 +78035,7 @@ patch({ voiceWakeListening: false })
 })
 return Boolean(wakeRecCtrlRef.current)
 }
+
 const startLocalContinuousWake = async (seq, standbyOnly = false) => {
 if (
 !wakeLoopActiveRef.current
@@ -76503,6 +78141,7 @@ notice: bi(
 })
 }
 }
+
 const startWakeWordListener = async ({ standbyOnly = false, silentNotice = false } = {}) => {
 const canRunNow = shouldRunWakeStandby(standbyOnly ? store : { ...store, voiceWakeEnabled: true })
 if (!standbyOnly && !canRunNow) {
@@ -76587,6 +78226,7 @@ notice: bi(
 }),
 })
 }
+
 const toggleWakeWord = async () => {
 if (store.voiceWakeEnabled) {
 if (store.voiceHandsFreeStandby) {
@@ -76613,6 +78253,7 @@ return
 }
 await startWakeWordListener({ standbyOnly: false, silentNotice: false })
 }
+
 const exitVoiceModeAll = () => {
 stopActiveVoiceCapture(true)
 stopChiefSpeech()
@@ -76633,6 +78274,7 @@ if (!store.voiceWakeEnabled && (wakeLoopActiveRef.current || wakeRecCtrlRef.curr
 stopWakeWordListener(false)
 }
 }
+
 const toggleVoiceMode = async () => {
 const seq = ++voiceToggleSeqRef.current
 const next = !store.voiceModeActive
@@ -76663,7 +78305,9 @@ void handleVoiceAction('voice_chat')
 }, 120)
 }
 }
+
 const ttsStatus = view.ttsPlayer && view.ttsPlayer.status
+
 React.useEffect(() => {
 if (runtimeRefs.voiceControllerOwner && runtimeRefs.voiceControllerOwner !== ownerRef.current) {
 return undefined
@@ -76677,6 +78321,7 @@ runtimeRefs.toggleVoiceMode = toggleVoiceMode
 runtimeRefs.toggleWakeWord = toggleWakeWord
 return undefined
 })
+
 React.useEffect(() => () => {
 if (runtimeRefs.voiceControllerOwner !== ownerRef.current) return
 runtimeRefs.voiceControllerOwner = null
@@ -76706,6 +78351,7 @@ runtimeRefs.exitVoiceMode = null
 runtimeRefs.toggleVoiceMode = null
 runtimeRefs.toggleWakeWord = null
 }, [])
+
 React.useEffect(() => {
 if (runtimeRefs.voiceControllerOwner && runtimeRefs.voiceControllerOwner !== ownerRef.current) {
 return undefined
@@ -76732,9 +78378,11 @@ view.voiceRecState,
 view.secBusy,
 ttsStatus,
 ])
+
 return null
 }
 // === [module: src/client/simple/composer-minimal.js] ===
+
 const SHEET_WIDTH = 416
 const EFFORT_LEVELS = [
 { key: 'auto', zh: '自动', en: 'Auto' },
@@ -76743,8 +78391,10 @@ const EFFORT_LEVELS = [
 { key: 'high', zh: '高', en: 'High' },
 { key: 'xhigh', zh: '极高', en: 'Max' },
 ]
+
 function buildModelGroups(catalog, followRef) {
 const followProvider = followRef.includes('/') ? followRef.split('/')[0] : ''
+
 const providers = []
 if (catalog && Array.isArray(catalog.providers) && catalog.providers.length) {
 providers.push(...catalog.providers)
@@ -76778,16 +78428,19 @@ return aUnkeyed - bUnkeyed
 }
 return { providers, followProvider }
 }
+
 function MinimalModelSelector({ view }) {
 const [open, setOpen] = React.useState(false)
 const [mode, setMode] = React.useState(  ('list'))
 const [pos, setPos] = React.useState(  (null))
 const wrapRef = React.useRef(  (null))
 const sheetRef = React.useRef(  (null))
+
 const closeSheet = React.useCallback(() => {
 setOpen(false)
 setMode('list')
 }, [])
+
 React.useEffect(() => {
 if (!open || typeof document === 'undefined') return undefined
 const onMouseDown = (  e) => {
@@ -76810,6 +78463,7 @@ document.removeEventListener('mousedown', onMouseDown)
 document.removeEventListener('keydown', onKeyDown)
 }
 }, [open, closeSheet])
+
 React.useLayoutEffect(() => {
 const el =   (sheetRef.current)
 if (!open || !el || typeof el.showPopover !== 'function') return undefined
@@ -76822,6 +78476,7 @@ if (typeof el.hidePopover === 'function' && (!el.matches || el.matches(':popover
 } catch {}
 }
 }, [open])
+
 const meta = view?.chiefMeta || {}
 const catalog = view?.secModelsCatalog || (view?.secView && view.secView.models) || null
 const followRef = String((catalog && (catalog.followRef || catalog.defaultRef)) || meta.followModelRef || '').trim()
@@ -76831,6 +78486,7 @@ const leadFull = followRef
 const leadLabel = followRef
 ? clampTitle(leadFull, 34)
 : leadFull
+
 const chiefOff = meta.advisorEnabled === false || meta.advisorDisabled === true || meta.modelRef === '__none__'
 const chiefRef = String(meta.modelRef || '').trim()
 const chiefDisplayRef = chiefRef || meta.resolvedModelRef || followRef
@@ -76849,6 +78505,7 @@ const chiefLabel = chiefOff
 : (chiefRef && chiefRef !== '__none__'
 ? clampTitle(chiefFull, 34)
 : (chiefDisplayRef ? bi('跟随主对话', 'Follow Lead') : bi('自动', 'Auto')))
+
 const advisorReviewOn = !(meta.tacticalModes && meta.tacticalModes.advisorReviewEnabled === false)
 const advisorOff = chiefOff || !advisorReviewOn
 const advisorRef = (typeof meta.advisorModelRef === 'string' && meta.advisorModelRef.trim()) ? meta.advisorModelRef.trim() : ''
@@ -76862,9 +78519,11 @@ const advisorFull = advisorOff
 const advisorLabel = advisorOff
 ? bi('已关', 'Off')
 : (advisorRef ? clampTitle(advisorFull, 34) : bi('同路由', 'Same'))
+
 const triggerText = chiefRef && chiefRef !== '__none__' && !chiefOff
 ? chiefLabel
 : (followRef ? leadLabel : chiefLabel)
+
 const computePos = (  btn) => {
 try {
 const vw = typeof window !== 'undefined' ? window.innerWidth : 1280
@@ -76892,6 +78551,7 @@ maxHeight: Math.max(240, Math.min(460, Math.round(spaceBelow - 8))),
 return { left: 16, bottom: 72, maxHeight: 420 }
 }
 }
+
 const toggleOpen = (  e) => {
 if (e && e.stopPropagation) e.stopPropagation()
 if (open) {
@@ -76903,6 +78563,7 @@ setMode('list')
 setOpen(true)
 void loadChiefModels(true)
 }
+
 const { providers, followProvider } = buildModelGroups(catalog, followRef)
 const activeRoleEffort = mode === 'lead'
 ? String(meta.leadThinkingEffort || 'auto')
@@ -76912,6 +78573,7 @@ const activeRoleEffort = mode === 'lead'
 const currentRefForMode = mode === 'lead'
 ? followRef
 : (mode === 'advisor' ? advisorRef : chiefRef)
+
 const roleDefs = [
 {
 id:   ('lead'),
@@ -76944,6 +78606,7 @@ fullRef: advisorOff ? '' : (advisorRef || chiefDisplayRef),
 muted: advisorOff,
 },
 ]
+
 const applyEffort = (  effortKey) => {
 if (mode === 'lead') {
 if (!view?.sessionId) return
@@ -76956,6 +78619,7 @@ return
 }
 void updateSecConfig({ thinkingEffort: effortKey })
 }
+
 const pickModel = (  ref) => {
 if (mode === 'lead') {
 if (!view?.sessionId) return
@@ -76970,6 +78634,7 @@ mode === 'advisor'
 : { modelRef: ref, advisorDisabled: false },
 )
 }
+
 const sheetStyle = pos
 ? {
 left: pos.left + 'px',
@@ -76977,6 +78642,7 @@ left: pos.left + 'px',
 maxHeight: pos.maxHeight + 'px',
 }
 : undefined
+
 return h('div', { ref: wrapRef, className: 'c4-composer-models', 'data-c4-model-strip': '1' },
 h('button', {
 type: 'button',
@@ -77157,10 +78823,12 @@ isActive && h(Icon, { name: 'check', size: 13 }))
 !providers.length && h('div', { className: 'c4-model-hint' },
 catalog ? bi('没有其他可用模型。', 'No extra models available.') : bi('正在加载模型列表…', 'Loading models…'))))))
 }
+
 function renderMinimalModelStrip(view) {
 return h(MinimalModelSelector, { view })
 }
 // === [module: src/client/tabs/chief-tactical-menu.js] ===
+
 function ChiefTacticalMenu({
 view,
 meta,
@@ -77192,12 +78860,15 @@ if (activePolicy !== 'off') lastPolicyRef.current = activePolicy
 const compactMasterOn = activePolicy !== 'off'
 const smartMeta = COMPACT_MODES_META.smart
 const thresholdMeta = COMPACT_MODES_META.threshold
+
 const effortShort = (THINKING_EFFORT_OPTIONS.find(o => o.key === (meta.thinkingEffort || 'auto')) || {}).shortLabel || '自动'
+
 const extCfg = meta.externalMemory || {}
 const extStatus = meta.externalMemoryStatus || {}
 const sKey = view.sessionId ? `session:${view.sessionId}` : ''
 const curWsPol = (sKey && extCfg.workspacePolicies && extCfg.workspacePolicies[sKey]) || extStatus.policy || 'read-write'
 const extOn = Boolean(extCfg.enabled && extCfg.memorySlot && extCfg.memorySlot.kind !== 'none' && curWsPol !== 'disabled')
+
 const toggleExternalMem = (on) => {
 if (!extCfg.memorySlot || extCfg.memorySlot.kind === 'none') {
 const nextPols = { ...(extCfg.workspacePolicies || {}) }
@@ -77222,6 +78893,7 @@ workspacePolicies: nextPols,
 },
 })
 }
+
 const toggleSafety = (on) => {
 if (on) {
 void updateSecConfig(
@@ -77239,6 +78911,7 @@ safetyGuardAgreed: false,
 safetyGuardPauseWalls: activeWallCount > 0,
 })
 }
+
 return h(
 'div',
 { className: 'dnb-tactical-pop' },
@@ -77260,6 +78933,7 @@ onClick: () => patch({ tacticalMenuOpen: false }),
 h(
 'div',
 { className: 'dnb-tactical-body' },
+
 h(
 'div',
 {
@@ -77488,12 +79162,14 @@ padding: '4px 8px',
 )
 : null,
 ),
+
 h(
 'div',
 {
 'data-cui-tactical-quick-grid': '1',
 style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 },
 },
+
 h(
 'div',
 {
@@ -77525,6 +79201,7 @@ tone: effectiveSafetyOn ? undefined : 'red',
 onChange: toggleSafety,
 }),
 ),
+
 h(
 'div',
 {
@@ -77552,6 +79229,7 @@ extOn ? (curWsPol === 'read-only' ? bi('本局只读', 'Read-only') : bi('已启
 ),
 h(Switch, { checked: extOn, onChange: toggleExternalMem }),
 ),
+
 h(
 'div',
 {
@@ -77571,6 +79249,7 @@ tm.strictVerify ? bi('必贴实证', 'Evidence req') : bi('默认宽松', 'Relax
 ),
 h(Switch, { checked: Boolean(tm.strictVerify), onChange: v => toggleTacticalField('strictVerify', v) }),
 ),
+
 h(
 'div',
 {
@@ -77591,6 +79270,7 @@ tm.conciseBrief ? bi('大白话要点', 'Clean prose') : bi('完整模板', 'Det
 h(Switch, { checked: Boolean(tm.conciseBrief), onChange: v => toggleTacticalField('conciseBrief', v) }),
 ),
 ),
+
 h(
 'div',
 { style: { marginTop: 2 } },
@@ -77619,6 +79299,7 @@ view.tacticalAdvancedOpen
 ? h(
 'div',
 { style: { display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 } },
+
 h(
 'div',
 { className: 'dnb-tactical-row', 'data-cui-tactical-intervention-row': '1' },
@@ -77665,6 +79346,7 @@ else toggleTacticalField('maxInterventionTurns', Math.min(30, maxTurns + 1))
 h(Switch, { checked: Boolean(tm.intervention), onChange: v => toggleTacticalField('intervention', v) }),
 ),
 ),
+
 h(
 'div',
 { className: 'dnb-tactical-row', 'data-cui-tactical-effort-row': '1', style: { flexDirection: 'column', alignItems: 'stretch', gap: 6 } },
@@ -77715,6 +79397,7 @@ if (teamMode !== 'manual') void updateSecConfig({ teamEffortMode: 'manual' })
 )
 })(),
 ),
+
 h(
 'div',
 { style: { marginTop: 2 } },
@@ -77749,8 +79432,10 @@ h('strong', null, '规则冲突：'),
 )
 }
 // === [module: src/client/tabs/chief-composer.js] ===
+
 const CUI_COMPOSER_DRAFTS_KEY = 'dsh-chief.composer-drafts.v1'
 const CUI_COMPOSER_AUTOSAVE_PREFIX = 'dsh-chief.composer-autosave.v1:'
+
 function cuiComposerReadDrafts() {
 try {
 if (typeof localStorage === 'undefined') return []
@@ -77761,12 +79446,14 @@ return Array.isArray(parsed) ? parsed.filter(d => d && typeof d.text === 'string
 return []
 }
 }
+
 function cuiComposerWriteDrafts(list) {
 try {
 if (typeof localStorage === 'undefined') return
 localStorage.setItem(CUI_COMPOSER_DRAFTS_KEY, JSON.stringify((Array.isArray(list) ? list : []).slice(0, 6)))
 } catch {}
 }
+
 function cuiComposerReadAutosave(sid) {
 try {
 if (typeof localStorage === 'undefined') return ''
@@ -77775,6 +79462,7 @@ return String(localStorage.getItem(CUI_COMPOSER_AUTOSAVE_PREFIX + (sid || 'globa
 return ''
 }
 }
+
 function cuiComposerWriteAutosave(sid, text) {
 try {
 if (typeof localStorage === 'undefined') return
@@ -77784,6 +79472,7 @@ if (clean.trim()) localStorage.setItem(key, clean.slice(0, 4000))
 else localStorage.removeItem(key)
 } catch {}
 }
+
 function suggestChiefWish(view, board) {
 const input = String(view.secInput || '')
 if (!view.sessionId || view.secBusy || view.chiefMeta?.sessionEnabled === false ||
@@ -77831,6 +79520,7 @@ bi('继续检查剩下的任务。', 'Continue reviewing the remaining tasks.'))
 const match = candidates.find(text => text.length > input.length && text.toLowerCase().startsWith(input.toLowerCase()))
 return match ? input + match.slice(input.length) : ''
 }
+
 function ChiefComposerBar({ view, barRef, board = null, usageOpen = false, minimal = false, allowNewSession = false }) {
 const fileInputRef = React.useRef(null)
 const [composerFocused, setComposerFocused] = React.useState(false)
@@ -77920,6 +79610,7 @@ status: a.status,
 const rawTargetChips = peers.length
 ? peers
 : [{ key: 'lead', name: '主对话', kind: 'lead', status: 'idle' }, ...fallbackChildren]
+
 const targetChips = [...rawTargetChips]
 .filter(p => p.key === 'lead' || p.status === 'running' || p.key === (view.secTarget || '') || !/^mnemon-review/i.test(String(p.name || p.key || '')))
 .sort((a, b) => {
@@ -77929,6 +79620,7 @@ const ra = a.status === 'running' ? 1 : 0
 const rb = b.status === 'running' ? 1 : 0
 return rb - ra
 })
+
 const activeTarget = minimal ? 'auto' : (view.secTarget || 'auto')
 const activePeer = targetChips.find(p => p.key === activeTarget) || null
 const modeObj = RELAY_MODES.find(m => m.key === (view.secMode || 'steer')) || RELAY_MODES[0]
@@ -78171,12 +79863,14 @@ const shortN = chiefShortName(view || store)
 const dispN = chiefDisplayName(view || store)
 return Array.from(new Set([customView, customStore, shortN, dispN, '助手', '小助手', '参谋长', '小参谋'].filter(Boolean)))
 }
+
 const triggerVoiceAction = (purpose = 'dictation') => {
 if (typeof runtimeRefs.triggerVoiceAction === 'function') {
 return runtimeRefs.triggerVoiceAction(purpose)
 }
 return undefined
 }
+
 const toggleVoiceMode = () => {
 if (typeof runtimeRefs.toggleVoiceMode === 'function') {
 return runtimeRefs.toggleVoiceMode()
@@ -78184,6 +79878,7 @@ return runtimeRefs.toggleVoiceMode()
 patch({ voiceModeActive: !store.voiceModeActive, voiceStageMinimized: false, voiceHandsFreeStandby: false })
 return undefined
 }
+
 const exitVoiceModeAll = () => {
 if (typeof runtimeRefs.exitVoiceMode === 'function') {
 runtimeRefs.exitVoiceMode()
@@ -78204,6 +79899,7 @@ voiceRecElapsedMs: 0,
 voiceInterimText: '',
 })
 }
+
 const cancelVoiceCapture = (opts = {}) => {
 if (typeof runtimeRefs.cancelVoiceCapture === 'function') {
 runtimeRefs.cancelVoiceCapture(opts)
@@ -78211,6 +79907,7 @@ return
 }
 patch({ voiceRecState: 'idle', voiceRecPurpose: '', voiceRecLevel: 0, voiceRecElapsedMs: 0, voiceInterimText: '', voiceHandsFreeStandby: false })
 }
+
 const submitCurrentComposer = () => {
 if (minimal && !canSend) return
 if (direct) {
@@ -78239,6 +79936,7 @@ return submitChiefBar('', '', { voiceChat: true })
 }
 return minimal ? submitChiefBar('', '', { interactiveResult:true }) : submitChiefBar()
 }
+
 const autosavedDraft = cuiComposerReadAutosave(store.sessionId || 'global')
 const saveCurrentAsDraft = () => {
 const txt = String(view.secInput || '').trim()
@@ -78261,9 +79959,11 @@ const next = cuiComposerReadDrafts().filter(d => d.id !== id)
 cuiComposerWriteDrafts(next)
 setDraftList(next)
 }
+
 function overrideHasExplicitTarget(tgt) {
 return tgt && tgt !== 'auto'
 }
+
 const checkCaret = el => el.selectionStart === el.value.length && el.selectionEnd === el.value.length
 const wish = atInputEnd && !composing && !composerMultiline && !draftMenuOpen && !postureMenuOpen &&
 !view.secPermMenuOpen && !view.tacticalMenuOpen && !view.secModelMenuOpen
@@ -78293,6 +79993,7 @@ const placeholder = direct ? '想怎么改'+direct.label+'？' : view.voiceModeA
 : activeTarget === 'all'
 ? bi('给所有人发消息（', 'Message everyone (') + modeObj.label + ')…'
 : (bi('给 @', 'To @') + shortAgentName(activePeer ? activePeer.name : activeTarget, true) + ' ' + modeObj.label + '…')))
+
 return h(
 'div',
 {
@@ -78323,6 +80024,7 @@ void ingestSecImageFiles(e.dataTransfer.files)
 }
 },
 },
+
 view.tacticalMenuOpen
 ? h(ChiefTacticalMenu, {
 view,
@@ -78348,6 +80050,7 @@ commitTokenThresholdInput,
 toggleTacticalField,
 })
 : null,
+
 !usageOpen && view.secLatestReply &&
 (!view.secLatestReply.sessionId || view.secLatestReply.sessionId === view.sessionId) &&
 !findChiefHistoryReply(view)
@@ -78388,6 +80091,7 @@ onClick: () => patch({ secLatestReply: null }),
 ),
 )
 : null,
+
 !minimal && showUrgentStrip
 ? h(
 'div',
@@ -78433,6 +80137,7 @@ onClick: () => void updateSecConfig({ emergencyStopIntervention: true }),
 : null,
 )
 : null,
+
 view.secPermMenuOpen
 ? h(
 React.Fragment,
@@ -78561,6 +80266,7 @@ idx < arr.length - 1 ? h('span', null, '→') : null,
 ),
 )
 : null,
+
 !minimal && isSimpleMode && postureMenuOpen && !view.secPermMenuOpen
 ? h(
 React.Fragment,
@@ -78618,7 +80324,9 @@ saveUiExperienceMode('expert')
 ),
 )
 : null,
+
 !minimal && h(ChiefBlockerBar, { view, board: board || store.board }),
+
 (view.ttsPlayer && view.ttsPlayer.status !== 'idle')
 ? h(
 'div',
@@ -78650,6 +80358,7 @@ onClick: () => stopChiefSpeech(),
 }, h(Icon, { name: 'stop', size: 10 }), bi('停止', 'Stop')),
 )
 : null,
+
 (!minimal || direct) && h('div', {
 className: 'dnb-sec-usage-note',
 'data-quiet': (!direct && activeTarget === 'auto') ? '1' : '0',
@@ -78667,6 +80376,7 @@ direct ? (direct.target.kind==='transform'?'成果转换 · 保留原版':'局�
 : activeTarget === 'auto'
 ? bi('提问消耗模型额度', 'Uses model credits')
 : bi('接收方可能调用模型并按自身权限执行任务。', 'Recipients may use model credits and act with their own permissions.')),
+
 (() => {
 if (minimal) return null
 const hasRunningSubagent = targetChips.some(p => p.key !== 'lead' && p.status === 'running')
@@ -78832,6 +80542,7 @@ patch({ secMode: next.key })
 : null,
 )
 })(),
+
 secImages.length > 0
 ? h(
 'div',
@@ -78866,6 +80577,7 @@ h(
 ),
 )
 : null,
+
 ((view.voiceRecState === 'recording' || view.voiceRecState === 'transcribing')
 && !(view.voiceModeActive && !view.voiceStageMinimized && view.voiceRecPurpose === 'voice_chat'))
 ? h(
@@ -78945,6 +80657,7 @@ onClick: exitVoiceModeAll,
 ),
 )
 : null),
+
 ((!view.voiceModeActive || view.voiceStageMinimized) && (view.voiceWakeEnabled || view.voiceHandsFreeStandby) && view.voiceWakeLastHeard)
 ? h(
 'div',
@@ -78975,6 +80688,7 @@ minimal
 )),
 )
 : null,
+
 view.secQuoteTask && view.secQuoteTask.id
 ? (() => {
 const qt = view.secQuoteTask
@@ -79027,11 +80741,13 @@ onClick: () => clearQuotedTask(),
 )
 })()
 : null,
+
 showWish && h('button', {
 className: 'cui-wish-preview', type: 'button', tabIndex: -1, 'data-long': longWish ? '1' : '0',
 onMouseDown: e => e.preventDefault(),
 onClick: () => acceptWish(runtimeRefs.secInputEl),
 }, h('span', null, wish), h('kbd', null, 'Tab')),
+
 h(
 'div',
 {
@@ -79244,6 +80960,7 @@ view.secBusy
 )
 }
 // === [module: src/client/tabs/chief/desk-and-header.js] ===
+
 function computeChiefTabViewData({ board, view, conversation, sec }) {
 const narrative = sec.narrative || {}
 const chat = (conversation && !view.sessionId)
@@ -79274,6 +80991,7 @@ narrative.isLiveZeroToken
 const sixGoalRows = isZeroTokenEmptyPlaceholder ? null : parseSixGoalBrief(narrative.text || '')
 const useSixBriefCards = Boolean(!isZeroTokenEmptyPlaceholder && sixGoalRows && (isConciseMode || sixGoalRows.length >= 4))
 const blocks = isZeroTokenEmptyPlaceholder ? [] : parseNarrativeBlocks(narrative.text || '')
+
 const hState = (board && board.handoff) || {}
 const hMeta = view.handoffMeta || {}
 const isHandoffPinned = Boolean(hState.pinned || hMeta.pinned)
@@ -79320,6 +81038,7 @@ const modelLabel = narrative.byModel
 ? shortModelName(narrative.byModel, view.secModelsCatalog || (sec && sec.models), true)
 : ''
 const isSimpleMode = (view.uiExperienceMode || store.uiExperienceMode || 'simple') !== 'expert'
+
 const goalRow = useSixBriefCards ? (sixGoalRows.find(r => r.role === 'goal') || null) : null
 const blockedRow = useSixBriefCards ? (sixGoalRows.find(r => r.role === 'blocked') || null) : null
 const userNeedRow = useSixBriefCards ? (sixGoalRows.find(r => r.role === 'userNeed') || null) : null
@@ -79360,6 +81079,7 @@ alertLabel: bi('需你确认', 'Needs you'),
 const mainBriefRows = useSixBriefCards
 ? sixGoalRows.filter(r => r.role !== 'goal' && r.role !== 'blocked' && r.role !== 'userNeed')
 : []
+
 const deskItemsData = (() => {
 const desktopObj = (view.archiveDesktop && typeof view.archiveDesktop === 'object') ? view.archiveDesktop : null
 const rawItems = view.archiveDeskLoaded && Array.isArray(view.archiveDeskItems)
@@ -79381,6 +81101,7 @@ const totalTokens = (pinnedDocs.length === rawItems.length && Number(desktopObj 
 : rawItems.reduce((acc, d) => acc + estItemTok(d), 0)
 return { rawItems, maxSlots, totalTokens }
 })()
+
 return {
 narrative,
 chat,
@@ -79416,6 +81137,7 @@ mainBriefRows,
 deskItemsData,
 }
 }
+
 function renderChiefHostTeamAlertStrip(ctx) {
 const { hostTeamWarnAlerts } = ctx
 if (hostTeamWarnAlerts.length === 0) return null
@@ -79443,6 +81165,7 @@ onClick: () => patch({ tab: 'peers', settingsOpen: false }),
 ),
 )
 }
+
 function renderChiefEditorialMeta(ctx) {
 const { narrative, digestStatusText, ledgerTotalCalls, ledgerChipLabel, modelLabel } = ctx
 return (
@@ -79467,6 +81190,7 @@ h('span', null, digestStatusText),
 )
 )
 }
+
 function renderChiefDeskChips(ctx) {
 const { view, deskItemsData } = ctx
 if (!deskItemsData) return null
@@ -79507,6 +81231,7 @@ bi('已撤出认知桌面', 'Removed from Desk'),
 }),
 )
 }
+
 function renderChiefDeskHeadSummary(ctx) {
 const { deskItemsData } = ctx
 if (!deskItemsData) return null
@@ -79527,6 +81252,7 @@ totalTokens > 0 ? h('span', { className: 'cui-chief-desk-sep', 'aria-hidden': 't
 totalTokens > 0 ? h('span', { className: 'cui-chief-desk-tok' }, `${totalTokens}T`) : null,
 )
 }
+
 function renderChiefDeskTuneBtn() {
 return h('button', {
 type: 'button',
@@ -79539,7 +81265,9 @@ onClick: () => patch({ tab: 'archive', archiveOpenDeskSettings: true }),
 }, h(Icon, { name: 'sliders', size: 11 }))
 }
 // === [module: src/client/tabs/chief/overview-sections.js] ===
+
 const DIGEST_COMPACT_LIMIT = 3
+
 function classifyDigestEntryTone(label = '', body = '') {
 const txt = `${label} ${body}`
 if (/卡点|阻塞|报错|失败|异常|拦截|红牌|停滞|blocked|error|fail/i.test(txt)) return { tone: 'danger', rank: 0 }
@@ -79548,6 +81276,7 @@ if (/下一步|待办|计划|建议|已派发|推进|next|todo|dispatch/i.test(t
 if (/交付|成品|自测|完成|实测|通过|验收|done|pass|verified/i.test(txt)) return { tone: 'ok', rank: 3 }
 return { tone: 'neutral', rank: 4 }
 }
+
 function summarizeDigestBlocks(blocks = []) {
 const rows = []
 const counts = { danger: 0, warn: 0, next: 0, ok: 0 }
@@ -79577,6 +81306,7 @@ compactRows: prioritized.slice(0, DIGEST_COMPACT_LIMIT),
 hiddenCount: Math.max(0, rows.length - DIGEST_COMPACT_LIMIT),
 }
 }
+
 function renderChiefDigestSection({ view, sec, narrative, chat, brief, meta, ui, focusTask }) {
 const { emptyStatusExpanded, setEmptyStatusExpanded, digestExpanded, setDigestExpanded } = ui
 const {
@@ -79933,20 +81663,24 @@ h('span', { className: 'cui-chief-onb-kbd' }, bi('Alt+K 命令面板 · Alt+V �
 )
 }
 // === [module: src/client/tabs/chief/expert-visuals.js] ===
+
 const RING_SIZE = 50
 const RING_R = 20
 const RING_CIRC = 2 * Math.PI * RING_R
+
 function fmtPulseTokens(n) {
 if (!Number.isFinite(n) || n <= 0) return '0'
 if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`
 if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`
 return String(Math.round(n))
 }
+
 function deriveExpertPulseData({ view, board, sec, ledger, focusTask }) {
 const v = view && typeof view === 'object' ? view : {}
 const mMeta = v.chiefMeta && typeof v.chiefMeta === 'object' ? v.chiefMeta : {}
 const s = sec && typeof sec === 'object' ? sec : {}
 const b = board && typeof board === 'object' ? board : {}
+
 const snapshot = deriveSimpleConsoleState({ view: v, board: b, team: v.c4Team })
 const rawTasks = snapshot.freshTurnPending ? [] : snapshot.tasks
 const priority = rawTasks.find(t => t.status === 'blocked') || rawTasks.find(t => t.status === 'doing') || (!snapshot.freshTurnPending && focusTask)
@@ -79956,6 +81690,7 @@ const doing = rawTasks.filter(t => t.status === 'doing').length
 const blocked = rawTasks.filter(t => t.status === 'blocked').length
 const todo = Math.max(0, total - done - doing - blocked)
 const pct = total > 0 ? Math.round((done / total) * 100) : null
+
 const advConsults = mMeta.advisorConsults || s.advisorConsults || null
 const advActive = Boolean(advConsults && advConsults.active)
 const advHolds = Array.isArray(s.advisorHolds)
@@ -79964,14 +81699,17 @@ const advHolds = Array.isArray(s.advisorHolds)
 const advBlockedCount = advHolds.length
 const chiefOff = mMeta.modelRef === '__none__'
 const advOff = chiefOff || mMeta.advisorEnabled === false || mMeta.advisorDisabled === true
+
 const liveAct = snapshot.live
 const liveToolRunning = Boolean(liveAct && liveAct.running)
 const isRunning = Boolean(snapshot.busy || liveToolRunning || advActive || doing > 0)
 const isBlocked = Boolean(advBlockedCount > 0 || blocked > 0)
+
 const subagents = Array.isArray(v.subagents) ? v.subagents : []
 const nonLeadSubs = subagents.filter(a => a && !a.isLead && a.name && a.name !== 'lead')
 const totalSubagents = nonLeadSubs.length
 const runningSubagents = nonLeadSubs.filter(a => a.status === 'running').length
+
 const otherSessions = Array.isArray(s.otherSessions) ? s.otherSessions : []
 const clusterItems = Array.isArray(s.cluster) ? s.cluster : []
 const linkedPeers = Math.max(
@@ -79982,6 +81720,7 @@ const bubble = s.bubble && typeof s.bubble === 'object' ? s.bubble : {}
 const enrolledHarnesses = Array.isArray(bubble.enrolledHarnesses) ? bubble.enrolledHarnesses.length : 0
 const activeExtRuns = Array.isArray(mMeta.activeExternalRuns) ? mMeta.activeExternalRuns.length : 0
 const deliveredCount = Array.isArray(s.deliveredFiles) ? s.deliveredFiles.length : snapshot.fileCount
+
 const permKey = String(mMeta.permissionMode || 'advisor')
 const permLabel = permKey === 'chief'
 ? bi('L3 自主', 'L3 Auto')
@@ -79991,12 +81730,14 @@ const permLabel = permKey === 'chief'
 const permTone = permKey === 'chief'
 ? 'amber'
 : (permKey === 'strategist' ? 'accent' : (permKey === 'advisor' ? 'green' : 'muted'))
+
 const runKey = mMeta.stopped
 ? 'off'
 : String(mMeta.runMode || (mMeta.paceMode === 'auto' ? 'managed' : (mMeta.paceMode === 'smart' ? 'patrol' : 'off')))
 const runLabel = runKey === 'managed'
 ? bi('自动托管', 'Managed')
 : (runKey === 'patrol' ? bi('自动巡检', 'Patrol') : bi('手动响应', 'Manual'))
+
 const effLedger = (ledger && typeof ledger === 'object')
 ? ledger
 : (s.llmLedger || mMeta.llmLedgerSummary || null)
@@ -80012,6 +81753,7 @@ const maxCallsRaw = Number(
 )
 const maxCalls = runKey === 'managed' && Number.isFinite(maxCallsRaw) && maxCallsRaw > 0 ? Math.round(maxCallsRaw) : 0
 const budgetRatio = maxCalls > 0 ? Math.min(1, calls / maxCalls) : null
+
 const stateLabel = advBlockedCount > 0
 ? bi(`阻断待补证 (${advBlockedCount})`, `Hold (${advBlockedCount})`)
 : blocked > 0
@@ -80025,6 +81767,7 @@ const stateLabel = advBlockedCount > 0
 : total > 0
 ? bi(`已完成 ${done}/${total}`, `${done}/${total} done`)
 : bi('待命就绪', 'Ready')
+
 const liveToolText = liveToolRunning && liveAct
 ? String(liveAct.lastTool || bi('主会话正在执行工具', 'Running tools')).trim()
 : ''
@@ -80037,6 +81780,7 @@ const headline = advBlockedCount > 0
 : (total > 0 && done === total)
 ? bi(`${done} 项任务已全部收口`, `All ${done} tasks completed`)
 : bi('可直接提问、派单或切到任务图拆解', 'Ask Chief, dispatch work, or map tasks')
+
 const collabCountText = runningSubagents > 0
 ? bi(`${runningSubagents} 代理运行`, `${runningSubagents} active`)
 : totalSubagents > 0
@@ -80048,11 +81792,13 @@ const collabCountText = runningSubagents > 0
 : enrolledHarnesses > 0
 ? bi(`${enrolledHarnesses} 工具就绪`, `${enrolledHarnesses} tools`)
 : bi('单兵待命', 'Solo')
+
 const usageLabel = maxCalls > 0
 ? bi(`${calls}/${maxCalls} 次`, `${calls}/${maxCalls}`)
 : (calls > 0
 ? `${calls}${bi('次', 'x')} · ${fmtPulseTokens(tokens)}`
 : '')
+
 return {
 tasks: rawTasks,
 total,
@@ -80089,14 +81835,18 @@ collabCountText,
 collabActive: runningSubagents > 0 || activeExtRuns > 0,
 }
 }
+
 function CuiExpertPulseHero({ view, board, sec, ledger = null, focusTask = null, onOpenModelSlot = null }) {
 const mMeta = (view && view.chiefMeta) || {}
 if (mMeta.sessionEnabled === false) return null
+
 const data = deriveExpertPulseData({ view, board, sec, ledger, focusTask })
 const hasTasks = data.total > 0
+
 const doneLen = hasTasks ? (data.done / data.total) * RING_CIRC : 0
 const doingLen = hasTasks ? (data.doing / data.total) * RING_CIRC : 0
 const blockedLen = hasTasks ? (data.blocked / data.total) * RING_CIRC : 0
+
 const segs = []
 let offset = 0
 if (doneLen > 0) {
@@ -80110,12 +81860,14 @@ offset += doingLen
 if (blockedLen > 0) {
 segs.push({ key: 'blocked', len: blockedLen, offset, cls: 'cui-exp-ring-seg is-blocked' })
 }
+
 const goTasks = () => patch({ tab: 'tasks', settingsOpen: false })
 const goPeers = () => patch({ tab: 'peers', settingsOpen: false })
 const goArchive = () => patch({ tab: 'archive', settingsOpen: false })
 const openSlot = (slot, e) => {
 if (typeof onOpenModelSlot === 'function') onOpenModelSlot(slot, e)
 }
+
 const topoNodes = [
 {
 key: 'lead',
@@ -80154,12 +81906,14 @@ tip: bi('点击查看子代理与跨窗协同面板', 'Open Collaboration & Peer
 onClick: goPeers,
 },
 ]
+
 const tokenText = data.tokens > 0 ? fmtPulseTokens(data.tokens) : ''
 const usageDisplay = data.usageLabel
 ? (tokenText && !data.usageLabel.includes('K') && !data.usageLabel.includes('M')
 ? `${data.usageLabel} · ${tokenText}`
 : data.usageLabel)
 : (tokenText ? `${tokenText} tok` : '')
+
 return h(
 'section',
 {
@@ -80332,6 +82086,7 @@ h('span', { style: { width: `${Math.round(data.budgetRatio * 100)}%` } }))
 ),
 )
 }
+
 function ExpertWatch({ view, board, sec, data, goTasks, goPeers, goArchive }) {
 const [section, setSection] = React.useState('')
 const [now, setNow] = React.useState(Date.now)
@@ -80401,8 +82156,10 @@ section === 'team' ? link(bi('管理协同 ↗', 'Manage team ↗'), goPeers)
 : null))
 }
 // === [module: src/client/tabs/chief.js] ===
+
 const INTERNAL_CHANNEL_TEXT_RE = /(?:^\s*(?:-\s*)?【[^】]*(?:优先问询回执|Advisor\s*只读通道|Chief\+Router\s*通道|收到主对话直传请求|水泡派单|链式接力|L0\s*顾问只读督导巡检|L1\s*助手督导建议|强介入督导|主动取档上桌|梦境漫游|@\S+\s*(?:交卷|异常中断))[^】]*】|^\s*(?:已通过\s*Chief\+Router\s*原路回传问询|看板侧提示该问询已结案))/i
 const LEAKED_TOOL_RECEIPT_RE = /(?:工具\s*#\d+[^\n]*执行回执|"toolCalls"\s*:\s*\[)/i
+
 function stripEmbeddedToolCallsSimple(input) {
 const s = String(input || '')
 let out = ''
@@ -80450,6 +82207,7 @@ i = idx + 1
 }
 return out
 }
+
 function stripLeakedToolCallsText(raw) {
 let s = String(raw || '')
 if (!LEAKED_TOOL_RECEIPT_RE.test(s)) return s
@@ -80480,6 +82238,7 @@ s = ''
 }
 return s.replace(/^\s*#{1,6}\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim()
 }
+
 function isInternalChannelChatItem(item) {
 if (!item || typeof item !== 'object') return false
 if (item.role === 'user') return false
@@ -80495,6 +82254,7 @@ if (!stripLeakedToolCallsText(rawTxt).trim()) return true
 }
 return INTERNAL_CHANNEL_TEXT_RE.test(rawTxt)
 }
+
 function isReceiptChatItem(item) {
 if (!item || typeof item !== 'object') return false
 if (item.kind === 'chatter' || item.kind === 'consult') return false
@@ -80505,6 +82265,7 @@ const acts = Array.isArray(item.actions) ? item.actions : []
 if (acts.length > 0) return true
 return /^\s*-?\s*【(?:✅|⛔|⚠️|🛡️|🔐|📋|⚡|已允许|已拒绝|已批准|已执行|统一执行)/.test(String(item.text || ''))
 }
+
 function formatSimpleChatText(rawText, receiptEvent = null) {
 const kind = receiptEvent && typeof receiptEvent === 'object' ? String(receiptEvent.kind || '') : ''
 if (kind === 'compaction') return bi('已自动整理上下文并保存阶段记录，继续推进更流畅。', 'Context auto-compacted and stage notes saved.')
@@ -80549,8 +82310,10 @@ const cleanedLines = stripLeakedToolCallsText(s)
 .trim()
 return cleanedLines || (LEAKED_TOOL_RECEIPT_RE.test(s) ? '' : s)
 }
+
 const STALE_CONFIRM_FULL_LINE_RE = /^\s*(?:这项任务需要交由主对话动手制作并写入文件[，,]?)?\s*请在弹出的(?:确认窗口中点击「允许本次操作」|权限确认中同意升级)[^\n]*$/
 const STALE_CONFIRM_TAIL_RE = /[，,。；;\s]*请在弹出的(?:确认窗口中点击「允许本次操作」|权限确认中同意升级)[^\n]*$/
+
 function prepareSimpleTurnReplies({ rawReplies = [], latestInFeed = null, hasLatestHighlight = false } = {}) {
 const src = Array.isArray(rawReplies) ? rawReplies : []
 const quietTexts = new Set([
@@ -80559,6 +82322,7 @@ bi('已确认执行权限，正在继续推进。', 'Execution permission confir
 bi('已完成一次后台协同整理。', 'Completed a background sync step.'),
 bi('已自动整理上下文并保存阶段记录，继续推进更流畅。', 'Context auto-compacted and stage notes saved.'),
 ])
+
 const filtered = []
 for (let idx = 0; idx < src.length; idx += 1) {
 const it = src[idx]
@@ -80588,6 +82352,7 @@ if (stripped) {
 filtered.push({ reply: { ...it, _simpleDisplayText: stripped }, displayText: stripped })
 }
 }
+
 const isQuietEntry = (entry) => Boolean(
 entry.reply?.role === 'chief'
 && !entry.reply.delivered
@@ -80605,6 +82370,7 @@ break
 }
 }
 }
+
 const repliesToShow = []
 const quietLines = []
 let firstQuietId = ''
@@ -80623,6 +82389,7 @@ repliesToShow.push({ id: firstQuietId || 'quiet-merged', quietLog: quietLines })
 }
 return repliesToShow
 }
+
 function ChiefTab({ board, view, themeId = '', conversation = null }) {
 const resolvedTheme = themeId || cuiThemeFromSkin((view && view.uiSkin) || 'glass')
 const [showHistory, setShowHistory] = React.useState(true)
@@ -80636,9 +82403,11 @@ const [simpleDeskExpanded, setSimpleDeskExpanded] = React.useState(false)
 const [simpleDigestCollapsed, setSimpleDigestCollapsed] = React.useState(false)
 const [digestExpanded, setDigestExpanded] = React.useState(false)
 const [dualChannelExpanded, setDualChannelExpanded] = React.useState(false)
+
 React.useEffect(() => {
 void loadChiefView(false)
 }, [view.sessionId, view.chiefMeta && view.chiefMeta.missionMeta && view.chiefMeta.missionMeta.missionId])
+
 React.useEffect(() => {
 if (!view.chiefMoreMenuOpen) return undefined
 const close = () => patch({ chiefMoreMenuOpen: false })
@@ -80648,10 +82417,12 @@ clearTimeout(timer)
 document.removeEventListener('click', close)
 }
 }, [view.chiefMoreMenuOpen])
+
 const sec = view.secView || {}
 const hostTeamSummary = sec.hostTeamSummary || null
 const hostTeamAlerts = Array.isArray(hostTeamSummary && hostTeamSummary.alerts) ? hostTeamSummary.alerts : []
 const hostTeamWarnAlerts = hostTeamAlerts.filter(a => a && (a.severity === 'warn' || a.severity === 'error'))
+
 const {
 narrative,
 chat,
@@ -80686,6 +82457,7 @@ quietEmptyRows,
 mainBriefRows,
 deskItemsData,
 } = computeChiefTabViewData({ board, view, conversation, sec })
+
 const chiefDeskBarNode = !deskItemsData
 ? null
 : h(
@@ -80699,6 +82471,7 @@ renderChiefDeskTuneBtn(),
 ),
 renderChiefDeskChips({ view, deskItemsData }),
 )
+
 const simpleDeskBarNode = !deskItemsData
 ? null
 : h(
@@ -80725,6 +82498,7 @@ renderChiefDeskTuneBtn(),
 ),
 simpleDeskExpanded ? renderChiefDeskChips({ view, deskItemsData }) : null,
 )
+
 const openModelSlot = (slotKey, e) => {
 if (e && e.stopPropagation) e.stopPropagation()
 patch({
@@ -80736,6 +82510,7 @@ secPaceMenuOpen: false,
 })
 void loadChiefModels()
 }
+
 const homeModelBarNode = (() => {
 const mMeta = view.chiefMeta || {}
 if (mMeta.sessionEnabled === false) return null
@@ -80862,6 +82637,7 @@ className: 'cui-home-model-badge',
 ),
 )
 })()
+
 const dualChannelStripNode = (() => {
 const mMeta = view.chiefMeta || {}
 if (mMeta.sessionEnabled === false) return null
@@ -80979,6 +82755,7 @@ openInqs.slice(1).map((iq, idx) => h('div', { key: `i-${iq.inquiryId || idx}`, c
 : null,
 )
 })()
+
 const advConsults = view.chiefMeta?.advisorConsults || sec?.advisorConsults || null
 const history = Array.isArray(advConsults?.history) ? advConsults.history : []
 const hasAdvisorTail = Boolean(advConsults?.active || history.length)
@@ -81273,6 +83050,7 @@ h('span', { className: 'cui-simple-big-label' }, bi('在新对话里继续', 'Ne
 ),
 )
 : null
+
 return h(
 'div',
 {
@@ -81281,6 +83059,7 @@ className: 'dnb-view cui-page-wrap cui-simple-home',
 'data-cui-simple-home': '1',
 'data-cui-theme': resolvedTheme,
 },
+
 h(
 'section',
 { className: 'cui-home-zone', 'data-cui-home-zone': 'overview' },
@@ -81495,6 +83274,7 @@ simpleActionFootNode,
 ),
 renderChiefHostTeamAlertStrip({ hostTeamWarnAlerts }),
 ),
+
 hasAdvisorTail
 ? h(
 'section',
@@ -81508,9 +83288,11 @@ consults: advConsults,
 }),
 )
 : null,
+
 chatFeed,
 )
 }
+
 return h(
 'div',
 {
@@ -81534,6 +83316,7 @@ homeModelBarNode,
 chiefDeskBarNode,
 h('section', { className: 'cui-home-zone cui-advisor-zone', 'data-cui-home-zone': 'advisor' },
 h(AdvisorTurnTail, { sessionId: view.sessionId, variant: 'panel', consults: advConsults })),
+
 renderChiefDigestSection({
 view,
 sec,
@@ -81565,6 +83348,7 @@ setDigestExpanded,
 },
 focusTask,
 }),
+
 visibleChat.length > 0
 ? (() => {
 const turns = groupChatHistoryTurnsNewestFirst(visibleChat.slice(-32))
@@ -81573,6 +83357,7 @@ const receiptCount = turns.filter(t => t.replies.some(r => isReceiptChatItem(r))
 const filteredTurns = chatFilter === 'receipt'
 ? turns.filter(t => t.replies.some(r => isReceiptChatItem(r)))
 : (chatFilter === 'qa' ? turns.filter(t => t.kind === 'turn') : turns)
+
 const formatChiefReplyEffortBadge = (it) => {
 const eff = String((it && it.thinkingEffort) || '').trim().toLowerCase()
 if (!eff) return ''
@@ -81580,12 +83365,14 @@ const opt = THINKING_EFFORT_OPTIONS.find(o => o.key === eff)
 const label = opt ? opt.shortLabel : eff
 return (it && it.thinkingEffortMode === 'auto') ? `自动思考·${label}` : `思考${label}`
 }
+
 const isExpandableReply = (item) => {
 if (!item) return false
 if (isReceiptChatItem(item)) return true
 const txt = String(item.text || '')
 return txt.includes('\n') || txt.length > 96
 }
+
 const renderExtMemoryPill = (item, keyPrefix = '') => {
 const mr = item && item.memoryRecall
 const mb = item && item.moodBadge
@@ -81649,6 +83436,7 @@ onClick: () => void retractExternalMemoryApi([rec.id]),
 : null,
 )
 }
+
 const renderTurnReplyCard = (item) => {
 const isReceipt = isReceiptChatItem(item)
 const effortBadge = formatChiefReplyEffortBadge(item)
@@ -81695,6 +83483,7 @@ else void speakChiefText(item.text, { itemId: ttsItemId, label: summaryLine || b
 },
 }, h(Icon, { name: isThisSpeaking ? 'stop' : 'volume', size: 11 }))
 : null
+
 const archMatch = isReceipt ? String(item.text || '').match(/#(arch-[a-z0-9-]+)/i) : null
 const linkedArchiveId = archMatch ? archMatch[1] : ''
 const archiveJumpBtn = linkedArchiveId
@@ -81715,6 +83504,7 @@ void loadArchiveDetail(linkedArchiveId, false, { scope: 'session' })
 }, bi('🗄️ 查看自动备份内容', '🗄️ View Auto-Saved Backup')),
 )
 : null
+
 if (!expandable) {
 return h(
 'div',
@@ -81748,6 +83538,7 @@ archiveJumpBtn,
 renderExtMemoryPill(item, 'short-'),
 )
 }
+
 return h(
 'div',
 {
@@ -81804,12 +83595,14 @@ actionsArr.map((actTag, idx) => h('span', { key: idx }, actTag)),
 : null,
 )
 }
+
 const collapsedMap = view.qaCollapsedTurnIds || {}
 const anyTurnCollapsed = filteredTurns.some(t => Boolean(collapsedMap[t.id]))
 const allRepliesExpanded = filteredTurns.every(t =>
 t.replies.every(r => !isExpandableReply(r) || Boolean(expandedReplyIds[r.id])),
 )
 const allExpandedNow = showHistory && filteredTurns.length > 0 && !anyTurnCollapsed && allRepliesExpanded
+
 return h(
 'div',
 { className: 'cui-home-zone', 'data-cui-home-zone': 'chat', 'data-dnb-section': 'chief-chat' },
@@ -82015,6 +83808,7 @@ advisor: () => bi('复核 · 只读', 'Advisor · RO'),
 user: () => bi('由你确认', 'User'),
 host_team: () => bi('共享编队', 'Shared Team'),
 }
+
 const CUI_WAITING_STATUS_LABELS = {
 waiting: () => bi('等待中', 'Waiting'),
 blocked: () => bi('已阻断', 'Blocked'),
@@ -82023,6 +83817,7 @@ accepted: () => bi('已采纳', 'Accepted'),
 cancelled: () => bi('已清理', 'Dismissed'),
 stopped: () => bi('已停止', 'Stopped'),
 }
+
 const CUI_WAITING_VERDICT_LABELS = {
 approve: () => bi('通过', 'Approve'),
 advise: () => bi('建议', 'Advise'),
@@ -82031,9 +83826,11 @@ unknown: () => bi('未知', 'Unknown'),
 pending: () => bi('待复核', 'Pending'),
 'n/a': () => bi('不适用', 'n/a'),
 }
+
 const CUI_RAW_CMD_START_RE = /^\s*(?:\$|["']|\(|powershell|pwsh|cmd(?:\.exe)?\b|node\b|python3?\b|bash\b|sh\b|git\b)/i
 const CUI_RAW_CMD_BODY_RE = /(?:\$[a-z_][a-z0-9_]*\s*=|2>\$null|;\s*["'$]|[A-Za-z]:\\)/i
 const CUI_FILE_HINT_RE = /([A-Za-z0-9_.-]+\.(?:html?|js|mjs|cjs|ts|tsx|py|json|md|png|jpg|jpeg|webp|css|ya?ml|ps1|sh))/i
+
 function cuiWaitingFormatElapsed(ms) {
 const sec = Math.max(0, Math.floor((Number(ms) || 0) / 1000))
 if (sec < 60) return `${sec}s`
@@ -82042,6 +83839,7 @@ if (min < 60) return `${min}m`
 const hr = Math.floor(min / 60)
 return `${hr}h${min % 60 ? `${min % 60}m` : ''}`
 }
+
 function cuiWaitingFormatTime(ts) {
 if (!ts) return '—'
 try {
@@ -82050,6 +83848,7 @@ return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit',
 return '—'
 }
 }
+
 function cuiWaitingHumanTitle(item) {
 const raw = String(item?.title || item?.delegationId || '').replace(/\s+/g, ' ').trim()
 if (!raw) return { display: bi('后台任务', 'Background task'), rawCmd: '' }
@@ -82064,6 +83863,7 @@ return { display: label, rawCmd: raw }
 const clipped = raw.length > 52 ? raw.slice(0, 52) + '…' : raw
 return { display: clipped, rawCmd: '' }
 }
+
 function cuiWaitingShortMeta(item) {
 if (item.overallStatus === 'unknown') {
 return bi('未确认终态，点开查看或清理', 'Unconfirmed — inspect or dismiss')
@@ -82084,6 +83884,7 @@ return job.totalCount > 1
 }
 return String(item.waitingReason || bi('等待推进', 'Waiting')).slice(0, 56)
 }
+
 function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
 const [busyId, setBusyId] = React.useState('')
 const [reconciling, setReconciling] = React.useState(false)
@@ -82093,6 +83894,7 @@ const [rejectOpenId, setRejectOpenId] = React.useState('')
 const [showAllPrimary, setShowAllPrimary] = React.useState(false)
 const [showUnknownList, setShowUnknownList] = React.useState(false)
 const [notice, setNotice] = React.useState('')
+
 const data = waitingCenter || null
 const allItems = Array.isArray(data?.items) ? data.items : []
 const activeItems = allItems.filter(it => it && !['accepted', 'cancelled', 'stopped'].includes(it.overallStatus))
@@ -82103,7 +83905,9 @@ const openCount = Number(counts.waiting || 0) + Number(counts.blocked || 0)
 const unknownCount = Number(counts.unknown || 0)
 const timedOutCount = Number(counts.timedOut || 0)
 const sid = sessionId || ''
+
 if (!data || (!activeItems.length && !notice)) return null
+
 const applyUpdatedWaiting = (nextWc) => {
 if (!nextWc || sid !== store.sessionId) return
 const nextPatch = {}
@@ -82115,6 +83919,7 @@ nextPatch.chiefMeta = { ...store.chiefMeta, waitingCenter: nextWc }
 }
 if (Object.keys(nextPatch).length) patch(nextPatch)
 }
+
 const runReconcile = async () => {
 if (reconciling || !sid) return
 setReconciling(true)
@@ -82141,6 +83946,7 @@ setNotice(bi('对账请求失败，请稍后重试', 'Reconcile failed, please r
 setReconciling(false)
 }
 }
+
 const runDismiss = async (scope = 'unknown', delegationId = '') => {
 if (dismissing || busyId || !sid) return
 setDismissing(true)
@@ -82169,6 +83975,7 @@ setNotice(bi('清理失败，请稍后重试', 'Dismiss failed, please retry'))
 setDismissing(false)
 }
 }
+
 const submitDecision = async (item, decision) => {
 if (busyId || !sid || stopped) return
 const reason = decision === 'reject' ? String(rejectDrafts[item.delegationId] || '').trim() : ''
@@ -82201,7 +84008,9 @@ setNotice(bi('操作未成功，请刷新核对当前版本', 'Decision failed, 
 setBusyId('')
 }
 }
-const toggleMute = async (item) => {
+
+const reminder = !stopped && !data.silenced && data.reminders?.[0]
+const updateReminder = async (item, action) => {
 if (busyId || !sid) return
 setBusyId(item.delegationId)
 try {
@@ -82211,14 +84020,18 @@ headers: { 'content-type': 'application/json' },
 body: JSON.stringify({
 session: sid,
 op: 'waiting.remind',
-action: item.muted ? 'unmute' : 'mute',
+action,
+reminderKey: item.reminderKey,
 delegationId: item.delegationId,
 }),
 })
 if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter)
-} catch {}
-finally { setBusyId('') }
+setNotice('')
+} catch {
+setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
+} finally { setBusyId('') }
 }
+
 const renderItem = (item) => {
 const nodes = item.nodes || {}
 const job = nodes.job_settled || {}
@@ -82235,6 +84048,7 @@ const titleMeta = cuiWaitingHumanTitle(item)
 const canDecide = !stopped && !item.terminalState && delivery.status === 'delivered'
 const canAccept = canDecide && (!review.applicable || ['approve', 'advise'].includes(review.verdict))
 const rejectOpen = rejectOpenId === item.delegationId
+
 return h('details', {
 key: item.delegationId,
 className: 'cui-waiting-item',
@@ -82321,7 +84135,7 @@ item.singleWakeupOwner ? h('button', {
 type: 'button',
 className: 'cui-mini-chip-btn',
 disabled: Boolean(busyId || dismissing),
-onClick: () => void toggleMute(item),
+onClick: () => void updateReminder(item, item.muted ? 'unmute' : 'mute'),
 }, item.muted ? bi('恢复提醒', 'Unmute') : bi('静默', 'Mute')) : null,
 !item.terminalState ? h('button', {
 type: 'button',
@@ -82366,9 +84180,11 @@ h('div', { key: `stale-${i}`, className: 'cui-waiting-audit-row' },
 ),
 )
 }
+
 const headTone = counts.blocked > 0 ? 'blocked' : (unknownCount > 0 ? 'unknown' : (timedOutCount > 0 ? 'warn' : 'ok'))
 const visiblePrimary = showAllPrimary ? primaryItems : primaryItems.slice(0, 3)
 const hiddenPrimaryCount = Math.max(0, primaryItems.length - visiblePrimary.length)
+
 return h('section', {
 className: 'cui-waiting-center',
 'data-cui-waiting-center': '1',
@@ -82411,6 +84227,17 @@ onClick: () => void runReconcile(),
 ),
 ),
 notice ? h('div', { className: 'cui-waiting-notice', role: 'status' }, notice) : null,
+reminder?.reminderKey
+? h('div', { className: 'cui-waiting-notice', role: 'status' },
+bi('超时提醒 · ', 'Overdue · ') + cuiWaitingHumanTitle(reminder).display,
+h('button', {
+type: 'button',
+className: 'cui-mini-chip-btn',
+disabled: Boolean(busyId),
+onClick: () => void updateReminder(reminder, 'ack'),
+}, bi('知道了', 'Got it')),
+)
+: null,
 visiblePrimary.length > 0
 ? h('div', { className: 'cui-waiting-list' }, visiblePrimary.map(renderItem))
 : null,
@@ -82441,15 +84268,18 @@ onClick: () => void runDismiss('unknown'),
 )
 : null,
 showUnknownList && unknownItems.length > 0
-? h('div', { className: 'cui-waiting-list' }, unknownItems.slice(0, 12).map(renderItem))
+? h('div', { className: 'cui-waiting-list' }, unknownItems.map(renderItem))
 : null,
 )
 }
 // === [module: src/client/tabs/peers/topology.js] ===
+
 const CODEX_OFFICIAL_SVG_PATH =
 'M11.6475 18.3409C11.0975 18.3409 10.575 18.2364 10.08 18.0274C9.58502 17.8184 9.14502 17.5269 8.76002 17.1529C8.34202 17.2959 7.90751 17.3674 7.45651 17.3674C6.71951 17.3674 6.03751 17.1859 5.41051 16.8229C4.78351 16.4599 4.27751 15.9649 3.89251 15.3379C3.51851 14.7109 3.33151 14.0124 3.33151 13.2424C3.33151 12.9234 3.37551 12.5769 3.46351 12.2029C3.02351 11.7959 2.68251 11.3284 2.44051 10.8004C2.19851 10.2614 2.07751 9.70044 2.07751 9.11744C2.07751 8.52344 2.20401 7.95144 2.45701 7.40144C2.71001 6.85144 3.06201 6.37844 3.51301 5.98244C3.97501 5.57544 4.50851 5.29494 5.11351 5.14094C5.23451 4.51394 5.48751 3.95294 5.87251 3.45794C6.26851 2.95194 6.75252 2.55594 7.32452 2.26994C7.89652 1.98394 8.50702 1.84094 9.15602 1.84094C9.70602 1.84094 10.2285 1.94544 10.7235 2.15444C11.2185 2.36344 11.6585 2.65494 12.0435 3.02894C12.4615 2.88594 12.896 2.81444 13.347 2.81444C14.084 2.81444 14.766 2.99594 15.393 3.35894C16.02 3.72194 16.5205 4.21694 16.8945 4.84394C17.2795 5.47094 17.472 6.16944 17.472 6.93944C17.472 7.25844 17.428 7.60494 17.34 7.97894C17.78 8.38594 18.121 8.85894 18.363 9.39794C18.605 9.92594 18.726 10.4814 18.726 11.0644C18.726 11.6584 18.5995 12.2304 18.3465 12.7804C18.0935 13.3304 17.736 13.8089 17.274 14.2159C16.823 14.6119 16.295 14.8869 15.69 15.0409C15.569 15.6679 15.3105 16.2289 14.9145 16.7239C14.5295 17.2299 14.051 17.6259 13.479 17.9119C12.907 18.1979 12.2965 18.3409 11.6475 18.3409ZM7.57201 16.2784C8.12201 16.2784 8.60051 16.1629 9.00751 15.9319L12.1095 14.1499C12.2195 14.0729 12.2745 13.9684 12.2745 13.8364V12.4174L8.28152 14.7109C8.03952 14.8539 7.79751 14.8539 7.55552 14.7109L4.43701 12.9124C4.43701 12.9454 4.43151 12.9839 4.42051 13.0279C4.42051 13.0719 4.42051 13.1379 4.42051 13.2259C4.42051 13.7869 4.55252 14.3039 4.81651 14.7769C5.09152 15.2389 5.47101 15.6019 5.95501 15.8659C6.43901 16.1409 6.97801 16.2784 7.57201 16.2784ZM7.73701 13.5889C7.80301 13.6219 7.86351 13.6384 7.91851 13.6384C7.97351 13.6384 8.02852 13.6219 8.08352 13.5889L9.32101 12.8794L5.34451 10.5694C5.10251 10.4264 4.98151 10.2119 4.98151 9.92594V6.34544C4.43151 6.58744 3.99151 6.96144 3.66151 7.46744C3.33151 7.96244 3.16651 8.51244 3.16651 9.11744C3.16651 9.65644 3.30401 10.1734 3.57901 10.6684C3.85401 11.1634 4.21151 11.5374 4.65151 11.7904L7.73701 13.5889ZM11.6475 17.2519C12.2305 17.2519 12.7585 17.1199 13.2315 16.8559C13.7045 16.5919 14.0785 16.2289 14.3535 15.7669C14.6285 15.3049 14.766 14.7879 14.766 14.2159V10.6519C14.766 10.5199 14.711 10.4209 14.601 10.3549L13.347 9.62894V14.2324C13.347 14.5184 13.226 14.7329 12.984 14.8759L9.86551 16.6744C10.4045 17.0594 10.9985 17.2519 11.6475 17.2519ZM12.2745 11.2129V8.96894L10.41 7.91294L8.52902 8.96894V11.2129L10.41 12.2689L12.2745 11.2129ZM7.45651 5.94944C7.45651 5.66344 7.57752 5.44894 7.81952 5.30594L10.938 3.50744C10.399 3.12244 9.80502 2.92994 9.15602 2.92994C8.57302 2.92994 8.04501 3.06194 7.57201 3.32594C7.09902 3.58994 6.72502 3.95294 6.45002 4.41494C6.18602 4.87694 6.05401 5.39394 6.05401 5.96594V9.51344C6.05401 9.64544 6.10901 9.74994 6.21902 9.82694L7.45651 10.5529V5.94944ZM15.8385 13.8364C16.3885 13.5944 16.823 13.2204 17.142 12.7144C17.472 12.2084 17.637 11.6584 17.637 11.0644C17.637 10.5254 17.4995 10.0084 17.2245 9.51344C16.9495 9.01844 16.592 8.64444 16.152 8.39144L13.0665 6.60944C13.0005 6.56544 12.94 6.54894 12.885 6.55994C12.83 6.55994 12.775 6.57644 12.72 6.60944L11.4825 7.30244L15.4755 9.62894C15.5965 9.69494 15.6845 9.78294 15.7395 9.89294C15.8055 9.99194 15.8385 10.1129 15.8385 10.2559V13.8364ZM12.522 5.45444C12.764 5.30044 13.006 5.30044 13.248 5.45444L16.383 7.28594C16.383 7.20894 16.383 7.10994 16.383 6.98894C16.383 6.46094 16.251 5.96044 15.987 5.48744C15.734 5.00344 15.3655 4.61844 14.8815 4.33244C14.4085 4.04644 13.8585 3.90344 13.2315 3.90344C12.6815 3.90344 12.203 4.01894 11.796 4.24994L8.69402 6.03194C8.58402 6.10894 8.52902 6.21344 8.52902 6.34544V7.76444L12.522 5.45444Z'
+
 const CLAUDE_OFFICIAL_SVG_PATH =
 'M52.4285 162.873L98.7844 136.879L99.5485 134.602L98.7844 133.334H96.4921L88.7237 132.862L62.2346 132.153L39.3113 131.207L17.0249 130.026L11.4214 128.844L6.2 121.873L6.7094 118.447L11.4214 115.257L18.171 115.847L33.0711 116.911L55.485 118.447L71.6586 119.392L95.728 121.873H99.5485L100.058 120.337L98.7844 119.392L97.7656 118.447L74.5877 102.732L49.4995 86.1905L36.3823 76.62L29.3779 71.7757L25.8121 67.2858L24.2839 57.3608L30.6515 50.2716L39.3113 50.8623L41.4763 51.4531L50.2636 58.1879L68.9842 72.7209L93.4357 90.6804L97.0015 93.6343L98.4374 92.6652L98.6571 91.9801L97.0015 89.2625L83.757 65.2772L69.621 40.8192L63.2534 30.6579L61.5978 24.632C60.9565 22.1032 60.579 20.0111 60.579 17.4246L67.8381 7.49965L71.9133 6.19995L81.7193 7.49965L85.7946 11.0443L91.9074 24.9865L101.714 46.8451L116.996 76.62L121.453 85.4816L123.873 93.6343L124.764 96.1155H126.292V94.6976L127.566 77.9197L129.858 57.3608L132.15 30.8942L132.915 23.4505L136.608 14.4708L143.994 9.62643L149.725 12.344L154.437 19.0788L153.8 23.4505L150.998 41.6463L145.522 70.1215L141.957 89.2625H143.994L146.414 86.7813L156.093 74.0206L172.266 53.698L179.398 45.6635L187.803 36.802L193.152 32.5484H203.34L210.726 43.6549L207.415 55.1159L196.972 68.3492L188.312 79.5739L175.896 96.2095L168.191 109.585L168.882 110.689L170.738 110.53L198.755 104.504L213.91 101.787L231.994 98.7149L240.144 102.496L241.036 106.395L237.852 114.311L218.495 119.037L195.826 123.645L162.07 131.592L161.696 131.893L162.137 132.547L177.36 133.925L183.855 134.279H199.774L229.447 136.524L237.215 141.605L241.8 147.867L241.036 152.711L229.065 158.737L213.019 154.956L175.45 145.977L162.587 142.787H160.805V143.85L171.502 154.366L191.242 172.089L215.82 195.011L217.094 200.682L213.91 205.172L210.599 204.699L188.949 188.394L180.544 181.069L161.696 165.118H160.422V166.772L164.752 173.152L187.803 207.771L188.949 218.405L187.294 221.832L181.308 223.959L174.813 222.777L161.187 203.754L147.305 182.486L136.098 163.345L134.745 164.2L128.075 235.42L125.019 239.082L117.887 241.8L111.902 237.31L108.718 229.984L111.902 215.452L115.722 196.547L118.779 181.541L121.58 162.873L123.291 156.636L123.14 156.219L121.773 156.449L107.699 175.752L86.304 204.699L69.3663 222.777L65.291 224.431L58.2867 220.768L58.9235 214.27L62.8713 208.48L86.304 178.705L100.44 160.155L109.551 149.507L109.462 147.967L108.959 147.924L46.6977 188.512L35.6182 189.93L30.7788 185.44L31.4156 178.115L33.7079 175.752L52.4285 162.873Z'
+
 function HarnessLogoIcon({ provider, size = 18 }) {
 if (provider === 'codex') {
 return h(
@@ -82534,6 +84364,7 @@ h('circle', { cx: 12, cy: 12, r: 2.5, fill: 'currentColor' }),
 ),
 )
 }
+
 function buildSquadHierarchy({
 peers,
 enrolledHarnesses,
@@ -82546,7 +84377,9 @@ const peerList = Array.isArray(peers) ? peers.filter(Boolean) : []
 const branchMap = new Map()
 const branches = []
 const orphanSubs = []
+
 const getRootKey = (p) => String((p && (p.rootId || p.rootSessionId)) || selfRootId || 'lead')
+
 for (const peer of peerList) {
 if (!peer || peer.kind === 'subagent' || peer.kind === 'stale') continue
 const isPeer = peer.kind === 'peer-session'
@@ -82567,6 +84400,7 @@ children: [],
 branches.push(branch)
 branchMap.set(rid, branch)
 }
+
 let primaryBranch = branches.find(b => b.roleTier === 'primary') || branches[0] || null
 if (!primaryBranch) {
 const rid = String(selfRootId || 'lead')
@@ -82591,6 +84425,7 @@ children: [],
 branches.unshift(primaryBranch)
 branchMap.set(rid, primaryBranch)
 }
+
 for (const peer of peerList) {
 if (peer.kind !== 'subagent') continue
 const rid = getRootKey(peer)
@@ -82607,16 +84442,19 @@ if (ownerBranch) ownerBranch.children.push(item)
 else orphanSubs.push(item)
 }
 for (const sub of orphanSubs) primaryBranch.children.push(sub)
+
 const activeEnrolledHarnesses = (enrolledHarnesses || [])
 .filter(hItem => hItem && hItem.provider && (hItem.installed !== false || hItem.running))
 const enrolledProviders = new Set(activeEnrolledHarnesses.map(hItem => hItem.provider))
 const readyStandbyHarnesses = (availableHarnesses || [])
 .filter(hItem => hItem && hItem.provider && hItem.installed !== false && !enrolledProviders.has(hItem.provider))
+
 const secondaryCount = branches.reduce((sum, b) => sum + b.children.length, 0)
 const peerCount = branches.filter(b => b.roleTier === 'peer').length
 const totalInBubble = peersCountSafe(branches) + activeEnrolledHarnesses.length
 const runningCount = peerList.filter(p => p.status === 'running').length
 + activeEnrolledHarnesses.filter(hItem => hItem.running).length
+
 return {
 branches,
 harnessWing: activeEnrolledHarnesses,
@@ -82632,6 +84470,7 @@ running: runningCount,
 },
 }
 }
+
 function peersCountSafe(branches) {
 let n = 0
 for (const b of branches) {
@@ -82639,6 +84478,7 @@ n += 1 + (b.children ? b.children.length : 0)
 }
 return n
 }
+
 const SUBAGENT_ACCENT_PALETTE = [
 'green', 'advisor', 'amber', 'accent', 'red', 'accent-hi', 'amber', 'green',
 ].map((tone, index) => {
@@ -82650,6 +84490,7 @@ border: 'color-mix(in srgb, ' + dot + ' 42%, transparent)',
 text: 'color-mix(in srgb, ' + dot + ' 55%, var(--cui-text))',
 }
 })
+
 function formatCompactTokens(val) {
 const n = Number(val || 0)
 if (!Number.isFinite(n) || n <= 0) return ''
@@ -82657,6 +84498,7 @@ if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`
 if (n >= 1000) return `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1).replace(/\.0$/, '')}k`
 return String(Math.round(n))
 }
+
 function formatCompactDuration(ms) {
 const n = Number(ms || 0)
 if (!Number.isFinite(n) || n < 1000) return ''
@@ -82669,12 +84511,14 @@ const hr = Math.floor(min / 60)
 const remMin = min % 60
 return remMin > 0 ? `${hr}h${remMin}m` : `${hr}h`
 }
+
 function computeLiquidLinks(stageEl, hubEl, advisorEl, leadEl, allyElsMap, allies, linkActivity = {}) {
 if (!stageEl || !hubEl || !leadEl) return { w: 0, h: 0, links: [] }
 const sRect = stageEl.getBoundingClientRect()
 const hRect = hubEl.getBoundingClientRect()
 const lRect = leadEl.getBoundingClientRect()
 if (!sRect.width || !sRect.height || !hRect.width || !lRect.width) return { w: 0, h: 0, links: [] }
+
 const hubBox = {
 left: hRect.left - sRect.left,
 right: hRect.right - sRect.left,
@@ -82696,6 +84540,7 @@ cx: aRect.left - sRect.left + aRect.width / 2,
 cy: aRect.top - sRect.top + aRect.height / 2,
 }
 : null
+
 const leadBox = {
 left: lRect.left - sRect.left,
 right: lRect.right - sRect.left,
@@ -82704,6 +84549,7 @@ bottom: lRect.bottom - sRect.top,
 cx: lRect.left - sRect.left + lRect.width / 2,
 cy: lRect.top - sRect.top + lRect.height / 2,
 }
+
 const links = []
 const addCurve = (id, kind, p1, p2, color, dashed, label, active = false) => {
 const dy = p2.y - p1.y
@@ -82731,6 +84577,7 @@ label,
 active: Boolean(active),
 })
 }
+
 const allyBoxes = []
 for (const ally of allies) {
 const el = allyElsMap.get(ally.uid)
@@ -82752,9 +84599,11 @@ color: ally.color,
 label: ally.label || '',
 })
 }
+
 const hasAllies = allies.length > 0
 const topAlly = allyBoxes.length > 0 ? allyBoxes[0] : null
 const isStacked = Boolean(topAlly && topAlly.top > leadBox.bottom + 4 && topAlly.left <= leadBox.right + 18)
+
 if (advBox && !linkActivity.advisorOff) {
 if (advBox.left > hubBox.right + 8 && Math.abs(advBox.cy - hubBox.cy) < 28) {
 const yMid = Math.round((hubBox.cy + advBox.cy) / 2)
@@ -82791,6 +84640,7 @@ linkActivity.advisorHoldCount > 0
 Boolean(linkActivity.leadReview || linkActivity.advisorInquiryCount > 0),
 )
 }
+
 addCurve(
 'hub-lead',
 'primary',
@@ -82801,6 +84651,7 @@ false,
 (hasAllies || (advBox && !linkActivity.advisorOff)) ? '主控' : '',
 Boolean(linkActivity.hubLead),
 )
+
 if (topAlly) {
 const allyOriginX = advBox && !linkActivity.advisorOff ? Math.max(hubCx + 10, advBox.cx - 10) : hubCx + 24
 const allyOriginY = advBox && !linkActivity.advisorOff && advBox.cy >= hubBottomY - 6 ? advBox.bottom : hubBottomY
@@ -82817,9 +84668,11 @@ Boolean(linkActivity.hubAlly),
 )
 }
 }
+
 return { w: Math.round(sRect.width), h: Math.round(sRect.height), links }
 }
 // === [module: src/client/tabs/peers/squad-canvas.js] ===
+
 function renderPeersSquadCanvas({ view, meta, data, refs, models, filters, actions }) {
 const { selfRootId, rawPeers, archivedSubagents, bubbleLocked, compactTeam, showMetrics, SUB_BATCH, squad, primaryBranch, peerBranches, hasRightAllies, isWorking, hotSubagentMap, linkLayout, harnessWing } = data
 const { stageRef, hubRef, advisorRef, leadRef, allyClusterRef } = refs
@@ -82834,6 +84687,7 @@ className: 'dnb-liquid-core-frame',
 'data-dual': hasRightAllies ? '1' : '0',
 'data-working': isWorking ? '1' : '0',
 },
+
 (linkLayout.w > 0 && linkLayout.h > 0 && linkLayout.links.length > 0)
 ? h(
 'svg',
@@ -82955,6 +84809,7 @@ lk.label,
 ),
 )
 : null,
+
 h(
 'div',
 { className: 'dnb-liquid-hub-wrap' },
@@ -83041,6 +84896,7 @@ advBusyNow
 : null,
 ),
 ),
+
 h(
 'div',
 {
@@ -83051,6 +84907,7 @@ className: 'dnb-liquid-membrane',
 h(
 'div',
 { className: 'dnb-liquid-body', 'data-dual': hasRightAllies ? '1' : '0' },
+
 primaryBranch
 ? (() => {
 const leadPeer = primaryBranch.raw || {}
@@ -83091,6 +84948,7 @@ return true
 const visibleSubs = filteredSubs.slice(0, subLimit)
 const hiddenSubCount = Math.max(0, filteredSubs.length - visibleSubs.length)
 const hasLeadMetrics = Boolean(leadTokLabel || leadCostLabel || leadStepsLabel || leadPct > 0 || allSubs.length > 0)
+
 return h(
 'div',
 { className: 'dnb-liquid-lead-cluster', 'data-dual': hasRightAllies ? '1' : '0' },
@@ -83530,6 +85388,7 @@ void loadArchiveDetail(item.archiveEntryId, false, { scope: 'session' })
 )
 })()
 : null,
+
 hasRightAllies
 ? h(
 'div',
@@ -83695,6 +85554,7 @@ h('span', { className: 'dnb-liquid-sat-name' }, subName),
 )
 }
 // === [module: src/client/tabs/peers/discovery-panel.js] ===
+
 function renderPeersDiscoveryPanel({ data, drag, dispatch, chain, actions }) {
 const { selfRootId, bubble, bubbleLocked, pending, inspectOnly, squad, hasRightAllies, hasStandby, refreshingDock, actionBusy, readyStandbyHarnesses, harnessWing } = data
 const { dragOverZone, setDragOverZone, beginDragItem, endDragItem, handleZoneDragOver, handleStandbyDrop } = drag
@@ -83704,6 +85564,7 @@ const { selectHarness, handleRefreshDock, performJoin } = actions
 return h(
 React.Fragment,
 null,
+
 dispatchTarget
 ? h(
 'form',
@@ -83836,6 +85697,7 @@ onChange: e => setChainInstruction(e.target.value),
 })(),
 )
 : null,
+
 (() => {
 const liveArr = Array.isArray(bubble.liveStreams) ? bubble.liveStreams : []
 const recentArr = Array.isArray(bubble.recentRuns) ? bubble.recentRuns : []
@@ -83897,6 +85759,7 @@ activeStream.tail || (activeStream._live ? bi('等待外部进程返回首段输
 ),
 )
 })(),
+
 h(
 'div',
 {
@@ -84038,6 +85901,7 @@ hasRightAllies
 )
 }
 // === [module: src/client/tabs/peers/mailbox-panel.js] ===
+
 function renderPeersMailboxPanel({ view, meta, peers, mailbox, state }) {
 const { mailFilter, openDrawers, drawerList, hasDetachedMail, expandedMailIds, setExpandedMailIds, expandedMailDrawers = {}, setExpandedMailDrawers = null } = state
 const MAIL_DEFAULT_LIMIT = 6
@@ -84106,6 +85970,7 @@ drawerList.length
 drawerList.map(drawer => {
 const hasExplicit = Object.prototype.hasOwnProperty.call(openDrawers, drawer.key)
 const isOpen = hasExplicit ? Boolean(openDrawers[drawer.key]) : drawer.defaultOpen
+
 return h(
 'div',
 {
@@ -84186,6 +86051,7 @@ const afterHeadline = showSubject
 : trimmedBody.slice(firstBodyLine.length).trim()
 const previewLine = afterHeadline.replace(/\s+/g, ' ').trim()
 const isBodyExpanded = Boolean(expandedMailIds[mail.id])
+
 return h(
 'div',
 {
@@ -84287,6 +86153,7 @@ bi(`仅展示最近 15 条（该组共 ${drawer.items.length} 条）`, `Showing 
 })()
 }
 // === [module: src/client/tabs/peers.js] ===
+
 function PeersTab({ view, themeId = '' }) {
 const resolvedTheme = themeId || cuiThemeFromSkin((view && view.uiSkin) || 'glass')
 React.useEffect(() => {
@@ -84295,6 +86162,7 @@ setSubLimit(SUB_BATCH)
 setShowArchivedInGraph(false)
 void loadChiefView(false)
 }, [view.sessionId])
+
 const sec = view.secView || {}
 const meta = view.chiefMeta || {}
 const selfRootId = view.sessionId || ''
@@ -84313,6 +86181,7 @@ const hiddenArchivedSet = new Set(hiddenArchivedPeers)
 const peers = rawPeers.filter(p => p && p.kind !== 'stale' && !hiddenProbeSet.has(p) && !hiddenArchivedSet.has(p))
 const otherSessions = Array.isArray(sec.otherSessions) ? sec.otherSessions : []
 const mailbox = Array.isArray(sec.mailbox) ? sec.mailbox : []
+
 const bubble = (sec.bubble && typeof sec.bubble === 'object') ? sec.bubble : {}
 const bubbleLocked = Boolean(bubble.locked)
 const bubbleAutoLocked = Boolean(bubble.autoLocked)
@@ -84320,6 +86189,7 @@ const bubbleLockReason = String(bubble.lockReason || '')
 const enrolledHarnesses = Array.isArray(bubble.enrolledHarnesses) ? bubble.enrolledHarnesses : []
 const availableHarnesses = Array.isArray(bubble.availableHarnesses) ? bubble.availableHarnesses : []
 const standbySessions = otherSessions.filter(s => s && !s.linked)
+
 const knownHarnessMap = new Map([
 ['codex', 'Codex'],
 ['claude-code', 'Claude Code'],
@@ -84366,6 +86236,7 @@ if (token && knownHarnessMap.has(token)) return normalizeHarnessProvider(token)
 }
 return ''
 }
+
 const rootNameMap = new Map()
 if (selfRootId) rootNameMap.set(selfRootId, '主对话')
 for (const p of peers) {
@@ -84382,6 +86253,7 @@ return formatHarnessLabel(rid.slice(8))
 if (!rid || (selfRootId && rid === selfRootId)) return '主对话'
 return clampTitle(rootNameMap.get(rid) || shortSession(rid), 14)
 }
+
 const mailFilter = view.mailChannelFilter || 'all'
 const openDrawers = (view.mailOpenDrawers && typeof view.mailOpenDrawers === 'object') ? view.mailOpenDrawers : {}
 const drawersMap = new Map()
@@ -84389,6 +86261,7 @@ const ensureDrawer = (key, metaObj) => {
 if (!drawersMap.has(key)) drawersMap.set(key, { key, ...metaObj, items: [] })
 return drawersMap.get(key)
 }
+
 for (const mail of mailbox) {
 if (!mail) continue
 if (mail.detachedFromCluster) {
@@ -84475,12 +86348,15 @@ order: internalRoot === selfRootId ? 3 : 4,
 defaultOpen: internalRoot === selfRootId,
 }).items.push(mail)
 }
+
 const drawerList = [...drawersMap.values()]
 .filter(d => mailFilter === 'all' || (mailFilter === 'detached' ? d.kind === 'detached' : d.kind === mailFilter))
 .sort((a, b) => a.order - b.order)
+
 const hasLinkedNetwork = peers.some(p => p && p.kind === 'peer-session')
 const hasDetachedMail = [...drawersMap.values()].some(d => d.kind === 'detached')
 const hasArchivableSubagents = peers.some(p => p && p.kind === 'subagent' && p.status !== 'running')
+
 const [metricsOpen, setMetricsOpen] = React.useState(false)
 const compactTeam = (view.uiExperienceMode || 'simple') !== 'expert'
 const showMetrics = !compactTeam || metricsOpen
@@ -84527,6 +86403,7 @@ if (typeof setTimeout !== 'function') return undefined
 const t = setTimeout(check, 1200)
 return () => clearTimeout(t)
 }, [view.sessionId])
+
 const handleRefreshDock = async (e) => {
 if (e && typeof e.stopPropagation === 'function') e.stopPropagation()
 if (refreshingDock) return
@@ -84537,22 +86414,26 @@ await refreshBubbleDiscovery()
 setRefreshingDock(false)
 }
 }
+
 const stageRef = React.useRef(null)
 const hubRef = React.useRef(null)
 const advisorRef = React.useRef(null)
 const leadRef = React.useRef(null)
 const allyClusterRef = React.useRef(null)
 const dragPayloadRef = React.useRef(null)
+
 React.useEffect(() => {
 if (!confirmStop) return undefined
 const timer = setTimeout(() => setConfirmStop(false), 4500)
 return () => clearTimeout(timer)
 }, [confirmStop])
+
 React.useEffect(() => {
 if (!lockShake) return undefined
 const timer = setTimeout(() => setLockShake(false), 520)
 return () => clearTimeout(timer)
 }, [lockShake])
+
 const squad = buildSquadHierarchy({
 peers,
 enrolledHarnesses,
@@ -84566,6 +86447,7 @@ const primaryBranch = branches.find(b => b.roleTier === 'primary') || branches[0
 const peerBranches = branches.filter(b => b && b !== primaryBranch)
 const hasRightAllies = peerBranches.length > 0 || harnessWing.length > 0
 const hasStandby = squad.standbySessions.length > 0 || readyStandbyHarnesses.length > 0
+
 const rightAlliesList = []
 if (hasRightAllies) {
 const hasH = harnessWing.length > 0
@@ -84584,6 +86466,7 @@ color: accentColor,
 label: linkLbl,
 })
 }
+
 const snap = deriveSimpleConsoleState({ view, board: view.board, team: view.c4Team })
 const routes = useCollaborationRoutes(snap)
 const isWorking = snap.links.chief
@@ -84613,6 +86496,7 @@ const hotSubagentMap = new Map(
 .filter(hItem => hItem && hItem.name)
 .map(hItem => [String(hItem.name), hItem]),
 )
+
 const catalog = view.secModelsCatalog || sec.models || null
 const followRef = (catalog && (catalog.followRef || catalog.defaultRef)) || meta.followModelRef || ''
 const chiefRawRef = meta.modelRef || followRef || ''
@@ -84649,6 +86533,7 @@ secPaceMenuOpen: false,
 })
 void loadChiefModels()
 }
+
 const directReview = routes.find(r => r.id === 'directReview')
 const linkActivity = {
 hubLead: !chiefOff && (isWorking || openRouterPeersInq.length > 0),
@@ -84659,6 +86544,7 @@ advisorHoldCount: advisorHolds.length,
 advisorInquiryCount: directReview?.signal === 'inquiry' ? 1 : 0,
 advisorOff,
 }
+
 const layoutSig = [
 snap.links.reviewSource, directReview?.signal,
 view.peersNetCollapsed ? '1' : '0',
@@ -84674,6 +86560,7 @@ subLimit,
 showArchivedInGraph ? 'AG1' : 'AG0',
 `${linkActivity.hubLead ? 1 : 0}${linkActivity.hubAlly ? 1 : 0}`,
 ].join('|')
+
 React.useLayoutEffect(() => {
 if (view.peersNetCollapsed) return undefined
 const measure = () => {
@@ -84715,6 +86602,7 @@ return () => {
 if (ro) ro.disconnect()
 }
 }, [layoutSig])
+
 const triggerLockedReject = (reasonHint) => {
 setLockShake(true)
 patch({
@@ -84724,6 +86612,7 @@ notice: reasonHint || bi(
 ),
 })
 }
+
 const performJoin = ({ kind, id, item }) => {
 if (bubbleLocked) {
 triggerLockedReject()
@@ -84745,6 +86634,7 @@ role: hObj.roleHint || hObj.role,
 }
 }
 }
+
 const performLeave = ({ kind, id, branch }) => {
 if (bubbleLocked) {
 triggerLockedReject()
@@ -84764,6 +86654,7 @@ const hObj = harnessWing.find(x => x.provider === id)
 void toggleBubbleHarness(id, false, { label: (hObj && hObj.label) || id })
 }
 }
+
 const beginDragItem = (e, payload) => {
 dragPayloadRef.current = payload
 try {
@@ -84771,10 +86662,12 @@ e.dataTransfer.effectAllowed = 'move'
 e.dataTransfer.setData('text/plain', JSON.stringify(payload))
 } catch {}
 }
+
 const endDragItem = () => {
 dragPayloadRef.current = null
 setDragOverZone('')
 }
+
 const readDragPayload = (e) => {
 if (dragPayloadRef.current) return dragPayloadRef.current
 try {
@@ -84784,12 +86677,14 @@ return raw ? JSON.parse(raw) : null
 return null
 }
 }
+
 const handleZoneDragOver = (e, acceptFromZone, zoneName) => {
 const p = dragPayloadRef.current
 if (p && p.fromZone !== acceptFromZone) return
 e.preventDefault()
 if (dragOverZone !== zoneName) setDragOverZone(zoneName)
 }
+
 const handleMembraneDrop = (e) => {
 e.preventDefault()
 setDragOverZone('')
@@ -84798,6 +86693,7 @@ dragPayloadRef.current = null
 if (!payload || payload.fromZone !== 'outside') return
 performJoin(payload)
 }
+
 const handleStandbyDrop = (e) => {
 e.preventDefault()
 setDragOverZone('')
@@ -84806,15 +86702,18 @@ dragPayloadRef.current = null
 if (!payload || payload.fromZone !== 'inside') return
 performLeave(payload)
 }
+
 const summaryParts = [
 `${counts.primary} ${bi('主对话', 'Main')}`,
 counts.secondary > 0 ? `${counts.secondary} ${bi('个子代理', 'Sub')}` : '',
 counts.peer > 0 ? `${counts.peer} ${bi('个联动窗', 'Linked')}` : '',
 counts.harness > 0 ? `${counts.harness} ${bi('个外部工具', 'Tools')}` : '',
 ].filter(Boolean)
+
 const dispatchHarnessMeta = dispatchTarget
 ? (harnessWing.find(x => x.provider === dispatchTarget) || readyStandbyHarnesses.find(x => x.provider === dispatchTarget) || null)
 : null
+
 return h(
 'div',
 {
@@ -84823,6 +86722,7 @@ className: 'dnb-view cui-page-wrap',
 'data-team-compact': showMetrics ? '0' : '1',
 'data-cui-theme': resolvedTheme,
 },
+
 h(
 'div',
 { className: 'cui-home-zone', 'data-cui-home-zone': 'net', 'data-dnb-section': 'peers-net' },
@@ -84913,6 +86813,7 @@ sessionId: view.sessionId,
 waitingCenter: (view.secView && view.secView.waitingCenter) || (view.chiefMeta && view.chiefMeta.waitingCenter) || null,
 stopped: Boolean(view.secView && view.secView.config && (view.secView.config.stopped || view.secView.config.paceMode === 'stopped')),
 }),
+
 h(
 'div',
 {
@@ -84926,6 +86827,7 @@ onDragOver: e => handleZoneDragOver(e, 'outside', 'inside'),
 onDragLeave: () => { if (dragOverZone === 'inside') setDragOverZone('') },
 onDrop: handleMembraneDrop,
 },
+
 h(
 'div',
 { className: 'dnb-liquid-topbar' },
@@ -85017,6 +86919,7 @@ void emergencyStopBubble()
 : null,
 ),
 ),
+
 (() => {
 const activeRoutes = routes.filter(r => r.id !== 'deliver' && Boolean(r.signal) && !(directReview && r.id === 'advisor' && !r.signal))
 if (!activeRoutes.length) return null
@@ -85065,6 +86968,7 @@ dispatch: { dispatchHarnessMeta, dispatchTarget, setDispatchTarget, dispatchText
 chain: { chainExpanded, setChainExpanded, chainNextProvider, setChainNextProvider, chainInstruction, setChainInstruction },
 actions: { selectHarness, handleRefreshDock, performJoin },
 }),
+
 (archivedSubagents.length > 0 || hasArchivableSubagents)
 ? h(
 'div',
@@ -85146,24 +87050,30 @@ patch({ notice: `⚠️ ${(res && res.error) || bi('还原归档子代理失败'
 ),
 ),
 ),
+
 renderPeersMailboxPanel({
 view, meta, peers, mailbox,
 state: { mailFilter, openDrawers, drawerList, hasDetachedMail, expandedMailIds, setExpandedMailIds, expandedMailDrawers, setExpandedMailDrawers },
 }),
 )
 }
+
 // === [module: src/client/v3/extension-slots.js] ===
+
 const CHIEF_SIDEBAR_CHILD_SLOTS = {
 'chief.panel.tabs': { kind: 'list', scope: 'root' },
 'chief.panel.statusBadges': { kind: 'list', scope: 'root' },
 }
+
 const CHIEF_CONV_CHILD_SLOTS = {
 'chief.conv.tabs': { kind: 'list', scope: 'root' },
 'chief.conv.statusBadges': { kind: 'list', scope: 'root' },
 }
+
 const CHIEF_SETTINGS_CHILD_SLOTS = {
 'chief.settings.extensions': { kind: 'list', scope: 'root' },
 }
+
 function renderChiefChildSlot(renderSlot, slotName, extraProps = {}) {
 if (typeof renderSlot !== 'function' || !slotName) return null
 try {
@@ -85173,9 +87083,11 @@ return out === undefined ? null : out
 return null
 }
 }
+
 function cuiExtJsonSafe(v) {
 try { return JSON.parse(JSON.stringify(v)) } catch { return {} }
 }
+
 function cuiExtBuildSnapshot() {
 const st = store || {}
 const meta = st.chiefMeta || {}
@@ -85191,6 +87103,7 @@ coldResume: meta.coldResume || null,
 archivedSubagents: Array.isArray(meta.archivedSubagents) ? meta.archivedSubagents : [],
 })
 }
+
 function createChiefUiBus() {
 return Object.freeze({
 apiVersion: 'dsh-chief.extension/v1',
@@ -85208,12 +87121,14 @@ return { uiSkin, v3Theme: cuiThemeFromSkin(uiSkin) }
 refresh: () => loadChiefView(false),
 })
 }
+
 function cuiExtPresenceLabel(mode) {
 if (mode === 'dnd') return bi('勿扰', 'DnD')
 if (mode === 'away') return bi('自动托管', 'Away')
 if (mode === 'working') return bi('巡检中', 'Working')
 return bi('空闲活跃', 'Casual')
 }
+
 function CuiSatellitesCard({ view }) {
 const [busyKey, setBusyKey] = React.useState('')
 const meta = (view && view.chiefMeta) || {}
@@ -85222,10 +87137,12 @@ const sats = Array.isArray(ext.satellites) ? ext.satellites : []
 const allDisc = Boolean(ext.allDisconnected)
 const presDnd = Boolean(ext.presenceDnd)
 const presMode = String(ext.presenceMode || meta.presenceMode || 'casual')
+
 const runAction = async (key, payload) => {
 setBusyKey(key)
 try { await controlExtensionsApi({ sessionId: (view && view.sessionId) || '', ...payload }) } finally { setBusyKey('') }
 }
+
 return h(
 'div',
 { className: 'cui-ext-card', 'data-cui-satellites-card': '1' },
@@ -85286,7 +87203,9 @@ onClick: () => void runAction(sat.id, { action: 'toggle_satellite', id: sat.id, 
 )
 }
 // === [module: src/client/tabs/extmem-starfield-shared.js] ===
+
 const EXTMEM_CAT_ORDER = ['preference', 'rule', 'decision', 'lesson', 'bond']
+
 const EXTMEM_CAT_META = {
 preference: { key: 'preference', labelZh: '习惯偏好', labelEn: 'Preference', color: '#4aa3ff', lightColor: '#0a74e6', spaceColor: '#58b4ff', glyph: '●' },
 rule: { key: 'rule', labelZh: '规矩底线', labelEn: 'Rule', color: '#ffa04d', lightColor: '#d96f12', spaceColor: '#ffb057', glyph: '●' },
@@ -85294,6 +87213,7 @@ decision: { key: 'decision', labelZh: '项目决策', labelEn: 'Decision', color
 lesson: { key: 'lesson', labelZh: '踩坑教训', labelEn: 'Lesson', color: '#5fd47d', lightColor: '#2a9d4b', spaceColor: '#5ce08a', glyph: '●' },
 bond: { key: 'bond', labelZh: '人物约定', labelEn: 'Bond', color: '#ff9fc0', lightColor: '#d6457f', spaceColor: '#ff8eb8', glyph: '●' },
 }
+
 const EXTMEM_PALETTE_2D_DARK = {
 dark: true,
 themeId: 'slate',
@@ -85317,6 +87237,7 @@ lesson: '#5fd47d',
 bond: '#ff9fc0',
 },
 }
+
 const EXTMEM_PALETTE_2D_LIGHT = {
 dark: false,
 themeId: 'slate',
@@ -85340,6 +87261,7 @@ lesson: '#2a9d4b',
 bond: '#d6457f',
 },
 }
+
 const EXTMEM_THEME_NODES_DARK = {
 slate: EXTMEM_PALETTE_2D_DARK.nodes,
 linen: {
@@ -85371,6 +87293,7 @@ lesson: '#35C98B',
 bond: '#F08080',
 },
 }
+
 const EXTMEM_THEME_NODES_LIGHT = {
 slate: EXTMEM_PALETTE_2D_LIGHT.nodes,
 linen: {
@@ -85402,6 +87325,7 @@ lesson: '#1A9464',
 bond: '#C94A58',
 },
 }
+
 const EXTMEM_PALETTE_3D_SPACE = {
 dark: true,
 surface: '#020409',
@@ -85419,6 +87343,7 @@ lesson: '#5ce08a',
 bond: '#ff8eb8',
 },
 }
+
 const EXTMEM_GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 const EXTMEM_VALID_PATTERNS = new Set(['blueprint', 'ledger', 'mica', 'prism', 'plain'])
 const EXTMEM_STOP_TOKENS = new Set([
@@ -85427,15 +87352,18 @@ const EXTMEM_STOP_TOKENS = new Set([
 '问题', '处理', '文件', '内容', '配置', '系统', '结果', '确认', '工作', '相关', '通过', '所有',
 'the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'when', 'must', 'not', 'use',
 ])
+
 function extMemCatMeta(cat) {
 return EXTMEM_CAT_META[cat] || EXTMEM_CAT_META.preference
 }
+
 function extMemVitalityColor(vitality, pinned) {
 if (pinned) return '#f0b95a'
 if (vitality >= 72) return '#5fd47d'
 if (vitality >= 40) return '#4aa3ff'
 return '#94a3b8'
 }
+
 function extMemParseColorRgb(colorStr) {
 const s = String(colorStr || '').trim()
 if (!s) return null
@@ -85472,10 +87400,12 @@ Math.round(extMemClamp(Number(srgbMatch[3]) * 255, 0, 255)),
 }
 return null
 }
+
 function extMemColorToRgba(colorStr, alpha = 1) {
 const rgb = extMemParseColorRgb(colorStr) || [143, 160, 188]
 return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${extMemClamp(alpha, 0, 1).toFixed(3)})`
 }
+
 function extMemResolvePatternFallback(themeId) {
 if (themeId === 'linen') return 'ledger'
 if (themeId === 'glass') return 'mica'
@@ -85483,6 +87413,7 @@ if (themeId === 'prism') return 'prism'
 if (themeId === 'class') return 'plain'
 return 'blueprint'
 }
+
 function extMemResolve2DPalette(hostEl = null) {
 const light = isHostLightTheme()
 const base = light ? EXTMEM_PALETTE_2D_LIGHT : EXTMEM_PALETTE_2D_DARK
@@ -85498,6 +87429,7 @@ const panel = (target && typeof target.closest === 'function' ? target.closest('
 const themeId = String((panel && panel.getAttribute('data-cui-theme')) || '').trim().toLowerCase() || 'slate'
 const skinId = String((panel && panel.getAttribute('data-dnb-skin')) || '').trim().toLowerCase() || ''
 const hostGlass = panel && panel.getAttribute('data-cui-host-glass') === '1'
+
 let cs = null
 if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && target) {
 try { cs = window.getComputedStyle(target) } catch {}
@@ -85507,14 +87439,17 @@ if (!cs) return fb
 const val = String(cs.getPropertyValue(name) || '').trim()
 return val || fb
 }
+
 const cssPattern = readVar('--dnb-canvas-pattern', '').replace(/^["']|["']$/g, '').toLowerCase()
 const pattern = EXTMEM_VALID_PATTERNS.has(cssPattern)
 ? cssPattern
 : extMemResolvePatternFallback(themeId)
+
 const alphaRaw = parseFloat(readVar('--dnb-canvas-surface-alpha', ''))
 const surfaceAlpha = Number.isFinite(alphaRaw)
 ? extMemClamp(alphaRaw, 0.25, 1)
 : ((themeId === 'glass' || hostGlass) ? 0.84 : 1)
+
 const surface = readVar('--dnb-canvas-bg', '') || (themeId === 'linen' ? (light ? '#F6EFE4' : '#1E1C19') : base.surface)
 const line = readVar('--dnb-canvas-line', '') || readVar('--cui-faint', '') || base.line
 const label = readVar('--dnb-canvas-label', '') || readVar('--cui-text', '') || base.label
@@ -85522,12 +87457,14 @@ const labelMeta = readVar('--dnb-canvas-label-meta', '') || readVar('--cui-muted
 const focus = readVar('--dnb-canvas-focus', '') || readVar('--cui-accent', '') || base.focus
 const glowA = readVar('--dnb-canvas-glow-a', '') || base.glowA
 const glowB = readVar('--dnb-canvas-glow-b', '') || base.glowB
+
 const nodeMap = light ? EXTMEM_THEME_NODES_LIGHT : EXTMEM_THEME_NODES_DARK
 const isKnownPresetSkin = !skinId || ['classic', 'editorial', 'botanical', 'starlight', 'glass'].includes(skinId)
 let nodes
 if (skinId === 'tide') {
 nodes = nodeMap.tide
 } else if (!isKnownPresetSkin || skinId === 'custom') {
+
 nodes = {
 preference: readVar('--cui-accent-hi', '') || readVar('--cui-accent', '') || nodeMap.slate.preference,
 rule: readVar('--cui-amber', '') || nodeMap.slate.rule,
@@ -85538,6 +87475,7 @@ bond: readVar('--cui-red', '') || nodeMap.slate.bond,
 } else {
 nodes = nodeMap[themeId] || nodeMap.slate
 }
+
 return {
 ...base,
 themeId,
@@ -85555,15 +87493,19 @@ pinnedRing: readVar('--cui-amber', '') || base.pinnedRing,
 nodes,
 }
 }
+
 function extMemResolve3DPalette() {
 return EXTMEM_PALETTE_3D_SPACE
 }
+
 function extMemClamp(v, lo, hi) {
 return v < lo ? lo : (v > hi ? hi : v)
 }
+
 function extMemLerp(a, b, t) {
 return a + (b - a) * t
 }
+
 function extMemHash32(str) {
 let hval = 2166136261
 const s = String(str || '')
@@ -85572,22 +87514,27 @@ hval = Math.imul(hval ^ s.charCodeAt(i), 16777619) >>> 0
 }
 return hval
 }
+
 function extMemHashUnit(str, salt = 0) {
 return (extMemHash32(`${str}:${salt}`) % 100000) / 100000
 }
+
 function extMemHexToRgba(hex, alpha) {
 return extMemColorToRgba(hex, alpha)
 }
+
 function extMemHexToRgbTuple(hex) {
 const rgb = extMemParseColorRgb(hex)
 if (rgb) return rgb
 return [142, 197, 255]
 }
+
 function extMemDateMs(dateStr) {
 const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim())
 if (!m) return 0
 return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
 }
+
 function extMemCompactLabel(rawText, explicitTitle = '') {
 const full = String(rawText || '').replace(/\r\n/g, '\n').trim()
 let candidate = String(explicitTitle || '').replace(/\s+/g, ' ').trim()
@@ -85619,6 +87566,7 @@ return `${sliced || candidate.slice(0, 11)}…`
 }
 return candidate || '未命名记忆'
 }
+
 function extMemExtractTokens(item) {
 const tokens = new Set()
 if (Array.isArray(item.keywords)) {
@@ -85650,6 +87598,7 @@ if (!EXTMEM_STOP_TOKENS.has(tri)) tokens.add(tri)
 return [...tokens]
 }
 // === [module: src/client/tabs/extmem-starfield-2d.js] ===
+
 function extMemCreate2DRenderer() {
 const st = {
 viewport: { ox: 0, oy: 0, scale: 1 },
@@ -85667,6 +87616,7 @@ drawnNodes: [],
 particleOffsets: new Map(),
 fixedOffsets: new Map(),
 }
+
 const getTilePeriod = (palette, step) => {
 const pat = palette.pattern || 'blueprint'
 if (pat === 'blueprint') {
@@ -85674,6 +87624,7 @@ return { tx: step * 5, ty: step * 5 }
 }
 return { tx: step, ty: step }
 }
+
 const rebuildBg = (palette, step) => {
 const { tx, ty } = getTilePeriod(palette, step)
 const w = Math.ceil(st.width + tx)
@@ -85686,15 +87637,18 @@ st.bgCanvas.width = w
 st.bgCanvas.height = h
 const bctx = st.bgCanvas.getContext('2d')
 if (!bctx) return
+
 bctx.clearRect(0, 0, w, h)
 if (palette.surfaceAlpha >= 0.99) {
 bctx.fillStyle = palette.surface
 bctx.fillRect(0, 0, w, h)
 }
+
 const pat = palette.pattern || 'blueprint'
 if (pat !== 'blueprint') {
 return
 }
+
 bctx.strokeStyle = extMemColorToRgba(palette.line, palette.dark ? 0.055 : 0.065)
 bctx.lineWidth = 1
 for (let x = 0; x <= w; x += step) {
@@ -85724,14 +87678,17 @@ bctx.lineTo(w, my + 0.5)
 bctx.stroke()
 }
 }
+
 const worldToScreen = (wx, wy) => ({
 x: (wx + st.viewport.ox) * st.viewport.scale + st.width / 2,
 y: (wy + st.viewport.oy) * st.viewport.scale + st.height / 2,
 })
+
 const screenToWorld = (sx, sy) => ({
 x: (sx - st.width / 2) / st.viewport.scale - st.viewport.ox,
 y: (sy - st.height / 2) / st.viewport.scale - st.viewport.oy,
 })
+
 const fitViewport = (graph, w, h, focusNodeId = '') => {
 st.width = Math.max(200, w)
 st.height = Math.max(200, h)
@@ -85771,6 +87728,7 @@ st.viewport.scale = scale
 st.viewport.ox = -cx
 st.viewport.oy = -cy
 }
+
 const labelIntersects = box => {
 const cell = 120
 const x1 = Math.floor(box.x1 / cell)
@@ -85788,6 +87746,7 @@ if (box.x1 <= o.x2 && box.x2 >= o.x1 && box.y1 <= o.y2 && box.y2 >= o.y1) return
 }
 return false
 }
+
 const insertLabelGrid = box => {
 const cell = 120
 const x1 = Math.floor(box.x1 / cell)
@@ -85806,6 +87765,7 @@ bucket.push(box)
 }
 }
 }
+
 const draw = (canvas, graph, opts) => {
 if (!canvas || !graph) return
 const ctx = canvas.getContext('2d')
@@ -85821,6 +87781,7 @@ st.width = w
 st.height = hPx
 st.dpr = dpr
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
 const hostPanel = typeof canvas.closest === 'function' ? canvas.closest('.dnb-panel') : null
 const themeSig = `${isHostLightTheme() ? 'L' : 'D'}:${hostPanel ? hostPanel.getAttribute('data-cui-theme') : ''}:${hostPanel ? hostPanel.getAttribute('data-dnb-skin') : ''}:${hostPanel ? hostPanel.getAttribute('data-cui-host-glass') : ''}`
 const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now()
@@ -85841,8 +87802,10 @@ clock = 0,
 hasSelectionDrawer = false,
 labelZhFn = (zh, en) => zh,
 } = opts || {}
+
 const focusId = hoverId || selectedId
 const hasFocus = Boolean(focusId)
+
 const step = extMemClamp(30 * scale, 22, 42)
 const { tx: tileW, ty: tileH } = getTilePeriod(palette, step)
 const ox = ((st.viewport.ox * scale) % tileW + tileW) % tileW
@@ -85972,6 +87935,7 @@ ctx.fillStyle = rim
 ctx.fillRect(0, 0, w, 1.5)
 ctx.restore()
 }
+
 const shouldFloat = motionEnabled && !hasFocus && scale <= 1.32 && graph.nodes.length > 0
 const nodePos = new Map()
 for (const n of graph.nodes) {
@@ -85987,6 +87951,7 @@ wy += Math.cos(clock * 0.54 + phase) * amp
 }
 nodePos.set(n.id, worldToScreen(wx, wy))
 }
+
 const groupPts = new Map()
 for (const n of graph.nodes) {
 if (!n.visible) continue
@@ -85995,6 +87960,7 @@ if (!sp) continue
 if (!groupPts.has(n.cat)) groupPts.set(n.cat, [])
 groupPts.get(n.cat).push(sp)
 }
+
 ctx.save()
 for (const cl of graph.clusters) {
 const pts = groupPts.get(cl.cat)
@@ -86013,6 +87979,7 @@ const ecx = (minX + maxX) / 2
 const ecy = (minY + maxY) / 2
 const rx = Math.max(36, (maxX - minX) / 2 + 28 * Math.min(1.25, Math.max(0.75, scale)))
 const ry = Math.max(28, (maxY - minY) / 2 + 24 * Math.min(1.25, Math.max(0.75, scale)))
+
 const commOp = (cl.dimmed || hasFocus) ? 0.34 : 1
 ctx.save()
 ctx.globalAlpha = commOp
@@ -86024,6 +87991,7 @@ ctx.strokeStyle = extMemHexToRgba(palette.line, palette.dark ? 0.26 : 0.28)
 ctx.lineWidth = 1
 ctx.fill()
 ctx.stroke()
+
 ctx.setLineDash([])
 const tag = `${labelZhFn(cl.labelZh, cl.labelEn)} · ${cl.count}`
 ctx.font = '550 10px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif'
@@ -86037,6 +88005,7 @@ ctx.fillText(tag, ecx, tagY)
 ctx.restore()
 }
 ctx.restore()
+
 const drawnEdges = []
 if (showLines) {
 ctx.save()
@@ -86054,22 +88023,27 @@ const nb = graph.nodeById.get(e.b)
 const anyDim = (na && na.dimmed) || (nb && nb.dimmed)
 if (hasFocus && !isFocusEdge) continue
 if (anyDim && !isFocusEdge) continue
+
 const sameCat = e.kind === 'cluster'
 const bend = e.bendSign * Math.min(26, len * 0.075) * (sameCat ? 1 : 0.42)
 const cpx = (ssp.x + tsp.x) / 2 - (dy / len) * bend
 const cpy = (ssp.y + tsp.y) / 2 + (dx / len) * bend
+
 const isPrismLight = palette.pattern === 'prism' && !palette.dark
 let opacity = isFocusEdge ? 0.82 : (e.kind === 'cluster' ? (palette.dark ? 0.34 : (isPrismLight ? 0.36 : 0.28)) : (e.kind === 'keyword' ? (palette.dark ? 0.22 : (isPrismLight ? 0.25 : 0.18)) : (isPrismLight ? 0.17 : 0.12)))
 let width = isFocusEdge ? 1.85 : (e.kind === 'keyword' ? 1.05 : 0.85)
+
 ctx.beginPath()
 ctx.moveTo(ssp.x, ssp.y)
 ctx.quadraticCurveTo(cpx, cpy, tsp.x, tsp.y)
 ctx.strokeStyle = extMemHexToRgba(isFocusEdge ? palette.focus : palette.line, opacity)
 ctx.lineWidth = width
 ctx.stroke()
+
 drawnEdges.push({ edge: e, sx: ssp.x, sy: ssp.y, tx: tsp.x, ty: tsp.y, cx: cpx, cy: cpy, isFocusEdge })
 }
 ctx.restore()
+
 if (motionEnabled || hasFocus) {
 ctx.save()
 for (const de of drawnEdges) {
@@ -86092,6 +88066,7 @@ ctx.fill()
 }
 ctx.restore()
 }
+
 if (hasFocus) {
 ctx.save()
 ctx.font = '500 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif'
@@ -86117,22 +88092,26 @@ ctx.fillText(kw, mx, my + 0.5)
 ctx.restore()
 }
 }
+
 st.drawnNodes = []
 st.labelGrid.clear()
 const labelCandidates = []
 const margin = 36
+
 ctx.save()
 for (const n of graph.nodes) {
 if (!n.visible) continue
 const sp = nodePos.get(n.id)
 if (!sp) continue
 if (sp.x < -margin || sp.x > w + margin || sp.y < -margin || sp.y > hPx + margin) continue
+
 const isSelected = n.id === selectedId
 const isHovered = n.id === hoverId
 const isFocused = !hasFocus || focusNeighbors.has(n.id)
 const isMuted = n.dimmed || !isFocused
 const sr = extMemClamp(n.r * Math.pow(scale, 0.72), 2.8, 15) + (isSelected ? 1.8 : (isHovered ? 1.2 : 0))
 const nodeColor = n.isSuperseded ? palette.superseded : (palette.nodes[n.cat] || n.color)
+
 const drawInfo = {
 node: n,
 sx: sp.x,
@@ -86145,6 +88124,7 @@ isMuted,
 hasFocus,
 }
 st.drawnNodes.push(drawInfo)
+
 if (isMuted) {
 ctx.globalAlpha = 0.20
 ctx.beginPath()
@@ -86154,6 +88134,7 @@ ctx.fill()
 ctx.globalAlpha = 1
 continue
 }
+
 const pulse = 0.5 + 0.5 * Math.sin(clock * 2.1 + (extMemHash32(n.id) % 31) * 0.4)
 if (palette.pattern === 'prism') {
 const bloomR = isSelected ? sr * 2.8 : (isHovered ? sr * 2.5 : (n.isHub || n.pinned ? sr * 2.5 : sr * 2.2))
@@ -86180,15 +88161,18 @@ ctx.fillStyle = extMemHexToRgba(nodeColor, isSelected ? 0.22 : (isHovered ? 0.18
 ctx.fill()
 }
 }
+
 ctx.globalAlpha = n.isSuperseded ? 0.58 : (0.62 + (n.vitality / 100) * 0.38)
 ctx.beginPath()
 ctx.arc(sp.x, sp.y, sr, 0, Math.PI * 2)
 ctx.fillStyle = nodeColor
 ctx.fill()
+
 ctx.globalAlpha = 1
 ctx.lineWidth = isSelected ? 2 : (isHovered || n.isHub ? 1.5 : 1)
 ctx.strokeStyle = isSelected ? (palette.dark ? '#ffffff' : palette.label) : (isHovered || n.isHub ? nodeColor : extMemColorToRgba(palette.surface, 0.96))
 ctx.stroke()
+
 if (n.pinned && !n.isSuperseded) {
 ctx.beginPath()
 ctx.arc(sp.x, sp.y, sr + 3.2, 0, Math.PI * 2)
@@ -86206,19 +88190,23 @@ ctx.lineWidth = 0.9
 ctx.stroke()
 ctx.restore()
 }
+
 const prominent = n.isHub || n.pinned || n.degree >= 2 || scale >= 1.1
 if (isHovered || isSelected || (!hasFocus && scale > 0.34 && prominent) || (hasFocus && focusNeighbors.has(n.id))) {
 labelCandidates.push(drawInfo)
 }
 }
+
 labelCandidates.sort((a, b) => {
 const pa = (a.isHovered ? 8 : 0) + (a.isSelected ? 4 : 0) + (a.node.isHub ? 2 : 0) + (a.node.pinned ? 1 : 0)
 const pb = (b.isHovered ? 8 : 0) + (b.isSelected ? 4 : 0) + (b.node.isHub ? 2 : 0) + (b.node.pinned ? 1 : 0)
 return pb - pa || b.node.labelScore - a.node.labelScore || a.node.id.localeCompare(b.node.id)
 })
+
 const drawerLeftEdge = hasSelectionDrawer && w >= 520 ? (w - 252) : w
 const fontSize = Math.round(extMemClamp(11 * Math.pow(scale, 0.28), 10.5, 13.5))
 const metaFs = Math.max(9, fontSize - 2)
+
 const hitsOtherNode = (box, selfId) => {
 for (const other of st.drawnNodes) {
 if (other.node.id === selfId || other.isMuted) continue
@@ -86229,6 +88217,7 @@ return true
 }
 return false
 }
+
 for (const dn of labelCandidates) {
 const n = dn.node
 const force = dn.isHovered || dn.isSelected
@@ -86265,7 +88254,9 @@ y2: hasMeta ? (dn.sy + fontSize / 2 + metaFs + 6) : (dn.sy + (fontSize + 4) / 2 
 }
 const inBounds = box.x1 >= 6 && box.x2 <= drawerLeftEdge - 8 && box.y1 >= 54 && box.y2 <= hPx - 50
 if (!force && (!inBounds || labelIntersects(box) || hitsOtherNode(box, n.id))) continue
+
 insertLabelGrid(box)
+
 if (dn.isHovered || dn.isSelected) {
 ctx.fillStyle = extMemColorToRgba(palette.surface, 0.92)
 ctx.beginPath()
@@ -86273,6 +88264,7 @@ if (ctx.roundRect) ctx.roundRect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y
 else ctx.rect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1)
 ctx.fill()
 }
+
 const drawX = flipLeft ? leftX : rightX
 ctx.font = font
 ctx.textAlign = flipLeft ? 'right' : 'left'
@@ -86283,6 +88275,7 @@ ctx.strokeStyle = extMemColorToRgba(palette.surface, 0.92)
 ctx.strokeText(label, drawX, dn.sy)
 ctx.fillStyle = (dn.isHovered || dn.isSelected || n.isHub) ? palette.label : extMemColorToRgba(palette.label, 0.92)
 ctx.fillText(label, drawX, dn.sy)
+
 if (hasMeta) {
 ctx.font = `${metaFs}px ui-monospace, Consolas, monospace`
 ctx.textBaseline = 'top'
@@ -86292,6 +88285,7 @@ ctx.fillText(metaText, drawX, dn.sy + fontSize / 2 + 3)
 }
 ctx.restore()
 }
+
 const hitTest = (sx, sy) => {
 let best = ''
 let bestD = Infinity
@@ -86306,6 +88300,7 @@ best = dn.node.id
 }
 return best
 }
+
 const zoomAt = (sx, sy, factor) => {
 const before = screenToWorld(sx, sy)
 st.viewport.scale = extMemClamp(st.viewport.scale * factor, 0.35, 3.6)
@@ -86314,6 +88309,7 @@ st.viewport.ox += after.x - before.x
 st.viewport.oy += after.y - before.y
 return st.viewport.scale
 }
+
 return {
 state: st,
 draw,
@@ -86327,6 +88323,7 @@ clearFixedNodes: () => st.fixedOffsets.clear(),
 }
 }
 // === [module: src/client/tabs/extmem-starfield-3d.js] ===
+
 function extMemCreate3DEngine() {
 const st = {
 cam: { yaw: 0.36, pitch: 0.20, dist: 560, tx: 0, ty: 0, tz: 0, offX: 0, offY: 0 },
@@ -86340,6 +88337,7 @@ communityAngles: [],
 communityPositions: [],
 labelPool: [],
 }
+
 const buildSprites = () => {
 if (st.sprites || typeof document === 'undefined') return
 const mk = (size, drawFn) => {
@@ -86392,6 +88390,7 @@ drawRay(Math.PI / 2)
 })
 st.sprites = { glow, mist, spike }
 }
+
 const ensureBgStars = () => {
 if (st.bgStars) return st.bgStars
 const stars = []
@@ -86416,6 +88415,7 @@ isWisp: false,
 st.bgStars = stars
 return stars
 }
+
 const computeHome = (graph, w, h) => {
 if (!graph || !graph.nodes.length) {
 st.home = { yaw: 0.36, pitch: 0.20, dist: 520, tx: 0, ty: 0, tz: 0, offX: 0, offY: 0 }
@@ -86450,11 +88450,13 @@ const dist = extMemClamp((radius / Math.max(0.25, halfTan)) * 1.12, 260, 2200)
 st.home = { yaw: 0.36, pitch: 0.20, dist, tx, ty, tz, offX: 0, offY: 0 }
 return st.home
 }
+
 const snapHome = (graph, w, h) => {
 const hm = computeHome(graph, w, h)
 st.cam = { ...hm }
 st.flight = null
 }
+
 const flyToNode = (graph, nodeId, w, h, hasDrawer) => {
 const n = graph && graph.nodeById.get(nodeId)
 if (!n) return
@@ -86469,6 +88471,7 @@ start: typeof performance !== 'undefined' ? performance.now() : Date.now(),
 duration: 700,
 }
 }
+
 const flyHome = (graph, w, h) => {
 const hm = computeHome(graph, w, h)
 st.flight = {
@@ -86478,6 +88481,7 @@ start: typeof performance !== 'undefined' ? performance.now() : Date.now(),
 duration: 720,
 }
 }
+
 const rotateAroundAxis = (px, py, pz, cx, cy, cz, ax, ay, az, angle) => {
 if (!angle) return { x: px, y: py, z: pz }
 const rx = px - cx
@@ -86492,6 +88496,7 @@ y: cy + ry * c + (az * rx - ax * rz) * s + ay * dot * (1 - c),
 z: cz + rz * c + (ax * ry - ay * rx) * s + az * dot * (1 - c),
 }
 }
+
 const drawFrame = (canvas, labelLayerEl, graph, opts) => {
 if (!canvas || !graph) return
 buildSprites()
@@ -86506,6 +88511,7 @@ canvas.height = Math.round(hPx * dpr)
 }
 ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 ctx.clearRect(0, 0, w, hPx)
+
 const {
 selectedId = '',
 hoverId = '',
@@ -86517,10 +88523,12 @@ dt = 0.016,
 pulseClock = 0,
 labelZhFn = zh => zh,
 } = opts || {}
+
 const focusId = hoverId || selectedId
 const hasFocus = Boolean(focusId)
 const focusNode = focusId ? graph.nodeById.get(focusId) : null
 const heldCommunity = focusNode ? focusNode.communityIndex : -1
+
 if (st.flight) {
 const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
 const rawT = extMemClamp((now - st.flight.start) / st.flight.duration, 0, 1)
@@ -86530,6 +88538,7 @@ st.cam[k] = extMemLerp(st.flight.from[k], st.flight.to[k], eased)
 }
 if (rawT >= 1) st.flight = null
 }
+
 const gals = graph.galaxyCommunities || []
 while (st.communityAngles.length < gals.length) st.communityAngles.push(0)
 if (motionEnabled) {
@@ -86542,12 +88551,14 @@ if (!hasFocus && !opts?.isDragging) {
 st.cam.yaw += dt * 0.032
 }
 }
+
 const cam = st.cam
 const cosY = Math.cos(cam.yaw)
 const sinY = Math.sin(cam.yaw)
 const cosP = Math.cos(cam.pitch)
 const sinP = Math.sin(cam.pitch)
 const fovLen = (hPx * 0.5) / Math.tan((23 * Math.PI) / 180)
+
 const project = (wx, wy, wz) => {
 const dx = wx - cam.tx
 const dy = wy - cam.ty
@@ -86566,6 +88577,7 @@ scale,
 depth: zCam,
 }
 }
+
 const bgStars = ensureBgStars()
 ctx.save()
 ctx.globalCompositeOperation = 'lighter'
@@ -86580,6 +88592,7 @@ ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2)
 ctx.fill()
 }
 ctx.restore()
+
 const dustOp = hasFocus ? 0.40 : 1.0
 const zoomFade = extMemClamp((cam.dist - 190) / 260, 0.08, 1)
 ctx.save()
@@ -86602,6 +88615,7 @@ ctx.arc(p.sx, p.sy, microR, 0, Math.PI * 2)
 ctx.fill()
 }
 ctx.restore()
+
 if (showLines && !showAllRelations) {
 ctx.save()
 const streamOp = hasFocus ? 0.12 : 0.30
@@ -86635,6 +88649,7 @@ ctx.globalCompositeOperation = 'source-over'
 }
 ctx.restore()
 }
+
 const projected = []
 const projById = new Map()
 for (const n of graph.nodes) {
@@ -86661,6 +88676,7 @@ const entry = { node: n, ...p, sr }
 projected.push(entry)
 projById.set(n.id, entry)
 }
+
 if (showLines) {
 ctx.save()
 for (const e of graph.edges) {
@@ -86670,6 +88686,7 @@ if (!pa || !pb) continue
 const isFocusEdge = hasFocus && (e.a === focusId || e.b === focusId)
 if (hasFocus && !isFocusEdge) continue
 if (!hasFocus && !showAllRelations && e.kind === 'bridge') continue
+
 ctx.beginPath()
 ctx.moveTo(pa.sx, pa.sy)
 const midX = (pa.sx + pb.sx) / 2
@@ -86703,9 +88720,11 @@ ctx.stroke()
 }
 ctx.restore()
 }
+
 projected.sort((a, b) => b.depth - a.depth)
 st.projected = projected
 st.projById = projById
+
 ctx.save()
 for (const p of projected) {
 const n = p.node
@@ -86714,8 +88733,10 @@ const isHov = n.id === hoverId
 const isNeighbor = !hasFocus || focusNeighbors.has(n.id)
 const dimmed = n.dimmed || !isNeighbor
 const baseColor = n.isSuperseded ? EXTMEM_PALETTE_3D_SPACE.superseded : (EXTMEM_PALETTE_3D_SPACE.nodes[n.cat] || n.spaceColor)
+
 const alpha = dimmed ? 0.14 : (n.isSuperseded ? 0.36 : 1)
 const sr = isSel ? p.sr * 1.35 : (isHov ? p.sr * 1.18 : p.sr)
+
 ctx.save()
 ctx.globalCompositeOperation = 'lighter'
 if (!dimmed) {
@@ -86729,11 +88750,13 @@ ctx.fillStyle = cGrad
 ctx.beginPath()
 ctx.arc(p.sx, p.sy, coronaR, 0, Math.PI * 2)
 ctx.fill()
+
 if (st.sprites) {
 const pinGlowR = sr * (isSel || isHov ? 1.54 : (n.isHub ? 1.32 : 0.94))
 ctx.globalAlpha = (isSel || isHov) ? 0.18 : (n.isHub ? 0.12 : 0.10)
 ctx.drawImage(st.sprites.glow, p.sx - pinGlowR, p.sy - pinGlowR, pinGlowR * 2, pinGlowR * 2)
 }
+
 if ((n.isHub || isSel || isHov || n.pinned) && !n.isSuperseded) {
 const armLen = sr * (isSel || isHov ? 3.5 : (n.isHub ? 2.9 : 2.0))
 const armThick = isSel || isHov ? 1.35 : 0.95
@@ -86758,6 +88781,7 @@ ctx.fill()
 }
 ctx.restore()
 }
+
 if (n.pulsar >= 0.8 && (n.isHub || isSel) && !n.isSuperseded) {
 const ringPhase = (pulseClock * 0.26 + extMemHashUnit(n.id, 3)) % 1
 const ringR = sr * (1.2 + ringPhase * 2.6)
@@ -86770,6 +88794,7 @@ ctx.stroke()
 }
 }
 ctx.restore()
+
 ctx.save()
 ctx.globalAlpha = alpha
 const coreR = Math.max(1.85, sr * 0.80)
@@ -86789,6 +88814,7 @@ ctx.fillStyle = coreGrad
 ctx.beginPath()
 ctx.arc(p.sx, p.sy, coreR, 0, Math.PI * 2)
 ctx.fill()
+
 if (n.pinned && !n.isSuperseded && !dimmed) {
 ctx.strokeStyle = 'rgba(245, 198, 102, 0.85)'
 ctx.lineWidth = 1.0
@@ -86799,6 +88825,7 @@ ctx.stroke()
 ctx.restore()
 }
 ctx.restore()
+
 if (labelLayerEl && typeof document !== 'undefined') {
 const focusSet = new Set()
 if (selectedId) focusSet.add(selectedId)
@@ -86823,6 +88850,7 @@ for (const p of byImportance) {
 if (candidates.length >= maxCands) break
 pushCand(p, p.node.isHub ? 'hub' : '')
 }
+
 while (st.labelPool.length < 12) {
 const el = document.createElement('span')
 el.className = 'dnb-extmem-space-label'
@@ -86830,13 +88858,16 @@ el.hidden = true
 labelLayerEl.appendChild(el)
 st.labelPool.push(el)
 }
+
 const placedBoxes = []
 let usedIdx = 0
 const drawerCutoff = (selectedId && w >= 520) ? (w - 252) : w
+
 for (const { p, role } of candidates) {
 if (usedIdx >= st.labelPool.length) break
 const force = role === 'focus'
 if (!force && (p.sx < 14 || p.sx > drawerCutoff - 14 || p.sy < 50 || p.sy > hPx - 44)) continue
+
 const label = p.node.shortLabel || labelZhFn('未命名', 'Untitled')
 const bw = Math.min(164, label.length * 11.5 + 28)
 const bh = 21
@@ -86846,6 +88877,7 @@ const sy = extMemClamp(p.sy + p.sr + 10, 56, maxSafeY)
 const box = { x: sx - bw / 2 - 4, y: sy - 3, w: bw + 8, h: bh + 6 }
 const overlaps = placedBoxes.some(o => box.x < o.x + o.w && box.x + box.w > o.x && box.y < o.y + o.h && box.y + box.h > o.y)
 if (!force && overlaps) continue
+
 placedBoxes.push(box)
 const el = st.labelPool[usedIdx]
 usedIdx += 1
@@ -86860,6 +88892,7 @@ st.labelPool[i].hidden = true
 }
 }
 }
+
 const hitTest = (lx, ly, radius = 10) => {
 let best = ''
 let bestD = Infinity
@@ -86877,9 +88910,11 @@ best = p.node.id
 }
 return best
 }
+
 const clearLabels = () => {
 for (const el of st.labelPool) el.hidden = true
 }
+
 return {
 state: st,
 snapHome,
@@ -86892,10 +88927,12 @@ resetFlight: () => { st.flight = null },
 }
 }
 // === [module: src/client/tabs/extmem-starfield-engine.js] ===
+
 function extMemBuildConstellation(items = [], searchQuery = '', timelineRatio = 1, activeCategoryFilter = 'all') {
 const list = Array.isArray(items) ? items.filter(Boolean) : []
 const cx = 380
 const cy = 224
+
 if (list.length === 0) {
 return {
 cx,
@@ -86912,19 +88949,24 @@ visibleCount: 0,
 matchCount: 0,
 }
 }
+
 const ordered = list.map((it, origIdx) => ({
 item: it,
 origIdx,
 ts: extMemDateMs(it.date || it.lastActive || '') || (Date.now() - origIdx * 86400000),
 })).sort((a, b) => a.ts - b.ts)
+
 const visibleCount = Math.max(1, Math.min(ordered.length, Math.ceil(ordered.length * extMemClamp(timelineRatio, 0.05, 1))))
 const visibleIdSet = new Set(ordered.slice(0, visibleCount).map((entry, idx) => String(entry.item.id || `idx-${entry.origIdx}-${idx}`)))
+
 const q = String(searchQuery || '').trim().toLowerCase()
 const byCatBuckets = new Map()
 for (const cat of EXTMEM_CAT_ORDER) byCatBuckets.set(cat, [])
+
 const nodes = []
 const nodeById = new Map()
 const docFreq = new Map()
+
 list.forEach((it, idx) => {
 const id = String(it.id || `idx-${idx}`)
 const cat = EXTMEM_CAT_META[it.category] ? it.category : 'preference'
@@ -86935,11 +88977,13 @@ const isSuperseded = Boolean(it.supersededBy)
 const pinned = Boolean(it.pinned)
 const tokens = extMemExtractTokens(it)
 for (const tk of tokens) docFreq.set(tk, (docFreq.get(tk) || 0) + 1)
+
 const textLower = `${it.title || ''} ${it.text || it.preview || ''}`.toLowerCase()
 const matchesSearch = !q || textLower.includes(q) || meta.labelZh.includes(q) || meta.labelEn.toLowerCase().includes(q)
 const matchesCat = activeCategoryFilter === 'all' || cat === activeCategoryFilter
 const visible = timelineRatio >= 0.999 || visibleIdSet.has(id)
 const shortLabel = extMemCompactLabel(it.text || it.preview || '', it.title || '')
+
 const node = {
 id,
 idx,
@@ -86981,10 +89025,12 @@ nodes.push(node)
 nodeById.set(id, node)
 byCatBuckets.get(cat).push(node)
 })
+
 for (const cat of EXTMEM_CAT_ORDER) {
 byCatBuckets.get(cat).sort((a, b) =>
 b.clusterLeadScore - a.clusterLeadScore || a.id.localeCompare(b.id))
 }
+
 const edges = []
 const edgeKeys = new Set()
 const addEdge = (a, b, kind, label = '', weight = 1) => {
@@ -87004,6 +89050,7 @@ weight,
 bendSign: (edges.length % 2 === 0 ? 1 : -1),
 })
 }
+
 const pairSimilarity = (na, nb) => {
 if (!na.tokens.length || !nb.tokens.length) return { score: 0, kw: '' }
 const setB = new Set(nb.tokens)
@@ -87024,18 +89071,22 @@ bestKw = tk
 }
 return { score, kw: bestKw }
 }
+
 const catHubs = new Map()
 const nonEmptyCats = EXTMEM_CAT_ORDER
 .filter(c => byCatBuckets.get(c).length > 0)
 .sort((a, b) => byCatBuckets.get(b).length - byCatBuckets.get(a).length)
+
 for (const cat of nonEmptyCats) {
 const group = byCatBuckets.get(cat)
 const primaryHub = group[0]
 primaryHub.isHub = true
 primaryHub.r = Math.max(primaryHub.r, group.length >= 10 ? 8.8 : 7.6)
 catHubs.set(cat, [primaryHub])
+
 let secondaryHub = null
 if (group.length >= 14) {
+
 let bestAlt = null
 let bestAltScore = -Infinity
 for (let i = 1; i < Math.min(group.length, 10); i += 1) {
@@ -87055,6 +89106,7 @@ catHubs.get(cat).push(secondaryHub)
 addEdge(primaryHub, secondaryHub, 'cluster', '', 2.2)
 }
 }
+
 for (let i = 0; i < group.length; i += 1) {
 const cur = group[i]
 if (cur === primaryHub || cur === secondaryHub) continue
@@ -87079,6 +89131,7 @@ bestTarget = secondaryHub
 addEdge(cur, bestTarget, 'cluster', bestKw, bestSim > 0.5 ? 1.4 : 0.9)
 }
 }
+
 const crossCandidates = []
 for (let i = 0; i < nodes.length; i += 1) {
 const ni = nodes[i]
@@ -87107,6 +89160,7 @@ crossPerNode.set(cand.nj.id, cb + 1)
 const ck = cand.ni.cat < cand.nj.cat ? `${cand.ni.cat}:${cand.nj.cat}` : `${cand.nj.cat}:${cand.ni.cat}`
 connectedCatPairs.add(ck)
 }
+
 if (nonEmptyCats.length > 1) {
 const rootCat = nonEmptyCats[0]
 const rootHub = catHubs.get(rootCat)[0]
@@ -87118,10 +89172,12 @@ addEdge(rootHub, catHubs.get(cat)[0], 'bridge', '', 0.6)
 }
 }
 }
+
 for (const n of nodes) {
 n.labelScore += n.degree * 2.8 + (n.isHub ? 14 : 0)
 if (n.isHub) n.r = Math.max(n.r, 7.6 + Math.min(2.2, Math.sqrt(n.degree) * 0.8))
 }
+
 const placedCenters = []
 const communityCenterMap = new Map()
 nonEmptyCats.forEach((cat, idx) => {
@@ -87156,6 +89212,7 @@ chosen = { x: Math.cos(ang) * r * 1.12, y: Math.sin(ang) * r * 0.76 }
 communityCenterMap.set(cat, { x: chosen.x, y: chosen.y, radius: footprint })
 placedCenters.push({ x: chosen.x, y: chosen.y, radius: footprint })
 })
+
 const simNodes = nodes.map(n => {
 const group = byCatBuckets.get(n.cat)
 const rank = group.indexOf(n)
@@ -87172,6 +89229,7 @@ cx: cPos.x,
 cy: cPos.y,
 }
 })
+
 const simIndexById = new Map()
 simNodes.forEach((sn, i) => simIndexById.set(sn.node.id, i))
 const simEdges = edges.map(e => ({
@@ -87181,6 +89239,7 @@ sameCat: nodeById.get(e.a)?.cat === nodeById.get(e.b)?.cat,
 weight: e.weight || 1,
 jitter: extMemHashUnit(e.id, 61),
 })).filter(e => e.s != null && e.t != null)
+
 const iterations = nodes.length > 140 ? 180 : 240
 const repulsionK = 1480
 const linkBaseDist = 66
@@ -87188,11 +89247,13 @@ const linkStrength = 0.036
 const gravityK = 0.011
 const damping = 0.82
 const maxSpeed = 14
+
 if (simNodes.length > 1) {
 for (let step = 0; step < iterations; step += 1) {
 const alpha = 1 - step / iterations
 const cooled = 0.28 + alpha * 0.72
 const effectiveRange = 260 + Math.min(110, simNodes.length * 1.1)
+
 for (let i = 0; i < simNodes.length; i += 1) {
 const a = simNodes[i]
 for (let j = i + 1; j < simNodes.length; j += 1) {
@@ -87224,6 +89285,7 @@ b.vx -= fx
 b.vy -= fy
 }
 }
+
 for (const se of simEdges) {
 const a = simNodes[se.s]
 const b = simNodes[se.t]
@@ -87241,6 +89303,7 @@ a.vy += fy
 b.vx -= fx
 b.vy -= fy
 }
+
 for (const sn of simNodes) {
 const massFactor = 1 + (sn.node.isHub ? 0.35 : 0) + Math.sqrt(sn.node.degree) * 0.08
 const g = (gravityK * cooled) / massFactor
@@ -87261,6 +89324,7 @@ sn.y += sn.vy
 }
 }
 }
+
 let minWX = Infinity
 let maxWX = -Infinity
 let minWY = Infinity
@@ -87276,12 +89340,14 @@ const midWY = (minWY + maxWY) / 2
 const spanWX = Math.max(120, maxWX - minWX)
 const spanWY = Math.max(80, maxWY - minWY)
 const fitScale = Math.min(540 / spanWX, 260 / spanWY)
+
 for (const sn of simNodes) {
 sn.node.wx = sn.x - midWX
 sn.node.wy = sn.y - midWY
 sn.node.x = extMemClamp(cx + sn.node.wx * fitScale, 96, 664)
 sn.node.y = extMemClamp(cy + sn.node.wy * fitScale, 86, 360)
 }
+
 const clusters = []
 for (const cat of nonEmptyCats) {
 const grp = byCatBuckets.get(cat)
@@ -87326,6 +89392,7 @@ count: grp.length,
 dimmed: activeCategoryFilter !== 'all' && activeCategoryFilter !== cat,
 })
 }
+
 const galaxyCommunities = []
 const catToGalIdx = new Map()
 nonEmptyCats.forEach((cat, gi) => {
@@ -87338,6 +89405,7 @@ const dist = gi === 0 ? 0 : radius * 2.15 * Math.cbrt(gi)
 const gx = Math.cos(ang) * circle * dist
 const gy = Math.sin(ang) * circle * dist * 0.62
 const gz = hVal * dist * 0.85
+
 const yaw = gi * EXTMEM_GOLDEN_ANGLE + 0.35
 const tilt = gi === 0 ? 0.54 : 0.38 + ((gi * 0.61803398875) % 1) * 0.92
 const cyaw = Math.cos(yaw)
@@ -87345,6 +89413,7 @@ const syaw = Math.sin(yaw)
 const ct = Math.cos(tilt)
 const st = Math.sin(tilt)
 const frame = [cyaw, syaw, 0, -syaw * ct, cyaw * ct, st, syaw * st, -cyaw * st, ct]
+
 catToGalIdx.set(cat, gi)
 galaxyCommunities.push({
 index: gi,
@@ -87361,6 +89430,7 @@ isSpiral: grp.length >= 8,
 arms: grp.length >= 22 ? 3 : 2,
 })
 })
+
 if (galaxyCommunities.length > 1) {
 for (let iter = 0; iter < 50; iter += 1) {
 for (let i = 0; i < galaxyCommunities.length; i += 1) {
@@ -87387,6 +89457,7 @@ b.z += dz * push
 }
 }
 }
+
 for (const gal of galaxyCommunities) {
 const f = gal.frame
 const members = gal.members
@@ -87409,6 +89480,7 @@ const bellZ = ((seed1 + seed2 + seed3) / 3) * 2 - 1
 let lx = 0
 let ly = 0
 let lz = 0
+
 if (!gal.isSpiral) {
 const rad = gal.radius * (0.24 + 0.66 * Math.sqrt(frac))
 const theta = mIdx * EXTMEM_GOLDEN_ANGLE
@@ -87429,6 +89501,7 @@ lx = Math.cos(theta) * planar * rad
 ly = Math.sin(theta) * planar * rad
 lz = thickness * planar * rad
 }
+
 n.homeX = gal.x + f[0] * lx + f[3] * ly + f[6] * lz
 n.homeY = gal.y + f[1] * lx + f[4] * ly + f[7] * lz
 n.homeZ = gal.z + f[2] * lx + f[5] * ly + f[8] * lz
@@ -87437,6 +89510,7 @@ n.y3 = n.homeY
 n.z3 = n.homeZ
 })
 }
+
 for (const gal of galaxyCommunities) {
 const members = gal.members
 for (let iter = 0; iter < 32; iter += 1) {
@@ -87470,6 +89544,7 @@ n.homeY = n.y3
 n.homeZ = n.z3
 }
 }
+
 const dustCount = Math.min(900, Math.max(320, nodes.length * 14))
 const galaxyDust = []
 const dustPalettes = [
@@ -87488,13 +89563,16 @@ const u2 = (((i * 0.41421356237 + 0.47) % 1) * 2) - 1
 const u3 = (((i * 0.73205080757 + 0.83) % 1) * 2) - 1
 const bellW = (u1 + u2 + u3) / 3
 const [warm, mid, cool] = dustPalettes[0]
+
 let dx = 0
 let dy = 0
 let dz = 0
 let col = warm
 const isHaze = false
 let size = 1.0
+
 if (gal.isSpiral && i % 6 === 0) {
+
 const ang = i * EXTMEM_GOLDEN_ANGLE
 const bFrac = Math.pow(seed, 1.35)
 const bR = rad * 0.25 * bFrac
@@ -87533,6 +89611,7 @@ Math.round(extMemLerp(cA[2], cB[2], mixT)),
 ]
 size = 0.70 + seed * 1.10
 }
+
 galaxyDust.push({
 bx: dx,
 by: dy,
@@ -87544,6 +89623,7 @@ alpha: 0.30 + seed * 0.34,
 rgb: `${col[0]},${col[1]},${col[2]}`,
 })
 }
+
 const galaxyStreams = []
 if (galaxyCommunities.length > 1) {
 const bundleSet = new Set()
@@ -87577,6 +89657,7 @@ const bz = gb.z
 const dirX = bx - ax
 const dirY = by - ay
 const dirZ = bz - az
+
 let nx = dirY * 0.5 - dirZ * 0.8
 let ny = dirZ * 0.3 - dirX * 0.5
 let nz = dirX * 0.8 - dirY * 0.3
@@ -87621,7 +89702,9 @@ t,
 galaxyStreams.push({ pts, streamMotes })
 })
 }
+
 const matchCount = q ? nodes.filter(n => n.visible && !n.dimmed).length : 0
+
 return {
 cx,
 cy,
@@ -87638,6 +89721,7 @@ matchCount,
 }
 }
 // === [module: src/client/tabs/extmem-starfield.js] ===
+
 function ExtMemVitalityRing({ percent = 100, size = 42 }) {
 const p = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)))
 const stroke = 3.8
@@ -87675,6 +89759,7 @@ style: { transition: 'stroke-dashoffset 0.4s ease' },
 h('span', { className: 'dnb-extmem-ring-val' }, `${p}%`),
 )
 }
+
 function ExtMemStarCanvas({
 items = [],
 writable = true,
@@ -87696,6 +89781,7 @@ const setMode = next => {
 setInnerMode(next)
 if (onModeChange) onModeChange(next)
 }
+
 const [showLines, setShowLines] = React.useState(true)
 const [showAllRelations, setShowAllRelations] = React.useState(false)
 const [motionEnabled, setMotionEnabled] = React.useState(() => {
@@ -87713,6 +89799,7 @@ const [hoverId, setHoverId] = React.useState('')
 const [dragging, setDragging] = React.useState(false)
 const [editingText, setEditingText] = React.useState(null)
 const [busyAction, setBusyAction] = React.useState(false)
+
 const stageRef = React.useRef(null)
 const canvas2dRef = React.useRef(null)
 const canvas3dRef = React.useRef(null)
@@ -87727,21 +89814,26 @@ const clock2dRef = React.useRef(0)
 const needFit2dRef = React.useRef(true)
 const needFit3dRef = React.useRef(true)
 const lastDimsRef = React.useRef({ w: 0, h: 0 })
+
 if (!renderer2dRef.current) renderer2dRef.current = extMemCreate2DRenderer()
 if (!engine3dRef.current) engine3dRef.current = extMemCreate3DEngine()
+
 const graph = React.useMemo(
 () => extMemBuildConstellation(items, searchQuery, timelineRatio, activeCategoryFilter),
 [items, searchQuery, timelineRatio, activeCategoryFilter],
 )
+
 const catCounts = React.useMemo(() => {
 const map = new Map()
 for (const c of EXTMEM_CAT_ORDER) map.set(c, 0)
 for (const n of graph.nodes) map.set(n.cat, (map.get(n.cat) || 0) + 1)
 return map
 }, [graph.nodes])
+
 const selectedNode = selectedId ? (graph.nodeById.get(selectedId) || null) : null
 const hoveredNode = hoverId ? (graph.nodeById.get(hoverId) || null) : null
 const focusId = hoverId || selectedId
+
 const focusNeighbors = React.useMemo(() => {
 const s = new Set()
 if (!focusId) return s
@@ -87752,6 +89844,7 @@ if (e.b === focusId) s.add(e.a)
 }
 return s
 }, [focusId, graph.edges])
+
 const latestRef = React.useRef({})
 latestRef.current = {
 mode,
@@ -87765,17 +89858,21 @@ motionEnabled,
 dragging,
 hasSelectionDrawer: Boolean(selectedNode),
 }
+
 React.useEffect(() => {
 setEditingText(null)
 }, [selectedId])
+
 React.useEffect(() => {
 needFit2dRef.current = true
 needFit3dRef.current = true
 renderer2dRef.current?.clearFixedNodes()
 }, [items])
+
 React.useEffect(() => {
 searchIdxRef.current = 0
 }, [searchQuery])
+
 React.useEffect(() => {
 if (!resetSignal) return
 setSearchQuery('')
@@ -87790,6 +89887,7 @@ const hPx = stEl ? stEl.clientHeight : 480
 renderer2dRef.current?.fitViewport(graph, w, hPx, '')
 engine3dRef.current?.snapHome(graph, w, hPx)
 }, [resetSignal])
+
 React.useEffect(() => {
 if (!playing) return undefined
 const timer = setInterval(() => {
@@ -87804,6 +89902,7 @@ return next
 }, 180)
 return () => clearInterval(timer)
 }, [playing])
+
 const focusStarById = id => {
 if (!id) return
 setSelectedId(id)
@@ -87823,6 +89922,7 @@ r2.state.viewport.oy = -node.wy
 engine3dRef.current?.flyToNode(graph, id, w, hPx, true)
 }
 }
+
 const triggerFocusMatch = () => {
 const hits = graph.nodes.filter(n => n.visible && !n.dimmed)
 if (!hits.length) return
@@ -87830,6 +89930,7 @@ const idx = searchIdxRef.current % hits.length
 searchIdxRef.current = idx + 1
 focusStarById(hits[idx].id)
 }
+
 const resetCamera = () => {
 setSelectedId('')
 setHoverId('')
@@ -87843,19 +89944,23 @@ renderer2dRef.current?.fitViewport(graph, w, hPx, '')
 engine3dRef.current?.snapHome(graph, w, hPx)
 }
 }
+
 React.useEffect(() => {
 let active = true
 let rafId = 0
 let lastStamp = 0
+
 const frame = now => {
 if (!active) return
 const snap = latestRef.current
 const dt = lastStamp ? Math.min(0.05, Math.max(0.004, (now - lastStamp) / 1000)) : 0.016
 lastStamp = now
+
 if (typeof document !== 'undefined' && document.hidden) {
 rafId = requestAnimationFrame(frame)
 return
 }
+
 if (snap.mode === '2d') {
 const canvas = canvas2dRef.current
 const r2 = renderer2dRef.current
@@ -87905,8 +90010,10 @@ labelZhFn: bi,
 })
 }
 }
+
 rafId = requestAnimationFrame(frame)
 }
+
 rafId = requestAnimationFrame(frame)
 return () => {
 active = false
@@ -87914,6 +90021,7 @@ if (rafId) cancelAnimationFrame(rafId)
 if (mode !== '3d') engine3dRef.current?.clearLabels()
 }
 }, [mode])
+
 React.useEffect(() => {
 const el = mode === '2d' ? canvas2dRef.current : canvas3dRef.current
 if (!el || !el.addEventListener) return undefined
@@ -87936,6 +90044,7 @@ e3.state.cam.dist = Math.max(95, Math.min(2400, e3.state.cam.dist * (e.deltaY > 
 el.addEventListener('wheel', onWheel, { passive: false })
 return () => el.removeEventListener('wheel', onWheel)
 }, [mode])
+
 const handle2dPointerDown = e => {
 const canvas = canvas2dRef.current
 const r2 = renderer2dRef.current
@@ -87957,6 +90066,7 @@ moved: false,
 }
 setDragging(true)
 }
+
 const handle2dPointerMove = e => {
 const canvas = canvas2dRef.current
 const r2 = renderer2dRef.current
@@ -87983,6 +90093,7 @@ const hit = r2.hitTest(lx, ly)
 if (hit !== hoverId) setHoverId(hit)
 canvas.style.cursor = hit ? 'pointer' : 'grab'
 }
+
 const handle2dPointerUp = e => {
 const g = gesture2dRef.current
 gesture2dRef.current = null
@@ -87995,6 +90106,7 @@ const rect = canvas.getBoundingClientRect()
 const hit = r2.hitTest(e.clientX - rect.left, e.clientY - rect.top)
 setSelectedId(prev => (prev === hit ? '' : hit))
 }
+
 const handle3dPointerDown = e => {
 const e3 = engine3dRef.current
 if (!e3) return
@@ -88009,6 +90121,7 @@ moved: false,
 }
 setDragging(true)
 }
+
 const handle3dPointerMove = e => {
 const canvas = canvas3dRef.current
 const e3 = engine3dRef.current
@@ -88041,6 +90154,7 @@ const hit = e3.hitTest(lx, ly, 10)
 if (hit !== hoverId) setHoverId(hit)
 canvas.style.cursor = hit ? 'pointer' : 'grab'
 }
+
 const handle3dPointerUp = e => {
 const g = gesture3dRef.current
 gesture3dRef.current = null
@@ -88064,12 +90178,15 @@ setSelectedId('')
 e3.flyHome(graph, rect.width, rect.height)
 }
 }
+
 return h(
 'div',
 { className: 'dnb-extmem-sky', 'data-sky-mode': mode },
+
 h(
 'div',
 { className: 'dnb-extmem-sky-stage', ref: stageRef },
+
 h(
 'div',
 { className: 'dnb-extmem-float-search', onPointerDown: e => e.stopPropagation() },
@@ -88102,6 +90219,7 @@ className: 'dnb-extmem-float-search-btn',
 onClick: triggerFocusMatch,
 }, h(Icon, { name: 'search', size: 11.5 }), bi('检索图谱', 'Locate')),
 ),
+
 mode === '3d'
 ? h(
 React.Fragment,
@@ -88128,6 +90246,7 @@ onPointerMove: handle2dPointerMove,
 onPointerUp: handle2dPointerUp,
 onPointerLeave: () => { gesture2dRef.current = null; setDragging(false); setHoverId('') },
 }),
+
 graph.nodes.length === 0
 ? h(
 'div',
@@ -88152,6 +90271,7 @@ onClick: () => onQuickAddSample && onQuickAddSample(sample),
 : null,
 )
 : null,
+
 hoveredNode
 ? h(
 'div',
@@ -88165,6 +90285,7 @@ hoveredNode.pinned ? h('span', { style: { color: '#f0b95a', fontWeight: 600 } },
 h('div', null, hoveredNode.item.text || hoveredNode.item.preview),
 )
 : null,
+
 h(
 'div',
 { className: 'dnb-extmem-float-legend', onPointerDown: e => e.stopPropagation() },
@@ -88187,6 +90308,7 @@ style: { background: mode === '3d' ? m.spaceColor : m.color, color: mode === '3d
 `${bi(m.labelZh, m.labelEn)}${cnt > 0 ? ` ${cnt}` : ''}`)
 }),
 ),
+
 h(
 'div',
 { className: 'dnb-extmem-float-controls', onPointerDown: e => e.stopPropagation() },
@@ -88307,6 +90429,7 @@ onClick: resetCamera,
 }, h(Icon, { name: 'refresh', size: 11 })),
 ),
 ),
+
 selectedNode
 ? h(
 'div',
@@ -88335,6 +90458,7 @@ className: 'dnb-extmem-ctrl-btn',
 onClick: resetCamera,
 }, h(Icon, { name: 'x', size: 12 })),
 ),
+
 h('div', { className: 'dnb-extmem-vitalbar' },
 h('div', {
 className: 'dnb-extmem-vitalfill',
@@ -88344,6 +90468,7 @@ background: extMemVitalityColor(selectedNode.vitality, selectedNode.pinned),
 },
 }),
 ),
+
 editingText !== null
 ? h(
 'div',
@@ -88383,11 +90508,13 @@ setBusyAction(false)
 )
 : h('div', { style: { fontSize: 12, lineHeight: 1.58, wordBreak: 'break-word' } },
 selectedNode.item.text || selectedNode.item.preview),
+
 selectedNode.item.date || selectedNode.item.hits > 0
 ? h('div', { style: { fontSize: 10.5, opacity: 0.68, display: 'flex', gap: 8 } },
 selectedNode.item.date ? h('span', null, selectedNode.item.date) : null,
 selectedNode.item.hits > 0 ? h('span', null, bi(`激活 ${selectedNode.item.hits} 次`, `${selectedNode.item.hits} recalls`)) : null)
 : null,
+
 writable && selectedNode.id
 ? h(
 'div',
@@ -88410,6 +90537,7 @@ try { await onUpdateItem({ id: selectedNode.id, category: cat }) } finally { set
 }),
 )
 : null,
+
 focusNeighbors.size > 1
 ? h(
 'div',
@@ -88428,6 +90556,7 @@ onClick: () => focusStarById(nid),
 }),
 )
 : null,
+
 selectedNode.isSuperseded && selectedNode.supersededBy
 ? h('div', {
 style: {
@@ -88440,6 +90569,7 @@ padding: '4px 8px',
 },
 }, bi(`⚠️ 已被替代 → ${selectedNode.supersededBy}`, `⚠️ Superseded by → ${selectedNode.supersededBy}`))
 : null,
+
 writable && selectedNode.id
 ? h(
 'div',
@@ -88495,6 +90625,7 @@ setBusyAction(false)
 ),
 )
 }
+
 function ExtMemDecayChart({ items = [], halfLifeDays = 21, onReinforce }) {
 const [pickedItem, setPickedItem] = React.useState(null)
 const W = 540
@@ -88506,8 +90637,10 @@ const padB = 28
 const plotW = W - padL - padR
 const plotH = H - padT - padB
 const maxDays = 60
+
 const xForDay = d => padL + (Math.max(0, Math.min(maxDays, d)) / maxDays) * plotW
 const yForPct = p => padT + (1 - Math.max(0, Math.min(100, p)) / 100) * plotH
+
 const { naturalPath, boostedPath, boostedArea } = React.useMemo(() => {
 const natPts = []
 const bstPts = []
@@ -88522,7 +90655,9 @@ const bPath = `M ${bstPts.join(' L ')}`
 const bArea = `${bPath} L ${xForDay(maxDays).toFixed(1)},${yForPct(0).toFixed(1)} L ${xForDay(0).toFixed(1)},${yForPct(0).toFixed(1)} Z`
 return { naturalPath: nPath, boostedPath: bPath, boostedArea: bArea }
 }, [halfLifeDays])
+
 const plottedItems = (Array.isArray(items) ? items : []).slice(0, 24)
+
 return h(
 'div',
 { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
@@ -88539,6 +90674,7 @@ h('stop', { offset: '0%', stopColor: '#8f9df8', stopOpacity: '0.24' }),
 h('stop', { offset: '100%', stopColor: '#8f9df8', stopOpacity: '0.02' }),
 ),
 ),
+
 [100, 72, 40, 12].map(pct =>
 h(
 'g',
@@ -88560,6 +90696,7 @@ fontSize: 9.5,
 fill: 'var(--dnb-text-3, #94a3b8)',
 }, `${pct}%`),
 )),
+
 [0, 15, 30, 45, 60].map(day =>
 h('text', {
 key: day,
@@ -88569,9 +90706,11 @@ textAnchor: 'middle',
 fontSize: 9.5,
 fill: 'var(--dnb-text-3, #94a3b8)',
 }, day === 0 ? bi('今天', 'Today') : `${day}${bi('天', 'd')}`)),
+
 h('path', { d: boostedArea, fill: 'url(#dnbExtMemCurveFill)' }),
 h('path', { d: boostedPath, fill: 'none', stroke: '#8f9df8', strokeWidth: 2, strokeLinecap: 'round' }),
 h('path', { d: naturalPath, fill: 'none', stroke: '#5eb8e5', strokeWidth: 1.5, strokeDasharray: '5 4', opacity: 0.78 }),
+
 plottedItems.map((it, idx) => {
 const meta = extMemCatMeta(it.category)
 const d = Math.min(maxDays, Math.max(0, Number(it.daysSince) || 0))
@@ -88599,6 +90738,7 @@ strokeWidth: isSel ? 1.6 : 0.8,
 )
 }),
 ),
+
 h(
 'div',
 { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', fontSize: 10.5, color: 'var(--dnb-text-3)' } },
@@ -88610,6 +90750,7 @@ h('span', null, h('span', { style: { color: '#8f9df8' } }, '━ '), bi('多次�
 ),
 h('span', null, bi('点击散点查看或强化记忆', 'Click any dot to inspect')),
 ),
+
 pickedItem
 ? h(
 'div',
@@ -88647,7 +90788,9 @@ setPickedItem(null)
 )
 }
 // === [module: src/client/tabs/extmem-studio.js] ===
+
 const EXTMEM_PROFILE_MAX_CHARS = 650
+
 const EXTMEM_PROFILE_SECTIONS = [
 { key: 'salutation', zh: '称呼与身份', en: 'Identity & Addressing', hintZh: '例如：希望助手如何称呼你、常用系统环境与日常协作方式', hintEn: 'How Chief addresses you and your setup' },
 { key: 'communication', zh: '沟通节奏与习惯', en: 'Communication Style', hintZh: '例如：结论先行、平视交流、避免冗长铺垫；明确叫停时立即停止', hintEn: 'Tone, verbosity, plain-speak' },
@@ -88655,6 +90798,7 @@ const EXTMEM_PROFILE_SECTIONS = [
 { key: 'projects', zh: '长期项目与重心', en: 'Ongoing Projects', hintZh: '例如：当前主力仓库、长期推进的项目模块与技术栈重心', hintEn: 'Active long-running work' },
 { key: 'traits', zh: '性格印象与偏好', en: 'Traits & Tastes', hintZh: '例如：偏好的视觉与文档风格、审美倾向或日常兴趣方向', hintEn: 'Personal preferences & style' },
 ]
+
 function extMemNormalizeProfileText(raw) {
 const cleaned = String(raw || '')
 .replace(/\r\n/g, '\n')
@@ -88665,9 +90809,11 @@ const cleaned = String(raw || '')
 .trim()
 return cleaned.length > EXTMEM_PROFILE_MAX_CHARS ? cleaned.slice(0, EXTMEM_PROFILE_MAX_CHARS) : cleaned
 }
+
 function extMemStripFragmentEnd(part) {
 return String(part || '').trim().replace(/[。！？；;.!?]+$/u, '').toLowerCase()
 }
+
 function extMemJoinProfileParts(parts) {
 let out = ''
 for (const rawPart of parts) {
@@ -88683,6 +90829,7 @@ out += /[。！？；;\n]/.test(lastChar) ? part : `；${part}`
 const trimmed = out.trim()
 return trimmed.length > EXTMEM_PROFILE_MAX_CHARS ? trimmed.slice(0, EXTMEM_PROFILE_MAX_CHARS) : trimmed
 }
+
 function extMemMergeProfileTexts(texts = []) {
 const accepted = []
 const acceptedNorm = []
@@ -88702,6 +90849,7 @@ return
 accepted.push(clean)
 acceptedNorm.push(key)
 }
+
 for (const rawTxt of texts) {
 const cleanTxt = extMemNormalizeProfileText(rawTxt)
 if (!cleanTxt) continue
@@ -88722,6 +90870,7 @@ pushUnique(cleanTxt)
 }
 return extMemJoinProfileParts(accepted)
 }
+
 function extMemConsolidateProfileSection(rawRows) {
 const rows = typeof rawRows === 'string'
 ? [rawRows]
@@ -88755,6 +90904,7 @@ source: manual ? 'manual' : 'auto',
 updatedAt,
 }]
 }
+
 function extMemBuildConsolidatedSections(rawSections = {}) {
 const out = {}
 const src = rawSections && typeof rawSections === 'object' ? rawSections : {}
@@ -88763,6 +90913,7 @@ out[sec.key] = extMemConsolidateProfileSection(src[sec.key])
 }
 return out
 }
+
 function ExtMemDiaryView({
 entries = [],
 diaryPath = '',
@@ -88781,11 +90932,13 @@ const [editingId, setEditingId] = React.useState('')
 const [editTitle, setEditTitle] = React.useState('')
 const [editSummary, setEditSummary] = React.useState('')
 const [confirmDeleteId, setConfirmDeleteId] = React.useState('')
+
 React.useEffect(() => {
 if (!confirmDeleteId) return undefined
 const t = setTimeout(() => setConfirmDeleteId(''), 3000)
 return () => clearTimeout(t)
 }, [confirmDeleteId])
+
 const submitAdd = async () => {
 if (!summaryDraft.trim() || !onAddDiary) return
 const ok = await onAddDiary({
@@ -88799,6 +90952,7 @@ setSummaryDraft('')
 setComposeOpen(false)
 }
 }
+
 return h(
 'div',
 { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
@@ -88830,6 +90984,7 @@ onClick: () => { if (onDistillNow) void onDistillNow() },
 }, distilling ? bi('复盘提炼中…', 'Distilling…') : bi('✦ 立即从对话写日记', '✦ Auto-Write from Chat')),
 ),
 ),
+
 composeOpen
 ? h(
 'div',
@@ -88873,6 +91028,7 @@ onClick: () => void submitAdd(),
 ),
 )
 : null,
+
 loading && entries.length === 0
 ? h('div', { style: { padding: 20, textAlign: 'center', fontSize: 12, color: 'var(--dnb-text-3)' } },
 bi('正在打开日记本…', 'Loading diary…'))
@@ -88982,12 +91138,14 @@ h('div', { style: { fontSize: 11.5, color: 'var(--dnb-text-3)', maxWidth: 420 } 
 bi('聊天后自动生成日记，也可点「✦ 立即写日记」或手写。',
 'Diary entries grow automatically as you chat, or click Auto-Write / New Entry above.')),
 ),
+
 diaryPath
 ? h('div', { style: { fontSize: 10.5, color: 'var(--dnb-text-3)', padding: '0 4px', wordBreak: 'break-all' } },
 `${bi('明文存储文件：', 'Plain file: ')}${diaryPath}`)
 : null,
 )
 }
+
 function ExtMemProfileView({
 profile = null,
 profilePath = '',
@@ -89000,6 +91158,7 @@ const [editingKey, setEditingKey] = React.useState('')
 const [editDraft, setEditDraft] = React.useState('')
 const [savingKey, setSavingKey] = React.useState('')
 const rawSections = (profile && profile.sections) || {}
+
 const consolidatedMap = React.useMemo(
 () => extMemBuildConsolidatedSections(rawSections),
 [rawSections],
@@ -89009,15 +91168,18 @@ const hasLegacyFragments = React.useMemo(
 [rawSections],
 )
 const filledCount = EXTMEM_PROFILE_SECTIONS.filter(s => (consolidatedMap[s.key] || []).length > 0).length
+
 const startEdit = secKey => {
 const entry = (consolidatedMap[secKey] || [])[0] || null
 setEditingKey(secKey)
 setEditDraft(entry ? entry.text : '')
 }
+
 const cancelEdit = () => {
 setEditingKey('')
 setEditDraft('')
 }
+
 const saveSectionText = async secKey => {
 if (!onSaveProfile || savingKey) return
 const text = extMemNormalizeProfileText(editDraft)
@@ -89043,6 +91205,7 @@ setEditDraft('')
 setSavingKey('')
 }
 }
+
 const toggleLock = async secKey => {
 if (!onSaveProfile || savingKey) return
 const existing = (consolidatedMap[secKey] || [])[0] || null
@@ -89058,12 +91221,15 @@ await onSaveProfile({ ...(profile || {}), sections: nextSections })
 setSavingKey('')
 }
 }
+
 const [confirmClearKey, setConfirmClearKey] = React.useState('')
+
 React.useEffect(() => {
 if (!confirmClearKey) return undefined
 const t = setTimeout(() => setConfirmClearKey(''), 3000)
 return () => clearTimeout(t)
 }, [confirmClearKey])
+
 const clearSection = async secKey => {
 if (!onSaveProfile || savingKey) return
 if (confirmClearKey !== secKey) {
@@ -89083,6 +91249,7 @@ await onSaveProfile({ ...(profile || {}), sections: nextSections })
 setSavingKey('')
 }
 }
+
 const consolidateAllNow = async () => {
 if (!onSaveProfile || savingKey) return
 setSavingKey('__all__')
@@ -89092,6 +91259,7 @@ await onSaveProfile({ ...(profile || {}), sections: consolidatedMap })
 setSavingKey('')
 }
 }
+
 return h(
 'div',
 { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
@@ -89126,6 +91294,7 @@ onClick: () => { if (onDistillNow) void onDistillNow() },
 }, distilling ? bi('分析融合中…', 'Updating…') : bi('✦ 从对话更新画像', '✦ Auto-Update Profile')),
 ),
 ),
+
 loading && !profile
 ? h('div', { style: { padding: 20, textAlign: 'center', fontSize: 12, color: 'var(--dnb-text-3)' } },
 bi('正在读取用户画像…', 'Loading profile…'))
@@ -89265,12 +91434,14 @@ onClick: () => startEdit(sec.key),
 )
 }),
 ),
+
 profilePath
 ? h('div', { style: { fontSize: 10.5, color: 'var(--dnb-text-3)', padding: '0 4px', wordBreak: 'break-all' } },
 `${bi('明文存储文件：', 'Plain file: ')}${profilePath}`)
 : null,
 )
 }
+
 function ExtMemPromptsView({
 prompts = [],
 promptsPath = '',
@@ -89281,15 +91452,18 @@ onResetPrompt,
 const [editingKey, setEditingKey] = React.useState('')
 const [draftContent, setDraftContent] = React.useState('')
 const [confirmResetAll, setConfirmResetAll] = React.useState(false)
+
 React.useEffect(() => {
 if (!confirmResetAll) return undefined
 const t = setTimeout(() => setConfirmResetAll(false), 3000)
 return () => clearTimeout(t)
 }, [confirmResetAll])
+
 const groups = [
 { key: 'processing', title: bi('后台提取与记录规则', 'Processing & Distillation'), desc: bi('控制如何从对话中提炼记忆与更新画像', 'Controls memory extraction & profile refinement') },
 { key: 'injection', title: bi('记忆召回注入语', 'Recall Injection'), desc: bi('给参谋模型读取历史记录前的引导话术（不占主对话空间）', 'Guidance before injected recall lines (isolated from main chat)') },
 ]
+
 return h(
 'div',
 { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
@@ -89320,6 +91494,7 @@ if (onResetPrompt) void onResetPrompt('all')
 }, h(Icon, { name: 'refresh', size: 11 }), confirmResetAll ? bi('确认全部重置?', 'Confirm Reset?') : bi('全部恢复默认', 'Reset All'))
 : null,
 ),
+
 loading && prompts.length === 0
 ? h('div', { style: { padding: 20, textAlign: 'center', fontSize: 12, color: 'var(--dnb-text-3)' } },
 bi('正在加载提示词模板…', 'Loading prompt templates…'))
@@ -89439,6 +91614,7 @@ else patch({ notice: `${bi('变量占位符：', 'Variable: ')}${v}` })
 ),
 )
 }),
+
 promptsPath
 ? h('div', { style: { fontSize: 10.5, color: 'var(--dnb-text-3)', padding: '0 4px', wordBreak: 'break-all' } },
 `${bi('配置文件：', 'Config file: ')}${promptsPath}`)
@@ -89446,6 +91622,7 @@ promptsPath
 )
 }
 // === [module: src/client/tabs/extmem/book-and-diary.js] ===
+
 const EXTMEM_DEFAULT_DRAFT = {
 enabled: false,
 memorySlot: {
@@ -89501,6 +91678,7 @@ cooldownSec: 90,
 },
 workspacePolicies: {},
 }
+
 function mergeExtMemTabDraft(raw) {
 const src = raw && typeof raw === 'object' ? raw : {}
 return {
@@ -89512,6 +91690,7 @@ autoDistill: { ...EXTMEM_DEFAULT_DRAFT.autoDistill, ...(src.autoDistill || {}) }
 workspacePolicies: { ...(src.workspacePolicies || {}) },
 }
 }
+
 const EXTMEM_INPUT_STYLE = {
 width: '100%',
 minHeight: 34,
@@ -89520,16 +91699,19 @@ fontSize: 12,
 lineHeight: 1.45,
 boxSizing: 'border-box',
 }
+
 const EXTMEM_SAMPLE_NOTES_ZH = [
 '始终用简体中文交流，解释技术问题尽量用大白话',
 '改动重要代码或删文件前，先给我看方案不要擅自下手',
 '主对话专注执行保持精简，个人偏好与长期记事存放于参谋长侧',
 ]
+
 const EXTMEM_SAMPLE_NOTES_EN = [
 'Keep explanations plain and concise without heavy jargon',
 'Always show the plan before modifying critical files',
 'Keep @lead clean and focused; keep personal preferences on Chief only',
 ]
+
 function computeClientStats(items = [], halfLifeDays = 21) {
 const list = Array.isArray(items) ? items : []
 let pinned = 0
@@ -89559,6 +91741,7 @@ halfLifeDays,
 byCategory,
 }
 }
+
 function renderExtMemBookAndDiary({ view, draft, nav, data, filters, actions }) {
 const { emotionSplitActive, subTab, setSubTab, bookDisplayMode, skyMode, setSkyMode, skyResetTick } = nav
 const {
@@ -89578,6 +91761,7 @@ forgetMemory, archiveMemory, restoreMemory, rollbackMemory, adoptMemory, handleD
 return h(
 React.Fragment,
 null,
+
 subTab === 'book'
 ? (bookDisplayMode === 'sky'
 ? h(ExtMemStarCanvas, {
@@ -89619,6 +91803,7 @@ onClick: () => patch({ tab: 'archive', archiveTabScope: 'notes' }),
 }, bi('去资料·手记查看 →', 'Open Notes →')),
 )
 })(),
+
 (() => {
 const secMap = (profileData && profileData.sections) || {}
 const summaryLines = []
@@ -89706,11 +91891,13 @@ onClick: () => setCatFilter(catFilter === cat ? 'all' : cat),
 ),
 )
 : null,
+
 !writable
 ? h('div', { style: { fontSize: 11.5, color: 'var(--dnb-text-3)', padding: '8px 11px', borderRadius: 9, border: '1px solid var(--dnb-border)', background: 'var(--dnb-surface-sub)' } },
 bi('当前为只读共享目录，如需直接增改请切回「自带记事本」。',
 'Read-only vault. Switch to Built-in Notebook under Setup to edit directly.'))
 : null,
+
 itemsLoading && items.length === 0
 ? h('div', { style: { fontSize: 12, color: 'var(--dnb-text-3)', padding: 18, textAlign: 'center' } }, bi('正在读取记忆列表…', 'Loading memories…'))
 : (() => {
@@ -89941,6 +92128,7 @@ onClick: () => void forgetMemory(it.id),
 })(),
 ))
 : null,
+
 (subTab === 'emotion' && emotionSplitActive)
 ? h(
 'div',
@@ -90041,6 +92229,7 @@ bi('暂无情感记忆，可上方录入或去「接入设置」导入。',
 'No emotion notes yet. Add one above or import from a local plugin under Setup.')),
 )
 : null,
+
 subTab === 'profile'
 ? h(ExtMemProfileView, {
 profile: profileData,
@@ -90061,6 +92250,7 @@ patch({ notice: bi('✅ 用户画像已更新', '✅ Profile saved') })
 )
 }
 // === [module: src/client/tabs/extmem/bridge-and-studio.js] ===
+
 function renderExtMemBridgeAndStudio({ draft, nav, sources: srcState, probe, actions }) {
 const { subTab, advTool, setAdvTool, moodExtOpen, setMoodExtOpen, advancedOpen, setAdvancedOpen } = nav
 const {
@@ -90081,6 +92271,7 @@ updateEmbeddingSlot, runEmbeddingProbe, exportMemoryMarkdown, importMemoryMarkdo
 return h(
 React.Fragment,
 null,
+
 subTab === 'bridge'
 ? h(
 'div',
@@ -90181,6 +92372,7 @@ return totalCount > 0
 }),
 ),
 ),
+
 h(
 'div',
 { className: 'dnb-section', style: { padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 } },
@@ -90394,6 +92586,7 @@ onClick: () => void saveConfig({ ...draft, enabled: true }, bi('向量配置已�
 )
 : null,
 ),
+
 sessionKey
 ? h(
 'div',
@@ -90426,6 +92619,7 @@ workspacePolicies: { ...draft.workspacePolicies, [sessionKey]: opt.key },
 ),
 )
 : null,
+
 h(
 AccCard,
 {
@@ -90545,6 +92739,7 @@ moodSlot: { ...draft.moodSlot, emotionSplitView: on },
 )
 : null,
 ),
+
 h(
 AccCard,
 {
@@ -90573,6 +92768,7 @@ className: 'dnb-mini-btn',
 onClick: () => setAdvTool(tool.key),
 }, tool.label)),
 ),
+
 advTool === 'probe'
 ? h(
 'div',
@@ -90622,6 +92818,7 @@ probeResult.error || bi('连接测试失败', 'Probe failed'))
 : null,
 )
 : null,
+
 advTool === 'prompts'
 ? h(ExtMemPromptsView, {
 prompts: promptsList,
@@ -90643,6 +92840,7 @@ patch({ notice: bi('↩️ 已恢复默认提示词', '↩️ Prompt reset to de
 },
 })
 : null,
+
 advTool === 'curve'
 ? h(
 'div',
@@ -90691,6 +92889,7 @@ bi(`当前有 ${fadingItems.length} 条记忆活力较低，可直接点上方�
 : null,
 )
 : null,
+
 advTool === 'manual'
 ? h(
 React.Fragment,
@@ -90780,6 +92979,7 @@ value: draft.memorySlot.cordisProviderId,
 onChange: e => updateMemSlot({ cordisProviderId: e.target.value }),
 })
 : null,
+
 h(
 'div',
 { style: { display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 6, borderTop: '1px solid var(--dnb-border)' } },
@@ -90802,6 +93002,7 @@ onChange: on => updateMemSlot({ syncLeadSummary: on }),
 }),
 ),
 ),
+
 h(
 'div',
 { style: { display: 'flex', justifyContent: 'flex-end', gap: 7 } },
@@ -90825,6 +93026,7 @@ onClick: () => void saveConfig({ ...draft, enabled: true }, bi('进阶配置已�
 )
 }
 // === [module: src/client/tabs/extmem.js] ===
+
 function ExternalMemoryTab({ view, embedded = false }) {
 const meta = view.chiefMeta || {}
 const [draft, setDraft] = React.useState(() => mergeExtMemTabDraft(meta.externalMemory))
@@ -90853,6 +93055,7 @@ const [serverStats, setServerStats] = React.useState(null)
 const [itemsLoading, setItemsLoading] = React.useState(false)
 const [writable, setWritable] = React.useState(true)
 const [memoryPath, setMemoryPath] = React.useState('')
+
 const [profileData, setProfileData] = React.useState(null)
 const [profilePath, setProfilePath] = React.useState('')
 const [profileLoading, setProfileLoading] = React.useState(false)
@@ -90863,11 +93066,13 @@ const [distillingNow, setDistillingNow] = React.useState(false)
 const [clearEmbKey, setClearEmbKey] = React.useState(false)
 const [embProbeBusy, setEmbProbeBusy] = React.useState(false)
 const [embProbeResult, setEmbProbeResult] = React.useState(null)
+
 const [captureOpen, setCaptureOpen] = React.useState(false)
 const [newMemoryText, setNewMemoryText] = React.useState('')
 const [newCategory, setNewCategory] = React.useState('')
 const [newPinned, setNewPinned] = React.useState(false)
 const [savingNote, setSavingNote] = React.useState(false)
+
 const [bookFilterOpen, setBookFilterOpen] = React.useState(false)
 const [showOldMemories, setShowOldMemories] = React.useState(false)
 const [catFilter, setCatFilter] = React.useState('all')
@@ -90876,6 +93081,7 @@ const [bookSearch, setBookSearch] = React.useState('')
 const [editingId, setEditingId] = React.useState('')
 const [editingText, setEditingText] = React.useState('')
 const [openConsolidatedId, setOpenConsolidatedId] = React.useState('')
+
 const [moodExtOpen, setMoodExtOpen] = React.useState(false)
 const [advancedOpen, setAdvancedOpen] = React.useState(false)
 const [clearMemTok, setClearMemTok] = React.useState(false)
@@ -90883,20 +93089,24 @@ const [probeQuery, setProbeQuery] = React.useState('我平时的回复习惯和�
 const [probeBusy, setProbeBusy] = React.useState(false)
 const [probeResult, setProbeResult] = React.useState(null)
 const [showMemoryFilePath, setShowMemoryFilePath] = React.useState(false)
+
 React.useEffect(() => {
 void fetchVoiceInboxApi()
 }, [subTab])
+
 const latestReplyAt = (view.secLatestReply && view.secLatestReply.at) || 0
 React.useEffect(() => {
 if (latestReplyAt > 0 && view.tab === 'extmem' && subTab === 'book') {
 void refreshDiscoveryAndList()
 }
 }, [latestReplyAt])
+
 React.useEffect(() => {
 setDraft(mergeExtMemTabDraft(meta.externalMemory))
 setClearMemTok(false)
 setClearEmbKey(false)
 }, [JSON.stringify(meta.externalMemory || null)])
+
 const loadUserProfileState = async () => {
 setProfileLoading(true)
 try {
@@ -90909,6 +93119,7 @@ if (res.profilePath) setProfilePath(res.profilePath)
 setProfileLoading(false)
 }
 }
+
 const loadPromptsState = async () => {
 setPromptsLoading(true)
 try {
@@ -90921,11 +93132,13 @@ if (res.promptsPath) setPromptsPath(res.promptsPath)
 setPromptsLoading(false)
 }
 }
+
 React.useEffect(() => {
 if (subTab === 'profile') void loadUserProfileState()
 else if (subTab === 'book' && !profileData && !profileLoading) void loadUserProfileState()
 else if (subTab === 'bridge' && advancedOpen && advTool === 'prompts') void loadPromptsState()
 }, [subTab, advancedOpen, advTool, view.sessionId])
+
 const applyListResponse = listRes => {
 if (!listRes) return
 if (Array.isArray(listRes.items)) setItems(listRes.items)
@@ -90933,6 +93146,7 @@ if (listRes.stats && typeof listRes.stats === 'object') setServerStats(listRes.s
 if (typeof listRes.writable === 'boolean') setWritable(listRes.writable)
 if (typeof listRes.memoryPath === 'string') setMemoryPath(listRes.memoryPath)
 }
+
 const refreshDiscoveryAndList = async (cfgOverride = null) => {
 setScanning(true)
 setItemsLoading(true)
@@ -90948,6 +93162,7 @@ setScanning(false)
 setItemsLoading(false)
 }
 }
+
 React.useEffect(() => {
 void refreshDiscoveryAndList()
 }, [
@@ -90957,6 +93172,7 @@ draft.memorySlot.endpoint,
 draft.memorySlot.vaultPath,
 draft.memorySlot.decayHalfLifeDays,
 ])
+
 const status = meta.externalMemoryStatus || {}
 const cordisProviders = Array.isArray(status.cordisProviders) ? status.cordisProviders : []
 const sessionKey = view.sessionId ? `session:${view.sessionId}` : ''
@@ -90968,6 +93184,7 @@ const halfLifeDays = draft.memorySlot.decayHalfLifeDays || 21
 const stats = serverStats && Number.isFinite(Number(serverStats.total)) && Number(serverStats.total) >= items.length
 ? serverStats
 : computeClientStats(items, halfLifeDays)
+
 const buildSavePayload = (nextDraft = draft) => ({
 enabled: Boolean(nextDraft.enabled),
 memorySlot: {
@@ -90986,6 +93203,7 @@ autoDistill: {
 },
 workspacePolicies: nextDraft.workspacePolicies,
 })
+
 const saveConfig = async (nextDraft, toastMsg = '') => {
 setDraft(nextDraft)
 const res = await updateSecConfig({ externalMemory: buildSavePayload(nextDraft) })
@@ -90994,6 +93212,7 @@ patch({ notice: toastMsg })
 }
 return res
 }
+
 const toggleMasterSwitch = async on => {
 const nextKind = on && activeKind === 'none' ? 'builtin-md' : activeKind
 const next = {
@@ -91014,6 +93233,7 @@ on
 )
 if (on) void refreshDiscoveryAndList(buildSavePayload(next))
 }
+
 const pickDiscoveredSource = async src => {
 if (!src || !src.applyPatch) return
 const p = src.applyPatch
@@ -91026,6 +93246,7 @@ moodSlot: p.moodSlot ? { ...draft.moodSlot, ...p.moodSlot } : draft.moodSlot,
 await saveConfig(next, bi(`已切换到「${src.title}」`, `Switched to "${src.title}"`))
 void refreshDiscoveryAndList(buildSavePayload(next))
 }
+
 const isSourceSelected = src => {
 if (!draft.enabled || !src) return false
 if (src.slot === 'mood') {
@@ -91037,6 +93258,7 @@ if (src.kind === 'markdown-vault') return activeKind === 'markdown-vault' && dra
 if (src.kind === 'cordis') return activeKind === 'cordis' && draft.memorySlot.cordisProviderId === src.cordisProviderId
 return false
 }
+
 const submitAddMemory = async (rawText, overrideOpts = {}) => {
 const text = String(rawText !== undefined ? rawText : newMemoryText).trim()
 if (!text || savingNote) return
@@ -91066,39 +93288,48 @@ applyListResponse(res)
 setSavingNote(false)
 }
 }
+
 const reinforceMemory = async id => {
 const res = await updateExternalMemoryApi({ id, reinforce: true })
 if (res && res.ok) applyListResponse(res)
 }
+
 const togglePinMemory = async (id, pinned) => {
 const res = await updateExternalMemoryApi({ id, pinned })
 if (res && res.ok) applyListResponse(res)
 }
+
 const updateMemoryItem = async payload => {
 const res = await updateExternalMemoryApi(payload)
 if (res && res.ok) applyListResponse(res)
 return res
 }
+
 const forgetMemory = async id => {
 const res = await removeExternalMemoryApi(id)
 if (res && res.ok) applyListResponse(res)
 }
+
 const archiveMemory = async (id, currentScope = '') => {
 const res = await archiveExternalMemoryApi({ id, currentScope })
 if (res && res.ok) applyListResponse(res)
 }
+
 const restoreMemory = async (id, currentScope = '') => {
 const res = await restoreExternalMemoryApi({ id, currentScope })
 if (res && res.ok) applyListResponse(res)
 }
+
 const rollbackMemory = async (id, currentScope = '') => {
 const res = await rollbackExternalMemoryApi({ id, versionIndex: 0, currentScope })
 if (res && res.ok) applyListResponse(res)
 }
+
 const adoptMemory = async (id, currentScope = '') => {
 const res = await adoptSopMemoryApi({ id, currentScope, promoteTo: 'user' })
 if (res && res.ok) applyListResponse(res)
 }
+
 const changeHalfLife = async days => {
 const next = {
 ...draft,
@@ -91107,6 +93338,7 @@ memorySlot: { ...draft.memorySlot, decayHalfLifeDays: days },
 await saveConfig(next, bi(`遗忘半衰期已设为 ${days} 天`, `Decay half-life set to ${days}d`))
 void refreshDiscoveryAndList(buildSavePayload(next))
 }
+
 const runProbe = async (customQ = '') => {
 const q = (customQ || probeQuery).trim() || '当前偏好与约定'
 if (customQ) setProbeQuery(customQ)
@@ -91123,6 +93355,7 @@ setProbeResult(res || { ok: false, error: '测试失败' })
 setProbeBusy(false)
 }
 }
+
 const updateMemSlot = patchFields => setDraft(prev => ({
 ...prev,
 memorySlot: { ...prev.memorySlot, ...patchFields },
@@ -91139,6 +93372,7 @@ const updateAutoDistillSlot = patchFields => setDraft(prev => ({
 ...prev,
 autoDistill: { ...prev.autoDistill, ...patchFields },
 }))
+
 const handleDistillNow = async () => {
 if (distillingNow) return
 setDistillingNow(true)
@@ -91163,6 +93397,7 @@ patch({ notice: (res && res.error) || bi('当前没有新的对话内容可复�
 setDistillingNow(false)
 }
 }
+
 const runEmbeddingProbe = async () => {
 setEmbProbeBusy(true)
 setEmbProbeResult(null)
@@ -91176,16 +93411,20 @@ setEmbProbeResult(res || { ok: false, error: '连接测试失败' })
 setEmbProbeBusy(false)
 }
 }
+
 const activeSourceTitle = (() => {
 const hit = sources.find(s => isSourceSelected(s) && s.slot !== 'mood')
 if (hit) return hit.title
 if (activeKind === 'builtin-md' || activeKind === 'none') return bi('自带记事本', 'Built-in Notebook')
 return draft.memorySlot.label || activeKind
 })()
+
 const engCatOrder = emotionSplitActive
 ? EXTMEM_CAT_ORDER.filter(c => c !== 'bond')
 : EXTMEM_CAT_ORDER.filter(c => c !== 'bond' || draft.moodSlot.enabled || (stats.byCategory.bond || 0) > 0)
+
 const emotionItems = items.filter(it => it && it.category === 'bond')
+
 const filteredBookItems = items.filter(it => {
 if (!it) return false
 if (emotionSplitActive && it.category === 'bond') return false
@@ -91198,6 +93437,7 @@ if (!String(it.text || it.preview || '').toLowerCase().includes(q)) return false
 }
 return true
 })
+
 const exportMemoryMarkdown = () => {
 const today = new Date().toISOString().slice(0, 10)
 const lines = [
@@ -91232,6 +93472,7 @@ patch({ notice: bi(`已导出 ${items.length} 条记忆备份`, `Exported ${item
 patch({ error: bi('导出失败', 'Export failed') })
 }
 }
+
 const importMemoryMarkdown = async file => {
 if (!file || importingMd) return
 setImportingMd(true)
@@ -91270,10 +93511,12 @@ patch({ error: String((err && err.message) || err || '导入失败') })
 setImportingMd(false)
 }
 }
+
 const moodCordisList = cordisProviders.filter(p => p && (p.slot === 'mood' || p.slot === 'hybrid'))
 const detectedMoodSources = sources.filter(s => s && (s.slot === 'mood' || s.pluginSlot === 'mood' || s.pluginSlot === 'hybrid'))
 const sampleNotes = bi('zh', 'en') === 'en' ? EXTMEM_SAMPLE_NOTES_EN : EXTMEM_SAMPLE_NOTES_ZH
 const fadingItems = items.filter(it => it && !it.pinned && (it.vitality || 0) < 60)
+
 const navItems = [
 { key: 'book', icon: 'list', label: bi('记忆清单', 'Memories'), count: emotionSplitActive ? (stats.total - emotionItems.length) : stats.total },
 ...(emotionSplitActive
@@ -91283,6 +93526,7 @@ const navItems = [
 { key: 'bridge', icon: 'sliders', label: bi('接入与设置', 'Setup') },
 ]
 const currentNavMeta = navItems.find(n => n.key === subTab) || navItems[0]
+
 const statusText = !draft.enabled
 ? bi('未开启', 'Off')
 : memDegraded
@@ -91290,12 +93534,15 @@ const statusText = !draft.enabled
 : wsPolicy === 'disabled'
 ? bi('本窗口静音', 'Muted')
 : bi('运转中', 'Live')
+
 return h(
 'div',
 { className: 'dnb-view dnb-extmem-root', 'data-outer-rail': (outerRailMode || embedded) ? '1' : '0' },
+
 h(
 'div',
 { className: 'dnb-extmem-shell' },
+
 !embedded
 ? h(
 'aside',
@@ -91344,9 +93591,11 @@ bi('不占用主对话上下文', 'Isolated from main chat')),
 ),
 )
 : null,
+
 h(
 'div',
 { className: 'dnb-extmem-main' },
+
 !embedded
 ? h(
 'div',
@@ -91476,6 +93725,7 @@ onClick: () => setCaptureOpen(v => !v),
 ),
 )
 : null,
+
 (captureOpen && writable)
 ? h(
 'div',
@@ -91534,6 +93784,7 @@ onClick: () => setNewPinned(v => !v),
 ),
 )
 : null,
+
 renderExtMemBookAndDiary({
 view,
 draft,
@@ -91577,6 +93828,7 @@ updateEmbeddingSlot, runEmbeddingProbe, exportMemoryMarkdown, importMemoryMarkdo
 )
 }
 // === [module: src/client/v3/item-renderers.js] ===
+
 const CUI_MEM_BUCKET_META = {
 preference: {
 key: 'preference',
@@ -91600,43 +93852,52 @@ color: '#58c9a8',
 code: 'CLUE',
 },
 }
+
 function cuiMemBucket(rawCat) {
 if (rawCat === 'bond' || rawCat === 'vibe') return 'bond'
 if (rawCat === 'decision' || rawCat === 'lesson' || rawCat === 'clue') return 'clue'
 return 'preference'
 }
+
 function cuiMemBucketMeta(bucket) {
 return CUI_MEM_BUCKET_META[cuiMemBucket(bucket)]
 }
+
 function cuiSafeCat(category) {
 return cuiMemBucket(category)
 }
+
 function cuiPrismCatCode(cat) {
 return cuiMemBucketMeta(cat).code
 }
+
 function cuiVitalityPct(it) {
 const raw = Number(it && it.vitality)
 if (!Number.isFinite(raw) || raw <= 0) return it && it.pinned ? 100 : 72
 return Math.max(12, Math.min(100, Math.round(raw)))
 }
+
 function cuiVitalityLevel(pct) {
 if (pct < 35) return 'low'
 if (pct < 60) return 'orange'
 if (pct < 80) return 'yellow'
 return 'high'
 }
+
 function cuiVitalityLevelLabel(level) {
 if (level === 'low') return bi('低活跃', 'Low')
 if (level === 'orange') return bi('偏低', 'Fading')
 if (level === 'yellow') return bi('中等活跃', 'Warm')
 return bi('高活跃', 'Fresh')
 }
+
 function cuiDocKindLabel(it) {
 if (it && it.dossierKind === 'wiki') return bi('Wiki 手册', 'Wiki')
 if (it && it.takenOut) return bi('桌面在用', 'On Desk')
 if (it && it._scope === 'global') return bi('全局经验', 'Global')
 return bi('本局档案', 'Session')
 }
+
 function cuiDocKindTip(it) {
 if (it && it.dossierKind === 'wiki') {
 return {
@@ -91665,15 +93926,18 @@ meta: bi('当前会话', 'This Chat'),
 text: bi('仅跟随当前会话或仓库的坐标、断点与临时契约，不污染其他项目。', 'Scoped to this conversation/workspace only.'),
 }
 }
+
 function cuiDocPrismCode(it) {
 if (it && it.dossierKind === 'wiki') return 'WIKI'
 if (it && it.takenOut) return 'DESK'
 return it && it._scope === 'global' ? 'GLOB' : 'SESS'
 }
+
 function cuiDocTagsList(it) {
 const arr = Array.isArray(it && it.tags) ? it.tags.filter(Boolean) : []
 return arr.slice(0, 2)
 }
+
 function cuiExtractDocContent(it, detail) {
 const rawPreview = String(it.summary || it.hookCue || (Array.isArray(it.pointPreviews) && it.pointPreviews[0]) || '').trim()
 const preview = cuiStripMarkdownPreview(rawPreview)
@@ -91685,11 +93949,13 @@ const fullText = (detail && detail.body)
 const ptsCount = pts.length || Number(it.pointCount || 0) || (Array.isArray(it.pointPreviews) ? it.pointPreviews.length : 0)
 return { preview, fullText, ptsCount }
 }
+
 function cuiBuildMemoryMetaStamp(it) {
 const datePart = it.date || it.lastActive || ''
 const vitPart = it.vitality ? `${Math.round(it.vitality)}%` : ''
 return [datePart, vitPart].filter(Boolean).join(' · ')
 }
+
 function cuiRenderVitalMeter(it, cat) {
 const pct = cuiVitalityPct(it)
 const level = cuiVitalityLevel(pct)
@@ -91710,6 +93976,7 @@ style: { width: `${pct}%` },
 }),
 )
 }
+
 function cuiRenderDocQuickRelay(it, onRelay, linkStyle = false) {
 return h('button', {
 type: 'button',
@@ -91723,6 +93990,7 @@ onRelay(it)
 },
 }, bi('↗ 递主对话', '↗ Relay'))
 }
+
 function cuiRenderDocRibbonActions(it, { onRelay, onToggleDesktop, isBoundSession = false, linkStyle = false }) {
 const pinned = Boolean(it && it.takenOut)
 return h(
@@ -91751,6 +94019,7 @@ pinned ? bi('已在桌', 'On Desk') : bi('上桌', 'Pin'))
 cuiRenderDocQuickRelay(it, onRelay, linkStyle),
 )
 }
+
 function cuiRenderMemoryEditor({ editDraft, savingEdit, onChangeDraft, onCancelEdit, onSaveEdit, it, linkStyle = false }) {
 return h(
 React.Fragment,
@@ -91778,6 +94047,7 @@ onClick: () => void onSaveEdit(it),
 ),
 )
 }
+
 function CuiMemoryListRenderer({
 themeId = CUI_DEFAULT_THEME,
 items = [],
@@ -91809,6 +94079,7 @@ const cat = cuiSafeCat(it.category)
 const cm = cuiMemBucketMeta(cat)
 const parsed = cuiSplitMemoryText(it.text || it.preview || '', it.title || '')
 const stamp = cuiBuildMemoryMetaStamp(it)
+
 return h(
 'article',
 { key: cardId, className: 'cui-ed-entry cui-mem-ed-note', 'data-expanded': isExpanded ? '1' : '0' },
@@ -91919,6 +94190,7 @@ stamp ? h('span', { className: 'cui-ed-stamp' }, stamp) : null,
 }),
 )
 }
+
 if (themeId === 'glass') {
 return h(
 'div',
@@ -91931,6 +94203,7 @@ const cat = cuiSafeCat(it.category)
 const cm = cuiMemBucketMeta(cat)
 const parsed = cuiSplitMemoryText(it.text || it.preview || '', it.title || '')
 const stamp = cuiBuildMemoryMetaStamp(it)
+
 return h(
 'div',
 { key: cardId, className: 'cui-cdx-card cui-mem-note', 'data-cat': cat, 'data-expanded': isExpanded ? '1' : '0' },
@@ -92043,6 +94316,7 @@ onClick: () => void onForget(it),
 }),
 )
 }
+
 if (themeId === 'prism') {
 return h(
 'div',
@@ -92054,6 +94328,7 @@ const isEditing = editId === cardId
 const cat = cuiSafeCat(it.category)
 const cm = cuiMemBucketMeta(cat)
 const parsed = cuiSplitMemoryText(it.text || it.preview || '', it.title || '')
+
 return h(
 'div',
 { key: cardId, className: 'cui-prm-row', 'data-expanded': isExpanded ? '1' : '0' },
@@ -92155,6 +94430,7 @@ onClick: () => void onForget(it),
 }),
 )
 }
+
 return h(
 'div',
 { className: 'cui-list cui-mem-list' },
@@ -92165,6 +94441,7 @@ const isEditing = editId === cardId
 const cat = cuiSafeCat(it.category)
 const cm = cuiMemBucketMeta(cat)
 const parsed = cuiSplitMemoryText(it.text || it.preview || '', it.title || '')
+
 return h(
 'div',
 { key: cardId, className: 'cui-card cui-mem-note', 'data-cat': cat, 'data-expanded': isExpanded ? '1' : '0' },
@@ -92273,6 +94550,7 @@ h('span', { style: { fontSize: 10.5, fontFamily: 'var(--cui-font-mono)', color: 
 }),
 )
 }
+
 function CuiDocsListRenderer({
 themeId = CUI_DEFAULT_THEME,
 docs = [],
@@ -92297,6 +94575,7 @@ const { preview, fullText, ptsCount } = cuiExtractDocContent(it, detail)
 const cat = it.dossierKind === 'wiki' ? 'wiki' : (it.takenOut ? 'desktop' : it._scope)
 const kindTip = cuiDocKindTip(it)
 const tags = cuiDocTagsList(it)
+
 return h(
 'article',
 { key, className: 'cui-ed-entry cui-doc-ed-entry', 'data-cat': cat, 'data-expanded': isExpanded ? '1' : '0' },
@@ -92384,6 +94663,7 @@ it.updatedAt ? h('span', { className: 'cui-ed-stamp' }, timeLabel(it.updatedAt))
 }),
 )
 }
+
 if (themeId === 'glass') {
 return h(
 'div',
@@ -92396,6 +94676,7 @@ const { preview, fullText, ptsCount } = cuiExtractDocContent(it, detail)
 const cat = it.dossierKind === 'wiki' ? 'wiki' : (it.takenOut ? 'desktop' : it._scope)
 const kindTip = cuiDocKindTip(it)
 const tags = cuiDocTagsList(it)
+
 return h(
 'div',
 { key, className: 'cui-cdx-card cui-doc-dossier', 'data-cat': cat, 'data-expanded': isExpanded ? '1' : '0' },
@@ -92486,6 +94767,7 @@ onClick: () => onArchive(it),
 }),
 )
 }
+
 if (themeId === 'prism') {
 return h(
 'div',
@@ -92498,6 +94780,7 @@ const { preview, fullText, ptsCount } = cuiExtractDocContent(it, detail)
 const cat = it.dossierKind === 'wiki' ? 'wiki' : (it.takenOut ? 'desktop' : it._scope)
 const kindTip = cuiDocKindTip(it)
 const tags = cuiDocTagsList(it)
+
 return h(
 'div',
 { key, className: 'cui-prm-row cui-doc-prm-row', 'data-expanded': isExpanded ? '1' : '0' },
@@ -92592,6 +94875,7 @@ onClick: () => onArchive(it),
 }),
 )
 }
+
 return h(
 'div',
 { className: 'cui-list cui-doc-list' },
@@ -92602,6 +94886,7 @@ const detail = detailsMap && detailsMap[it.id]
 const { preview, fullText, ptsCount } = cuiExtractDocContent(it, detail)
 const cat = it.dossierKind === 'wiki' ? 'wiki' : (it.takenOut ? 'desktop' : it._scope)
 const tags = cuiDocTagsList(it)
+
 return h(
 'div',
 { key, className: 'cui-card cui-doc-dossier', 'data-cat': cat, 'data-expanded': isExpanded ? '1' : '0' },
@@ -92689,7 +94974,9 @@ it.updatedAt
 )
 }
 // === [module: src/client/v3/memory-view.js] ===
+
 const CUI_MEM_CAT_ORDER = ['preference', 'bond', 'clue']
+
 const CUI_MEM_CAT_TIPS = {
 preference: {
 zh: '沟通风格、输出习惯与软性忌讳（硬红线放「边界」）。',
@@ -92708,6 +94995,7 @@ zh: '助手私下记住的你的习惯与偏好（不占用主对话上下文）
 en: 'Private Chief preferences & clues (0-byte isolated from main chat).',
 },
 }
+
 function cuiSortMemories(list) {
 return [...list].sort((a, b) => {
 const pinDiff = (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)
@@ -92715,14 +95003,17 @@ if (pinDiff !== 0) return pinDiff
 return Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0)
 })
 }
+
 function CuiMemoryView({ view, themeId = CUI_DEFAULT_THEME, onTelemetry, addSignal = 0 }) {
 const meta = view.chiefMeta || {}
 const extCfg = meta.externalMemory || {}
 const emotionSplitOn = Boolean(extCfg.moodSlot && extCfg.moodSlot.enabled && extCfg.moodSlot.emotionSplitView)
+
 const rawSub = (view && view.extMemSubTab) || 'book'
 const mode = (rawSub === 'sky' || rawSub === 'profile' || rawSub === 'bridge' || rawSub === 'probe' || rawSub === 'prompts' || rawSub === 'curve' || (rawSub === 'emotion' && emotionSplitOn))
 ? (['probe', 'prompts', 'curve'].includes(rawSub) ? 'bridge' : rawSub)
 : 'book'
+
 const [items, setItems] = React.useState([])
 const [writable, setWritable] = React.useState(true)
 const [loading, setLoading] = React.useState(false)
@@ -92730,6 +95021,7 @@ const [profileData, setProfileData] = React.useState(null)
 const [profilePath, setProfilePath] = React.useState('')
 const [profileLoading, setProfileLoading] = React.useState(false)
 const [distilling, setDistilling] = React.useState(false)
+
 const [query, setQuery] = React.useState('')
 const [scopeFilter, setScopeFilter] = React.useState('all')
 const [activeProjectKey, setActiveProjectKey] = React.useState('')
@@ -92737,20 +95029,24 @@ const [catFilter, setCatFilter] = React.useState('all')
 const [pinOnly, setPinOnly] = React.useState(false)
 const [expandedId, setExpandedId] = React.useState('')
 const [showOld, setShowOld] = React.useState(false)
+
 const [addOpen, setAddOpen] = React.useState(false)
 const [addText, setAddText] = React.useState('')
 const [addCat, setAddCat] = React.useState('preference')
 const [addScope, setAddScope] = React.useState('global')
 const [addPinned, setAddPinned] = React.useState(false)
 const [savingAdd, setSavingAdd] = React.useState(false)
+
 const [editId, setEditId] = React.useState('')
 const [editDraft, setEditDraft] = React.useState('')
 const [savingEdit, setSavingEdit] = React.useState(false)
+
 const [skyDimMode, setSkyDimMode] = React.useState('2d')
 const [skyCatFilter, setSkyCatFilter] = React.useState('all')
 const [skyResetTick, setSkyResetTick] = React.useState(0)
 const [profileExpanded, setProfileExpanded] = React.useState(false)
 const [serverCounts, setServerCounts] = React.useState(null)
+
 const applyList = res => {
 if (!res) return
 if (Array.isArray(res.items)) setItems(res.items)
@@ -92764,6 +95060,7 @@ setAddScope(prev => (prev === 'workspace' ? 'global' : prev))
 }
 }
 }
+
 const refreshMemoryList = async () => {
 setLoading(true)
 try {
@@ -92774,6 +95071,7 @@ applyList(res)
 setLoading(false)
 }
 }
+
 const refreshProfile = async () => {
 setProfileLoading(true)
 try {
@@ -92786,6 +95084,7 @@ if (res.profilePath) setProfilePath(res.profilePath)
 setProfileLoading(false)
 }
 }
+
 React.useEffect(() => {
 void refreshMemoryList()
 void refreshProfile()
@@ -92795,25 +95094,30 @@ extCfg.memorySlot && extCfg.memorySlot.kind,
 extCfg.memorySlot && extCfg.memorySlot.endpoint,
 extCfg.memorySlot && extCfg.memorySlot.vaultPath,
 ])
+
 const latestReplyAt = (view.secLatestReply && view.secLatestReply.at) || 0
 React.useEffect(() => {
 if (latestReplyAt > 0 && view.tab === 'extmem' && mode === 'book') {
 void refreshMemoryList()
 }
 }, [latestReplyAt])
+
 React.useEffect(() => {
 if (addSignal > 0) {
 if (mode !== 'book') patch({ extMemSubTab: 'book' })
 setAddOpen(true)
 }
 }, [addSignal])
+
 const regularItems = React.useMemo(
 () => (emotionSplitOn ? items.filter(it => it && it.category !== 'bond') : items.filter(Boolean)),
 [items, emotionSplitOn],
 )
+
 const activeItems = React.useMemo(() => regularItems.filter(it => it.status !== 'archived' && !it.supersededBy), [regularItems])
 const oldItems = React.useMemo(() => regularItems.filter(it => Boolean(it.supersededBy || it.status === 'archived')), [regularItems])
 const pinnedCount = React.useMemo(() => activeItems.filter(it => Boolean(it.pinned)).length, [activeItems])
+
 React.useEffect(() => {
 if (typeof onTelemetry === 'function') {
 const serverActiveTotal = serverCounts && typeof serverCounts.global === 'number' && typeof serverCounts.workspace === 'number'
@@ -92825,6 +95129,7 @@ const shownTotal = !emotionSplitOn && serverActiveTotal > activeItems.length
 onTelemetry(bi(`${shownTotal} 条 / ${pinnedCount} 常驻`, `${shownTotal} / ${pinnedCount} pin`))
 }
 }, [activeItems.length, pinnedCount, serverCounts, emotionSplitOn])
+
 const scopeCounts = React.useMemo(() => {
 let global = 0
 let workspace = 0
@@ -92834,6 +95139,7 @@ else global += 1
 }
 return { all: activeItems.length, global, workspace }
 }, [activeItems])
+
 const catCounts = React.useMemo(() => {
 const map = {}
 for (const c of CUI_MEM_CAT_ORDER) map[c] = 0
@@ -92843,6 +95149,7 @@ map[k] = (map[k] || 0) + 1
 }
 return map
 }, [activeItems])
+
 const filteredActive = React.useMemo(() => {
 const q = String(query || '').trim().toLowerCase()
 const list = activeItems.filter(it => {
@@ -92858,6 +95165,7 @@ return hay.includes(q)
 })
 return cuiSortMemories(list)
 }, [activeItems, query, scopeFilter, pinOnly, catFilter])
+
 const profileSummary = React.useMemo(() => {
 const secMap = (profileData && profileData.sections) || {}
 const out = []
@@ -92870,6 +95178,7 @@ if (out.length >= 2) return out
 }
 return out
 }, [profileData])
+
 const handleSaveNew = async () => {
 const text = String(addText || '').trim()
 if (!text || savingAdd) return
@@ -92902,11 +95211,13 @@ notice: targetScope === 'workspace'
 setSavingAdd(false)
 }
 }
+
 const handleTogglePin = async it => {
 const curScope = it.scope === 'workspace' ? 'workspace' : 'global'
 const res = await updateExternalMemoryApi({ id: it.id, pinned: !it.pinned, currentScope: curScope })
 if (res && res.ok) applyList(res)
 }
+
 const handleToggleScope = async it => {
 if (!activeProjectKey) return
 const curScope = it.scope === 'workspace' ? 'workspace' : 'global'
@@ -92921,6 +95232,7 @@ notice: nextScope === 'workspace'
 })
 }
 }
+
 const handleSaveEdit = async it => {
 const text = String(editDraft || '').trim()
 if (!text || savingEdit) return
@@ -92938,11 +95250,13 @@ patch({ notice: bi('已更新记忆内容', 'Memory updated') })
 setSavingEdit(false)
 }
 }
+
 const handleRestore = async it => {
 const curScope = it.scope === 'workspace' ? 'workspace' : 'global'
 const res = await restoreExternalMemoryApi({ id: it.id, currentScope: curScope })
 if (res && res.ok) applyList(res)
 }
+
 const handleForget = async it => {
 const curScope = it.scope === 'workspace' ? 'workspace' : 'global'
 const res = await removeExternalMemoryApi(it.id, { scope: curScope })
@@ -92952,6 +95266,7 @@ if (expandedId === it.id) setExpandedId('')
 patch({ notice: bi('已移除该条记忆', 'Memory removed') })
 }
 }
+
 const handlePromoteToArchive = async it => {
 const cat = EXTMEM_CAT_META_SAFE(it.category)
 const cm = cuiMemBucketMeta(cat)
@@ -92970,6 +95285,7 @@ tags: ['记忆沉淀', cm.labelZh],
 bi('已沉淀至全局档案（可复现经验 / 避坑库），原记忆已保留', 'Promoted to Global Archive (source memory kept)'),
 )
 }
+
 if (mode === 'sky') {
 return h(
 'div',
@@ -93046,6 +95362,7 @@ if (res && res.ok) applyList(res)
 }),
 )
 }
+
 if (mode === 'profile') {
 return h(
 'div',
@@ -93090,6 +95407,7 @@ setDistilling(false)
 }),
 )
 }
+
 if (mode === 'bridge' || mode === 'emotion') {
 return h(
 'div',
@@ -93108,6 +95426,7 @@ mode === 'emotion' ? bi('情感记忆视图', 'Emotion Memory') : bi('记忆库�
 h(ExternalMemoryTab, { view, embedded: true }),
 )
 }
+
 const catOrder = emotionSplitOn ? CUI_MEM_CAT_ORDER.filter(c => c !== 'bond') : CUI_MEM_CAT_ORDER
 const memSlot = (extCfg.memorySlot && typeof extCfg.memorySlot === 'object') ? extCfg.memorySlot : {}
 const memMasterOn = Boolean(extCfg.enabled && memSlot.kind && memSlot.kind !== 'none')
@@ -93136,9 +95455,11 @@ notice: on
 if (on) void refreshMemoryList()
 }
 }
+
 return h(
 'div',
 { className: 'cui-page-wrap', 'data-cui-page': 'extmem', 'data-cui-theme': themeId },
+
 h(
 'div',
 {
@@ -93190,6 +95511,7 @@ tip: memMasterOn
 onChange: on => void toggleMemoryMaster(on),
 }),
 ),
+
 h(
 'div',
 { className: 'cui-toolbar' },
@@ -93236,6 +95558,7 @@ onClick: () => setAddOpen(v => !v),
 }, h(Icon, { name: addOpen ? 'x' : 'plus', size: 13 }))
 : null,
 ),
+
 h(
 'div',
 { className: 'cui-chips', 'data-cui-memory-scope-bar': '1', style: { marginBottom: 4 } },
@@ -93277,6 +95600,7 @@ setAddScope('workspace')
 },
 }, `${bi('本项目', 'Project')} (${scopeCounts.workspace})`),
 ),
+
 (activeItems.length >= 5 || catFilter !== 'all' || Boolean(String(query || '').trim()))
 ? h(
 'div',
@@ -93310,6 +95634,7 @@ onClick: () => setCatFilter('all'),
 }, `${bi('全部', 'All')} (${activeItems.length})`),
 )
 : null,
+
 addOpen && writable
 ? h(
 'div',
@@ -93386,6 +95711,7 @@ onClick: () => void handleSaveNew(),
 ),
 )
 : null,
+
 themeId === 'linen'
 ? h(
 'div',
@@ -93503,6 +95829,7 @@ profileSummary.length > 0
 )
 : null,
 ),
+
 loading && items.length === 0
 ? h('div', { style: { padding: 20, textAlign: 'center', fontSize: 12, color: 'var(--cui-faint)' } }, bi('正在读取记忆…', 'Loading memories…'))
 : filteredActive.length === 0
@@ -93547,6 +95874,7 @@ onToggleScope: it => handleToggleScope(it),
 onPromoteToArchive: it => handlePromoteToArchive(it),
 onForget: it => handleForget(it),
 }),
+
 oldItems.length > 0
 ? h(
 'div',
@@ -93589,21 +95917,25 @@ parsed.preview ? h('div', { className: 'cui-card-preview' }, parsed.preview) : n
 : null,
 )
 }
+
 function EXTMEM_CAT_META_SAFE(cat) {
 return cuiMemBucket(cat)
 }
 // === [module: src/client/v3/docs-subviews.js] ===
+
 function cuiIsVoiceNoteArchive(it) {
 if (!it || typeof it !== 'object') return false
 if (String(it.title || '').includes('语音手记')) return true
 return Array.isArray(it.tags) && it.tags.some(t => /语音手记|^手记$/.test(String(t || '').trim()))
 }
+
 const DEFAULT_COLD_DRAWER_LABELS = {
 coords: () => bi('工程坐标与部署锚点', 'Coordinates & Deploy'),
 incidents: () => bi('排障实录与硬事实', 'Incidents & Facts'),
 ops: () => bi('运维链路与机器环境', 'Ops & Environment'),
 inbox: () => bi('待整理便签', 'Inbox'),
 }
+
 function cuiResolveColdDrawerLabel(folderId, folders) {
 const id = String(folderId || '').trim()
 if (!id) return ''
@@ -93611,6 +95943,7 @@ const hit = Array.isArray(folders) ? folders.find(f => f && f.id === id) : null
 if (hit && hit.label) return hit.label
 return DEFAULT_COLD_DRAWER_LABELS[id] ? DEFAULT_COLD_DRAWER_LABELS[id]() : id
 }
+
 function cuiDocMatchQuery(it, qLower) {
 if (!qLower) return true
 const tags = Array.isArray(it.tags) ? it.tags.join(' ') : ''
@@ -93618,6 +95951,7 @@ const hooks = Array.isArray(it.hookKeywords) ? it.hookKeywords.join(' ') : ''
 const hay = `${it.title || ''} ${it.summary || ''} ${it.hookCue || ''} ${tags} ${hooks}`.toLowerCase()
 return hay.includes(qLower)
 }
+
 function CuiArchiveEditorCard({ folders, editor, defaultScope = '' }) {
 if (!editor) return null
 const isEdit = Boolean(editor.id)
@@ -93630,9 +95964,11 @@ const folderList = Array.isArray(folders) && folders.length
 { id: 'incidents', label: bi('问题排查记录', 'Incidents & Fixes') },
 { id: 'inbox', label: bi('待整理便签', 'Inbox') },
 ]
+
 const updateField = patchObj => {
 patch({ archiveEditor: { ...editor, ...patchObj } })
 }
+
 const saveDossier = async () => {
 const title = String(editor.title || '').trim()
 const body = String(editor.body || '').trim()
@@ -93666,6 +96002,7 @@ archiveOpenFiles: nextOpenFiles,
 })
 }
 }
+
 return h(
 'section',
 { className: 'cui-card cui-editor-card', 'data-cui-archive-editor': '1' },
@@ -93740,17 +96077,21 @@ onClick: () => void saveDossier(),
 ),
 )
 }
+
 function CuiColdVaultView({ view, query = '', isBoundSession = false }) {
 const [expandedId, setExpandedId] = React.useState('')
 const [confirmDelId, setConfirmDelId] = React.useState('')
+
 React.useEffect(() => {
 void loadArchives(false, '', 'precipitated')
 }, [view.sessionId])
+
 React.useEffect(() => {
 if (!confirmDelId) return undefined
 const timer = setTimeout(() => setConfirmDelId(''), 3000)
 return () => clearTimeout(timer)
 }, [confirmDelId])
+
 const precipList = Array.isArray(view.archivePrecipitated) ? view.archivePrecipitated : []
 const folders = Array.isArray(view.globalVaultFolders) && view.globalVaultFolders.length
 ? view.globalVaultFolders
@@ -93759,6 +96100,7 @@ const flippedSet = React.useMemo(
 () => new Set(Array.isArray(view.flippedPrecipitatedIds) ? view.flippedPrecipitatedIds : []),
 [view.flippedPrecipitatedIds],
 )
+
 const qLower = String(query || '').trim().toLowerCase()
 const filtered = React.useMemo(() => {
 return precipList
@@ -93766,6 +96108,7 @@ return precipList
 .slice()
 .sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0))
 }, [precipList, qLower])
+
 const toggleExpand = p => {
 const opening = expandedId !== p.id
 setExpandedId(opening ? p.id : '')
@@ -93774,6 +96117,7 @@ const detail = view.archiveDetails && view.archiveDetails[p.id]
 if (!detail) void loadArchiveDetail(p.id, false, { precipitated: true })
 }
 }
+
 const handleDelete = async p => {
 if (confirmDelId !== p.id) {
 setConfirmDelId(p.id)
@@ -93785,6 +96129,7 @@ await mutateArchiveApi(
 bi(`已永久删除《${clampTitle(p.title, 20)}》`, `Deleted "${clampTitle(p.title, 20)}"`),
 )
 }
+
 if (!filtered.length) {
 return h(
 'div',
@@ -93795,6 +96140,7 @@ precipList.length === 0
 : bi('没有找到匹配的冷藏档案', 'No matching archived dossiers')),
 )
 }
+
 return h(
 'div',
 { className: 'cui-list cui-doc-list', 'data-cui-cold-vault': '1' },
@@ -93811,6 +96157,7 @@ const preview = String(p.summary || p.hookCue || '').trim()
 const points = detail && Array.isArray(detail.points) ? detail.points : []
 const bodyText = String((detail && (detail.body || detail.summary)) || p.body || p.summary || '').trim()
 const isConfirmDel = confirmDelId === p.id
+
 return h(
 'article',
 {
@@ -93939,6 +96286,7 @@ p.updatedAt
 }),
 )
 }
+
 function CuiVoiceNotesView({
 view,
 themeId,
@@ -93954,16 +96302,19 @@ onBack,
 }) {
 const [busyDigest, setBusyDigest] = React.useState(false)
 const [showPath, setShowPath] = React.useState(false)
+
 React.useEffect(() => {
 void fetchVoiceInboxApi()
 void loadArchives(false, '', 'global')
 if (isBoundSession) void loadArchives(false, '', 'session')
 }, [view.sessionId, isBoundSession])
+
 const vData = (view.voiceInboxData && typeof view.voiceInboxData === 'object') ? view.voiceInboxData : null
 const vPending = Array.isArray(vData?.pending) ? vData.pending : []
 const vPendingCount = Number(vData?.pendingCount ?? vPending.length) || 0
 const vProcessedCount = Number(vData?.processedCount) || 0
 const qLower = String(view.archiveQuery || '').trim().toLowerCase()
+
 const noteDocs = React.useMemo(() => {
 const out = []
 const seen = new Set()
@@ -93982,6 +96333,7 @@ return out
 .filter(it => cuiDocMatchQuery(it, qLower))
 .sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0))
 }, [view.globalVaultItems, view.archiveItems, isBoundSession, qLower])
+
 const runDreamDigest = async () => {
 if (busyDigest) return
 setBusyDigest(true)
@@ -94003,6 +96355,7 @@ notice: res.voiceProcessed > 0
 setBusyDigest(false)
 }
 }
+
 return h(
 React.Fragment,
 null,
@@ -94046,6 +96399,7 @@ body: '',
 }),
 }, bi('+ 写手记', '+ Note')),
 ),
+
 view.archiveEditor
 ? h('div', { style: { marginBottom: 8 } },
 h(CuiArchiveEditorCard, {
@@ -94054,6 +96408,7 @@ editor: view.archiveEditor,
 defaultScope: 'global',
 }))
 : null,
+
 h(
 'section',
 { className: 'cui-card cui-voice-inbox-card', 'data-cui-voice-inbox': '1' },
@@ -94113,6 +96468,7 @@ onClick: () => void deleteVoiceInboxApi(row.id),
 bi('暂无待整理语音；语音对话或听写内容暂存此处，整理后归入下方文稿。',
 'No pending transcripts. Voice memos queue here until digested below.')),
 ),
+
 h(
 'div',
 { className: 'cui-voice-section-head' },
@@ -94140,6 +96496,7 @@ onArchive,
 )
 }
 // === [module: src/client/v3/docs-view.js] ===
+
 const CUI_DOC_SCOPE_TIPS = {
 all: {
 zh: '汇总本局与全局全部有效资料（置顶桌面固定在最前）。',
@@ -94162,18 +96519,21 @@ zh: '已封存的老项目历史档案，平时隐藏不占视图。',
 en: 'Zero-clutter cold archive for completed projects; toggle anytime.',
 },
 }
+
 const CUI_DESK_PRESETS = [
 { maxItems: 6, tokenBudget: 2400, zh: '标准', en: 'Standard' },
 { maxItems: 10, tokenBudget: 4000, zh: '宽敞', en: 'Roomy' },
 { maxItems: 16, tokenBudget: 6400, zh: '大桌', en: 'Wide' },
 { maxItems: 24, tokenBudget: 9600, zh: '巨幕', en: 'Max' },
 ]
+
 function cuiDocTierRank(it) {
 if (!it) return 9
 if (it.takenOut) return 0
 if (it.dossierKind === 'wiki') return 3
 return it._scope === 'session' ? 1 : 2
 }
+
 function CuiDocsView({ board, view, themeId = CUI_DEFAULT_THEME, onTelemetry, addSignal = 0 }) {
 const isBoundSession = Boolean(view.sessionId && !view.archiveUnboundSession)
 const [scopeFilter, setScopeFilter] = React.useState(() => {
@@ -94191,11 +96551,14 @@ const [deskSettingsOpen, setDeskSettingsOpen] = React.useState(() => Boolean(vie
 const [deskSettingsBusy, setDeskSettingsBusy] = React.useState(false)
 const [clearDeskConfirm, setClearDeskConfirm] = React.useState(false)
 const [remoteHits, setRemoteHits] = React.useState(null)
+
 const query = String(view.archiveQuery || '').trim()
+
 React.useEffect(() => {
 void loadArchives(false, '', 'global')
 if (view.sessionId) void loadArchives(false, '', 'session')
 }, [view.sessionId, view.chiefMeta && view.chiefMeta.missionMeta && view.chiefMeta.missionMeta.missionId])
+
 React.useEffect(() => {
 if (view.archiveTabScope === 'notes') {
 setShowCold(false)
@@ -94216,9 +96579,11 @@ setShowCold(false)
 setShowNotes(false)
 }
 }, [view.archiveTabScope, isBoundSession])
+
 React.useEffect(() => {
 if (!isBoundSession && scopeFilter === 'session') setScopeFilter('all')
 }, [isBoundSession, scopeFilter])
+
 React.useEffect(() => {
 const focusKey = String((view && view.archiveFocusKey) || '').trim()
 if (!focusKey) return
@@ -94233,6 +96598,7 @@ void loadArchiveDetail(focusDocId, false, { scope: focusScope })
 }
 patch({ archiveFocusKey: '' })
 }, [view && view.archiveFocusKey])
+
 React.useEffect(() => {
 if (!moreOpen || typeof document === 'undefined') return undefined
 const close = () => setMoreOpen(false)
@@ -94242,12 +96608,14 @@ clearTimeout(timer)
 document.removeEventListener('click', close)
 }
 }, [moreOpen])
+
 React.useEffect(() => {
 if (!view || !view.archiveOpenDeskSettings) return
 setShowCold(false)
 setDeskSettingsOpen(true)
 patch({ archiveOpenDeskSettings: false })
 }, [view && view.archiveOpenDeskSettings])
+
 React.useEffect(() => {
 if (!deskSettingsOpen || typeof document === 'undefined') return undefined
 const onKey = e => {
@@ -94256,6 +96624,7 @@ if (e.key === 'Escape') setDeskSettingsOpen(false)
 document.addEventListener('keydown', onKey)
 return () => document.removeEventListener('keydown', onKey)
 }, [deskSettingsOpen])
+
 React.useEffect(() => {
 if (!query) {
 setRemoteHits(null)
@@ -94278,6 +96647,7 @@ cancelled = true
 clearTimeout(timer)
 }
 }, [query, scopeFilter, isBoundSession])
+
 React.useEffect(() => {
 if (addSignal > 0) {
 patch({
@@ -94294,6 +96664,7 @@ folder: 'coords',
 })
 }
 }, [addSignal])
+
 const mergedDocs = React.useMemo(() => {
 const out = []
 const seen = new Set()
@@ -94315,6 +96686,7 @@ return Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.created
 })
 return out
 }, [view.globalVaultItems, view.archiveItems, isBoundSession])
+
 const activeDocs = React.useMemo(() => {
 const qLower = query.toLowerCase()
 return mergedDocs.filter(it => {
@@ -94328,13 +96700,16 @@ const hay = `${it.title || ''} ${it.summary || ''} ${it.hookCue || ''} ${(it.tag
 return hay.includes(qLower)
 })
 }, [mergedDocs, scopeFilter, wikiOnly, query, remoteHits])
+
 const oldDocs = React.useMemo(() => mergedDocs.filter(it => Boolean(it.supersededBy)), [mergedDocs])
+
 React.useEffect(() => {
 if (typeof onTelemetry === 'function') {
 const wikiCount = mergedDocs.filter(it => !it.supersededBy && it.dossierKind === 'wiki').length
 onTelemetry(wikiCount > 0 ? bi(`${mergedDocs.filter(it => !it.supersededBy).length} 份 / ${wikiCount} Wiki`, `${mergedDocs.length} docs`) : bi(`${mergedDocs.filter(it => !it.supersededBy).length} 份`, `${mergedDocs.length} docs`))
 }
 }, [mergedDocs.length])
+
 const handleToggleExpand = it => {
 const k = `${it._scope}:${it.id}`
 const opening = expandedId !== k
@@ -94343,6 +96718,7 @@ if (opening) {
 void loadArchiveDetail(it.id, false, { scope: it._scope })
 }
 }
+
 const handleOpenEdit = async it => {
 const detail = (view.archiveDetails && view.archiveDetails[it.id]) || (await loadArchiveDetail(it.id, false, { scope: it._scope }))
 const src = detail || it
@@ -94359,6 +96735,7 @@ body: src.body || '',
 },
 })
 }
+
 const switchScope = nextVal => {
 setShowCold(false)
 setShowNotes(false)
@@ -94367,15 +96744,18 @@ if (nextVal === 'global') patch({ archiveTabScope: 'global' })
 else if (nextVal === 'session') patch({ archiveTabScope: 'session' })
 else patch({ archiveTabScope: 'all' })
 }
+
 const toggleColdVault = () => {
 const next = !showCold
 setShowNotes(false)
 setShowCold(next)
 patch({ archiveTabScope: next ? 'precipitated' : scopeFilter })
 }
+
 const folderOptions = (Array.isArray(view.archiveFolders) && view.archiveFolders.length)
 ? view.archiveFolders
 : (Array.isArray(view.globalVaultFolders) ? view.globalVaultFolders : [])
+
 const desktopDocs = React.useMemo(() => mergedDocs.filter(it => !it.supersededBy && Boolean(it.takenOut)), [mergedDocs])
 const activeDocsTotal = React.useMemo(() => mergedDocs.filter(it => !it.supersededBy).length, [mergedDocs])
 const desktopMeta = (view.archiveDesktop && typeof view.archiveDesktop === 'object') ? view.archiveDesktop : {}
@@ -94410,6 +96790,7 @@ const deskUsedTokens = (deskPinnedList.length === desktopDocs.length && Number(d
 ? Number(desktopMeta.usedTokens)
 : desktopDocs.reduce((acc, d) => acc + getDocDeskTokens(d), 0)
 const deskUsagePct = Math.min(100, Math.round((deskUsedTokens / deskTokenBudget) * 100))
+
 const applyDeskCapacity = async (nextMax, nextBudget, toastMsg) => {
 if (!isBoundSession || deskSettingsBusy) return
 setDeskSettingsBusy(true)
@@ -94422,11 +96803,13 @@ toastMsg,
 setDeskSettingsBusy(false)
 }
 }
+
 React.useEffect(() => {
 if (!clearDeskConfirm) return undefined
 const timer = setTimeout(() => setClearDeskConfirm(false), 3000)
 return () => clearTimeout(timer)
 }, [clearDeskConfirm])
+
 const handleClearDesktop = async () => {
 if (!desktopDocs.length || deskSettingsBusy) return
 if (!clearDeskConfirm) {
@@ -94457,6 +96840,7 @@ wiki: wikiBase.filter(it => it.dossierKind === 'wiki').length,
 precipitated: Array.isArray(view.archivePrecipitated) ? view.archivePrecipitated.length : 0,
 }
 }, [mergedDocs, scopeFilter, view.archivePrecipitated])
+
 const topToolbar = h(
 'div',
 { className: 'cui-toolbar', style: { position: 'relative' }, onClick: e => e.stopPropagation() },
@@ -94552,6 +96936,7 @@ if (view.sessionId) void loadArchives(true, '', 'session')
 )
 : null,
 )
+
 const showScopeFilterPills = activeDocsTotal >= 5 || scopeFilter !== 'all' || Boolean(String(view.archiveQuery || '').trim())
 const showWikiChip = showScopeFilterPills || wikiOnly || scopeCounts.wiki > 0
 const showScopeBar = !showCold && (showScopeFilterPills || showWikiChip)
@@ -94608,6 +96993,7 @@ onClick: () => setWikiOnly(v => !v),
 : null,
 )
 : null
+
 const handleArchiveDoc = it => {
 if (!it) return
 const label = `《${clampTitle(it.title, 24)}》`
@@ -94636,6 +97022,7 @@ notice: bi(
 ),
 })
 }
+
 if (showNotes) {
 return h(
 'div',
@@ -94668,6 +97055,7 @@ onBack: () => switchScope(scopeFilter),
 }),
 )
 }
+
 if (showCold) {
 return h(
 'div',
@@ -94700,6 +97088,7 @@ isBoundSession,
 }),
 )
 }
+
 return h(
 'div',
 { className: 'cui-page-wrap', 'data-cui-page': 'archive', 'data-cui-theme': themeId },
@@ -94983,8 +97372,10 @@ isBoundSession
 : bi('绑定具体会话后，可将全局经验放上桌面供主对话读取。', 'Bind to a session first to pin global playbooks onto the active Desk.')),
 ),
 ),
+
 topToolbar,
 scopeChipBar,
+
 view.archiveEditor
 ? h('div', { style: { marginBottom: 8 } },
 h(CuiArchiveEditorCard, {
@@ -94993,6 +97384,7 @@ editor: view.archiveEditor,
 defaultScope: scopeFilter === 'global' || !isBoundSession ? 'global' : 'session',
 }))
 : null,
+
 activeDocs.length === 0
 ? h(
 'div',
@@ -95017,6 +97409,7 @@ it.takenOut ? bi('已撤出桌面', 'Removed from Desk') : bi('已放到桌面',
 onEdit: it => void handleOpenEdit(it),
 onArchive: handleArchiveDoc,
 }),
+
 oldDocs.length > 0
 ? h(
 'div',
@@ -95072,12 +97465,14 @@ bodyText
 )
 }
 // === [module: src/client/v3/mission/banner-and-swap.js] ===
+
 const CUI_MISSION_STATUS_META = {
 active: { zh: '推进中', en: 'Active', tone: '#10b981', bg: 'rgba(16,185,129,0.14)' },
 paused: { zh: '已暂停', en: 'Paused', tone: '#f59e0b', bg: 'rgba(245,158,11,0.14)' },
 completed: { zh: '已完成', en: 'Done', tone: '#6366f1', bg: 'rgba(99,102,241,0.14)' },
 archived: { zh: '已归档', en: 'Archived', tone: '#94a3b8', bg: 'rgba(148,163,184,0.16)' },
 }
+
 function cuiMissionHumanToolLabel(rawTool) {
 const s = String(rawTool || '').trim()
 if (!s) return ''
@@ -95090,6 +97485,7 @@ if (/chief_board/.test(low)) return bi('更新看板', 'Updating board')
 if (/mail|peer|agent|subagent|wait/.test(low)) return bi('协同调度', 'Coordinating')
 return s
 }
+
 function cuiMissionShortCwd(cwd) {
 const s = String(cwd || '').trim()
 if (!s) return ''
@@ -95097,11 +97493,13 @@ const parts = s.replace(/\\/g, '/').split('/').filter(Boolean)
 if (parts.length <= 2) return s
 return '…/' + parts.slice(-2).join('/')
 }
+
 function cuiMissionFmtAgo(ts) {
 const n = Number(ts || 0)
 if (!n) return ''
 return relativeTimeLabel(n)
 }
+
 function cuiMissionPermMeta(mode) {
 switch (String(mode || 'advisor')) {
 case 'chief': return { code: 'L3', zh: '自主', en: 'Autonomous', tone: 'accent' }
@@ -95110,6 +97508,7 @@ case 'assistant': return { code: 'L1', zh: '记事', en: 'Board & Notes', tone: 
 default: return { code: 'L0', zh: '只读', en: 'Read-Only', tone: 'muted' }
 }
 }
+
 function cuiMissionRunMeta(mode) {
 switch (String(mode || 'off')) {
 case 'managed': return { zh: '自动托管', en: 'Managed' }
@@ -95117,6 +97516,7 @@ case 'patrol': return { zh: '自动巡检', en: 'Patrol' }
 default: return { zh: '手动响应', en: 'Manual' }
 }
 }
+
 function cuiMissionEffortShort(eff) {
 switch (String(eff || 'auto')) {
 case 'off': return bi('关', 'Off')
@@ -95127,12 +97527,14 @@ case 'xhigh': return bi('极高', 'Max')
 default: return bi('自动', 'Auto')
 }
 }
+
 function cuiMissionShortModel(raw) {
 const s = String(raw || '').trim()
 if (!s) return ''
 const tail = s.includes('/') ? s.split('/').pop() : s
 return tail.length > 18 ? `${tail.slice(0, 17)}…` : tail
 }
+
 function cuiMissionResolveTeam(m, isCur, view) {
 const snap = (m && m.teamSnapshot && typeof m.teamSnapshot === 'object') ? m.teamSnapshot : {}
 const baseCfg = (snap.config && typeof snap.config === 'object') ? snap.config : {}
@@ -95156,6 +97558,7 @@ safetyGuard: meta && meta.tacticalModes ? meta.tacticalModes.safetyGuardEnabled 
 leadModel: cuiMissionShortModel(baseCfg.leadModel),
 squadLocked: Boolean((bubble && bubble.locked) || baseCfg.squadLocked),
 }
+
 let subagents = Array.isArray(snap.subagents) ? snap.subagents : []
 if (isCur && view && Array.isArray(view.subagents)) {
 const showProbes = Boolean(view.showInternalProbes)
@@ -95180,6 +97583,7 @@ stale: Boolean(a.stale),
 }))
 }
 }
+
 let peers = Array.isArray(snap.peers) ? snap.peers : []
 if (isCur && peerProgress && peerProgress.length > 0) {
 peers = peerProgress.slice(0, 8).map(p => ({
@@ -95192,15 +97596,19 @@ cursorStep: p.cursorStep || '',
 progressSummary: p.progressSummary || '',
 }))
 }
+
 let enrolledHarnesses = Array.isArray(snap.enrolledHarnesses) ? snap.enrolledHarnesses : []
 if (isCur && bubble && Array.isArray(bubble.enrolledHarnesses) && bubble.enrolledHarnesses.length > 0) {
 enrolledHarnesses = bubble.enrolledHarnesses.slice(0, 6)
 }
+
 const archivedSubagentsCount = isCur && meta && Array.isArray(meta.archivedSubagents)
 ? meta.archivedSubagents.length
 : (Number(snap.archivedSubagentsCount) || 0)
+
 return { cfg, subagents, peers, enrolledHarnesses, archivedSubagentsCount }
 }
+
 function cuiMissionResolveSegments(m, hostSess, liveState) {
 const rawSegs = Array.isArray(m && m.segments) && m.segments.length > 0
 ? m.segments
@@ -95234,6 +97642,7 @@ lastTool: (liveState && liveState.lastTool) || '',
 }
 return list
 })()
+
 return rawSegs.map(seg => {
 const sid = String(seg.sessionId || '').trim()
 const hostEntry = sid && hostSess && hostSess.hasHostSnap ? hostSess.byId[sid] : null
@@ -95250,12 +97659,14 @@ available,
 }
 })
 }
+
 function CuiMissionBanner({ view, board = null }) {
 const [busy, setBusy] = React.useState(false)
 const meta = (view && view.chiefMeta) || {}
 const mm = meta.missionMeta || null
 const sid = String((view && view.sessionId) || store.sessionId || '').trim()
 if (!mm || !sid) return null
+
 if (mm.retired) {
 const targetSid = String(mm.activeSessionId || '').trim()
 return h(
@@ -95310,6 +97721,7 @@ v300OpenSession(targetSid)
 : null,
 )
 }
+
 if (meta.sessionEnabled === false) return null
 const curTab = (view && view.tab) || 'chief'
 if ((view && (view.settingsOpen)) || curTab !== 'chief') return null
@@ -95322,11 +97734,13 @@ String(board.objective || '').trim()
 ),
 )
 if (secChat.length > 0 || hasBoardProgress) return null
+
 const dismissedMap = (view && view.missionClaimDismissed) || {}
 const candidates = !mm.isMapped && Array.isArray(mm.candidateMissions) ? mm.candidateMissions : []
 if (candidates.length === 0) return null
 const primary = candidates[0]
 if (dismissedMap[sid] || (primary && dismissedMap[`${sid}:${primary.id}`])) return null
+
 const actionBtnStyle = {
 display: 'inline-flex',
 alignItems: 'center',
@@ -95341,6 +97755,7 @@ borderRadius: 8,
 whiteSpace: 'nowrap',
 textAlign: 'center',
 }
+
 return h('details', { className: 'cui-notice', 'data-cui-mission-claim-banner': '1', key: primary.id },
 h('summary', null, bi('继续上次的任务', 'Resume previous work')),
 h('div', {
@@ -95443,12 +97858,14 @@ onClick: () => dismissMissionClaim(sid, primary.id),
 ),
 ))
 }
+
 function CuiMissionSwapModal({ view }) {
 const [noteDraft, setNoteDraft] = React.useState('')
 const [titleDraft, setTitleDraft] = React.useState('')
 const [autoStart, setAutoStart] = React.useState(true)
 const [busy, setBusy] = React.useState(false)
 const [errMsg, setErrMsg] = React.useState('')
+
 const open = Boolean(view && view.missionSwapModalOpen)
 const meta = (view && view.chiefMeta) || {}
 const mm = meta.missionMeta || {}
@@ -95458,6 +97875,7 @@ const runningSubagents = Array.isArray(view && view.subagents)
 ? view.subagents.filter(a => a && a.name && a.name !== 'lead' && a.status === 'running')
 : []
 const linkedPeersCount = Number(meta.linkedPeersCount || 0)
+
 React.useEffect(() => {
 if (open) {
 setNoteDraft('')
@@ -95465,7 +97883,9 @@ setTitleDraft(mm.title || '')
 setErrMsg('')
 }
 }, [open, mm.title])
+
 if (!open) return null
+
 return h(
 'div',
 {
@@ -95608,6 +98028,7 @@ setBusy(false)
 ),
 )
 }
+
 function cuiMissionBuildOpenableSessions({ hostSess, livePulse, missionsCatalog, currentSid }) {
 const mappedSessionIds = new Set()
 for (const m of Array.isArray(missionsCatalog) ? missionsCatalog : []) {
@@ -95625,6 +98046,7 @@ const pulseById = new Map(
 .filter(s => s && s.sessionId)
 .map(s => [String(s.sessionId).trim(), s]),
 )
+
 if (hostSess && hostSess.hasHostSnap) {
 const merged = []
 for (const sid of hostSess.ids) {
@@ -95659,11 +98081,13 @@ merged.sort((a, b) =>
 )
 return merged
 }
+
 return (Array.isArray(livePulse) ? livePulse : []).filter(s =>
 s && !s.isMapped && (s.running || s.hasMessages || (s.boardSummary && (s.boardSummary.totalTasks > 0 || s.boardSummary.objective))),
 )
 }
 // === [module: src/client/v3/mission/command-room-view.js] ===
+
 function renderMissionCommandRoomView({ view, meta, theme, callbacks, ui, data }) {
 const { themeId, resolvedTheme, compact = false, embedded = false } = theme
 const { onBackToWorkbench, onExpandMainPage, handleStatusChange } = callbacks
@@ -95763,6 +98187,7 @@ metaTip: bi('绿点表示后台有对话正在执行工具或回复，所有任�
 tone: runningCount > 0 ? 'accent' : 'ok',
 })
 : null),
+
 h(
 'div',
 { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap' } },
@@ -95832,6 +98257,7 @@ onClick: () => patch({ missionNewOpen: !newOpen }),
 }, newOpen ? bi('收起', 'Close') : bi('＋ 新建', '＋ New')),
 ),
 ),
+
 newOpen
 ? h(
 'div',
@@ -95913,7 +98339,9 @@ setBusyId('')
 ),
 )
 : null,
+
 errMsg ? h('div', { style: { fontSize: 12, color: '#ef4444' } }, errMsg) : null,
+
 filtered.length === 0
 ? h(
 'div',
@@ -96024,6 +98452,7 @@ v300OpenSession(openSid)
 }
 patch({ tab: 'archive', mainPageMode: 'workbench', archiveTabScope: 'session', archiveFocusKey: focusKey })
 }
+
 return h(
 'div',
 {
@@ -96032,6 +98461,7 @@ className: 'cui-msn-card',
 'data-current': isCur ? '1' : '0',
 'data-running': isLiveRunning ? '1' : '0',
 },
+
 h(
 'div',
 { className: 'cui-msn-head' },
@@ -96148,9 +98578,11 @@ onClick: () => setOpenMenuId(prev => (prev === m.id ? '' : m.id)),
 }, '···'),
 ),
 ),
+
 objectiveText
 ? h('div', { className: 'cui-msn-obj', 'data-cui-tip': objectiveText }, objectiveText)
 : null,
+
 hasArchiveConflict
 ? h(
 'div',
@@ -96192,6 +98624,7 @@ return nxt
 ),
 )
 : null,
+
 hasTaskInfo
 ? h(
 'div',
@@ -96233,6 +98666,7 @@ h('div', { key: t.id || t.title, className: 'cui-msn-blocker-pill' },
 ),
 )
 : null,
+
 h(
 'div',
 { className: 'cui-msn-section', 'data-cui-mission-history': '1' },
@@ -96402,6 +98836,7 @@ setBusyId('')
 }),
 ),
 ),
+
 h(
 'div',
 { className: 'cui-msn-section', 'data-cui-mission-team': '1' },
@@ -96439,6 +98874,7 @@ patch({ tab: 'peers', mainPageMode: 'workbench' })
 },
 }, bi('协同配置 ↗', 'Squad ↗')),
 ),
+
 h(
 'div',
 { className: 'cui-msn-cfg-strip' },
@@ -96473,6 +98909,7 @@ className: 'cui-msn-cfg-pill',
 ),
 }, `${bi('思考', 'Effort')}:${cuiMissionEffortShort(team.cfg.thinkingEffort)} · ${team.cfg.safetyGuard ? bi('护栏开', 'Guard On') : bi('护栏关', 'Guard Off')}`),
 ),
+
 h(
 'div',
 { className: 'cui-msn-tree' },
@@ -96581,6 +99018,7 @@ bi(`另有 ${team.archivedSubagentsCount} 名已归档历史子代理`, `${team.
 : null,
 ),
 ),
+
 h(
 'div',
 { className: 'cui-msn-foot' },
@@ -96588,6 +99026,7 @@ m.cwd ? h('span', { 'data-cui-tip': m.cwd }, cuiMissionShortCwd(m.cwd)) : null,
 m.updatedAt ? h('span', null, cuiMissionFmtAgo(m.updatedAt)) : null,
 swapCount > 0 ? h('span', null, bi(`切换对话 ${swapCount} 次`, `${swapCount} swaps`)) : null,
 ),
+
 menuOpen
 ? h(
 'div',
@@ -96732,6 +99171,7 @@ setConfirmRemoveId(m.id)
 )
 }),
 ),
+
 unmappedLive.length > 0
 ? h(
 'div',
@@ -96845,6 +99285,7 @@ setBusyId('')
 )
 }
 // === [module: src/client/v3/mission-room.js] ===
+
 function CuiMissionCommandRoom({ view, themeId = '', onBackToWorkbench, onExpandMainPage, compact = false, embedded = false }) {
 const resolvedTheme = themeId || cuiThemeFromSkin((view && view.uiSkin) || 'glass')
 const [filterStatus, setFilterStatus] = React.useState('all')
@@ -96857,11 +99298,13 @@ const [expandedHistMap, setExpandedHistMap] = React.useState({})
 const [confirmRemoveId, setConfirmRemoveId] = React.useState('')
 const [archiveConflictMap, setArchiveConflictMap] = React.useState({})
 const [errMsg, setErrMsg] = React.useState('')
+
 React.useEffect(() => {
 if (!confirmRemoveId) return undefined
 const t = setTimeout(() => setConfirmRemoveId(''), 3000)
 return () => clearTimeout(t)
 }, [confirmRemoveId])
+
 const handleStatusChange = async (mission, nextStatus, opts = {}) => {
 if (!mission || !mission.id) return
 setOpenMenuId('')
@@ -96888,10 +99331,12 @@ return nxt
 setBusyId('')
 }
 }
+
 const newOpen = Boolean(view && view.missionNewOpen)
 const newTitle = String((view && view.missionNewTitle) || '')
 const newCwd = String((view && view.missionNewCwd) || '')
 const newObj = String((view && view.missionNewObj) || '')
+
 const catalog = Array.isArray(view && view.missionsCatalog) ? view.missionsCatalog : []
 const livePulse = Array.isArray(view && view.liveSessionsPulse) ? view.liveSessionsPulse : []
 const hostSess = getHostOpenableSessions()
@@ -96900,9 +99345,11 @@ const mm = meta.missionMeta || null
 const curMissionId = (mm && mm.missionId) || ''
 const currentSid = String((view && view.sessionId) || store.sessionId || '').trim()
 const canSwapFresh = Boolean(currentSid && !(mm && mm.retired))
+
 React.useEffect(() => {
 void listMissionsApi(currentSid)
 }, [currentSid])
+
 const archivedCount = catalog.filter(m => m && m.status === 'archived').length
 const visibleCatalogCount = catalog.length - archivedCount
 const filtered = catalog.filter(m => {
@@ -96923,6 +99370,7 @@ currentSid,
 const runningCount = unmappedLive.filter(s => s && s.running).length
 + catalog.filter(m => m && m.liveState && m.liveState.running).length
 const visibleLive = liveShowAll ? unmappedLive : unmappedLive.slice(0, 3)
+
 return renderMissionCommandRoomView({
 view, meta,
 theme: { themeId, resolvedTheme, compact, embedded },
@@ -96948,6 +99396,7 @@ if (!s) return ''
 const parts = s.split(/[\\/]/)
 return parts[parts.length - 1] || s
 }
+
 function CuiReceiptSummary({ view, expert }) {
 const [open, setOpen] = React.useState('')
 const [mutOpen, setMutOpen] = React.useState(true)
@@ -97309,6 +99758,7 @@ h('div', { key: 'wc-sum', 'data-cui-waiting-summary': String(meta.waitingCenter.
 ...(results || []).map(r => h('div', { key: r.task + r.at }, r.task + ' · ' + labels[r.status])))))
 }
 // === [module: src/client/v3/diy/community-panels.js] ===
+
 function cuiDiyRenderWallpaperPreview(wp) {
 const isVideo = wp.mediaType === 'video' || /\.(?:mp4|webm|mov)(?:$|\?)/i.test(String(wp.bgImageUrl || ''))
 if (isVideo && wp.bgImageUrl) {
@@ -97343,6 +99793,7 @@ h('span', { className: 'cui-diy-wp-preview-bar' }),
 h('span', { className: 'cui-diy-wp-preview-bar is-short' })),
 )
 }
+
 function renderDiySkinPane({ view, v3Theme, tabs, skin, prompts, walls, actions }) {
 const { subTab, setSubTab, localDiyTab, setLocalDiyTab } = tabs
 const { seedState, liveSkinDraftRef, hasToneOverlay } = skin
@@ -97379,6 +99830,7 @@ onClick: () => setLocalDiyTab(item.id),
 h(Icon, { name: item.icon, size: 11.5 }),
 h('span', null, bi(item.zh, item.en)))),
 ),
+
 localDiyTab === 'skin'
 ? h(
 React.Fragment,
@@ -97430,6 +99882,7 @@ onCommitted: () => {},
 }),
 )
 : null,
+
 localDiyTab === 'prompts'
 ? (() => {
 const activePromptObj = diyPrompts.find(p => p.key === diyPromptKey) || diyPrompts[0] || null
@@ -97514,6 +99967,7 @@ patch({ notice: bi(`已保存提示词「${activePromptObj.title || activePrompt
 )
 })()
 : null,
+
 localDiyTab === 'walls'
 ? (() => {
 const wallsList = installedWalls.filter(w => !isWallPack(w))
@@ -97641,7 +100095,9 @@ void removeGuardWallApi(w.id)
 : null
 }
 // === [module: src/client/v3/diy-workshop.js] ===
+
 const CUI_DIY_COMMUNITY_REPO_URL = 'https://github.com/gluztm/dsh-chief-hub'
+
 const CUI_DIY_COLOR_PRESETS = [
 {
 id: 'eye-care-green',
@@ -97668,6 +100124,7 @@ moodNote: '官方低疲劳护眼绿色调，长时间专注阅读与协作更舒
 },
 },
 ]
+
 const CUI_DIY_COMMUNITY_CATEGORIES = [
 {
 id: 'theme',
@@ -97715,6 +100172,7 @@ schema: 'dsh-chief.extension/v1',
 label: 'community-plugin',
 },
 ]
+
 const CUI_DIY_CONTRACTS = [
 { id: 'dsh-chief.extension/v1', kindZh: '卫星总线', kindEn: 'Bus' },
 { id: 'dsh-chief.provider/v1', kindZh: '外接记忆', kindEn: 'Memory' },
@@ -97723,6 +100181,7 @@ const CUI_DIY_CONTRACTS = [
 { id: 'PROMPTS.json', kindZh: '提示词', kindEn: 'Prompts' },
 { id: 'guard-wall/v1', kindZh: '安全拦截墙', kindEn: 'Guard Wall' },
 ]
+
 function cuiResolveHostPluginSurfaces() {
 try {
 const ctx = runtimeRefs && runtimeRefs.hostCtx
@@ -97742,6 +100201,7 @@ pluginNavigation: nav && typeof nav.openBundle === 'function' ? nav : null,
 return { pluginManager: null, pluginNavigation: null }
 }
 }
+
 function cuiDiyRenderMiniPreview(preset) {
 const sw = preset.swatches || ['#4ea874', '#6ec492', '#d9b85f', '#0f1b14']
 const accent = sw[0] || '#4ea874'
@@ -97771,6 +100231,7 @@ h('span', { className: 'cui-diy-mp-line is-accent' }),
 h('span', { className: 'cui-diy-mp-line is-short' }))),
 )
 }
+
 function CuiDiyWorkshopHub({
 view,
 v3Theme = CUI_DEFAULT_THEME,
@@ -97797,17 +100258,20 @@ hubEntries, hubCounts, filteredHubEntries, hubFilterItems,
 } = useDiyCommunityHub({ colorPresets: CUI_DIY_COLOR_PRESETS, repoUrl: CUI_DIY_COMMUNITY_REPO_URL })
 const jsonFileInputRef = React.useRef(null)
 const liveSkinDraftRef = React.useRef(null)
+
 const rawSub = view && view.diyWorkshopTab
 const subTab = (rawSub === 'skin-diy' || rawSub === 'plugins') ? rawSub : 'hub'
 const setSubTab = next => patch({ diyWorkshopTab: next })
 const rawLocalPage = view && view.diyLocalPage
 const localDiyTab = ['skin', 'prompts', 'walls'].includes(rawLocalPage) ? rawLocalPage : 'skin'
 const setLocalDiyTab = next => patch({ diyLocalPage: next })
+
 const [diyPrompts, setDiyPrompts] = React.useState([])
 const [diyPromptKey, setDiyPromptKey] = React.useState('')
 const [diyPromptDraft, setDiyPromptDraft] = React.useState('')
 const [diyPromptLoading, setDiyPromptLoading] = React.useState(false)
 const [diyPromptBusy, setDiyPromptBusy] = React.useState(false)
+
 const [deleteWallId, setDeleteWallId] = React.useState('')
 React.useEffect(() => {
 if (!deleteWallId) return
@@ -97820,6 +100284,7 @@ const [diyWallType, setDiyWallType] = React.useState('forbid_cmd')
 const [diyWallPatterns, setDiyWallPatterns] = React.useState('')
 const [diyWallScope, setDiyWallScope] = React.useState('global')
 const [diyWallBusy, setDiyWallBusy] = React.useState(false)
+
 const loadDiyPrompts = React.useCallback(async () => {
 setDiyPromptLoading(true)
 try {
@@ -97836,11 +100301,13 @@ return hit.key
 } catch {}
 setDiyPromptLoading(false)
 }, [])
+
 React.useEffect(() => {
 if (subTab === 'skin-diy' && localDiyTab === 'prompts' && diyPrompts.length === 0 && !diyPromptLoading) {
 void loadDiyPrompts()
 }
 }, [subTab, localDiyTab])
+
 const segClass = cuiSegClassForTheme(v3Theme)
 const meta = (view && view.chiefMeta) || {}
 const installedWalls = (Array.isArray(view?.guardWalls) ? view.guardWalls
@@ -97853,8 +100320,10 @@ const extMeta = (meta && meta.extensionsMeta) || (view && view.extensionsMeta) |
 const satCount = Array.isArray(extMeta.satellites) ? extMeta.satellites.length : 0
 const activeSkin = String((view && view.uiSkin) || '')
 const hasToneOverlay = activeSkin === 'custom' || activeSkin === 'tide'
+
 const sttCfg = (meta && meta.stt) || {}
 const sttProviderLabel = String(sttCfg.provider || 'auto')
+
 const extMem = (meta && meta.externalMemory) || {}
 const extMemOn = Boolean(
 extMem.enabled
@@ -97862,7 +100331,9 @@ extMem.enabled
 && extMem.memorySlot.kind !== 'none'
 && (!meta.externalMemoryStatus || meta.externalMemoryStatus.policy !== 'disabled'),
 )
+
 const activeCatObj = CUI_DIY_COMMUNITY_CATEGORIES.find(c => c.id === submitCat) || CUI_DIY_COMMUNITY_CATEGORIES[0]
+
 const handleApplyPreset = preset => {
 if (!preset) return
 cuiDiyCapturePreApplySnapshot('preset', view)
@@ -97874,12 +100345,14 @@ source: 'manual',
 }, { activate: true })
 patch({ notice: bi(`已应用色板「${saved.name || preset.zh}」`, `Applied "${saved.name || preset.en}"`) })
 }
+
 const handleUnapplyPreset = preset => {
 cuiDiyUnapplyPreset(view, v3Theme)
 const labelZh = (preset && preset.zh) || '预设'
 const labelEn = (preset && preset.en) || labelZh
 patch({ notice: bi(`已取消应用色板「${labelZh}」，已恢复应用前配色`, `Unapplied "${labelEn}", restored previous colors`) })
 }
+
 const handleRemixPreset = preset => {
 if (!preset || !preset.diySeed) return
 setSeedState(prev => ({
@@ -97890,6 +100363,7 @@ label: bi(preset.zh, preset.en),
 }))
 setSubTab('skin-diy')
 }
+
 const handleApplyWallpaper = wp => {
 if (!wp) return
 cuiDiyCapturePreApplySnapshot('wallpaper', view)
@@ -97913,12 +100387,14 @@ source: 'manual',
 }, { activate: true })
 patch({ notice: bi(`已应用壁纸「${wp.name || saved.name}」（保留当前配色）`, `Applied wallpaper "${wp.nameEn || wp.name}" (palette kept)`) })
 }
+
 const handleUnapplyWallpaper = wp => {
 cuiDiyUnapplyWallpaper(view, v3Theme)
 const labelZh = (wp && (wp.name || wp.id)) || '壁纸'
 const labelEn = (wp && (wp.nameEn || wp.name || wp.id)) || labelZh
 patch({ notice: bi(`已取消应用壁纸「${labelZh}」`, `Unapplied wallpaper "${labelEn}"`) })
 }
+
 const handleRemixWallpaper = wp => {
 if (!wp) return
 const isVideo = wp.mediaType === 'video' || /\.(?:mp4|webm|mov)(?:$|\?)/i.test(String(wp.bgImageUrl || ''))
@@ -97941,6 +100417,7 @@ label: bi(wp.name || wp.id, wp.nameEn || wp.name || wp.id),
 }))
 setSubTab('skin-diy')
 }
+
 const fetchHubEntryPayload = async entry => {
 if (!entry) return null
 if (entry.rawUrl && typeof fetch === 'function') {
@@ -97951,6 +100428,7 @@ if (resp && resp.ok) return await resp.json()
 }
 return entry.rawObj || null
 }
+
 const handleCopyHubJson = async entry => {
 if (!entry || copyingHubKey) return
 setCopyingHubKey(entry.key)
@@ -97964,6 +100442,7 @@ setTimeout(() => setCopiedHubKey(cur => (cur === entry.key ? '' : cur)), 1600)
 patch({ notice: bi(`已复制「${entry.title}」标准配置 JSON`, `Copied JSON for "${entry.title}"`) })
 }
 }
+
 const handleApplyHubPrompt = async entry => {
 if (!entry || applyingHubKey) return
 setApplyingHubKey(entry.key)
@@ -97989,6 +100468,7 @@ patch({ notice: bi(`已应用提示词包「${entry.title}」（更新 ${applied
 setApplyingHubKey('')
 }
 }
+
 const handleImportHubWall = async entry => {
 if (!entry || applyingHubKey || hasHubWall(entry)) return
 if (!entry.id || !/^[a-z0-9._-]{1,55}$/i.test(entry.id)) {
@@ -98022,6 +100502,7 @@ patch({ notice: bi(`🛡️ 已导入安全拦截墙「${spec.title || entry.tit
 setApplyingHubKey('')
 }
 }
+
 const handleExportSubmission = async (catId = submitCat) => {
 const activeDraft = ((catId === 'theme' || catId === 'wallpaper') && subTab === 'skin-diy') ? liveSkinDraftRef.current : null
 const payload = cuiDiyBuildCategoryTemplate(catId, view, activeDraft)
@@ -98034,6 +100515,7 @@ notice: downloaded
 : bi('已复制标准投稿 JSON 到剪贴板', 'Copied community submission JSON to clipboard'),
 })
 }
+
 const handleOpenCommunityUpload = async (catId = submitCat) => {
 const cat = CUI_DIY_COMMUNITY_CATEGORIES.find(c => c.id === catId) || CUI_DIY_COMMUNITY_CATEGORIES[0]
 const activeDraft = ((cat.id === 'theme' || cat.id === 'wallpaper') && subTab === 'skin-diy') ? liveSkinDraftRef.current : null
@@ -98051,6 +100533,7 @@ patch({
 notice: bi('已复制投稿模板并打开社区仓库投稿页', 'Copied template & opened community submission page'),
 })
 }
+
 const handleImportSkinFile = async file => {
 if (!file) return
 try {
@@ -98091,10 +100574,12 @@ patch({ notice: bi(`已导入并应用皮肤「${saved.name}」`, `Imported & ap
 patch({ error: bi('读取或解析 JSON 失败，请确认文件格式', 'Failed to parse JSON file') })
 }
 }
+
 const [installSpec, setInstallSpec] = React.useState('')
 const [installBusy, setInstallBusy] = React.useState(false)
 const [installResult, setInstallResult] = React.useState(null)
 const hostPluginSurfaces = cuiResolveHostPluginSurfaces()
+
 const handleInstallPlugin = async rawSpec => {
 const spec = String(rawSpec !== undefined ? rawSpec : installSpec).trim()
 if (!spec || installBusy) return
@@ -98132,18 +100617,21 @@ patch({ error: errMsg })
 setInstallBusy(false)
 }
 }
+
 const handleOpenInHostPlugins = pkgName => {
 const { pluginNavigation } = cuiResolveHostPluginSurfaces()
 if (pluginNavigation && pkgName) {
 try { pluginNavigation.openBundle(pkgName) } catch {}
 }
 }
+
 const handleCopyContract = async id => {
 if (await copyTextSafe(id)) {
 setCopiedId(id)
 setTimeout(() => setCopiedId(cur => (cur === id ? '' : cur)), 1500)
 }
 }
+
 const renderCompactEngage = (itemKey, baseLikes = 0, baseComments = 0, discussionUrl = '') => {
 const isLiked = Boolean(hubPrefs.liked[itemKey])
 const isFav = Boolean(hubPrefs.favorites[itemKey])
@@ -98191,6 +100679,7 @@ h(Icon, { name: 'chat', size: 11.5 }),
 totalComments > 0 ? h('span', null, totalComments) : null),
 )
 }
+
 const renderSubmitCard = () => h(
 'div',
 { className: 'cui-diy-community-card', 'data-cui-diy-community-card': '1' },
@@ -98260,14 +100749,17 @@ onClick: () => void handleOpenCommunityUpload(submitCat),
 }, bi('去社区上传 ↗', 'Submit ↗')),
 ),
 )
+
 const kindMeta = {
 prompt: { icon: 'fileText', labelZh: '提示词', labelEn: 'Prompts' },
 wall: { icon: 'shield', labelZh: '拦截墙', labelEn: 'Guard Wall' },
 plugin: { icon: 'puzzle', labelZh: '插件', labelEn: 'Plugin' },
 }
+
 const renderOfficialBadge = isOfficial => (isOfficial
 ? h('span', { className: 'cui-ext-pill', 'data-tone': 'official' }, bi('官方', 'Official'))
 : null)
+
 return h(
 'div',
 {
@@ -98287,6 +100779,7 @@ e.target.value = ''
 void handleImportSkinFile(f)
 },
 }),
+
 h(
 'div',
 {
@@ -98331,6 +100824,7 @@ h(Icon, { name: 'puzzle', size: 12 }),
 h('span', null, bi('插件', 'Add-ons')),
 satCount > 0 ? h('span', { className: 'cui-seg-cnt' }, satCount) : null),
 ),
+
 subTab === 'hub'
 ? h(
 'div',
@@ -98480,6 +100974,7 @@ onClick: () => (isActive ? handleUnapplyPreset(preset) : handleApplyPreset(prese
 }, isActive ? bi('取消应用', 'Unapply') : bi('应用', 'Apply')))),
 )
 }
+
 if (entry.kind === 'wallpaper' && entry.wallpaper) {
 const wp = entry.wallpaper
 const isActive = cuiDiyIsWallpaperActive(wp, view)
@@ -98520,6 +101015,7 @@ onClick: () => (isActive ? handleUnapplyWallpaper(wp) : handleApplyWallpaper(wp)
 }, isActive ? bi('取消应用', 'Unapply') : bi('用壁纸', 'Apply')))),
 )
 }
+
 const km = kindMeta[entry.kind] || kindMeta.plugin
 const isStt = entry.rawObj && entry.rawObj.schema === 'stt-provider/v1'
 const isProvider = entry.rawObj && entry.rawObj.schema === 'dsh-chief.provider/v1'
@@ -98531,6 +101027,7 @@ const installedWall = entry.kind === 'wall' && hasHubWall(entry)
 const isExpanded = expandedKey === entry.key
 const hasInspectableDetail = (entry.kind === 'wall' && Array.isArray(entry.rawObj?.patterns) && entry.rawObj.patterns.length > 0)
 || (entry.kind === 'prompt' && entry.rawObj?.prompts && Object.keys(entry.rawObj.prompts).length > 0)
+
 return h(
 'div',
 {
@@ -98632,6 +101129,7 @@ notice: vp
 ),
 )
 : null,
+
 renderDiySkinPane({
 view,
 v3Theme,
@@ -98646,12 +101144,14 @@ diyWallBusy, setDiyWallBusy, installedWalls, installedPacks,
 },
 actions: { setSubmitCat, setSubmitOpen, onSelectV3Theme },
 }),
+
 subTab === 'plugins'
 ? h(
 'div',
 { className: 'cui-diy-section-stack', 'data-cui-diy-pane': 'plugins' },
 satellitesNode,
 extensionSlotNode,
+
 h(
 'div',
 { className: 'cui-diy-community-card', 'data-cui-diy-installer': '1' },
@@ -98710,6 +101210,7 @@ onClick: () => handleOpenInHostPlugins(installResult.pkgName),
 : null)
 : null,
 ),
+
 h(
 'details',
 { className: 'cui-diy-contracts-box', 'data-cui-diy-contracts': '1' },
@@ -98736,8 +101237,10 @@ h('span', null, copiedId === c.id ? bi('已复制', 'Copied') : bi(c.kindZh, c.k
 )
 }
 // === [module: src/client/v3/wave-holiday.js] ===
+
 const HOLIDAY_BG_H = 104
 const MAX_SNOW_SPLASHES = 110
+
 const PINE_BULBS = [
 { fx: -0.22, fy: 0.42, c: '#fde68a' },
 { fx: 0.24, fy: 0.50, c: '#f87171' },
@@ -98746,10 +101249,12 @@ const PINE_BULBS = [
 { fx: 0.38, fy: 0.80, c: '#f87171' },
 { fx: -0.18, fy: 0.82, c: '#fde68a' },
 ]
+
 function waveHash01(n) {
 const v = Math.sin(n * 127.1 + 311.7) * 43758.5453123
 return v - Math.floor(v)
 }
+
 function drawFourPointStar(ctx, cx, cy, outerR, innerR) {
 ctx.beginPath()
 ctx.moveTo(cx, cy - outerR)
@@ -98763,14 +101268,17 @@ ctx.lineTo(cx - innerR, cy - innerR)
 ctx.closePath()
 ctx.fill()
 }
+
 function snowbankHeightAt(u) {
 const edgeBoost = Math.pow(Math.abs(u - 0.5) * 2, 2.2)
 const wave = Math.sin(u * Math.PI * 4.5 + 0.6) * 2.5 + Math.cos(u * Math.PI * 9.0) * 1.4
 return 9 + wave + edgeBoost * 12
 }
+
 function buildSnowflakes(width, height) {
 const count = width <= 540 ? 46 : 118
 let crystalLeft = width <= 540 ? 4 : 10
+
 const flakes = []
 for (let i = 0; i < count; i++) {
 const h1 = waveHash01(i * 5.13 + 2.3)
@@ -98813,6 +101321,7 @@ spin: (h4 - 0.5) * 0.9,
 }
 return flakes
 }
+
 function drawCrystalFlake(ctx, cx, cy, rad, rot, strokeCol) {
 ctx.save()
 ctx.translate(cx, cy)
@@ -98833,14 +101342,17 @@ ctx.stroke()
 }
 ctx.restore()
 }
+
 function drawSnowmanStatic(ctx, cx, baseY, scale, light) {
 ctx.save()
 ctx.translate(cx, baseY)
 ctx.scale(scale, scale)
+
 ctx.fillStyle = light ? 'rgba(100,116,139,0.22)' : 'rgba(15,23,42,0.34)'
 ctx.beginPath()
 ctx.ellipse(0, 0, 17, 4, 0, 0, Math.PI * 2)
 ctx.fill()
+
 ctx.strokeStyle = light ? '#6b4c35' : '#7c5840'
 ctx.lineWidth = 1.6
 ctx.lineCap = 'round'
@@ -98854,6 +101366,7 @@ ctx.lineTo(22, -24)
 ctx.moveTo(18, -21.8)
 ctx.lineTo(22, -21)
 ctx.stroke()
+
 const bodyGrad = ctx.createRadialGradient(-4, -18, 2, 0, -13, 15)
 bodyGrad.addColorStop(0, '#ffffff')
 bodyGrad.addColorStop(1, light ? '#d8e4f0' : '#c7d9ec')
@@ -98866,11 +101379,13 @@ ctx.strokeStyle = 'rgba(148,163,184,0.45)'
 ctx.lineWidth = 0.8
 ctx.stroke()
 }
+
 ctx.fillStyle = '#1e293b'
 ctx.beginPath()
 ctx.arc(0, -16, 1.35, 0, Math.PI * 2)
 ctx.arc(0, -10.5, 1.35, 0, Math.PI * 2)
 ctx.fill()
+
 const headGrad = ctx.createRadialGradient(-3, -34, 1.5, 0, -30, 11)
 headGrad.addColorStop(0, '#ffffff')
 headGrad.addColorStop(1, light ? '#d8e4f0' : '#c7d9ec')
@@ -98883,6 +101398,7 @@ ctx.strokeStyle = 'rgba(148,163,184,0.45)'
 ctx.lineWidth = 0.8
 ctx.stroke()
 }
+
 ctx.fillStyle = '#0f172a'
 ctx.beginPath()
 ctx.arc(-3.2, -32.2, 1.25, 0, Math.PI * 2)
@@ -98894,6 +101410,7 @@ ctx.beginPath()
 ctx.arc(i * 1.9, -26.8 + (i === 0 ? 0.6 : Math.abs(i) === 1 ? 0.35 : -0.35), 0.75, 0, Math.PI * 2)
 ctx.fill()
 }
+
 ctx.fillStyle = '#f97316'
 ctx.beginPath()
 ctx.moveTo(0, -30.5)
@@ -98901,6 +101418,7 @@ ctx.lineTo(8.5, -28.6)
 ctx.lineTo(0, -27.8)
 ctx.closePath()
 ctx.fill()
+
 ctx.fillStyle = '#dc2626'
 ctx.beginPath()
 ctx.roundRect(-8.8, -23.5, 17.6, 4.2, 2.1)
@@ -98913,13 +101431,16 @@ ctx.lineTo(-4, -19.6)
 ctx.moveTo(1.5, -23.2)
 ctx.lineTo(1.5, -19.6)
 ctx.stroke()
+
 ctx.fillStyle = '#1e293b'
 ctx.fillRect(-10.5, -39.5, 21, 2.6)
 ctx.fillRect(-7.0, -50.5, 14, 11.5)
 ctx.fillStyle = '#dc2626'
 ctx.fillRect(-7.0, -42.5, 14, 2.7)
+
 ctx.restore()
 }
+
 function drawSnowmanScarfTail(ctx, cx, baseY, scale, t, staticOnly) {
 const sway = staticOnly ? 0 : Math.sin(t * 2.4) * 2.2
 ctx.save()
@@ -98935,14 +101456,17 @@ ctx.closePath()
 ctx.fill()
 ctx.restore()
 }
+
 function drawSleigh(ctx, cx, baseY, scale, light) {
 ctx.save()
 ctx.translate(cx, baseY)
 ctx.scale(scale, scale)
+
 ctx.fillStyle = light ? 'rgba(100,116,139,0.22)' : 'rgba(15,23,42,0.34)'
 ctx.beginPath()
 ctx.ellipse(2, 0, 32, 4.5, 0, 0, Math.PI * 2)
 ctx.fill()
+
 ctx.fillStyle = '#059669'
 ctx.fillRect(-16, -32, 13, 13)
 ctx.fillStyle = '#fde68a'
@@ -98956,6 +101480,7 @@ ctx.fillRect(-5, -10, 11, 11)
 ctx.fillStyle = '#dc2626'
 ctx.fillRect(-0.8, -10, 2.2, 11)
 ctx.restore()
+
 ctx.strokeStyle = '#fbbf24'
 ctx.lineWidth = 2.6
 ctx.lineCap = 'round'
@@ -98972,6 +101497,7 @@ ctx.lineTo(-14, -10)
 ctx.moveTo(10, -2)
 ctx.lineTo(10, -10)
 ctx.stroke()
+
 const bodyGrad = ctx.createLinearGradient(-24, -26, 22, -8)
 bodyGrad.addColorStop(0, '#991b1b')
 bodyGrad.addColorStop(0.5, '#dc2626')
@@ -98987,6 +101513,7 @@ ctx.lineTo(-19, -9)
 ctx.quadraticCurveTo(-28, -9, -25, -26)
 ctx.closePath()
 ctx.fill()
+
 ctx.strokeStyle = '#fde68a'
 ctx.lineWidth = 1.6
 ctx.beginPath()
@@ -98995,14 +101522,17 @@ ctx.quadraticCurveTo(-18, -25.5, -15, -17.5)
 ctx.lineTo(10, -17.5)
 ctx.quadraticCurveTo(20, -17.5, 25.5, -22.5)
 ctx.stroke()
+
 ctx.restore()
 }
+
 function drawPineTreeStatic(ctx, cx, baseY, hgt, light) {
 const halfW = hgt * 0.38
 const trunkW = Math.max(3, hgt * 0.11)
 const trunkH = Math.max(5, hgt * 0.16)
 ctx.fillStyle = light ? '#6b4c35' : '#5c3f2e'
 ctx.fillRect(cx - trunkW * 0.5, baseY - trunkH, trunkW, trunkH)
+
 const tiers = [
 { top: 0.0, bot: 0.44, w: 0.52 },
 { top: 0.25, bot: 0.69, w: 0.78 },
@@ -99011,6 +101541,7 @@ const tiers = [
 const bodyCol = light ? '#1f5e4b' : '#1b4d3e'
 const highlightCol = light ? '#2b735d' : '#26614f'
 const snowTip = light ? '#f8fafc' : '#e2effc'
+
 for (let i = tiers.length - 1; i >= 0; i--) {
 const tr = tiers[i]
 const yTop = baseY - hgt + hgt * tr.top
@@ -99023,6 +101554,7 @@ ctx.lineTo(cx + hw, yBot)
 ctx.lineTo(cx - hw, yBot)
 ctx.closePath()
 ctx.fill()
+
 ctx.strokeStyle = snowTip
 ctx.globalAlpha = light ? 0.82 : 0.66
 ctx.lineWidth = Math.max(1.0, hgt * 0.032)
@@ -99034,10 +101566,12 @@ ctx.quadraticCurveTo(cx + hw * 0.25, yBot - (yBot - yTop) * 0.52, cx + hw * 0.76
 ctx.stroke()
 ctx.globalAlpha = 1
 }
+
 ctx.fillStyle = '#fde68a'
 const sr = Math.max(3.6, hgt * 0.095)
 drawFourPointStar(ctx, cx, baseY - hgt - sr * 0.15, sr, sr * 0.28)
 }
+
 function drawPineTreeLights(ctx, cx, baseY, hgt, t, staticOnly, seed) {
 const halfW = hgt * 0.38
 const r = Math.max(1.2, hgt * 0.036)
@@ -99054,6 +101588,7 @@ ctx.fill()
 }
 ctx.globalAlpha = 1
 }
+
 function renderHolidayBgStrip(ctx, width, light) {
 const hLoc = HOLIDAY_BG_H
 const steps = 20
@@ -99071,6 +101606,7 @@ ctx.lineTo(width, hLoc)
 ctx.closePath()
 ctx.fillStyle = light ? 'rgba(226,238,250,0.72)' : 'rgba(176,208,245,0.44)'
 ctx.fill()
+
 ctx.beginPath()
 ctx.moveTo(0, hLoc)
 for (let i = 0; i <= steps; i++) {
@@ -99092,6 +101628,7 @@ ctx.fill()
 ctx.strokeStyle = light ? 'rgba(148,163,184,0.52)' : 'rgba(255,255,255,0.68)'
 ctx.lineWidth = 1.0
 ctx.stroke()
+
 if (width >= 760) {
 drawPineTreeStatic(ctx, 42, hLoc - 10, 58, light)
 drawPineTreeStatic(ctx, 84, hLoc - 8, 42, light)
@@ -99104,6 +101641,7 @@ drawPineTreeStatic(ctx, width - 38, hLoc - 8, 40, light)
 }
 }
 // === [module: src/client/v3/wave-field.js] ===
+
 const MAX_GRID_LONG = 148
 const MIN_GRID_SIDE = 52
 const MAX_CANVAS_DPR = 1.25
@@ -99115,6 +101653,7 @@ const BLUR_AMBIENT_MS = 220
 const COMPOSER_INPUT_SKIP = 'input,textarea,select,[contenteditable],.dnb-sec-bar,.cui-exp-composer,.cui-wish-input,.dnb-sec-input,.cui-well-input,.cui-well-textarea,.cui-diy-search-input,.dnb-input,.c4-collab-input,.c4-entry-rename-input,.c4-menu-name-input,.cui-dock-cold-input'
 const POINTER_MOVE_SKIP = COMPOSER_INPUT_SKIP + ',.c4-menu,.cui-pop,.cui-popover,[role="dialog"]'
 const POINTER_INTERACT_SKIP = 'button,a,label,pre,code,[role="button"],.c4-deliver-row,.cui-compass,.c4-horizon,.c4-sun,' + POINTER_MOVE_SKIP
+
 const SPEED_NEAR = 0.36
 const SPEED_FAR = 0.14
 const SPEED_FALLOFF = 24
@@ -99124,8 +101663,10 @@ const HEIGHT_CAP = 1.05
 const WAKE_LOAD_DECAY_S = 0.45
 const CLICK_LOAD_DECAY_S = 0.90
 const GLOW_DECAY_STEP = 0.974
+
 const LINEN_GLYPHS = ['·', ':', ';', '/', '(', ')', '{', '}', '<', '>', '=', 'λ', '§', '¶', '✦']
 const LINEN_FONT = '10px "Cascadia Mono", Consolas, ui-monospace, monospace'
+
 const RGB_SLATE_500 = hexRgb('#64748b')
 const RGB_SNOW_LIGHT = hexRgb('#f0f7ff')
 const RGB_FAR_LIGHT = hexRgb('#94a3b8')
@@ -99134,30 +101675,37 @@ const RGB_SKY_400 = hexRgb('#38bdf8')
 const RGB_WHITE = hexRgb('#ffffff')
 const RGB_PUFF_LIGHT = hexRgb('#e2eef8')
 const RGB_PUFF_DARK = hexRgb('#f4f9ff')
+
 function hexRgb(hex) {
 const n = parseInt(hex.replace('#', ''), 16)
 return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }
 }
+
 function rgba(c, a) {
 const clamped = a <= 0 ? 0 : (a >= 1 ? 1 : a)
 return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (Math.round(clamped * 1000) / 1000) + ')'
 }
+
 function clamp01(v) {
 return v <= 0 ? 0 : (v >= 1 ? 1 : v)
 }
+
 function smoothstep(edge0, edge1, x) {
 const t = clamp01((x - edge0) / Math.max(0.0001, edge1 - edge0))
 return t * t * (3 - 2 * t)
 }
+
 function computeWaveVerticalMask(yFrac, welcome, isRest = false) {
 if (welcome) return 1.0
 const ramp = smoothstep(0.08, 0.82, yFrac)
 return isRest ? (0.42 + 0.58 * ramp) : (0.72 + 0.28 * ramp)
 }
+
 function easeOutCubic(t) {
 const u = 1 - clamp01(t)
 return 1 - u * u * u
 }
+
 function valueNoise2D(x, y) {
 const xi = Math.floor(x)
 const yi = Math.floor(y)
@@ -99173,9 +101721,11 @@ const nx0 = n00 + (n10 - n00) * u
 const nx1 = n01 + (n11 - n01) * u
 return nx0 + (nx1 - nx0) * v
 }
+
 function fbm2(x, y) {
 return valueNoise2D(x, y) * 0.65 + valueNoise2D(x * 2.05 + 13.7, y * 2.05 + 7.3) * 0.35
 }
+
 function softCap(v) {
 const av = v < 0 ? -v : v
 if (av <= HEIGHT_KNEE) return v
@@ -99183,11 +101733,14 @@ const span = HEIGHT_CAP - HEIGHT_KNEE
 const s = v < 0 ? -1 : 1
 return s * (HEIGHT_KNEE + span * Math.tanh((av - HEIGHT_KNEE) / span))
 }
+
 const VALID_THEMES = { slate: true, glass: true, prism: true, linen: true, class: true }
+
 function normalizeWaveTheme(raw) {
 const key = String(raw || '').trim().toLowerCase()
 return Object.prototype.hasOwnProperty.call(VALID_THEMES, key) ? key : 'prism'
 }
+
 const PALETTES = {
 prism: {
 dark: {
@@ -99326,12 +101879,14 @@ activeAlpha: 0.76,
 },
 },
 }
+
 function drawCalmAurora(ctx, width, height, colors, alpha, t, staticOnly, isConv) {
 if (!colors || colors.length === 0 || alpha <= 0) return
 const drift = staticOnly ? 0 : 1
 const heightRatio = isConv ? 0.35 : 0.42
 const auroraH = Math.max(150, height * heightRatio)
 const baseY = height + auroraH * 0.24
+
 const slots = colors.length === 2
 ? [
 { x: 0.26 + 0.055 * Math.sin(t * 0.20) * drift, rx: 0.46, ry: 0.72, amp: 1.0 },
@@ -99349,6 +101904,7 @@ const slots = colors.length === 2
 { x: 0.80 + 0.055 * Math.cos(t * 0.15) * drift, rx: 0.40, ry: 0.70, amp: 0.92 },
 { x: 0.40 + 0.080 * Math.cos(t * 0.11 + 2.4) * drift, rx: 0.28, ry: 0.48, amp: 0.42, yShift: 0.02 },
 ]
+
 for (let i = 0; i < slots.length && i < colors.length; i++) {
 const s = slots[i]
 const cx = width * s.x
@@ -99364,6 +101920,7 @@ ctx.fillStyle = grad
 ctx.fillRect(0, 0, width, height)
 }
 }
+
 function buildLattice(width, height) {
 let step = 12
 const est = (width / step) * (height / step)
@@ -99374,7 +101931,9 @@ const cols = Math.max(1, Math.floor(width / step))
 const rows = Math.max(1, Math.floor(height / step))
 const ox = (width - (cols - 1) * step) * 0.5
 const oy = (height - (rows - 1) * step) * 0.5
+
 const nodes = []
+
 const heroNodes = []
 let idx = 0
 for (let r = 0; r < rows; r++) {
@@ -99404,6 +101963,7 @@ idx++
 }
 return { nodes, cols, rows, step, ox, oy, heroNodes }
 }
+
 function buildGlowSprite(size, c0, c1, a0, midStop, aMid) {
 const cv = document.createElement('canvas')
 cv.width = size
@@ -99420,6 +101980,7 @@ c.fillRect(0, 0, size, size)
 }
 return cv
 }
+
 function CuiWaveField({ theme }) {
 const themeKey = normalizeWaveTheme(theme)
 const anchorRef = React.useRef(  (null))
@@ -99427,9 +101988,11 @@ const canvasRef = React.useRef(  (null))
 const themeRef = React.useRef(themeKey)
 const wakeRef = React.useRef(  (null))
 themeRef.current = themeKey
+
 React.useEffect(() => {
 if (wakeRef.current) wakeRef.current()
 }, [themeKey])
+
 React.useEffect(() => {
 const anchor = anchorRef.current
 const canvas = canvasRef.current
@@ -99438,9 +102001,11 @@ const stage = anchor.parentElement
 if (!stage) return undefined
 const ctx = canvas.getContext('2d', { alpha: true })
 if (!ctx) return undefined
+
 const offCanvas = document.createElement('canvas')
 const offCtx = offCanvas.getContext('2d', { alpha: true })
 if (!offCtx) return undefined
+
 const auroraCanvas = document.createElement('canvas')
 auroraCanvas.width = AURORA_CACHE_W
 auroraCanvas.height = AURORA_CACHE_H
@@ -99451,12 +102016,16 @@ const restCanvas = document.createElement('canvas')
 const restCtx = restCanvas.getContext('2d', { alpha: true })
 const holidayBgCanvas = document.createElement('canvas')
 const holidayBgCtx = holidayBgCanvas.getContext('2d', { alpha: true })
+
 let flakeMidSprite = null
+
 let flakeNearSprite = null
+
 let prismHaloSprites = []
 let spriteKey = ''
 let restCacheKey = ''
 let holidayCacheKey = ''
+
 let disposed = false
 let rafId = 0
 let idleTimer = 0
@@ -99472,6 +102041,7 @@ let lastThemeKey = ''
 let lastAttrPaused = ''
 let lastAttrActive = ''
 let lastAttrTrails = ''
+
 let cols = 0
 let rows = 0
 let prev = new Float32Array(0)
@@ -99481,6 +102051,7 @@ let glow = new Float32Array(0)
 let speedSq = new Float32Array(0)
 let turb = new Float32Array(0)
 let cloudMask = new Float32Array(0)
+
 let imgData = null
 let activeMinGx = 999999
 let activeMaxGx = -1
@@ -99488,6 +102059,7 @@ let activeMinGy = 999999
 let activeMaxGy = -1
 let lattice = buildLattice(800, 600)
 let snowflakes = buildSnowflakes(800, 600)
+
 const snowSplashes = []
 const holidayActive = isChristmasHoliday()
 const rootHost = stage.closest('.cui-root')
@@ -99495,6 +102067,7 @@ if (rootHost) {
 if (holidayActive) rootHost.setAttribute('data-cui-holiday', 'xmas')
 else rootHost.removeAttribute('data-cui-holiday')
 }
+
 let wakeLoad = 0
 let clickLoad = 0
 let lastPtrX = NaN
@@ -99502,15 +102075,19 @@ let lastPtrY = NaN
 let lastPtrAt = 0
 let lastTickAt = performance.now()
 let maxEnergy = 0
+
 const recentClicks = []
+
 const reducedMq = typeof window.matchMedia === 'function'
 ? window.matchMedia('(prefers-reduced-motion: reduce)')
 : null
+
 const getThemeKey = () => {
 const themed = stage.closest('[data-cui-theme]')
 const attr = themed && themed.getAttribute('data-cui-theme')
 return normalizeWaveTheme(attr || themeRef.current)
 }
+
 const isLightMode = () => {
 const el = document.documentElement
 return el.getAttribute('data-ds-theme-source') === 'light'
@@ -99523,6 +102100,7 @@ if (reducedMq && reducedMq.matches) return true
 if (stage.closest('[data-motion="still"]')) return true
 return false
 }
+
 const initGrid = (  w,   hgt) => {
 const aspect = Math.max(0.25, Math.min(4, w / Math.max(1, hgt)))
 if (aspect >= 1) {
@@ -99540,6 +102118,7 @@ glow = new Float32Array(total)
 speedSq = new Float32Array(total)
 turb = new Float32Array(total)
 cloudMask = new Float32Array(total)
+
 for (let y = 0; y < rows; y++) {
 for (let x = 0; x < cols; x++) {
 const idx = y * cols + x
@@ -99550,6 +102129,7 @@ cloudMask[idx] = 0.46 + cm * 0.54
 speedSq[idx] = SPEED_FAR * turb[idx]
 }
 }
+
 offCanvas.width = cols
 offCanvas.height = rows
 imgData = offCtx.createImageData(cols, rows)
@@ -99561,6 +102141,7 @@ activeMaxGx = -1
 activeMinGy = 999999
 activeMaxGy = -1
 }
+
 const ensureSprites = (  light) => {
 const nextKey = light ? '1' : '0'
 if (spriteKey === nextKey && flakeMidSprite && flakeNearSprite && prismHaloSprites.length === 4) return
@@ -99575,6 +102156,7 @@ prismHaloSprites[i].height = 0
 const prismPal = light ? PALETTES.prism.light : PALETTES.prism.dark
 prismHaloSprites = prismPal.tints.map(c => buildGlowSprite(24, c, c, light ? 0.58 : 0.72, 0.44, light ? 0.20 : 0.28))
 }
+
 const clearField = () => {
 prev.fill(0)
 curr.fill(0)
@@ -99590,6 +102172,7 @@ activeMaxGy = -1
 recentClicks.length = 0
 snowSplashes.length = 0
 }
+
 const boostLocalSpeed = (gx, gy, ratio, falloff) => {
 const reach = Math.ceil(falloff * 2.5)
 const x0 = Math.max(1, Math.floor(gx - reach))
@@ -99610,6 +102193,7 @@ if (s > speedSq[idx]) speedSq[idx] = s
 }
 }
 }
+
 const injectSoft = (px, py, amp, radiusCells, glowGain, speedRatio, maxAmp = HEIGHT_CAP, maxGlow = 1.0) => {
 if (cols <= 4 || rows <= 4 || width <= 0 || height <= 0) return
 const gx = (px / width) * (cols - 1)
@@ -99620,7 +102204,9 @@ const x1 = Math.min(cols - 3, Math.ceil(gx + rInt))
 const y0 = Math.max(2, Math.floor(gy - rInt))
 const y1 = Math.min(rows - 3, Math.ceil(gy + rInt))
 const inv2s2 = 1 / (2 * radiusCells * radiusCells)
+
 boostLocalSpeed(gx, gy, speedRatio, SPEED_FALLOFF * (0.60 + 0.40 * speedRatio))
+
 for (let y = y0; y <= y1; y++) {
 const dy = y - gy
 const rowOff = y * cols
@@ -99648,6 +102234,7 @@ if (y1 > activeMaxGy) activeMaxGy = y1
 const injPeak = Math.min(maxAmp, Math.abs(amp))
 if (injPeak > maxEnergy) maxEnergy = injPeak
 }
+
 const injectWavePacket = (px, py, amp, radiusCells, glowGain, speedRatio) => {
 if (cols <= 4 || rows <= 4 || width <= 0 || height <= 0) return
 const gx = (px / width) * (cols - 1)
@@ -99659,7 +102246,9 @@ const y0 = Math.max(2, Math.floor(gy - rInt))
 const y1 = Math.min(rows - 3, Math.ceil(gy + rInt))
 const inv2s2 = 1 / (2 * radiusCells * radiusCells)
 const invR = 1 / Math.max(0.5, radiusCells * 1.45)
+
 boostLocalSpeed(gx, gy, speedRatio, SPEED_FALLOFF * (0.65 + 0.35 * speedRatio))
+
 for (let y = y0; y <= y1; y++) {
 const dy = y - gy
 const rowOff = y * cols
@@ -99682,6 +102271,7 @@ if (y0 < activeMinGy) activeMinGy = y0
 if (y1 > activeMaxGy) activeMaxGy = y1
 if (Math.abs(amp) > maxEnergy) maxEnergy = Math.abs(amp)
 }
+
 const stepWaveField = () => {
 if (cols <= 4 || rows <= 4) return
 let peak = 0
@@ -99700,21 +102290,25 @@ const lap = (curr[idx - 1] + curr[idx + 1] + curr[idx - cols] + curr[idx + cols]
 const edgeX = x < margin ? x / margin : (x >= cols - margin ? (cols - 1 - x) / margin : 1)
 const absorb = edgeX < edgeY ? edgeX : edgeY
 const damp = absorb < 1 ? DAMPING_CORE * (0.84 + 0.16 * absorb) : DAMPING_CORE
+
 let s = speedSq[idx]
 const farTarget = SPEED_FAR * turb[idx]
 if (s > farTarget) {
 s = farTarget + (s - farTarget) * 0.992
 speedSq[idx] = s
 }
+
 let v = (2 * c - prev[idx] + lap * s) * damp
 v = softCap(v)
 if (v > -0.0002 && v < 0.0002) v = 0
 next[idx] = v
+
 const gAvg = (glow[idx] * 4 + glow[idx - 1] + glow[idx + 1] + glow[idx - cols] + glow[idx + cols]) * 0.125
 let gNext = gAvg * GLOW_DECAY_STEP + Math.abs(v) * 0.032
 if (absorb < 1) gNext *= 0.88 + 0.12 * absorb
 if (gNext < 0.0008) gNext = 0
 glow[idx] = gNext > 1.0 ? 1.0 : gNext
+
 const av = v < 0 ? -v : v
 const e = av > gNext ? av : gNext
 if (e > peak) peak = e
@@ -99736,6 +102330,7 @@ activeMaxGx = maxX
 activeMinGy = minY
 activeMaxGy = maxY
 }
+
 const blitOpticalLayer = (activeTheme, light, welcome, dockScale) => {
 if (!imgData || cols <= 2 || rows <= 2 || maxEnergy < 0.0012 || activeMaxGx < activeMinGx || activeMaxGy < activeMinGy) return
 const x0 = Math.max(1, activeMinGx - 1)
@@ -99744,6 +102339,7 @@ const y0 = Math.max(1, activeMinGy - 1)
 const y1 = Math.min(rows - 2, activeMaxGy + 1)
 const data = imgData.data
 data.fill(0)
+
 for (let y = y0; y <= y1; y++) {
 const yFrac = y / Math.max(1, rows - 1)
 const yMask = computeWaveVerticalMask(yFrac, welcome, false)
@@ -99759,6 +102355,7 @@ const slope = Math.sqrt(gx * gx + gy * gy)
 const cm = cloudMask[idx]
 const p = idx * 4
 const alphaMul = yMask * dockScale
+
 if (activeTheme === 'glass') {
 const pal = light ? PALETTES.glass.light : PALETTES.glass.dark
 const oxA = Math.max(1, Math.min(cols - 2, x + (gx > 0 ? 1 : -1)))
@@ -99786,9 +102383,11 @@ const a = clamp01(lum * pal.glowAlpha * alphaMul)
 data[p] = r; data[p + 1] = g; data[p + 2] = b; data[p + 3] = Math.round(a * 255)
 continue
 }
+
 const lum = clamp01((gVal * 0.68 + Math.abs(hVal) * 0.85 + slope * 1.15) * cm)
 if (lum < 0.008) continue
 const lit = -gx * 0.7 - gy * 0.7
+
 if (activeTheme === 'prism') {
 const pal = light ? PALETTES.prism.light : PALETTES.prism.dark
 const ang = Math.atan2(gy, gx)
@@ -99860,6 +102459,7 @@ data[p] = r; data[p + 1] = g; data[p + 2] = b; data[p + 3] = Math.round(a * 255)
 }
 }
 }
+
 offCtx.clearRect(0, 0, cols, rows)
 offCtx.putImageData(imgData, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1)
 ctx.save()
@@ -99868,6 +102468,7 @@ ctx.imageSmoothingQuality = 'high'
 ctx.drawImage(offCanvas, 0, 0, width, height)
 ctx.restore()
 }
+
 const sampleWave = (px, py) => {
 if (cols <= 3 || rows <= 3 || width <= 0 || height <= 0) return { h: 0, g: 0, gx: 0, gy: 0, slope: 0 }
 const ix = Math.max(1, Math.min(cols - 2, Math.round((px / width) * (cols - 1))))
@@ -99879,6 +102480,7 @@ const gx = curr[idx + 1] - curr[idx - 1]
 const gy = curr[idx + cols] - curr[idx - cols]
 return { h, g, gx, gy, slope: Math.sqrt(gx * gx + gy * gy) }
 }
+
 const ensureRestCache = (activeTheme, light, welcome, dockScale) => {
 if (!restCtx) return
 const restDpr = 1
@@ -99890,11 +102492,13 @@ restCanvas.height = Math.max(1, Math.round(height * restDpr))
 restCtx.setTransform(restDpr, 0, 0, restDpr, 0, 0)
 restCtx.clearRect(0, 0, width, height)
 if (activeTheme === 'glass') return
+
 const palSet = PALETTES[activeTheme] || PALETTES.prism
 const modePal = light ? palSet.light : palSet.dark
 const restBase = modePal.restAlpha * dockScale
 const nodes = lattice.nodes
 const nCount = nodes.length
+
 if (activeTheme === 'linen') {
 const p = light ? PALETTES.linen.light : PALETTES.linen.dark
 restCtx.font = LINEN_FONT
@@ -99911,6 +102515,7 @@ restCtx.fillText('·', d.x, d.y)
 }
 return
 }
+
 if (activeTheme === 'prism') {
 const p = light ? PALETTES.prism.light : PALETTES.prism.dark
 for (let i = 0; i < nCount; i++) {
@@ -99927,6 +102532,7 @@ restCtx.fill()
 }
 return
 }
+
 if (activeTheme === 'slate') {
 const p = light ? PALETTES.slate.light : PALETTES.slate.dark
 for (let i = 0; i < nCount; i++) {
@@ -99946,6 +102552,7 @@ restCtx.fillRect(Math.round(d.x), Math.round(d.y - 0.5), 1.2, 1.4)
 }
 return
 }
+
 const p = light ? PALETTES.class.light : PALETTES.class.dark
 for (let i = 0; i < nCount; i++) {
 const d = nodes[i]
@@ -99957,6 +102564,7 @@ restCtx.fillStyle = rgba(p.dot, alpha)
 restCtx.fillRect(d.x - 0.7, d.y - 0.5, 1.4, 1.0)
 }
 }
+
 const ensureHolidayBgCache = (light) => {
 if (!holidayBgCtx || width <= 0) return
 const key = `${width}@${dpr}:${light ? 1 : 0}`
@@ -99968,6 +102576,7 @@ holidayBgCtx.setTransform(dpr, 0, 0, dpr, 0, 0)
 holidayBgCtx.clearRect(0, 0, width, HOLIDAY_BG_H)
 renderHolidayBgStrip(holidayBgCtx, width, light)
 }
+
 const getActiveLatticeSlice = () => {
 if (activeMaxGx < activeMinGx || activeMaxGy < activeMinGy || cols <= 1 || rows <= 1) return null
 const cellW = width / (cols - 1)
@@ -99984,12 +102593,14 @@ const r1 = Math.min(lattice.rows - 1, Math.ceil((py1 - lattice.oy) * invStep))
 if (c1 < c0 || r1 < r0) return null
 return { r0, r1, c0, c1 }
 }
+
 const drawThemeLattice = (activeTheme, light, welcome, dockScale, t, staticOnly) => {
 const palSet = PALETTES[activeTheme] || PALETTES.prism
 const modePal = light ? palSet.light : palSet.dark
 const restBase = modePal.restAlpha * dockScale
 const activePeak = modePal.activeAlpha * dockScale
 const activeField = !staticOnly && maxEnergy >= 0.0012
+
 if (activeTheme === 'glass') {
 if (restCanvas.width || restCanvas.height) {
 restCanvas.width = 0
@@ -100000,6 +102611,7 @@ restCacheKey = ''
 ensureRestCache(activeTheme, light, welcome, dockScale)
 ctx.drawImage(restCanvas, 0, 0, width, height)
 }
+
 if (activeTheme === 'prism') {
 ensureSprites(light)
 const p = light ? PALETTES.prism.light : PALETTES.prism.dark
@@ -100088,6 +102700,7 @@ ctx.fill()
 }
 return
 }
+
 if (activeTheme === 'slate') {
 if (!activeField) return
 const slice = getActiveLatticeSlice()
@@ -100120,6 +102733,7 @@ ctx.lineTo(rx + arm, ry)
 ctx.moveTo(rx, ry - arm)
 ctx.lineTo(rx, ry + arm)
 ctx.stroke()
+
 if (e > 0.34) {
 const br = 5.5 + e * 3.2
 const tk = 2.6
@@ -100137,11 +102751,13 @@ ctx.stroke()
 ctx.restore()
 return
 }
+
 if (activeTheme !== 'linen' || !activeField) return
 const slice = getActiveLatticeSlice()
 if (!slice) return
 const nodes = lattice.nodes
 const lCols = lattice.cols
+
 const p = light ? PALETTES.linen.light : PALETTES.linen.dark
 const maxGlyphIdx = LINEN_GLYPHS.length - 1
 ctx.save()
@@ -100168,6 +102784,7 @@ ctx.fillText(LINEN_GLYPHS[gi], d.x, d.y)
 }
 ctx.restore()
 }
+
 const syncOffset = () => {
 const sRect = stage.getBoundingClientRect()
 const aRect = anchor.getBoundingClientRect()
@@ -100182,6 +102799,7 @@ lastOffY = oy
 canvas.style.top = oy + 'px'
 }
 }
+
 const syncSize = () => {
 const w = stage.clientWidth
 const hgt = stage.clientHeight
@@ -100209,6 +102827,7 @@ snowflakes = buildSnowflakes(w, hgt)
 }
 syncOffset()
 }
+
 const drawAuroraCached = (activeTheme, light, welcome, dockScale, colors, alpha, t, now, staticOnly) => {
 if (!auroraCtx) {
 drawCalmAurora(ctx, width, height, colors, alpha, t, staticOnly, !welcome)
@@ -100223,10 +102842,12 @@ drawCalmAurora(auroraCtx, AURORA_CACHE_W, AURORA_CACHE_H, colors, alpha, t, stat
 }
 ctx.drawImage(auroraCanvas, 0, 0, width, height)
 }
+
 const drawFrame = (now, staticOnly) => {
 if (width <= 0 || height <= 0) return
 const activeTheme = getThemeKey()
 lastThemeKey = activeTheme
+
 const light = isLightMode()
 const pal = PALETTES[activeTheme] || PALETTES.prism
 const modePal = light ? pal.light : pal.dark
@@ -100235,9 +102856,11 @@ const welcome = isWelcomePage()
 const dockScale = compactDock ? 0.78 : 1.0
 const auroraScale = (welcome ? 1.0 : 0.88) * dockScale
 const t = now * 0.001
+
 for (let i = recentClicks.length - 1; i >= 0; i--) {
 if (now - recentClicks[i] > 2800) recentClicks.splice(i, 1)
 }
+
 const ptrRecent = !staticOnly && lastPtrAt > 0 && (now - lastPtrAt) < 420
 const attrPaused = staticOnly ? '1' : '0'
 const attrActive = String(staticOnly ? 0 : recentClicks.length)
@@ -100245,12 +102868,17 @@ const attrTrails = ptrRecent ? '1' : '0'
 if (attrPaused !== lastAttrPaused) { lastAttrPaused = attrPaused; canvas.setAttribute('data-wave-paused', attrPaused) }
 if (attrActive !== lastAttrActive) { lastAttrActive = attrActive; canvas.setAttribute('data-wave-active', attrActive) }
 if (attrTrails !== lastAttrTrails) { lastAttrTrails = attrTrails; canvas.setAttribute('data-wave-trails', attrTrails) }
+
 ctx.clearRect(0, 0, width, height)
+
 drawAuroraCached(activeTheme, light, welcome, dockScale, modePal.aurora, modePal.auroraAlpha * auroraScale, t, now, staticOnly)
+
 if (!staticOnly) {
 blitOpticalLayer(activeTheme, light, welcome, dockScale)
 }
+
 drawThemeLattice(activeTheme, light, welcome, dockScale, t, staticOnly)
+
 if (holidayActive) {
 ensureSprites(light)
 const flakeRgb = light ? RGB_SLATE_500 : RGB_SNOW_LIGHT
@@ -100286,10 +102914,12 @@ ctx.drawImage(flakeNearSprite, fx - rad, fy - rad, rad * 2, rad * 2)
 }
 }
 ctx.globalAlpha = 1
+
 if (holidayBgCtx) {
 ensureHolidayBgCache(light)
 ctx.drawImage(holidayBgCanvas, 0, height - HOLIDAY_BG_H, width, HOLIDAY_BG_H)
 }
+
 const glintRgb = light ? RGB_SKY_400 : RGB_WHITE
 for (let i = 0; i < 14; i++) {
 const u = waveHash01(i * 7.77 + 3.1)
@@ -100303,6 +102933,7 @@ ctx.beginPath()
 ctx.arc(gx, gy, 1.05, 0, Math.PI * 2)
 ctx.fill()
 }
+
 if (!staticOnly && snowSplashes.length > 0) {
 const puffRgb = light ? RGB_PUFF_LIGHT : RGB_PUFF_DARK
 const speckRgb = light ? RGB_SLATE_500 : RGB_WHITE
@@ -100325,6 +102956,7 @@ ctx.fill()
 }
 }
 }
+
 if (width >= 760) {
 drawPineTreeLights(ctx, 42, height - 10, 58, t, staticOnly, 0.3)
 drawPineTreeLights(ctx, 84, height - 8, 42, t, staticOnly, 1.9)
@@ -100336,6 +102968,7 @@ drawPineTreeLights(ctx, width - 38, height - 8, 40, t, staticOnly, 2.1)
 }
 }
 }
+
 const clearSchedule = () => {
 if (rafId) {
 cancelAnimationFrame(rafId)
@@ -100346,6 +102979,7 @@ clearTimeout(idleTimer)
 idleTimer = 0
 }
 }
+
 const scheduleNext = (  delayMs) => {
 if (disposed || paused || document.hidden) return
 clearSchedule()
@@ -100360,6 +102994,7 @@ rafId = requestAnimationFrame(tick)
 }, delayMs)
 }
 }
+
 const tick = (now) => {
 rafId = 0
 if (disposed) return
@@ -100371,13 +103006,16 @@ drawFrame(now, true)
 return
 }
 paused = false
+
 const dtS = Math.min(0.12, Math.max(0.001, (now - lastTickAt) * 0.001))
 lastTickAt = now
 wakeLoad *= Math.exp(-dtS / WAKE_LOAD_DECAY_S)
 clickLoad *= Math.exp(-dtS / CLICK_LOAD_DECAY_S)
+
 if (maxEnergy >= 0.0008) {
 stepWaveField()
 }
+
 if (holidayActive && height > 0 && width > 0) {
 const tSec = now * 0.001
 const wind = 6 + 11 * Math.sin(tSec * 0.22) + 5 * Math.cos(tSec * 0.53)
@@ -100428,11 +103066,13 @@ sp.y += sp.vy * dtS
 }
 }
 }
+
 if (now - lastOffsetSyncAt > 250) {
 lastOffsetSyncAt = now
 syncOffset()
 }
 drawFrame(now, false)
+
 const activeThemeNow = getThemeKey()
 const waveActive =
 maxEnergy >= 0.0015 ||
@@ -100444,6 +103084,7 @@ scheduleNext(0)
 scheduleNext(windowFocused ? AMBIENT_FRAME_MS : BLUR_AMBIENT_MS)
 }
 }
+
 const wakeLoop = () => {
 if (disposed || document.hidden) return
 if (isMotionPaused()) {
@@ -100458,6 +103099,7 @@ clearSchedule()
 lastTickAt = performance.now()
 rafId = requestAnimationFrame(tick)
 }
+
 const toLocalCoords = (event) => {
 const rect = stage.getBoundingClientRect()
 const x = event.clientX - rect.left - stage.clientLeft
@@ -100465,6 +103107,7 @@ const y = event.clientY - rect.top - stage.clientTop
 if (x < 0 || y < 0 || x > width || y > height) return null
 return { x, y }
 }
+
 const onPointerMove = (event) => {
 if (!event.isPrimary || event.pointerType === 'touch' || paused || document.hidden) return
 windowFocused = true
@@ -100506,11 +103149,13 @@ lastPtrAt = now
 if (!rafId) wakeLoop()
 }
 }
+
 const onPointerLeave = () => {
 lastPtrX = NaN
 lastPtrY = NaN
 lastPtrAt = 0
 }
+
 const onPointerDown = (event) => {
 if (!event.isPrimary || event.button !== 0 || isMotionPaused()) return
 windowFocused = true
@@ -100529,6 +103174,7 @@ recentClicks.push(now)
 if (recentClicks.length > 8) recentClicks.shift()
 wakeLoop()
 }
+
 const onScroll = () => {
 lastOffsetSyncAt = performance.now()
 syncOffset()
@@ -100545,6 +103191,7 @@ const onWinBlur = () => {
 windowFocused = false
 }
 const onReducedChange = () => wakeLoop()
+
 const resizeObs = typeof ResizeObserver === 'function'
 ? new ResizeObserver(() => {
 syncSize()
@@ -100552,6 +103199,7 @@ drawFrame(performance.now(), isMotionPaused())
 })
 : null
 if (resizeObs) resizeObs.observe(stage)
+
 const mutObs = typeof MutationObserver === 'function'
 ? new MutationObserver(() => {
 if (isMotionPaused()) {
@@ -100571,6 +103219,7 @@ if (motionHost) {
 mutObs.observe(motionHost, { attributes: true, attributeFilter: ['data-cui-theme', 'data-motion'] })
 }
 }
+
 stage.addEventListener('pointermove', onPointerMove, { passive: true })
 stage.addEventListener('pointerleave', onPointerLeave, { passive: true })
 stage.addEventListener('pointerdown', onPointerDown, { passive: true })
@@ -100581,9 +103230,11 @@ window.addEventListener('blur', onWinBlur)
 if (reducedMq && typeof reducedMq.addEventListener === 'function') {
 reducedMq.addEventListener('change', onReducedChange)
 }
+
 wakeRef.current = wakeLoop
 syncSize()
 wakeLoop()
+
 return () => {
 disposed = true
 wakeRef.current = null
@@ -100616,6 +103267,7 @@ reducedMq.removeEventListener('change', onReducedChange)
 }
 }
 }, [])
+
 return h(
 'span',
 {
@@ -100635,7 +103287,9 @@ className: 'cui-wave-canvas',
 )
 }
 // === [module: src/client/v3/shell/chrome-and-modals.js] ===
+
 const CUI_CHATTER_CYCLE = ['silent', 'keypoint', 'chatty']
+
 const CUI_CHATTER_META = {
 silent: {
 badge: '🤫',
@@ -100683,6 +103337,7 @@ linesEn: [
 ],
 },
 }
+
 const CUI_PRIMARY_NAV = [
 {
 key: 'chief',
@@ -100769,6 +103424,7 @@ tipZh: '仅记习惯偏好与轻量线索，对主对话 0 字节隔离，可一
 tipEn: 'Remembers habits & light clues privately (0-byte isolated from @lead). Promote lessons to Docs anytime.',
 },
 ]
+
 const CUI_TOOL_NAV_META = [
 {
 key: 'boundaries',
@@ -100831,6 +103487,7 @@ tipEn: 'Configure Chief name, TTS voice, mobile pager & safety caps.',
 kind: 'settings',
 },
 ]
+
 function renderShellHeaderUtilityBtns({ view, meta, mode, menus, counts, actions }, btnClass = 'cui-sq-btn') {
 const { isSimpleMode, uiExperienceMode, curTabKey, isTtsActive } = mode
 const { moreOpen, setMoreOpen, setUsageOpen, setMoreModulesOpen, setAddSignals } = menus
@@ -100939,6 +103596,7 @@ setMoreOpen(v => !v)
 }, h(Icon, { name: 'more', size: 14 })),
 )
 }
+
 function renderShellMoreGridSvg(size = 14) {
 return h(
 'svg',
@@ -100960,6 +103618,7 @@ h('rect', { x: 3.5, y: 13.5, width: 7, height: 7, rx: 1.6 }),
 h('rect', { x: 13.5, y: 13.5, width: 7, height: 7, rx: 1.6 }),
 )
 }
+
 function renderShellExperienceSegSwitch(ctx, variant = 'compact') {
 const { uiExperienceMode } = ctx
 return h(
@@ -100983,6 +103642,7 @@ onClick: () => saveUiExperienceMode(opt.key),
 }, bi(opt.zh, opt.en))),
 )
 }
+
 function renderShellMoreModulesPopover({ view, open: moreModulesOpen, setOpen: setMoreModulesOpen, tasks, nav }) {
 const {
 dragNav, diyZoneOver, setDiyZoneOver, curTabKey, isTopTabArch,
@@ -101004,6 +103664,7 @@ const unpinnedEntries = [
 ...CUI_ALL_PRIMARY_NAV_KEYS.filter(k => !pinnedPrimarySet.has(k)).map(k => ({ group: 'primary', item: primaryMetaByKey.get(k) })).filter(e => e.item),
 ...CUI_ALL_TOOL_NAV_KEYS.filter(k => !pinnedToolsSet.has(k)).map(k => ({ group: 'tools', item: toolMetaByKey.get(k) })).filter(e => e.item),
 ]
+
 const jumpToModule = (item) => {
 setMoreModulesOpen(false)
 clearDragState()
@@ -101013,6 +103674,7 @@ patch({ settingsOpen: !view.settingsOpen })
 navigateTab(item.key)
 }
 }
+
 const renderDiyCardRow = ({ group, item }, isPinned) => {
 const isCur = item.key === 'settings'
 ? Boolean(view.settingsOpen)
@@ -101110,6 +103772,7 @@ else pinCustomNavIconAt(group, item.key, -1, fallbackCurrentForDiy, itemTitle)
 ),
 )
 }
+
 return h(
 'div',
 {
@@ -101257,6 +103920,7 @@ unpinnedEntries.length > 0
 })()
 : null
 }
+
 function useShellNavDnd({
 view,
 isSimpleMode,
@@ -101273,6 +103937,7 @@ const [removeDropOver, setRemoveDropOver] = React.useState(false)
 const [diyZoneOver, setDiyZoneOver] = React.useState(null)
 const dragSessionRef = React.useRef(null)
 const justDraggedUntilRef = React.useRef(0)
+
 const customNavCfg = normalizeCustomNavIcons(
 view.customNavIcons !== undefined ? view.customNavIcons : store.customNavIcons,
 )
@@ -101325,6 +103990,7 @@ const fallbackCurrentForDiy = {
 primary: defaultPrimaryNav.map(n => n.key),
 tools: defaultToolsBase,
 }
+
 const navigateTab = nextTab => {
 setMoreOpen(false)
 setMoreModulesOpen(false)
@@ -101338,6 +104004,7 @@ tacticalMenuOpen: false,
 boundMoreMenuOpen: false,
 })
 }
+
 const navBadgeCount = key => {
 if (key === 'tasks') return openCount
 if (key === 'missions') return missionsBadge
@@ -101346,6 +104013,7 @@ if (key === 'chief') return secBadge
 if (key === 'archive') return archiveBadge
 return 0
 }
+
 const parseDragPayload = e => {
 if (dragSessionRef.current && dragSessionRef.current.key) return dragSessionRef.current
 if (dragNav && dragNav.key) return dragNav
@@ -101362,6 +104030,7 @@ fromBar: true,
 } catch {}
 return null
 }
+
 const clearDragState = (commitToast = false) => {
 const sess = dragSessionRef.current
 if (commitToast && sess && sess.moved) {
@@ -101375,6 +104044,7 @@ setDragNav(null)
 setRemoveDropOver(false)
 setDiyZoneOver(null)
 }
+
 const startDragSession = (e, group, key, fromBar) => {
 const payload = {
 group,
@@ -101395,6 +104065,7 @@ e.dataTransfer.setData('text/plain', `${group}:${key}`)
 }
 } catch {}
 }
+
 const liveSwapNav = (group, targetKey) => {
 const sess = dragSessionRef.current
 if (!sess || sess.group !== group || !targetKey || sess.key === targetKey) return false
@@ -101410,6 +104081,7 @@ sess.fromBar = true
 }
 return true
 }
+
 const bindBarContainerDropProps = () => ({
 onDragOver: e => {
 if (!dragSessionRef.current) return
@@ -101424,6 +104096,7 @@ e.preventDefault()
 clearDragState(true)
 },
 })
+
 const bindBarDragProps = (group, key, isLocked = false) => ({
 draggable: !isLocked,
 'data-dragging': dragNav && dragNav.group === group && dragNav.key === key ? '1' : undefined,
@@ -101464,6 +104137,7 @@ clearDragState(true)
 },
 onDragEnd: () => clearDragState(true),
 })
+
 const bindRemoveDropProps = () => ({
 'data-drop-remove': removeDropOver ? '1' : undefined,
 onDragOver: e => {
@@ -101495,6 +104169,7 @@ unpinCustomNavIcon(payload.group, payload.key, fallbackCurrentForDiy, label)
 clearDragState(false)
 },
 })
+
 return {
 dragNav, setDragNav,
 removeDropOver, setRemoveDropOver,
@@ -101510,6 +104185,7 @@ bindBarContainerDropProps, bindBarDragProps, bindRemoveDropProps,
 }
 }
 // === [module: src/client/v3/shell/theme-layouts.js] ===
+
 function renderShellThemeLayout({ view, board, v3Theme, header, nav, content, overlays, host }) {
 const { setMoreOpen, usageOpen, setUsageOpen, meta, activeTitle, renderPatOverlay, renderBrandIdentity, effBadge, modelShort, toggleVoiceAction, utilityProps } = header
 const { justDraggedUntilRef, extMemBadge, curTabKey, visiblePrimaryNav, navigateTab, navBadgeCount, activeRailSub, bindBarContainerDropProps, bindBarDragProps, renderLeftRail, renderTopToolIcons } = nav
@@ -101642,6 +104318,7 @@ renderPatOverlay(),
 h(CuiTooltipLayer, null),
 )
 }
+
 if (v3Theme === 'glass') {
 return h(
 React.Fragment,
@@ -101727,6 +104404,7 @@ renderPatOverlay(),
 h(CuiTooltipLayer, null),
 )
 }
+
 if (v3Theme === 'prism') {
 return h(
 React.Fragment,
@@ -101877,6 +104555,7 @@ renderPatOverlay(),
 h(CuiTooltipLayer, null),
 )
 }
+
 if (v3Theme === 'class') {
 return h(
 React.Fragment,
@@ -101995,6 +104674,7 @@ renderPatOverlay(),
 h(CuiTooltipLayer, null),
 )
 }
+
 return h(
 React.Fragment,
 null,
@@ -102075,6 +104755,7 @@ h(CuiTooltipLayer, null),
 )
 }
 // === [module: src/client/v3/shell.js] ===
+
 function CuiWorkbench({
 view,
 board,
@@ -102114,9 +104795,11 @@ const [patFx, setPatFx] = React.useState(null)
 const patTimerRef = React.useRef(null)
 const patSeqRef = React.useRef(0)
 const preMuteRunModeRef = React.useRef('')
+
 React.useEffect(() => () => {
 if (patTimerRef.current) clearTimeout(patTimerRef.current)
 }, [])
+
 React.useEffect(() => {
 if (typeof document === 'undefined') return undefined
 const timers = new WeakMap()
@@ -102147,6 +104830,7 @@ try { el.removeAttribute('data-cui-scrolling') } catch {}
 activeEls.clear()
 }
 }, [])
+
 React.useEffect(() => {
 setMoreOpen(false)
 setUsageOpen(false)
@@ -102156,11 +104840,13 @@ setDragNav(null)
 setRemoveDropOver(false)
 setDiyZoneOver(null)
 }, [view.tab, view.settingsOpen])
+
 React.useEffect(() => {
 if (!view.sessionId) return undefined
 void fetchVoiceInboxApi(40, 'session')
 return undefined
 }, [view.sessionId])
+
 React.useEffect(() => {
 if ((!moreOpen && !usageOpen && !moreModulesOpen) || typeof document === 'undefined') return undefined
 const close = () => {
@@ -102178,6 +104864,7 @@ clearTimeout(timer)
 document.removeEventListener('click', close)
 }
 }, [moreOpen, usageOpen, moreModulesOpen])
+
 const meta = view.chiefMeta || {}
 const guardReminder = view.secView?.safetyGuardReminder
 const pendingSuggestions = (Array.isArray(view.secView?.suggestions) ? view.secView.suggestions : []).filter(s => s?.status === 'pending')
@@ -102186,6 +104873,7 @@ const backgroundJobs = (view.secView?.hostJobs || []).filter(j => j && ['running
 const tasks = (board && Array.isArray(board.tasks)) ? board.tasks : []
 const openCount = tasks.filter(t => t && t.status !== 'done').length
 const doneCount = tasks.filter(t => t && t.status === 'done').length
+
 const subagentChildrenCount = Array.isArray(view.subagents)
 ? view.subagents.filter(a => (
 a
@@ -102221,6 +104909,7 @@ const voicePendingCount = voiceInboxMatched
 const voiceOtherPendingCount = voiceInboxMatched
 ? Math.max(0, Number(voiceInboxRaw.otherSessionPendingCount) || 0)
 : 0
+
 const extMemBadge = Boolean(
 meta.externalMemory
 && meta.externalMemory.enabled
@@ -102228,6 +104917,7 @@ meta.externalMemory
 && meta.externalMemory.memorySlot.kind !== 'none'
 && (!meta.externalMemoryStatus || meta.externalMemoryStatus.policy !== 'disabled'),
 )
+
 const chiefSelfWorking = Boolean(
 meta.sessionEnabled !== false
 && (
@@ -102238,10 +104928,12 @@ view.chiefWorkFx
 || view.secRegenerating
 ),
 )
+
 const panelWorking = Boolean(
 chiefSelfWorking
 || (meta.sessionEnabled !== false && Array.isArray(view.subagents) && view.subagents.some(a => a && a.status === 'running')),
 )
+
 const curTabKey = view.tab === 'plan' ? 'tasks' : (view.tab || 'chief')
 const uiExperienceMode = (view.uiExperienceMode || store.uiExperienceMode || 'simple') === 'expert' ? 'expert' : 'simple'
 const isSimpleMode = uiExperienceMode !== 'expert'
@@ -102291,6 +104983,7 @@ const pageContextSub = view.settingsOpen
 : curTabKey === 'portability'
 ? bi('备份与迁移', 'Transfer')
 : (curTabKey !== 'chief' ? (tabLabel(curTabKey) || '') : '')
+
 const activeSub = view.settingsOpen
 ? bi('名称、通知与上限', 'Name & limits')
 : curTabKey === 'boundaries'
@@ -102300,11 +104993,14 @@ const activeSub = view.settingsOpen
 : curTabKey === 'portability'
 ? bi('导出、导入与回滚', 'Export, import & rollback')
 : (curNavMeta ? bi(curNavMeta.subZh, curNavMeta.subEn) : '')
+
 const dotState = meta.stopped || meta.sessionEnabled === false
 ? 'idle'
 : (panelWorking ? 'working' : 'on')
+
 const curChatterMode = CUI_CHATTER_CYCLE.includes(meta.chatterMode) ? meta.chatterMode : 'keypoint'
 const curChatterInfo = CUI_CHATTER_META[curChatterMode] || CUI_CHATTER_META.keypoint
+
 const handleChiefHeadPat = (e) => {
 if (e && e.stopPropagation) e.stopPropagation()
 const curIdx = CUI_CHATTER_CYCLE.indexOf(curChatterMode)
@@ -102344,6 +105040,7 @@ patTimerRef.current = setTimeout(() => setPatFx(null), 2150)
 patch({ chiefMeta: { ...meta, chatterMode: nextMode } })
 void updateSecConfig({ chatterMode: nextMode, _quietToast: true })
 }
+
 const renderPatOverlay = () => {
 if (!patFx) return null
 const anc = patFx.anchor || { btnLeft: 18, btnWidth: 84, btnTop: 10, btnBottom: 34, panelWidth: 380 }
@@ -102370,6 +105067,7 @@ h('span', { className: 'cui-pat-line' }, patFx.line),
 ),
 )
 }
+
 const renderChiefPatButton = (titleClass = 'cui-topbar-title') => {
 const chiefChars = Array.from(String(chiefNameText || '参谋长'))
 return h(
@@ -102432,6 +105130,7 @@ h('circle', { cx: 10.3, cy: 7.6, r: 0.85, fill: 'currentColor', stroke: 'none' }
 h('path', { d: 'M8 2.1l1.35 3.65L13 7.1l-3.65 1.35L8 12.1l-1.35-3.65L3 7.1l3.65-1.35L8 2.1z', fill: 'currentColor' }))),
 )
 }
+
 const renderBrandIdentity = (titleClass = 'cui-topbar-title') => {
 return h(
 React.Fragment,
@@ -102458,6 +105157,7 @@ pageContextSub
 : null,
 )
 }
+
 const ttsPlayer = view.ttsPlayer || {}
 const isTtsActive = ttsPlayer.status === 'playing' || ttsPlayer.status === 'loading'
 const cat = view.secModelsCatalog || (view.secView && view.secView.models) || null
@@ -102471,15 +105171,18 @@ const modelShort = meta.advisorEnabled === false
 : ((meta.advisorDisabled === true || meta.modelRef === '__none__')
 ? bi('顾问：无', 'No Adv')
 : (rawShort ? clampTitle(rawShort, 16) : ((eff && eff !== '__none__') ? clampTitle(shortModelName(eff, cat, false), 16) : bi('跟随主对话', 'Auto'))))
+
 const curRunMode = meta.stopped
 ? 'off'
 : (meta.runMode && ['off', 'patrol', 'managed'].includes(meta.runMode)
 ? meta.runMode
 : (meta.paceMode === 'auto' ? 'managed' : (meta.paceMode === 'smart' ? 'patrol' : 'off')))
+
 const isChiefMuted = meta.sessionEnabled === false
 const isExplicitlyStopped = !isChiefMuted && Boolean(meta.stopped)
 const isChiefStopped = !isChiefMuted && (Boolean(meta.stopped) || curRunMode === 'off')
 const managedWakeLockWanted = curRunMode === 'managed' && !isChiefMuted && !isChiefStopped
+
 React.useEffect(() => {
 if (!managedWakeLockWanted) {
 setWakeLockActive(false)
@@ -102585,6 +105288,7 @@ h('span', { className: 'cui-mute-pill-dot', 'aria-hidden': 'true' }),
 h('span', { className: 'cui-mute-pill-txt' }, mutePillLabel),
 h('span', { className: 'cui-mute-pill-caret', 'aria-hidden': 'true' }, '▾'),
 )
+
 const cursorBlocked = normalizeCursorBlocked(board && board.cursor && board.cursor.blocked)
 const cursorText = board && board.cursor && (board.cursor.next || board.cursor.step || cursorBlocked)
 ? (cursorBlocked ? bi('卡住了：', 'Blocked: ') + cursorBlocked : (board.cursor.next || board.cursor.step))
@@ -102610,7 +105314,9 @@ liveAct.lastCommand
 liveActUpdatedAt > 0 ? formatLiveActAge(liveActUpdatedAt) : '',
 ].filter(Boolean).join(' · ')
 : ''
+
 const showVoiceStage = Boolean(view.voiceModeActive && !view.voiceStageMinimized)
+
 const simpleHome = simpleSurface === 'conversation' && isSimpleMode && curTabKey === 'chief' && !view.settingsOpen
 const useConversation = simpleHome && !briefOpen
 const onRestoreSafetyGuard = info => void updateSecConfig(
@@ -102692,7 +105398,9 @@ style: { display: 'flex', flexDirection: 'column', gap: 9 },
 h(PortabilityPanel, { view, themeId: v3Theme }),
 )
 : h(TasksTab, { board, view, themeId: v3Theme })
+
 const activeRailSub = ''
+
 const showFullComposer = Boolean(
 (!view.settingsOpen && (curTabKey === 'chief' || !curTabKey))
 || composerExpanded
@@ -102704,10 +105412,12 @@ const showFullComposer = Boolean(
 const collapsedBlockerDock = !showFullComposer
 ? h(ChiefBlockerBar, { view, board, compact: true })
 : null
+
 const toggleVoiceAction = () => {
 if (typeof runtimeRefs.toggleVoiceMode === 'function') void runtimeRefs.toggleVoiceMode()
 else patch({ voiceModeActive: !view.voiceModeActive, voiceStageMinimized: false })
 }
+
 const morePopoverNode = moreOpen
 ? h(
 'div',
@@ -102961,6 +105671,7 @@ h(Icon, { name: isPage ? 'arrowLeft' : 'panelClose', size: 13.5, className: 'cui
 h('span', null, isPage ? bi('回到对话', 'Back to Chat') : bi('收起面板', 'Collapse Panel')))),
 )
 : null
+
 const bannersNode = h(
 React.Fragment,
 null,
@@ -103116,6 +105827,7 @@ onClick: () => patch({ error: '', networkError: '' }),
 )
 : null,
 )
+
 const ledger = (view.secView && view.secView.llmLedger) || meta.llmLedgerSummary || {}
 const ledgerBuckets = (ledger && ledger.buckets) || {}
 const deskCap = Math.max(1, Number((view.archiveDesktop && view.archiveDesktop.maxItems) || (archMeta && archMeta.desktopMaxItems)) || 6)
@@ -103160,6 +105872,7 @@ descZh: '持续跟进进度与整理，空闲超时或达到预算上限后自�
 descEn: 'Stops on idle timeout or budget limit',
 },
 ]
+
 const renderUsagePopover = (bottomPos = false) => renderShellUsagePopover({
 meta, isSimpleMode, usageOpen, setUsageOpen, isChiefMuted, handleSessionMuteToggle,
 ledger, ledgerBuckets, deskCap, openCount, tasks, archiveBadge, extMemBadge,
@@ -103167,6 +105880,7 @@ advAct, advTone, advSummary,
 runModeCards: CUI_RUNMODE_CARDS, curRunMode,
 navigateTab,
 }, bottomPos)
+
 const stageNode = h(
 'div',
 { className: 'cui-stage' },
@@ -103174,6 +105888,7 @@ h(CuiWaveField, { theme: v3Theme }),
 h(ChiefErrorBoundary, { key: (view.tab || 'chief') + ':' + (view.sessionId || 'none') }, bodyNode),
 (!simpleHome && showVoiceStage) ? voiceStageNode : null,
 )
+
 if (simpleHome) {
 const onClose = () => {
 if (inConversationView) {
@@ -103258,6 +105973,7 @@ h(CuiTooltipLayer, null),
 renderPatOverlay()),
 showVoiceStage ? voiceStageNode : null)
 }
+
 const { renderLeftRail, renderTopToolIcons } = buildShellRailRenderers({
 view,
 meta,
@@ -103271,6 +105987,7 @@ bindBarContainerDropProps, bindBarDragProps, bindRemoveDropProps,
 menus: { moreModulesOpen, setMoreOpen, setUsageOpen, setMoreModulesOpen },
 host: { renderSlot, childSlotPrefix },
 })
+
 const moreModulesPopoverNode = renderShellMoreModulesPopover({
 view,
 open: moreModulesOpen,
@@ -103283,6 +106000,7 @@ fallbackCurrentForDiy, navigateTab, navBadgeCount,
 parseDragPayload, clearDragState, startDragSession, liveSwapNav,
 },
 })
+
 const headerUtilityProps = {
 view,
 meta,
@@ -103291,6 +106009,7 @@ menus: { moreOpen, setMoreOpen, setUsageOpen, setMoreModulesOpen, setAddSignals 
 counts: { tasks, voicePendingCount, voiceOtherPendingCount },
 actions: { renderChiefMutePill, toggleVoiceAction },
 }
+
 return renderShellThemeLayout({
 view,
 board,
@@ -103302,6 +106021,7 @@ overlays: { morePopoverNode, renderUsagePopover, moreModulesPopoverNode },
 host: { renderSlot, childSlotPrefix, secBarRef, setComposerExpanded },
 })
 }
+
 function renderShellUsagePopover(props, bottomPos = false) {
 const {
 meta, isSimpleMode, usageOpen, setUsageOpen, isChiefMuted, handleSessionMuteToggle,
@@ -103529,6 +106249,7 @@ saveUiExperienceMode('simple')
 )
 : null)
 }
+
 function buildShellRailRenderers({
 view,
 meta,
@@ -103546,7 +106267,9 @@ bindBarContainerDropProps, bindBarDragProps, bindRemoveDropProps,
 } = nav
 const { moreModulesOpen, setMoreOpen, setUsageOpen, setMoreModulesOpen } = menus
 const { renderSlot, childSlotPrefix } = host
+
 const toolMetaByKeyMap = new Map(CUI_TOOL_NAV_META.map(t => [t.key, t]))
+
 const renderToolIconBtn = (toolKey, btnClass, iconSize, withZenGlide = false, horizontal = false) => {
 const spec = toolMetaByKeyMap.get(toolKey)
 if (!spec) return null
@@ -103577,7 +106300,9 @@ withZenGlide && isCur ? h('span', { className: 'cui-prm-glide', 'aria-hidden': '
 h(Icon, { name: spec.icon, size: iconSize }),
 )
 }
+
 const showMoreModulesBtn = !isSimpleMode || isCustomNav
+
 const renderLeftRail = (withZenGlide = false) => h(
 'aside',
 {
@@ -103653,6 +106378,7 @@ renderShellMoreGridSvg(15),
 )
 : null,
 )
+
 const renderTopToolIcons = (btnClass, iconSize = 13.5) => h(
 React.Fragment,
 null,
@@ -103676,9 +106402,11 @@ setMoreModulesOpen(v => !v)
 }, renderShellMoreGridSvg(iconSize))
 : null,
 )
+
 return { renderLeftRail, renderTopToolIcons }
 }
 // === [module: src/client/v3/voice-stage.js] ===
+
 function formatVoiceCaption(raw, maxLen = 220) {
 let s = String(raw || '')
 if (!s.trim()) return ''
@@ -103688,11 +106416,12 @@ s = s.replace(/^\s{0,3}#{1,6}\s+/gm, '')
 s = s.replace(/^\s*>\s?/gm, '')
 s = s.replace(/\[([^\]]+)\]\((?:<[^>]+>|[^)]+)\)/g, '$1')
 s = s.replace(/(\*\*|__|~~|`)(.*?)\1/g, '$2')
-  s = s.replace(/[`*_~]/g, '')
+s = s.replace(/[`*_~]/g, '')
 s = s.replace(/\r?\n{2,}/g, '\n').replace(/[ \t]{2,}/g, ' ').trim()
 if (s.length > maxLen) return s.slice(0, maxLen).trimEnd() + '…'
 return s
 }
+
 const IOS_WAVE_PALETTES = {
 prism: {
 dark: [
@@ -103775,6 +106504,7 @@ light: [
 ],
 },
 }
+
 function isLightDocument() {
 if (typeof document === 'undefined' || !document.documentElement) return false
 const el = document.documentElement
@@ -103783,6 +106513,7 @@ const dt = el.getAttribute('data-ds-theme')
 const dnb = el.getAttribute('data-dnb-theme')
 return src === 'light' || dt === 'light' || dnb === 'light'
 }
+
 function ChiefVoiceModeStage({ view, themeId = CUI_DEFAULT_THEME }) {
 const activeTheme = cuiNormalizeThemeId(themeId)
 const isOpen = Boolean(view && view.voiceModeActive)
@@ -103791,6 +106522,7 @@ const settingsOpenRef = React.useRef(false)
 settingsOpenRef.current = settingsOpen
 const canvasRef = React.useRef(null)
 const stateRef = React.useRef({ stageState: 'idle', lv: 0, theme: activeTheme, isStandby: false })
+
 const isRecording = Boolean(view && view.voiceRecState === 'recording')
 const isThinking = Boolean(view && (view.voiceRecState === 'transcribing' || view.secBusy))
 const ttsPlayer = (view && view.ttsPlayer) || {}
@@ -103803,14 +106535,18 @@ const isHandsFree = Boolean(view && view.voiceHandsFree)
 const isStandby = stageState === 'idle' && Boolean(
 view && (view.voiceHandsFreeStandby || (view.voiceWakeEnabled && view.voiceWakeListening)),
 )
+
 stateRef.current = { stageState, lv, theme: activeTheme, isStandby }
+
 const exitVoice = () => {
 if (typeof runtimeRefs.exitVoiceMode === 'function') runtimeRefs.exitVoiceMode()
 else patch({ voiceModeActive: false, voiceStageMinimized: false, voiceHandsFree: false, voiceHandsFreeStandby: false, voiceHandoffDraft: '' })
 }
+
 React.useEffect(() => {
 if (!isOpen) setSettingsOpen(false)
 }, [isOpen])
+
 React.useEffect(() => {
 if (!isOpen || typeof window === 'undefined') return undefined
 const onKey = e => {
@@ -103826,12 +106562,14 @@ exitVoice()
 window.addEventListener('keydown', onKey)
 return () => window.removeEventListener('keydown', onKey)
 }, [isOpen])
+
 React.useEffect(() => {
 if (!isOpen || typeof window === 'undefined') return undefined
 const canvas = canvasRef.current
 if (!canvas || typeof canvas.getContext !== 'function') return undefined
 const ctx = canvas.getContext('2d')
 if (!ctx) return undefined
+
 let rafId = 0
 let disposed = false
 let w = 0
@@ -103839,6 +106577,7 @@ let hPx = 0
 let dpr = 1
 let amp = 0.54
 let phaseTime = 1.6
+
 const resize = () => {
 const rect = canvas.getBoundingClientRect()
 w = Math.max(120, Math.round(rect.width || 640))
@@ -103851,10 +106590,12 @@ ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 resize()
 const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null
 if (ro) ro.observe(canvas)
+
 const prefersStill = () => {
 if (canvas.closest && canvas.closest('[data-motion="still"]')) return true
 return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
+
 const drawFrame = (t) => {
 const st = stateRef.current
 const light = isLightDocument()
@@ -103863,6 +106604,7 @@ const domTheme = canvas.closest && canvas.closest('[data-cui-theme]')
 : ''
 const palSet = IOS_WAVE_PALETTES[cuiNormalizeThemeId(domTheme || st.theme)] || IOS_WAVE_PALETTES.glass
 const waves = light ? palSet.light : palSet.dark
+
 let targetAmp = 0.56
 let speedMul = 0.72
 if (st.stageState === 'recording') {
@@ -103881,17 +106623,21 @@ speedMul = 0.48
 targetAmp = 0.56 + Math.sin(t * 1.8) * 0.08
 speedMul = 0.72
 }
+
 amp += (targetAmp - amp) * 0.14
 const midY = hPx * 0.52
 const maxRise = hPx * 0.46
 const steps = Math.max(72, Math.min(180, Math.round(w / 5)))
+
 ctx.clearRect(0, 0, w, hPx)
 ctx.save()
 ctx.globalCompositeOperation = light ? 'source-over' : 'lighter'
+
 for (let i = 0; i < waves.length; i++) {
 const wv = waves[i]
 const waveAmp = maxRise * amp * wv.scale
 const ph = t * wv.speed * speedMul + wv.phase
+
 ctx.beginPath()
 for (let s = 0; s <= steps; s++) {
 const u = s / steps
@@ -103919,6 +106665,7 @@ grad.addColorStop(0.5, `rgba(${wv.color}, ${Math.min(1, wv.alpha * (light ? 0.44
 grad.addColorStop(1, `rgba(${wv.color}, ${(wv.alpha * 0.14).toFixed(3)})`)
 ctx.fillStyle = grad
 ctx.fill()
+
 ctx.beginPath()
 for (let s = 0; s <= steps; s++) {
 const u = s / steps
@@ -103939,6 +106686,7 @@ ctx.lineWidth = i === waves.length - 1 ? 1.75 : 1.15
 ctx.stroke()
 ctx.shadowBlur = 0
 }
+
 const baseGrad = ctx.createLinearGradient(0, 0, w, 0)
 baseGrad.addColorStop(0, 'rgba(255,255,255,0)')
 baseGrad.addColorStop(0.18, light ? 'rgba(30,41,59,0.08)' : 'rgba(255,255,255,0.14)')
@@ -103953,10 +106701,12 @@ ctx.lineWidth = 1.1
 ctx.stroke()
 ctx.restore()
 }
+
 if (prefersStill()) {
 drawFrame(phaseTime)
 return () => { if (ro) ro.disconnect() }
 }
+
 let lastTs = 0
 const tick = (ts) => {
 if (disposed) return
@@ -103968,13 +106718,16 @@ drawFrame(phaseTime)
 rafId = requestAnimationFrame(tick)
 }
 rafId = requestAnimationFrame(tick)
+
 return () => {
 disposed = true
 if (rafId) cancelAnimationFrame(rafId)
 if (ro) ro.disconnect()
 }
 }, [isOpen])
+
 if (!isOpen) return null
+
 const secElapsed = Math.max(0, Math.round((Number(view.voiceRecElapsedMs) || 0) / 1000))
 const rawCaption = view.voiceInterimText
 || (view.secLatestReply && view.secLatestReply.text ? view.secLatestReply.text : '')
@@ -103985,6 +106738,7 @@ const wakeHint = (() => {
 const shortN = chiefShortName(view)
 return shortN && shortN !== '助手' ? `${shortN} / 助手` : '助手'
 })()
+
 const statusTitle = stageState === 'recording'
 ? bi(`正在聆听 · ${secElapsed}s`, `Listening · ${secElapsed}s`)
 : (stageState === 'thinking'
@@ -103996,6 +106750,7 @@ const statusTitle = stageState === 'recording'
 : (isStandby
 ? bi('静默待命中 · 喊名字继续', 'Standby · Say Chief Name to Resume')
 : bi(`与 ${chiefDisplayName(view)} 语音聊天`, `Voice Chat · ${chiefDisplayName(view)}`))))
+
 const statusSub = stageState === 'recording'
 ? (isHandsFree
 ? (vadHeard
@@ -104009,6 +106764,7 @@ const statusSub = stageState === 'recording'
 : (isStandby
 ? bi(`喊「${wakeHint}」继续，或轻点声波开口`, `Say "${wakeHint}" or tap the wave`)
 : bi('轻点声波开始说话 · 按 Esc 退出', 'Tap the wave to speak · Esc to exit'))))
+
 const onWaveClick = () => {
 if (stageState === 'thinking') return
 if (store.voiceHandsFreeStandby) patch({ voiceHandsFreeStandby: false })
@@ -104027,6 +106783,7 @@ if (typeof runtimeRefs.triggerVoiceAction === 'function') {
 void runtimeRefs.triggerVoiceAction('voice_chat')
 }
 }
+
 const toggleHandsFree = () => {
 const next = !isHandsFree
 patch({ voiceHandsFree: next, voiceHandsFreeStandby: false })
@@ -104038,6 +106795,7 @@ if (next && stageState === 'idle' && typeof runtimeRefs.triggerVoiceAction === '
 void runtimeRefs.triggerVoiceAction('voice_chat')
 }
 }
+
 return h(
 'div',
 {
@@ -104218,12 +106976,14 @@ h('span', { className: 'cui-ios-btn-lbl' }, bi('退出', 'Exit'))),
 )
 }
 // === [module: src/client/components/Panel.js] ===
+
 const GITHUB_REPO_STAR_URL = 'https://github.com/gluztm/dsh-chief'
 const GITHUB_STAR_STORAGE_KEY = 'dsh-chief:github-starred-v2'
 const GITHUB_STAR_META_KEY = 'dsh-chief:github-star-meta-v1'
 const GITHUB_STAR_PENDING_KEY = 'dsh-chief:github-star-pending-v1'
 const GITHUB_STAR_PENDING_TTL_MS = 3 * 60 * 1000
 const GITHUB_STAR_ACTIVE_POLL_MS = 120 * 1000
+
 let pendingWebStarMem = null
 let lastPublicStarSyncAt = 0
 let lastClientStarSyncSeq = 0
@@ -104231,6 +106991,7 @@ const nextClientStarSyncSeq = () => {
 lastClientStarSyncSeq = Math.max(Date.now(), lastClientStarSyncSeq + 1)
 return lastClientStarSyncSeq
 }
+
 function readSavedStarState() {
 try {
 return typeof localStorage !== 'undefined' && localStorage.getItem(GITHUB_STAR_STORAGE_KEY) === '1'
@@ -104238,6 +106999,7 @@ return typeof localStorage !== 'undefined' && localStorage.getItem(GITHUB_STAR_S
 return false
 }
 }
+
 function readStarMeta() {
 try {
 if (typeof localStorage === 'undefined' || typeof localStorage.getItem !== 'function') return null
@@ -104259,6 +107021,7 @@ lastSyncAt: Number.isFinite(lastSyncAt) && lastSyncAt > 0 ? lastSyncAt : 0,
 return null
 }
 }
+
 function writeStarMeta(meta) {
 try {
 if (typeof localStorage === 'undefined' || typeof localStorage.setItem !== 'function') return
@@ -104276,6 +107039,7 @@ lastSyncAt: Number(meta.lastSyncAt) > 0 ? Number(meta.lastSyncAt) : Date.now(),
 }))
 } catch {}
 }
+
 function clearStarMeta() {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.removeItem === 'function') {
@@ -104283,6 +107047,7 @@ localStorage.removeItem(GITHUB_STAR_META_KEY)
 }
 } catch {}
 }
+
 function normalizePendingStar(raw) {
 if (!raw || typeof raw !== 'object') return null
 const startedAt = Number(raw.startedAt)
@@ -104304,6 +107069,7 @@ leftAt: Number.isFinite(leftAt) && leftAt > 0 ? leftAt : 0,
 calibrated: Number.isFinite(calibrated) && calibrated > 0 ? Math.round(calibrated) : 0,
 }
 }
+
 function clearPendingStar() {
 pendingWebStarMem = null
 try {
@@ -104312,6 +107078,7 @@ sessionStorage.removeItem(GITHUB_STAR_PENDING_KEY)
 }
 } catch {}
 }
+
 function readPendingStar() {
 const fromMem = normalizePendingStar(pendingWebStarMem)
 if (fromMem) return fromMem
@@ -104331,6 +107098,7 @@ sessionStorage.removeItem(GITHUB_STAR_PENDING_KEY)
 } catch {}
 return null
 }
+
 function writePendingStar(next) {
 const norm = normalizePendingStar(next)
 if (!norm) {
@@ -104345,12 +107113,14 @@ sessionStorage.setItem(GITHUB_STAR_PENDING_KEY, JSON.stringify(norm))
 } catch {}
 return norm
 }
+
 function formatGithubStarCount(n) {
 const num = Number(n)
 if (!Number.isFinite(num) || num < 0) return ''
 if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'k'
 return String(Math.round(num))
 }
+
 function GithubStarButton({ ghState }) {
 const gs = ghState && typeof ghState === 'object' ? ghState : {}
 const [localStarred, setLocalStarred] = React.useState(readSavedStarState)
@@ -104360,14 +107130,17 @@ const verifyingReturnRef = React.useRef(false)
 const watchTimerRef = React.useRef(null)
 const recheckTimersRef = React.useRef([])
 const unmountedRef = React.useRef(false)
+
 const ghSynced = gs.syncedVia === 'gh' && typeof gs.starred === 'boolean'
 const starred = ghSynced ? Boolean(gs.starred) : localStarred
+
 const gsRef = React.useRef(gs)
 gsRef.current = gs
 const ghSyncedRef = React.useRef(ghSynced)
 ghSyncedRef.current = ghSynced
 const starredRef = React.useRef(starred)
 starredRef.current = starred
+
 const clearWatchTimers = () => {
 if (watchTimerRef.current) {
 clearTimeout(watchTimerRef.current)
@@ -104378,6 +107151,7 @@ for (const tid of recheckTimersRef.current) clearTimeout(tid)
 recheckTimersRef.current = []
 }
 }
+
 const persistLocalStar = val => {
 try {
 if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
@@ -104385,9 +107159,11 @@ localStorage.setItem(GITHUB_STAR_STORAGE_KEY, val ? '1' : '0')
 }
 } catch {}
 }
+
 const isPendingApplicable = pending => Boolean(
 pending && ((pending.mode === 'unstar' && starredRef.current) || (pending.mode === 'star' && !starredRef.current)),
 )
+
 const restorePersistedLocalStar = (liveCount = null) => {
 starredRef.current = true
 setLocalStarred(true)
@@ -104403,6 +107179,7 @@ lastKnownCount: effectiveCount !== null ? effectiveCount : (meta ? meta.lastKnow
 lastSyncAt: Date.now(),
 })
 }
+
 const markVerifiedStarred = (showThanks = false, liveCount = null) => {
 clearPendingStar()
 clearWatchTimers()
@@ -104426,6 +107203,7 @@ notice: bi('🎉 检测到仓库 Star +1，感谢你的支持！', '🎉 Star co
 })
 }
 }
+
 const markVerifiedUnstarred = (showNotice = false) => {
 clearPendingStar()
 clearWatchTimers()
@@ -104440,6 +107218,7 @@ notice: bi('☆ 检测到仓库 Star -1，已同步取消本机点亮状态', '�
 })
 }
 }
+
 const reconcileLitStarWithLiveCount = (liveCount, showNotice = false) => {
 if (!starredRef.current || ghSyncedRef.current || typeof liveCount !== 'number' || !Number.isFinite(liveCount)) {
 return false
@@ -104457,6 +107236,7 @@ return false
 }
 const pending = readPendingStar()
 const refCnt = typeof meta.lastKnownCount === 'number' ? meta.lastKnownCount : meta.litCount
+
 if (pending && pending.mode === 'unstar' && typeof refCnt === 'number' && cleanLive < refCnt) {
 markVerifiedUnstarred(showNotice)
 return true
@@ -104469,6 +107249,7 @@ lastSyncAt: Date.now(),
 })
 return false
 }
+
 const verifyStarOnReturn = async (_reason = 'focus') => {
 if (unmountedRef.current) return false
 const pending = readPendingStar()
@@ -104559,6 +107340,7 @@ return false
 verifyingReturnRef.current = false
 }
 }
+
 const schedulePendingWatch = () => {
 if (unmountedRef.current) return
 if (watchTimerRef.current) {
@@ -104582,10 +107364,12 @@ scheduleRef.current()
 }
 }, delay)
 }
+
 const verifyRef = React.useRef(verifyStarOnReturn)
 verifyRef.current = verifyStarOnReturn
 const scheduleRef = React.useRef(schedulePendingWatch)
 scheduleRef.current = schedulePendingWatch
+
 React.useEffect(() => {
 unmountedRef.current = false
 let bootRecheckTimer = null
@@ -104610,6 +107394,7 @@ if (!backendSynced) {
 if (res.persistedState === 'starred' || (res.persistedState !== 'unstarred' && res.persistedStarred)) {
 if (!starredRef.current) restorePersistedLocalStar(res.starCount)
 } else if (res.persistedState === 'unstarred' && starredRef.current && !readPendingStar()) {
+
 clearStarMeta()
 starredRef.current = false
 setLocalStarred(false)
@@ -104645,6 +107430,7 @@ if (bootRecheckTimer) clearTimeout(bootRecheckTimer)
 clearWatchTimers()
 }
 }, [])
+
 React.useEffect(() => {
 if (!ghSynced) {
 if ((gs.persistedState === 'starred' || (gs.persistedState !== 'unstarred' && gs.persistedStarred)) && !starredRef.current) {
@@ -104670,6 +107456,7 @@ setLocalStarred(false)
 persistLocalStar(false)
 }
 }, [ghSynced, gs.starred, gs.persistedStarred, gs.persistedState, gs.persistedRevision, gs.starCount])
+
 React.useEffect(() => {
 const triggerReturnCheck = (reason) => {
 const pending = readPendingStar()
@@ -104701,6 +107488,7 @@ reconcileLitStarWithLiveCount(res.starCount, true)
 })
 }
 }
+
 const onBlur = () => {
 const pending = readPendingStar()
 if (pending && isPendingApplicable(pending) && !pending.leftAt) {
@@ -104715,6 +107503,7 @@ if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
 triggerReturnCheck('visibility')
 }
 }
+
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
 window.addEventListener('blur', onBlur)
 window.addEventListener('focus', onFocus)
@@ -104733,12 +107522,14 @@ document.removeEventListener('visibilitychange', onVisibilityChange)
 }
 }
 }, [])
+
 React.useEffect(() => {
 if (!burstKey) return undefined
 setBursting(true)
 const timer = setTimeout(() => setBursting(false), 720)
 return () => clearTimeout(timer)
 }, [burstKey])
+
 const handleMouseEnter = () => {
 if (ghSyncedRef.current) return
 if ((Date.now() - lastPublicStarSyncAt) <= 8000) return
@@ -104750,6 +107541,7 @@ reconcileLitStarWithLiveCount(res.starCount, true)
 }
 })
 }
+
 const startPendingWebStar = (mode = 'star') => {
 const nextMode = mode === 'unstar' ? 'unstar' : 'star'
 const curGs = gsRef.current
@@ -104800,8 +107592,10 @@ minSeen: res.starCount,
 }
 scheduleRef.current()
 }
+
 const handleStarClick = (e) => {
 if (e && typeof e.stopPropagation === 'function') e.stopPropagation()
+
 if (ghSynced && starred && e && e.shiftKey) {
 e.preventDefault()
 setBurstKey(k => k + 1)
@@ -104813,6 +107607,7 @@ patch({ notice: bi('☆ 已通过本机 gh CLI 取消仓库 Star 同步', '☆ U
 })
 return
 }
+
 if (gs.ghAvailable && gs.ghAuthenticated && !starred) {
 if (e && typeof e.preventDefault === 'function') e.preventDefault()
 void toggleGithubStarApi({ desired: true }).then(res => {
@@ -104831,6 +107626,7 @@ markVerifiedStarred(false, res.starCount)
 patch({ notice: bi('✨ 你的 GitHub 账号此前已点亮过本仓库～', '✨ You already starred gluztm/dsh-chief on GitHub!') })
 return
 }
+
 startPendingWebStar('star')
 try {
 if (typeof window !== 'undefined' && typeof window.open === 'function') {
@@ -104846,6 +107642,7 @@ notice: bi(
 })
 return
 }
+
 if (!starred) {
 startPendingWebStar('star')
 } else {
@@ -104863,6 +107660,7 @@ notice: starred
 ),
 })
 }
+
 return h(
 'a',
 {
@@ -104912,6 +107710,7 @@ h(Icon, { name: 'star', size: 13, filled: starred }),
 ),
 )
 }
+
 function ChiefWorkStageOverlay({ fx }) {
 const fxKey = fx && fx.label ? String(fx.token || fx.id || (fx.tone || 'neon') + ':' + String(fx.label)) : ''
 const [dismissedKey, setDismissedKey] = React.useState('')
@@ -104974,6 +107773,7 @@ bi('点任意处收起遮罩，外框亮着说明后台还在跑', 'Click anywhe
 : null,
 )
 }
+
 function PanelInner(props) {
 const view = useStore()
 const [composerExpanded, setComposerExpanded] = React.useState(false)
@@ -104981,15 +107781,18 @@ const isPage = !!(props && props.variant === 'main')
 const isDock = !!(props && props.variant === 'dock')
 const inConvView = !!(props && props.inConversationView)
 const selfRef = React.useRef(null)
+
 const secBarRef = React.useRef(null)
 const activeSkin = (view && view.uiSkin) || DEFAULT_UI_SKIN
 const effectiveSkin = (view && view.diyPreviewCustom) ? 'custom' : activeSkin
 const v3Theme = cuiThemeFromSkin(activeSkin)
+
 React.useEffect(() => {
 if (['classic', 'glass', 'editorial', 'botanical', 'starlight', 'class'].includes(activeSkin)) {
 cuiSaveTheme(cuiThemeFromSkin(activeSkin))
 }
 }, [activeSkin])
+
 const selectV3Theme = nextId => {
 cuiSaveTheme(nextId)
 const skinKey = cuiSkinFromTheme(nextId)
@@ -104997,9 +107800,11 @@ saveUiSkin(skinKey)
 const spec = CUI_THEMES[nextId]
 if (spec) patch({ notice: bi(`已切换：${spec.nameZh}`, `Theme: ${spec.nameEn}`) })
 }
+
 React.useEffect(() => {
 setComposerExpanded(false)
 }, [view && view.tab, view && view.settingsOpen])
+
 React.useEffect(() => {
 try {
 if (typeof document !== 'undefined') {
@@ -105011,6 +107816,7 @@ window.dispatchEvent(new CustomEvent('dnb-skin-change', { detail: { skin: active
 }
 } catch {}
 }, [activeSkin])
+
 React.useEffect(() => {
 if (!isDock && !isPage && !view.open) return undefined
 const onShortcut = e => {
@@ -105092,6 +107898,7 @@ clearQuotedTask()
 document.addEventListener('keydown', onShortcut)
 return () => document.removeEventListener('keydown', onShortcut)
 }, [isDock, isPage, view.open])
+
 React.useEffect(() => {
 const host = isDock || isPage || view.open ? selfRef.current : null
 if (!host) return undefined
@@ -105113,9 +107920,12 @@ clearInterval(timer)
 clearTimeout(first)
 }
 }, [view.open, isDock, isPage])
+
 if (!isPage && !isDock && !view.open) return null
+
 const board = view.board
 const meta = view.chiefMeta || {}
+
 return h(
 React.Fragment,
 null,
@@ -105218,13 +108028,16 @@ onSelectV3Theme: selectV3Theme,
 githubStarNode: h(GithubStarButton, { ghState: view.githubStarState }),
 voiceStageNode: h(ChiefVoiceModeStage, { view, themeId: v3Theme }),
 }),
+
 h(ChiefVoiceController, { view }),
+
 h(ChiefWorkStageOverlay, {
 fx: (((view.uiExperienceMode || 'simple') !== 'expert' && !view.classicSimple && !view.settingsOpen && (view.tab || 'chief') === 'chief')
 || (view.voiceModeActive && !view.voiceStageMinimized))
 ? null
 : (view.chiefWorkFx || (meta && meta.activeWork) || null),
 }),
+
 h(ChiefRiskConfirmModal, { view }),
 h(SafetyGuardConfirmModal, { view }),
 h(OperationApprovalModal, { view }),
@@ -105243,13 +108056,16 @@ h(PeerLinkConfirmModal, { view }),
 h(HandoffWarnModal, { view }),
 h(CustomThemeModal, { view }),
 h(CuiMissionSwapModal, { view }),
+
 view.notice ? h('div', { className: 'dnb-toast' }, view.notice) : null,
 ),
 )
 }
+
 function Panel(props) {
 return h(ChiefErrorBoundary, null, h(PanelInner, props))
 }
+
 function useIsSubagentSession(sessionId) {
 const [isSub, setIsSub] = React.useState(isSubagentSessionId(sessionId))
 React.useEffect(() => {
@@ -105277,6 +108093,7 @@ try { unsubSessions() } catch {}
 }, [sessionId])
 return isSub
 }
+
 function SessionProbe(props) {
 const sessionId = props && props.sessionId ? String(props.sessionId) : ''
 const inputActions = props ? props.inputActions : null
@@ -105291,6 +108108,7 @@ return () => adoptSession('header', '')
 }, [sessionId, inputActions, isSubagent])
 return null
 }
+
 function useDockShown() {
 const view = useStoreSelector(s => ({ dock: s.dock }))
 const [expanded, setExpanded] = React.useState(() => rightbarExpanded())
@@ -105305,6 +108123,7 @@ return () => clearInterval(timer)
 }, [])
 return !!(view.dock && expanded)
 }
+
 function ChiefIcon(props) {
 const size = props && typeof props.size === 'number' && props.size > 0 ? props.size : 18
 const active = !!(props && props.active)
@@ -105328,6 +108147,7 @@ h('path', { d: 'M8.5 10h5.5M8.5 13.5h7M8.5 17h4' }),
 h('path', { d: 'M18 3l.9 2.1L21 6l-2.1.9L18 9l-.9-2.1L15 6l2.1-.9L18 3z' }),
 )
 }
+
 function TriggerButton(props) {
 const view = useStoreSelector(s => ({ board: s.board, chiefMeta: s.chiefMeta, open: s.open, panel: s.panel }))
 const tasks = (view.board && Array.isArray(view.board.tasks)) ? view.board.tasks : []
@@ -105354,6 +108174,7 @@ compact ? null : h('span', null, bi(BRAND_NAME, 'DSH Chief')),
 badgeCount ? h('span', { className: 'dnb-count' }, String(badgeCount)) : null,
 )
 }
+
 function ComposerEntry(props) {
 const view = useStoreSelector(s => ({ placementPref: s.placementPref }))
 const sessionId = props && props.sessionId ? String(props.sessionId) : ''
@@ -105372,6 +108193,7 @@ if (isSubagent && pref.hideInSubagent !== false) return null
 if (pref.showComposerEntry === false) return null
 return h(React.Fragment, null, h(Style, null), h(TriggerButton, { compact: true }))
 }
+
 function CornerTrigger() {
 const view = useStoreSelector(s => ({ convView: s.convView, open: s.open, panel: s.panel, placementPref: s.placementPref, sessionId: s.sessionId }))
 const dockShown = useDockShown()
@@ -105420,6 +108242,7 @@ color: 'var(--dsw-alias-label-primary)',
 h(ChiefIcon, { size: 17 }),
 )
 }
+
 function MainPanel() {
 const [request] = React.useState(() => runtimeRefs.simplePageRequest)
 React.useLayoutEffect(() => {
@@ -105437,6 +108260,7 @@ if (store.panel === SIDE_ID) patch({ panel: '' })
 }, [])
 return h('div', { className: 'dnb-page' }, h(Panel, { variant: 'main' }))
 }
+
 function ConversationChiefView(props) {
 const view = useStoreSelector(s => ({ placementPref: s.placementPref }))
 const sessionId = props && props.sessionId ? String(props.sessionId) : ''
@@ -105444,6 +108268,7 @@ const inputActions = props ? props.inputActions : null
 const openView = props && typeof props.openView === 'function' ? props.openView : null
 const isSubagent = useIsSubagentSession(sessionId)
 const [allowSubPreview, setAllowSubPreview] = React.useState(false)
+
 React.useEffect(() => {
 runtimeRefs.convViewOpenView = openView
 patch({ convView: true })
@@ -105452,6 +108277,7 @@ if (runtimeRefs.convViewOpenView === openView) runtimeRefs.convViewOpenView = nu
 if (store.convView) patch({ convView: false })
 }
 }, [openView])
+
 React.useEffect(() => {
 if (!sessionId || isSubagent) {
 adoptSession('conv-view', '')
@@ -105460,6 +108286,7 @@ return undefined
 adoptSession('conv-view', sessionId, inputActions)
 return () => adoptSession('conv-view', '')
 }, [sessionId, inputActions, isSubagent])
+
 const hideSub = (view.placementPref && view.placementPref.hideInSubagent) !== false
 if (isSubagent && hideSub && !allowSubPreview) {
 return h(
@@ -105500,6 +108327,7 @@ onClick: () => setAllowSubPreview(true),
 ),
 )
 }
+
 return h(
 'div',
 {
@@ -105510,6 +108338,7 @@ className: 'dnb-page dnb-conv-page',
 h(Panel, { variant: 'main', inConversationView: true, openView, renderSlot: props && props.renderSlot, childSlotPrefix: 'chief.conv' }),
 )
 }
+
 function SidebarChiefTab(props) {
 const sessionId = props && props.sessionId ? String(props.sessionId) : ''
 const isSubagent = useIsSubagentSession(sessionId)
@@ -105532,12 +108361,14 @@ return () => adoptSession('dock', '')
 return h('div', { className: 'dnb-page dnb-dock-page' }, h(Panel, { variant: 'dock', renderSlot: props && props.renderSlot, childSlotPrefix: 'chief.panel' }))
 }
 // === [module: src/client/v3/settings-section.js] ===
+
 function cuiNsFmtTok(n) {
 const val = Math.max(0, Math.round(Number(n) || 0))
 if (val >= 1_000_000) return (val / 1_000_000).toFixed(2).replace(/\.00$/, '') + 'M'
 if (val >= 1_000) return (val / 1_000).toFixed(1).replace(/\.0$/, '') + 'K'
 return String(val)
 }
+
 function cuiNsSection(key, title, hint, children) {
 return h(
 'section',
@@ -105551,6 +108382,7 @@ hint ? h('p', null, hint) : null,
 h('div', { className: 'cui-ns-body' }, children),
 )
 }
+
 function ChiefSettingsSection(props = {}) {
 const view = useStoreSelector(s => ({
 autoInject: s.autoInject,
@@ -105573,6 +108405,7 @@ const ledger = (view.secView && view.secView.llmLedger) || meta.llmLedgerSummary
 const mr = ledger.managedRun || {}
 const activeSkin = (view && view.uiSkin) || 'glass'
 const v3Theme = cuiThemeFromSkin(activeSkin)
+
 const savedName = String(meta.chiefName || '').trim()
 const [nameDraft, setNameDraft] = React.useState(savedName)
 const [callsDraft, setCallsDraft] = React.useState(null)
@@ -105593,6 +108426,7 @@ const [saving, setSaving] = React.useState(false)
 const [advDetailsOpen, setAdvDetailsOpen] = React.useState(false)
 const noteTimerRef = React.useRef(null)
 const nsExportPlan = cuiPortabilityPlanExport(nsExportScopes)
+
 const jumpToNsSection = (id, openAdvanced = false) => e => {
 if (e && e.preventDefault) e.preventDefault()
 if (openAdvanced && !advDetailsOpen) setAdvDetailsOpen(true)
@@ -105604,14 +108438,17 @@ try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }) } catch {}
 }
 }, openAdvanced ? 40 : 0)
 }
+
 const flashNote = text => {
 setNoteMsg(text)
 if (noteTimerRef.current) clearTimeout(noteTimerRef.current)
 noteTimerRef.current = setTimeout(() => setNoteMsg(''), 2600)
 }
+
 React.useEffect(() => {
 setNameDraft(savedName)
 }, [savedName])
+
 React.useEffect(() => {
 if (view.sessionId && meta.sessionEnabled !== false) void loadChiefModels()
 if (simple) {
@@ -105624,6 +108461,7 @@ return () => {
 if (noteTimerRef.current) clearTimeout(noteTimerRef.current)
 }
 }, [simple, view.sessionId, meta.sessionEnabled])
+
 const uiLangVal = view.uiLangPref || meta.uiLang || getUiLangPref()
 const placementPref = (view && view.placementPref) || {
 placement: 'both',
@@ -105637,6 +108475,7 @@ const placementMode = placementPref.placement || 'both'
 const hostGlassOn = Boolean(view.hostGlass)
 const fontScaleVal = view.fontScale || 'standard'
 const claudeFontVal = view.claudeFont || 'official'
+
 const perm = meta.permissionMode || 'advisor'
 const rm = meta.runMode || 'off'
 const activePreset = (perm === 'advisor' && rm === 'off')
@@ -105645,19 +108484,24 @@ const activePreset = (perm === 'advisor' && rm === 'off')
 ? 'collab'
 : ((perm === 'chief' && rm === 'managed') ? 'away' : ''))
 const presets = presetList()
+
 const savedTts = (meta.tts && typeof meta.tts === 'object') ? meta.tts : {}
 const ttsProv = savedTts.provider || 'deepseek'
 const ttsVoice = savedTts.voiceId || (ttsProv === 'deepseek' ? 'stella' : 'alloy')
 const ttsPlayer = view.ttsPlayer || {}
+
 const maxCalls = Number(meta.managedBudgetMaxCalls ?? (ledger.budget && ledger.budget.maxCalls) ?? 0)
 const maxTokens = Number(meta.managedBudgetMaxTokens ?? (ledger.budget && ledger.budget.maxTokens) ?? 0)
+
 const globalSafetyOn = meta.globalSafetyGuardEnabled !== false
 const sessionSafetyOn = meta.sessionSafetyGuardEnabled !== false
 const effectiveSafetyOn = Boolean(globalSafetyOn && sessionSafetyOn && (!meta.tacticalModes || meta.tacticalModes.safetyGuardEnabled !== false))
+
 const saveSec = async (body, msgZh, msgEn) => {
 const res = await updateSecConfig(body)
 if (res && res.ok !== false) flashNote(bi(msgZh, msgEn))
 }
+
 const nicknameEditor = renderCuiNicknameEditorBlock({
 variant: 'native',
 key: 'name',
@@ -105681,6 +108525,7 @@ saveUiSkin(cuiSkinFromTheme(nextId))
 const spec = CUI_THEMES[nextId]
 flashNote(bi(`已切换主题：${spec ? spec.nameZh : nextId}`, `Theme: ${spec ? spec.nameEn : nextId}`))
 }
+
 const commitCalls = () => {
 if (callsDraft === null) return
 const raw = Math.max(0, Math.round(Number(callsDraft) || 0))
@@ -105688,6 +108533,7 @@ const val = raw === 0 ? 0 : Math.min(500, Math.max(3, raw))
 setCallsDraft(null)
 void saveSec({ managedBudgetMaxCalls: val }, '调用上限已保存', 'Call cap saved')
 }
+
 const runVoiceProbe = async () => {
 setTtsBusy(true)
 setTtsProbeMsg('')
@@ -105721,6 +108567,7 @@ void fetchChiefTtsStatusApi()
 setTtsBusy(false)
 }
 }
+
 const glassPreference = h(
 'div',
 { key: 'host-glass', className: 'cui-ns-row' },
@@ -105861,6 +108708,7 @@ h('h2', null, `${chiefDisplayName(view)} · v${EXPECTED_BACKEND_BUILD}`),
 toggleMode,
 h('p', null, bi('全局偏好已并入 DSH 原生设置，进阶选项按需展开。', 'Global Chief preferences integrated directly into DSH Settings.')),
 ),
+
 h(
 'nav',
 { className: 'cui-ns-sticky-nav', 'aria-label': bi('设置分组导航', 'Settings Sections') },
@@ -105871,12 +108719,14 @@ h('a', { href: '#cui-ns-alerts-safety', onClick: jumpToNsSection('cui-ns-alerts-
 h('a', { href: '#cui-ns-portability', onClick: jumpToNsSection('cui-ns-portability') }, bi('迁移与排障', 'Backup & Export')),
 h('a', { href: '#cui-ns-extensions', onClick: jumpToNsSection('cui-ns-extensions') }, bi('卫星扩展', 'Extensions')),
 ),
+
 cuiNsSection(
 'appearance',
 bi('身份与视觉质感', 'Identity & Visual Style'),
 bi('设置助手称呼、界面风格及宿主壁纸通透效果。', 'Configure Chief name, UI architecture, and frosted glass.'),
 [
 nicknameEditor,
+
 h(
 'div',
 { key: 'chatter', className: 'cui-ns-row', style: { flexWrap: 'wrap' } },
@@ -105903,6 +108753,7 @@ onClick: () => void saveSec({ chatterMode: opt.key, _quietToast: true }, opt.tip
 }),
 ),
 ),
+
 renderCuiAdvisorSettingsBlock({
 variant: 'native',
 key: 'advisor-settings',
@@ -105910,6 +108761,7 @@ meta,
 modelsCatalog: view.secModelsCatalog,
 onSave: saveSec,
 }),
+
 h(
 'div',
 { key: 'theme-grid', style: { display: 'grid', gap: 6 } },
@@ -105947,6 +108799,7 @@ h('span', null, bi(spec.taglineZh, spec.taglineEn)),
 }),
 ),
 ),
+
 h(
 'div',
 { key: 'font-scale', className: 'cui-ns-row' },
@@ -105975,6 +108828,7 @@ flashNote(bi(`已切换字号：${opt.label}`, `Font size: ${opt.label}`))
 ),
 ),
 ),
+
 h(
 'div',
 { key: 'claude-font', className: 'cui-ns-row' },
@@ -106002,7 +108856,9 @@ flashNote(bi(`已切换纸感字体：${opt.label}`, `Paper font: ${opt.label}`)
 ),
 ),
 ),
+
 glassPreference,
+
 renderCuiLanguageSelectorBlock({
 variant: 'native',
 key: 'lang',
@@ -106011,6 +108867,7 @@ onSelect: k => void saveSec({ uiLang: k }, '语言偏好已更新', 'Language up
 }),
 ],
 ),
+
 cuiNsSection(
 'presets',
 bi('场景运行节奏', 'Collaboration Presets'),
@@ -106041,6 +108898,7 @@ h('span', null, `${p.tag} · ${p.desc}`)),
 ),
 ],
 ),
+
 h(
 'details',
 {
@@ -106071,6 +108929,7 @@ savePlacementPref({ placement: k })
 flashNote(bi('席位布局已更新', 'Placement saved'))
 },
 }),
+
 h(
 'div',
 { key: 'composer-btn', className: 'cui-ns-row' },
@@ -106083,6 +108942,7 @@ flashNote(bi('入口设置已更新', 'Entry updated'))
 },
 }),
 ),
+
 h(
 'div',
 { key: 'corner-btn', className: 'cui-ns-row' },
@@ -106095,6 +108955,7 @@ flashNote(bi('入口设置已更新', 'Entry updated'))
 },
 }),
 ),
+
 h(
 'div',
 { key: 'auto-enable', className: 'cui-ns-row' },
@@ -106108,6 +108969,7 @@ onChange: on => void saveSec({ defaultAutoEnableSessions: on }, '默认会话开
 ),
 ],
 ),
+
 cuiNsSection(
 'voice',
 bi('语音面聊与播报', 'Voice Stage & TTS'),
@@ -106146,6 +109008,7 @@ format: opt.key === 'deepseek' ? 'wav' : (opt.key === 'openai-compat' ? 'mp3' : 
 ),
 ),
 ),
+
 ttsProv === 'deepseek'
 ? h(
 'div',
@@ -106186,6 +109049,7 @@ browserVoices.map(v => h('option', { key: v.name, value: v.name }, v.name)),
 ),
 )
 : null),
+
 h(
 'div',
 { key: 'speed', className: 'cui-ns-row' },
@@ -106204,6 +109068,7 @@ onClick: () => void saveSec({ tts: { ...savedTts, speed: sp } }, `语速 ${sp}x 
 ),
 ),
 ),
+
 h(
 'div',
 { key: 'tts-auto', className: 'cui-ns-row' },
@@ -106215,6 +109080,7 @@ checked: Boolean(savedTts.enabled),
 onChange: on => void saveSec({ tts: { ...savedTts, enabled: on } }, '自动播报设置已保存', 'Auto-speak saved'),
 }),
 ),
+
 h(
 'div',
 { key: 'vad', className: 'cui-ns-row' },
@@ -106226,6 +109092,7 @@ checked: Boolean(savedTts.handsFreeVad),
 onChange: on => void saveSec({ tts: { ...savedTts, handsFreeVad: on } }, 'VAD 设置已保存', 'VAD setting saved'),
 }),
 ),
+
 h(
 'div',
 { key: 'wake-word', className: 'cui-ns-row', 'data-cui-wake-setting': '1' },
@@ -106239,6 +109106,7 @@ if (typeof runtimeRefs.toggleWakeWord === 'function') void runtimeRefs.toggleWak
 },
 }),
 ),
+
 savedTts.handsFreeVad
 ? h(
 'div',
@@ -106259,6 +109127,7 @@ onClick: () => void saveSec({ tts: { ...savedTts, vadSilenceMs: opt.ms } }, '停
 ),
 )
 : null,
+
 h(
 'div',
 { key: 'tts-probe', className: 'cui-ns-input-row' },
@@ -106280,6 +109149,7 @@ ttsProbeMsg ? h('span', { className: 'cui-ns-hint' }, ttsProbeMsg) : null,
 h(CuiSttSettingsPanel, { key: 'open-stt', view, flashNote }),
 ],
 ),
+
 cuiNsSection(
 'alerts-safety',
 bi('提醒、用量上限与安全护栏', 'Alerts, Budget & Safety'),
@@ -106298,6 +109168,7 @@ h('div', { className: 'cui-ns-stat-cell' },
 h('span', { className: 'cui-ns-hint' }, bi('本轮托管计数', 'Managed Run')),
 h('b', null, `${mr.calls || 0} / ${maxCalls > 0 ? maxCalls : '∞'}`)),
 ),
+
 h(
 'div',
 { key: 'desktop-notify', className: 'cui-ns-row' },
@@ -106310,6 +109181,7 @@ void saveSec({ notifyEnabled: on }, '桌面通知设置已更新', 'Alerts updat
 },
 }),
 ),
+
 h(
 'div',
 { key: 'tab-badge', className: 'cui-ns-row' },
@@ -106322,6 +109194,7 @@ flashNote(bi('标题角标已更新', 'Tab badge updated'))
 },
 }),
 ),
+
 h(
 'div',
 { key: 'auto-summary', className: 'cui-ns-row' },
@@ -106335,6 +109208,7 @@ flashNote(bi('摘要附带设置已保存', 'Auto-summary saved'))
 },
 }),
 ),
+
 h(
 'div',
 { key: 'idle-guard', className: 'cui-ns-row' },
@@ -106348,6 +109222,7 @@ flashNote(bi('防卡住提醒已保存', 'Idle guard saved'))
 },
 }),
 ),
+
 renderCuiManagedBudgetCapBlock({
 variant: 'native',
 key: 'budget-caps',
@@ -106359,6 +109234,7 @@ onCommitCalls: commitCalls,
 onSelectMaxTokens: (val, label) => void saveSec({ managedBudgetMaxTokens: val }, `Token 上限：${label}`, `Max tokens: ${label}`),
 onResetBudget: () => void saveSec({ resetManagedBudget: true }, '本轮托管计数已清零', 'Budget reset'),
 }),
+
 h(
 'div',
 { key: 'open-adv', className: 'cui-ns-input-row', style: { paddingTop: 4 } },
@@ -106383,6 +109259,7 @@ openChiefInMainPage()
 ),
 ),
 ),
+
 cuiNsSection(
 'portability',
 bi('备份导出与 AI 快照', 'Backup Export & Snapshot'),
@@ -106504,6 +109381,7 @@ h('div', { key: opt.key }, `• ${bi(opt.zhShort, opt.enShort)}：${bi(opt.zhHin
 ),
 ],
 ),
+
 cuiNsSection(
 'extensions',
 bi('卫星扩展与插件总线', 'Satellite Extensions'),
@@ -106517,6 +109395,7 @@ extensions: meta.extensionsMeta || {},
 }),
 ],
 ),
+
 (() => {
 const tm = meta.tacticalModes || {}
 const smartOn = Boolean(tm.autoCompact !== false && tm.smartCompact !== false)
@@ -106571,14 +109450,17 @@ subagentAutoRetireEnabled: true,
 }, '已恢复最佳实践默认配置', 'Restored recommended defaults'),
 }, bi('恢复最佳实践', 'Restore defaults')))))
 })(),
+
 noteMsg ? h('div', { className: 'cui-ns-note' }, noteMsg) : null,
 ),
 )
 }
 // === [module: src/client/v3/compaction-divider.js] ===
+
 const CUI_CMP_STYLE_ID = 'dsh-chief-compaction-divider-style'
 const CUI_CMP_CACHE_TTL_MS = 15000
 const _cuiCmpSessionCache = new Map()
+
 const CUI_CMP_RAW_CSS = `
 .cui-cmp-wrap {
   width: 100%;
@@ -107023,6 +109905,7 @@ html[data-ds-theme-source="light"] .cui-cmp-error {
   color: #b91c1c;
 }
 `
+
 function ensureCuiCompactionDividerStyle() {
 ensureHeadStyleTag(
 CUI_CMP_STYLE_ID,
@@ -107031,6 +109914,7 @@ CUI_CMP_STYLE_ID,
 expandLightThemeSelectors(CUI_CMP_RAW_CSS),
 )
 }
+
 function cuiCmpResolveEffectiveSessionId(props, storeView) {
 const s = props && props.session && typeof props.session === 'object' ? props.session : null
 return String(
@@ -107041,6 +109925,7 @@ return String(
 || '',
 ).trim()
 }
+
 function cuiCmpFormatStats(compaction) {
 if (!compaction || typeof compaction !== 'object') return ''
 const parts = []
@@ -107057,6 +109942,7 @@ parts.push(bi(`约 ${tokStr}`, `~${tokStr} tok`))
 }
 return parts.join(' · ')
 }
+
 function cuiCmpFetchSessionEnabled(sid) {
 const cached = _cuiCmpSessionCache.get(sid)
 const now = Date.now()
@@ -107088,6 +109974,7 @@ entry.promise = null
 _cuiCmpSessionCache.set(sid, entry)
 return entry.promise
 }
+
 function useCuiCmpChiefActive(props, storeView) {
 const sid = cuiCmpResolveEffectiveSessionId(props, storeView)
 const isSub = Boolean((props && props.session && props.session.subagent) || (sid && isSubagentSessionId(sid)))
@@ -107100,12 +109987,14 @@ const storeExactMatch = Boolean(
 && typeof storeView.chiefMeta.sessionEnabled === 'boolean',
 )
 const storeEnabled = storeExactMatch ? Boolean(storeView.chiefMeta.sessionEnabled) : null
+
 const [fetchedEnabled, setFetchedEnabled] = React.useState(() => {
 if (isSub || !sid) return false
 if (storeEnabled !== null) return storeEnabled
 const cached = _cuiCmpSessionCache.get(sid)
 return cached && typeof cached.enabled === 'boolean' ? cached.enabled : false
 })
+
 React.useEffect(() => {
 if (isSub || !sid) {
 setFetchedEnabled(false)
@@ -107121,10 +110010,12 @@ if (alive) setFetchedEnabled(Boolean(on))
 })
 return () => { alive = false }
 }, [sid, isSub, storeEnabled])
+
 if (isSub || !sid) return false
 if (storeEnabled !== null) return storeEnabled
 return Boolean(fetchedEnabled)
 }
+
 function cuiCmpCopySummaryText(text) {
 const val = String(text || '')
 if (!val) return false
@@ -107149,6 +110040,7 @@ return Boolean(ok)
 } catch {}
 return false
 }
+
 function CuiCmpBoxIcon() {
 return h(
 'svg',
@@ -107167,6 +110059,7 @@ h('path', { d: 'M5 10v8.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V10' }),
 h('path', { d: 'M10 14h4' }),
 )
 }
+
 function CuiCmpChevronIcon({ open }) {
 return h(
 'svg',
@@ -107184,11 +110077,13 @@ strokeLinejoin: 'round',
 h('path', { d: 'm6 9 6 6 6-6' }),
 )
 }
+
 const CUI_CMP_SUMMARY_CACHE_MAX = 64
 const CUI_CMP_REMOTE_TIMEOUT_MS = 12_000
 const _cuiCmpSummaryCache = new Map()
 const _cuiCmpLoaderIds = new WeakMap()
 let _cuiCmpNextLoaderId = 1
+
 function cuiCmpLoaderIdentity(fn) {
 if (typeof fn !== 'function') return 'none'
 let id = _cuiCmpLoaderIds.get(fn)
@@ -107198,6 +110093,7 @@ _cuiCmpLoaderIds.set(fn, id)
 }
 return `loader#${id}`
 }
+
 function cuiCmpExtractBlocksText(raw) {
 if (typeof raw === 'string') return raw.trim()
 if (!Array.isArray(raw)) return ''
@@ -107210,21 +110106,25 @@ b && typeof b === 'object'
 .join('')
 .trim()
 }
+
 function cuiCmpResolveSummaryEventSeq(compaction) {
 if (!compaction || typeof compaction !== 'object') return null
 const seq = compaction.summaryEventSeq
 return Number.isSafeInteger(seq) && seq >= 0 ? seq : null
 }
+
 function cuiCmpExtractInlineSummary(compaction) {
 const raw = compaction && typeof compaction === 'object' ? compaction.summary : compaction
 return cuiCmpExtractBlocksText(raw)
 }
+
 function cuiCmpExtractSummaryFromEvent(event) {
 if (!event || typeof event !== 'object' || event.type !== 'compaction/summary') return ''
 const data = event.data && typeof event.data === 'object' ? event.data : null
 if (!data) return ''
 return cuiCmpExtractBlocksText(data.summary)
 }
+
 function cuiCmpExtractSummaryText(compaction, command = null) {
 const text = cuiCmpExtractInlineSummary(compaction)
 if (text) return text
@@ -107234,6 +110134,7 @@ const outcome = command && typeof command === 'object' && command.outcome && typ
 if (!outcome) return ''
 return String(outcome.text || outcome.message || '').trim()
 }
+
 function cuiCmpGetService(ctx, name) {
 if (!ctx || typeof ctx !== 'object') return null
 if (typeof ctx.get === 'function') {
@@ -107249,6 +110150,7 @@ return ctx[name] || null
 return null
 }
 }
+
 function cuiCmpResolveSessionAddress(ctx, sessionId) {
 const sid = String(sessionId || '').trim()
 const sessions = cuiCmpGetService(ctx, 'sessions')
@@ -107261,12 +110163,14 @@ return { kind: 'subagent', ...child }
 }
 return { kind: 'session', sessionId: sid }
 }
+
 function cuiCmpAddressIdentity(address) {
 if (address && address.kind === 'subagent') {
 return [address.parentSessionId, address.childSessionId, address.mode]
 }
 return [address ? address.sessionId : '']
 }
+
 async function cuiCmpLoadRemoteSummary(ctx, sessionId, summarySeq, signal, opts = {}) {
 const sid = String(sessionId || '').trim()
 if (!sid || !Number.isSafeInteger(summarySeq) || summarySeq < 0) {
@@ -107367,6 +110271,7 @@ if (!result || !result.ok || !result.value || !Array.isArray(result.value.record
 return { ok: false, error: bi('读取压缩摘要失败', 'Failed to load compaction summary') }
 }
 const records = result.value.records
+
 const exact = records.find(
 entry => entry && entry.event && entry.event.seq === summarySeq && entry.event.type === 'compaction/summary',
 )
@@ -107382,6 +110287,7 @@ if (oldestKey !== undefined) _cuiCmpSummaryCache.delete(oldestKey)
 _cuiCmpSummaryCache.set(cacheKey, text)
 return { ok: true, text }
 }
+
 function cuiCmpOpenSummarySidebar(ctx, sessionId, summarySeq, markdown) {
 const sidebarRight = cuiCmpGetService(ctx, 'sidebarRight')
 const opener = sidebarRight && typeof sidebarRight.openContent === 'function'
@@ -107400,6 +110306,7 @@ sidebarRight,
 )
 return true
 }
+
 function useCuiCmpResolvedSummary({ expanded, compaction, command = null, sessionKey = '', loadSummary = null }) {
 const inlineSummary = cuiCmpExtractInlineSummary(compaction)
 const summarySeq = cuiCmpResolveSummaryEventSeq(compaction)
@@ -107414,6 +110321,7 @@ error: '',
 tick: 0,
 }))
 const abortRef = React.useRef(null)
+
 React.useEffect(() => {
 if (!expanded || inlineSummary || !requestKey || typeof loadSummary !== 'function') {
 if (abortRef.current) {
@@ -107464,6 +110372,7 @@ controller.abort()
 if (abortRef.current === controller) abortRef.current = null
 }
 }, [expanded, inlineSummary, requestKey, summarySeq, loadSummary, state.tick])
+
 if (inlineSummary) {
 return { text: inlineSummary, loading: false, error: '', hasSummaryBody: true, retry: null }
 }
@@ -107489,6 +110398,7 @@ hasSummaryBody: Boolean(fallbackOutcome),
 retry: null,
 }
 }
+
 function CuiCmpNativeCompactionFallback({ compaction, command = null, sessionKey = '', loadSummary = null }) {
 const [expanded, setExpanded] = React.useState(false)
 const resolved = useCuiCmpResolvedSummary({ expanded, compaction, command, sessionKey, loadSummary })
@@ -107524,6 +110434,7 @@ expanded
 : null,
 )
 }
+
 function CuiCmpExpandedSummaryCard({
 summaryText = '',
 copied = false,
@@ -107600,18 +110511,21 @@ cleanSummary
 ),
 )
 }
+
 function ChiefActiveCompactionDivider({ compaction, command = null, sessionKey = '', loadSummary = null, openSidebar = null }) {
 const [expanded, setExpanded] = React.useState(false)
 const [copied, setCopied] = React.useState(false)
 const timerRef = React.useRef(null)
 const resolved = useCuiCmpResolvedSummary({ expanded, compaction, command, sessionKey, loadSummary })
 const summarySeq = cuiCmpResolveSummaryEventSeq(compaction)
+
 React.useEffect(() => {
 ensureCuiCompactionDividerStyle()
 return () => {
 if (timerRef.current) clearTimeout(timerRef.current)
 }
 }, [])
+
 React.useEffect(() => {
 setCopied(false)
 if (timerRef.current) {
@@ -107619,8 +110533,10 @@ clearTimeout(timerRef.current)
 timerRef.current = null
 }
 }, [sessionKey, summarySeq])
+
 const summaryText = resolved.text
 const stats = cuiCmpFormatStats(compaction)
+
 const onCopy = e => {
 if (e && e.stopPropagation) e.stopPropagation()
 if (!summaryText) return
@@ -107629,12 +110545,14 @@ setCopied(true)
 if (timerRef.current) clearTimeout(timerRef.current)
 timerRef.current = setTimeout(() => setCopied(false), 1500)
 }
+
 const handleOpenSidebar = typeof openSidebar === 'function' && resolved.hasSummaryBody && summaryText
 ? (e) => {
 if (e && e.stopPropagation) e.stopPropagation()
 openSidebar(summarySeq, summaryText)
 }
 : null
+
 return h(
 'div',
 {
@@ -107678,12 +110596,14 @@ onOpenSidebar: handleOpenSidebar,
 : null,
 )
 }
+
 function ChiefCompactionDividerBody({ compaction, chiefActive, command = null, sessionKey = '', loadSummary = null, openSidebar = null }) {
 if (!chiefActive) {
 return h(CuiCmpNativeCompactionFallback, { compaction, command, sessionKey, loadSummary })
 }
 return h(ChiefActiveCompactionDivider, { compaction, command, sessionKey, loadSummary, openSidebar })
 }
+
 function renderCompactionProgressDivider({ status, error, chiefActive }) {
 const isRunning = status === 'running'
 if (isRunning) {
@@ -107740,6 +110660,7 @@ h('span', { className: 'cui-cmp-line', 'aria-hidden': 'true' }),
 ),
 )
 }
+
 function ChiefCompactionNodeView(props = {}) {
 const storeView = useStoreSelector(s => ({
 sessionId: s.sessionId,
@@ -107752,9 +110673,11 @@ const compaction = (props && props.node && props.node.data && typeof props.node.
 : null
 const loadSummary = typeof props.cuiLoadSummary === 'function' ? props.cuiLoadSummary : null
 const openSidebar = typeof props.cuiOpenSidebar === 'function' ? props.cuiOpenSidebar : null
+
 React.useEffect(() => {
 ensureCuiCompactionDividerStyle()
 }, [])
+
 if (compaction && compaction.kind === 'compaction-progress') {
 return renderCompactionProgressDivider({
 status: compaction.status,
@@ -107762,8 +110685,10 @@ error: compaction.error,
 chiefActive,
 })
 }
+
 return h(ChiefCompactionDividerBody, { compaction, chiefActive, sessionKey, loadSummary, openSidebar })
 }
+
 function ChiefManualCompactionNodeView(props = {}) {
 const storeView = useStoreSelector(s => ({
 sessionId: s.sessionId,
@@ -107778,12 +110703,15 @@ const compaction = data && data.compaction && typeof data.compaction === 'object
 const command = data && data.command && typeof data.command === 'object' ? data.command : null
 const loadSummary = typeof props.cuiLoadSummary === 'function' ? props.cuiLoadSummary : null
 const openSidebar = typeof props.cuiOpenSidebar === 'function' ? props.cuiOpenSidebar : null
+
 React.useEffect(() => {
 ensureCuiCompactionDividerStyle()
 }, [])
+
 if (compaction) {
 return h(ChiefCompactionDividerBody, { compaction, chiefActive, command, sessionKey, loadSummary, openSidebar })
 }
+
 const outcome = command && command.outcome && typeof command.outcome === 'object' ? command.outcome : null
 if (!outcome) {
 if (!chiefActive) {
@@ -107810,6 +110738,7 @@ h('span', { className: 'cui-cmp-line', 'aria-hidden': 'true' }),
 ),
 )
 }
+
 const isOutcomeError = outcome.kind === 'error' || outcome.ok === false
 const outcomeMsg = String(outcome.text || outcome.message || '').trim() || (
 isOutcomeError ? bi('压缩未完成', 'Compaction did not complete') : bi('已完成 /compact', 'Completed /compact')
@@ -107838,6 +110767,7 @@ h('span', { className: 'cui-cmp-line', 'aria-hidden': 'true' }),
 ),
 )
 }
+
 function createCompactionSlotInjector(ctx) {
 return sessionId => {
 const sidebarRight = cuiCmpGetService(ctx, 'sidebarRight')
@@ -107850,6 +110780,7 @@ cuiOpenSidebar: sidebarRight && typeof sidebarRight.openContent === 'function'
 }
 }
 }
+
 function registerChiefCompactionDividers(ctx) {
 if (!ctx || !ctx.effect || !ctx.slots) return
 const inject = createCompactionSlotInjector(ctx)
@@ -107875,6 +110806,7 @@ ChiefManualCompactionNodeView,
 )
 }
 // === [module: src/client/entry.js] ===
+
 function createClientPlugin() {
 return {
 inject: ['slots', 'uiWorkspace', 'layout', 'sidebarRight', 'sidebarRightTabs'],
@@ -107884,14 +110816,17 @@ runtimeRefs.navigation = ctx.uiWorkspace || null
 runtimeRefs.layout = ctx.layout || null
 bridgeOptionalHostPluginFaces(ctx)
 try { if (typeof ctx.provide === 'function') ctx.provide('dshChiefUi', createChiefUiBus()) } catch {}
+
 ctx.effect(() => () => {
 try { disposeChiefTtsClient() } catch {}
 }, 'dsh-chief: stop tts on dispose')
+
 ctx.effect(() => {
 void refresh()
 const timer = setInterval(() => void refresh(), 4000)
 return () => clearInterval(timer)
 }, 'dsh-chief: board poll')
+
 ctx.effect(() => {
 const trySeedOnce = () => {
 try {
@@ -107908,6 +110843,7 @@ clearTimeout(first)
 clearTimeout(second)
 }
 }, 'dsh-chief: claim empty right sidebar once on boot')
+
 ctx.effect(() => {
 const tabs = service('sidebarRightTabs')
 if (!tabs || typeof tabs.register !== 'function') return undefined
@@ -107929,6 +110865,7 @@ return undefined
 throw err
 }
 }, 'dsh-chief: right-sidebar tab type')
+
 ctx.effect(
 () =>
 ctx.slots.inject('sidebar.right.pane.tab', () =>
@@ -107936,10 +110873,12 @@ ctx.slots.register({ name: 'sidebar.right.pane.tab', key: SIDE_ID, order: 100, c
 ),
 'dsh-chief: right-sidebar tab body',
 )
+
 ctx.effect(
 () => ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: SIDE_ID, locale: 'zh-CN' }, MainPanel)),
 'dsh-chief: main-area page',
 )
+
 ctx.effect(() => {
 let disposeConvView = null
 const syncConvView = () => {
@@ -107973,6 +110912,7 @@ disposeConvView = null
 }
 }
 }, 'dsh-chief: conversation view top tab')
+
 ctx.effect(
 () =>
 ctx.slots.inject('sidebar.panellist', () =>
@@ -107980,6 +110920,7 @@ ctx.slots.register({ name: 'sidebar.panellist', id: SIDE_ID, order: 40, label: (
 ),
 'dsh-chief: sidebar entry',
 )
+
 ctx.effect(() => {
 const onDown = event => {
 if (!store.open) return
@@ -108022,6 +110963,7 @@ document.removeEventListener('keydown', onKey, true)
 runtimeRefs.panelEl = null
 }
 }, 'dsh-chief: dismiss on outside click')
+
 ctx.effect(
 () =>
 ctx.slots.inject('conversation.input.right', () =>
@@ -108032,6 +110974,7 @@ ComposerEntry,
 ),
 'dsh-chief: composer entry',
 )
+
 ctx.effect(
 () =>
 ctx.slots.inject('shell.overlay', () =>
@@ -108039,6 +110982,7 @@ ctx.slots.register({ name: 'shell.overlay', id: 'corner-chief-panel', order: 40 
 ),
 'dsh-chief: floating panel',
 )
+
 ctx.effect(
 () =>
 ctx.slots.inject('shell.overlay', () =>
@@ -108046,6 +110990,7 @@ ctx.slots.register({ name: 'shell.overlay', id: 'corner-chief-trigger', order: 3
 ),
 'dsh-chief: corner trigger',
 )
+
 ctx.effect(
 () =>
 ctx.slots.inject('conversation.session.header.utilities', () =>
@@ -108056,6 +111001,7 @@ SessionProbe,
 ),
 'dsh-chief: session probe',
 )
+
 ctx.effect(
 () =>
 ctx.slots.inject('settings.section', () =>
@@ -108072,18 +111018,21 @@ ChiefSettingsSection,
 ),
 'dsh-chief: native settings section',
 )
+
 ctx.effect(
 () => ctx.slots.inject('conversation.chat.turnTail', () =>
 ctx.slots.register({ name: 'conversation.chat.turnTail', id: 'dsh-chief-advisor-tail', order: 10 }, AdvisorTurnTail),
 ),
 'dsh-chief: advisor turn tail',
 )
+
 ctx.effect(
 () => ctx.slots.inject('conversation.input.dock', () =>
 ctx.slots.register({ name: 'conversation.input.dock', id: 'dsh-chief-blocker-dock', order: 15 }, HostBlockerDock),
 ),
 'dsh-chief: host input blocker dock',
 )
+
 registerChiefCompactionDividers(ctx)
 mountHostUiSessionBridge(ctx)
 },

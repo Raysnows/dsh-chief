@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.0.3] - 2026-12-25
 
-> 工程与文档收口精修版：彻底根治文档口径漂移（新增零依赖自动化指标门禁）、零风险压缩 `client.js` 加载体积、补齐漏挂测试与双语 README 新版 4K60 演示链接。
+> 工程与文档收口精修版：彻底根治文档口径漂移（新增零依赖自动化指标门禁）、压缩 `client.js` 加载体积、补齐漏挂测试与双语 README 新版 4K60 演示链接。
+
+### 交付复核与等待中心
+
+- 顾问限频时仅复用同一任务、同一次尝试、同一交付版本的批准，会话级复核单独匹配。
+- 展开后可查看全部未结项和状态未知项。开启超时提醒后，刷新保留提示，点击「知道了」只确认当前一条。
+- 客户端构建保留模板行尾空白、跨行字符串缩进及正则表达式后模板的内容。
 
 ### 📐 一、自动化文档指标门禁（告别手工同步）
 - **新增 `scripts/sync-doc-metrics.mjs`（`npm run sync:docs` / `npm run check:docs`）**：直接从源码计算版本号、前后端模块数、目录分布、同源 API 路由数、模型工具数与 `verify-*.mjs` 测试总量，通过显式锚点自动同步 `README.md`、`README.en.md`、`docs/ARCHITECTURE.md`、`docs/EVOLUTION.md`、`docs/EVOLUTION.en.md`、`CONTRIBUTING.md` 与 `docs/visual-guide.html`。
@@ -15,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **修复 `ARCHITECTURE.md` 与演进文档漂移**：同步更新一级章节标题至真实 **121 个后端模块**、补全 `EVOLUTION` 阶段 22（`v4.0.1`–`v4.0.3`）并统一当前版本口径。
 
 ### ⚡ 二、`client.js` 零依赖瘦身
-- **`scripts/build-client.mjs` 新增词法安全压缩**：在静态校验完成后，仅对字符串、模板字面量与正则字面量之外剥离注释、前导缩进与多余空行，100% 保持模板字面量与 CSS 原样不变，零外部依赖显著降低浏览器解析体积与冷启动开销。
+- **`scripts/build-client.mjs` 新增词法安全压缩**：在静态校验完成后，仅对字符串、模板字面量与正则字面量之外剥离注释、前导缩进与多余空行，通过回归用例校验字面量内容，无需外部依赖。
 
 ### 🧹 三、仓库查漏精装修与老版资产深度翻新
 - **接入两套遗漏测试并新增 `v4.0.3` 专项门禁**：将 `verify-v400-calendar.mjs`、`verify-v400-routes.mjs` 与 `verify-v403-doc-and-repo-gate.mjs` 纳入 `test:ci` 与 `test`。

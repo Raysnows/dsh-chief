@@ -407,12 +407,15 @@ if (hasReactRuntime) {
 /**
  * Zero-dependency lexical compactor for emitted `client.js` bundle lines.
  * - Strips `//` and `/* ... *\/` comments OUTSIDE strings, template literals, and regex literals
- *   (preserving line breaks inside comments so ASI and line-based stack traces remain safe).
+ *   (retaining a line break in multiline comments for automatic semicolon insertion).
  * - Leaves strings, template literals (including nested `${...}`), and regex literals untouched byte-for-byte.
  * - Strips leading indentation whitespace only on lines outside open template literals and collapses blank runs.
  */
 function compactModuleBody(code) {
   let out = ''
+  // Positions in the emitted text, after removing comments. Whitespace on
+  // either side of these newlines belongs to a literal, including continuations.
+  const literalBreaks = new Set()
   let i = 0
   const len = code.length
   const tplStack = [] // stack of open brace depths inside `${...}`
@@ -437,6 +440,7 @@ function compactModuleBody(code) {
 
     if (inTplText) {
       if (ch === '\\' && i + 1 < len) {
+        if (next === '\n') literalBreaks.add(out.length + 1)
         out += ch + next
         i += 2
         continue
@@ -456,6 +460,7 @@ function compactModuleBody(code) {
         i += 1
         continue
       }
+      if (ch === '\n') literalBreaks.add(out.length)
       out += ch
       i += 1
       continue
@@ -484,6 +489,7 @@ function compactModuleBody(code) {
       i += 1
       while (i < len && code[i] !== q) {
         if (code[i] === '\\' && i + 1 < len) {
+          if (code[i + 1] === '\n') literalBreaks.add(out.length + 1)
           out += code[i] + code[i + 1]
           i += 2
           continue
@@ -578,57 +584,22 @@ function compactModuleBody(code) {
     i += 1
   }
 
-  // Second pass: strip leading whitespace ONLY on lines not inside an open template literal,
-  // and collapse consecutive blank lines outside template literals.
-  const lines = out.split('\n')
+  // Use the lexer above for both boundaries. A second quote scanner would
+  // mistake backticks in regexes for templates and lose nested literal state.
   const trimmed = []
-  let openTpl = false
-  let stack = []
+  let offset = 0
   let prevBlank = false
-  for (const rawLine of lines) {
-    const insideAtStart = openTpl
-    const line = insideAtStart ? rawLine : rawLine.replace(/^[ \t]+/, '').replace(/[ \t]+$/, '')
-    // Advance template state across this line (comments already stripped outside templates)
-    let j = 0
-    while (j < line.length) {
-      const c = line[j]
-      const nx = line[j + 1]
-      if (openTpl) {
-        if (c === '\\') { j += 2; continue }
-        if (c === '$' && nx === '{') { stack.push(0); openTpl = false; j += 2; continue }
-        if (c === '`') { openTpl = false; j += 1; continue }
-        j += 1
-        continue
-      }
-      if (c === "'" || c === '"') {
-        const q = c
-        j += 1
-        while (j < line.length && line[j] !== q) {
-          if (line[j] === '\\') j += 1
-          j += 1
-        }
-        j += 1
-        continue
-      }
-      if (c === '`') { openTpl = true; j += 1; continue }
-      if (stack.length > 0) {
-        if (c === '{') { stack[stack.length - 1] += 1; j += 1; continue }
-        if (c === '}') {
-          if (stack[stack.length - 1] === 0) { stack.pop(); openTpl = true; j += 1; continue }
-          stack[stack.length - 1] -= 1
-          j += 1
-          continue
-        }
-      }
-      j += 1
-    }
-    if (!insideAtStart && !openTpl && line === '') {
-      if (prevBlank) continue
-      prevBlank = true
-      continue
-    }
-    prevBlank = false
-    trimmed.push(line)
+  for (const rawLine of out.split('\n')) {
+    const end = offset + rawLine.length
+    const startsInLiteral = literalBreaks.has(offset - 1)
+    const endsInLiteral = literalBreaks.has(end)
+    offset = end + 1
+    let line = rawLine
+    if (!startsInLiteral) line = line.replace(/^[ \t]+/, '')
+    if (!endsInLiteral) line = line.replace(/[ \t]+$/, '')
+    const blank = !startsInLiteral && !endsInLiteral && !line
+    if (!blank || !prevBlank) trimmed.push(line)
+    prevBlank = blank
   }
   return trimmed.join('\n')
 }

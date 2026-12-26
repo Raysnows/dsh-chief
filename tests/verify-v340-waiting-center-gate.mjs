@@ -400,6 +400,15 @@ async function main() {
     assert.equal(rRem.statusCode, 200)
     assert.equal(rRem.payload.reminders.length, 0)
 
+    wcDisk.recordDelegationStarted('enabled-sid', { delegationId: 'late', at: Date.now() - 125000, timeoutMs: 60000 })
+    const remind = (action, reminderKey) => callMissions({ op: 'waiting.remind', session: 'enabled-sid', action, reminderKey })
+    const [pending] = (await remind('check')).payload.reminders
+    assert.ok(pending?.reminderKey)
+    assert.equal((await remind('ack')).statusCode, 400)
+    assert.equal((await remind('check')).payload.reminders[0].reminderKey, pending.reminderKey)
+    assert.equal((await remind('ack', pending.reminderKey)).payload.reminders.length, 0)
+    assert.equal((await remind('check')).payload.reminders.length, 0)
+
     // 校验前端产物包含等待中心组件与样式
     const clientJs = fs.readFileSync(path.join(PKG_DIR, 'client.js'), 'utf8')
     assert.ok(clientJs.includes('CuiWaitingCenter'), 'client.js must bundle CuiWaitingCenter')

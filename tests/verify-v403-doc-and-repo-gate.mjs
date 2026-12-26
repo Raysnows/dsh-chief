@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -80,4 +81,69 @@ test('v4.0.3: evolution GIFs, screenshots.json & visual guide reflect v4.0 witho
   const vg = fs.readFileSync(path.join(PKG, 'docs/visual-guide.html'), 'utf8')
   assert.ok(vg.includes('BV1q3Suz8EGg'), 'visual-guide.html must link to BV1q3Suz8EGg')
   assert.ok(vg.includes('state-archive.js'), 'visual-guide.html must document state-archive.js')
+})
+
+test('v4.0.3: compaction preserves literal values across lines', () => {
+  const source = fs.readFileSync(path.join(PKG, 'scripts/build-client.mjs'), 'utf8')
+  const start = source.indexOf('function compactModuleBody(')
+  const end = source.indexOf('for (const modPath of topoOrder)', start)
+  assert.ok(start >= 0 && end > start)
+  const compact = runInNewContext(source.slice(start, end) + ';compactModuleBody', {}, { timeout: 1000 })
+  const cases = [
+    ["template spaces", "const a = `x  \ny`"],
+    ["string continuation", "const a='x\\\n  y'"],
+    ["regex and template", "const a = /[`]/\nconst b = `abc\n  hi\n`"],
+    ["nested template", "const a = `x ${`hi  \n  there`}\n\n\n  z`"],
+    ["ordinary string", "const a = 'https://example.org//foo'"]
+  ]
+  const read = script => runInNewContext(script + '\n;typeof b === "string" ? b : a', {}, { timeout: 1000 })
+  for (const [name, code] of cases) {
+    assert.equal(read(compact(code)), read(code), name)
+  }
+})
+
+test('v4.0.3: approval reuse is scoped to the exact persisted delivery', async () => {
+  const { findRecentMatchingApprove } = await import('../src/server/core/advisor-consult.js')
+  const { normalizeAdvisorConsultRecord } = await import('../src/server/core/state-schema.js')
+  const now = Date.now()
+  const target = { stage: 'before_done', taskId: 'a'.repeat(100), attempt: 1, artifactVersion: 2 }
+  const record = normalizeAdvisorConsultRecord({ ...target, status: 'done', verdict: 'approve', finishedAt: now })
+  const ws = { advisorConsults: [record] }
+  const match = patch => findRecentMatchingApprove(ws, { ...target, now, ...patch })
+  assert.equal(match({}), record)
+  for (const patch of [{ attempt: 2 }, { artifactVersion: 3 }, { taskId: 'b' },
+    { taskId: '', attempt: undefined, artifactVersion: undefined }, { attempt: undefined }]) {
+    assert.equal(match(patch), null)
+  }
+  ws.advisorConsults.push({ ...record, artifactVersion: 3 })
+  assert.equal(match({}), null)
+})
+
+test('v4.0.3: all pending items remain accessible and reads never consume reminders', async () => {
+  const { createWaitingCenter } = await import('../src/server/board/waiting-center.js')
+  const wc = createWaitingCenter({ bypassSessionCheck: true, memoryOnly: true })
+  const now = Date.now()
+  const opts = { now, config: { waitingReminderEnabled: true, waitingTimeoutMin: 1 } }
+  for (let i = 0; i < 30; i++) {
+    wc.recordDelegationStarted('s', { delegationId: 'd' + i, at: now - 125000 + i })
+  }
+  const read = () => wc.getViewSummary('s', opts)
+  assert.equal(read().items.length, 30)
+  const [first] = read().reminders
+  assert.equal(read().reminders.length, 30)
+  const ack = { ...opts, ackKey: first.reminderKey }
+  assert.equal(wc.evaluateReminders('s', { ...ack, stopped: true }).length, 0)
+  assert.equal(wc.evaluateReminders('s', { ...ack, presenceDnd: true }).length, 0)
+  assert.equal(wc.evaluateReminders('s', ack).length, 1)
+  assert.equal(wc.evaluateReminders('s', ack).length, 0)
+  assert.equal(read().reminders.length, 29)
+  const later = wc.getViewSummary('s', { ...opts, now: now + 360000 })
+  assert.equal(later.reminders.length, 29, 'ack survives cooldown expiry')
+  wc.recordDelegationStarted('s', { delegationId: first.delegationId, attempt: 2, at: now - 90000 })
+  assert.equal(wc.evaluateReminders('s', ack).length, 0)
+  assert.equal(read().reminders.length, 30)
+  wc.reconcile('s', { restarted: true, subagents: [], hostJobs: [] })
+  const lost = wc.getViewSummary('s', { ...opts, autoReconcile: false })
+  assert.equal(lost.counts.unknown, 30)
+  assert.equal(lost.items.length, 30)
 })

@@ -114,9 +114,16 @@ export function findRecentMatchingApprove(ws, {
   taskId = '',
   now = Date.now(),
   maxAgeMs = CONSULT_WINDOW_MS,
+  attempt,
+  artifactVersion,
 } = {}) {
   const holds = Array.isArray(ws?.advisorHolds) ? ws.advisorHolds : []
   const cleanTask = String(taskId || '').trim()
+  // Never mix task-level and session-level approvals. A partial version
+  // cannot identify a delivery. Legacy unversioned callers match only peers.
+  if ((attempt !== undefined || artifactVersion !== undefined) &&
+      (!cleanTask || !Number.isSafeInteger(attempt) || attempt < 1 ||
+       !Number.isSafeInteger(artifactVersion) || artifactVersion < 1)) return null
   const hasMatchingHold = holds.some(h => h && (
     cleanTask ? h.taskId === cleanTask : (stage === 'before_done' && !h.taskId)
   ))
@@ -126,11 +133,13 @@ export function findRecentMatchingApprove(ws, {
     const c = list[i]
     if (!c || c.status !== 'done') continue
     if (c.stage !== stage) continue
-    if (cleanTask && String(c.taskId || '').trim() !== cleanTask) continue
+    if (String(c.taskId || '').trim() !== cleanTask) continue
     const doneAt = Number(c.finishedAt || c.startedAt) || 0
     if (doneAt <= 0 || (now - doneAt) > maxAgeMs) break
     if (c.verdict === 'block' || c.blocked === true) return null
+    if (c.attempt !== attempt || c.artifactVersion !== artifactVersion) return null
     if (c.verdict === 'approve' && !c.blocked) return c
+    return null
   }
   return null
 }
@@ -455,8 +464,11 @@ export async function consultChiefAdvisor(deps, {
     const throttleCheck = checkConsultThrottle(rootId, throttleStageKey, consultNow)
     if (throttleCheck.throttled) {
       const riverWsThrottle = getMissionWorkspace(state, rootId) || ws
-      const priorApprove = !priorHold
-        ? findRecentMatchingApprove(riverWsThrottle, { stage: cleanStage, taskId: reviewTask, now: consultNow })
+      const priorApprove = !priorHold && (!reviewTask || (waitingTarget?.attempt && waitingTarget?.artifactVersion))
+        ? findRecentMatchingApprove(riverWsThrottle, {
+            stage: cleanStage, taskId: reviewTask, now: consultNow,
+            attempt: waitingTarget?.attempt, artifactVersion: waitingTarget?.artifactVersion,
+          })
         : null
       if (priorApprove) {
         mutateChiefState((s) => {
@@ -899,6 +911,8 @@ export async function consultChiefAdvisor(deps, {
     verdict: review.verdict,
     blocked: review.blocked,
     taskId: reviewTask,
+    attempt: waitingTarget?.attempt,
+    artifactVersion: waitingTarget?.artifactVersion,
     question: safeQuestion,
     advice: cleanAdvice,
     truncated: isTruncated,
