@@ -9,7 +9,7 @@ import { readHostTeamTasks } from '../extensions/host-teams-bridge.js'
  * Subagent tree resolution, workspace lookup, context accounting, compaction, and Chief runtime bridges.
  */
 
-import { isInternalProfileCwd, pathKey, workspaceInfo, workspaceIdOf } from '../core/workspace-paths.js'
+import { isInternalProfileCwd, pathKey, pathWithin, workspaceInfo, workspaceIdOf } from '../core/workspace-paths.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -938,16 +938,38 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
     if (direct?.remote) return { id: direct.id, cwd: '' }
     const cwd = sessionDirectory(rt, sid, rootId)
     if (direct) {
-      const inRoot = dir => pathKey(dir) === pathKey(cwd) || pathKey(cwd).startsWith(pathKey(dir) + path.sep)
-      const useCwd = cwd && !isInternalProfileCwd(cwd) && (!direct.dirs.length || direct.dirs.some(inRoot))
+      const useCwd = cwd && !isInternalProfileCwd(cwd) && (!direct.dirs.length || direct.dirs.some(dir => pathWithin(dir, cwd)))
       return { id: direct.id, cwd: useCwd ? cwd : direct.dirs[0] || '' }
     }
     if (!cwd || isInternalProfileCwd(cwd)) return null
     const key = pathKey(cwd)
-    const matches = rows.filter(Boolean).map(w => workspaceInfo(reg, w))
-      .filter(info => info.dirs.some(dir => pathKey(dir) === key))
-    if (matches.length > 1 || matches[0]?.internal || matches[0]?.remote) return null
-    if (matches.length) return { id: matches[0].id, cwd }
+    const infos = rows.filter(Boolean).map(w => workspaceInfo(reg, w))
+    const exactMatches = infos.filter(info => info.dirs.some(dir => pathKey(dir) === key))
+    let enclosingMatches = exactMatches
+    if (!enclosingMatches.length) {
+      let maxDepth = -1
+      const deepest = []
+      for (const info of infos) {
+        let bestForInfo = -1
+        for (const dir of info.dirs) {
+          if (pathWithin(dir, cwd)) {
+            const len = pathKey(dir).length
+            if (len > bestForInfo) bestForInfo = len
+          }
+        }
+        if (bestForInfo < 0) continue
+        if (bestForInfo > maxDepth) {
+          maxDepth = bestForInfo
+          deepest.length = 0
+          deepest.push(info)
+        } else if (bestForInfo === maxDepth) {
+          deepest.push(info)
+        }
+      }
+      enclosingMatches = deepest
+    }
+    if (enclosingMatches.length > 1 || enclosingMatches.some(info => info.internal || info.remote)) return null
+    if (exactMatches.length === 1) return { id: exactMatches[0].id, cwd }
     try {
       const hit = reg?.resolveByPath?.(cwd)
       const id = typeof hit === 'string' ? hit.trim() : workspaceIdOf(hit)
@@ -956,7 +978,7 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
           : reg.get?.(id) || (typeof hit === 'object' ? hit : null)
         if (!row) return null
         const info = workspaceInfo(reg, row)
-        if (info.internal || info.remote || !info.dirs.some(dir => key.startsWith(pathKey(dir) + path.sep) || key === pathKey(dir))) return null
+        if (info.internal || info.remote || !info.dirs.some(dir => pathWithin(dir, cwd))) return null
         return { id, cwd }
       }
     } catch { return null }

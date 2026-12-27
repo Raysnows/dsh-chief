@@ -137,7 +137,8 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
   if (!data || (!activeItems.length && !notice)) return null
 
   const actionPending = Boolean(busyId || reconciling || dismissing)
-  const isCurrent = gen => aliveRef.current && gen === reqGenRef.current && sid === store.sessionId
+  const isSameVisit = gen => aliveRef.current && gen === reqGenRef.current
+  const isCurrent = gen => isSameVisit(gen) && sid === store.sessionId
   const beginAction = () => {
     // A ref also covers two clicks before React commits the disabled state.
     if (!sid || inFlightRef.current || !isCurrent(reqGenRef.current)) return null
@@ -184,7 +185,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         setNotice(bi('对账请求失败，请稍后重试', 'Reconcile failed, please retry'))
       }
     } finally {
-      if (isCurrent(reqGen)) {
+      if (isSameVisit(reqGen)) {
         inFlightRef.current = false
         setReconciling(false)
       }
@@ -220,7 +221,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         setNotice(bi('清理失败，请稍后重试', 'Dismiss failed, please retry'))
       }
     } finally {
-      if (isCurrent(reqGen)) {
+      if (isSameVisit(reqGen)) {
         inFlightRef.current = false
         setDismissing(false)
       }
@@ -261,7 +262,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         setNotice(bi('操作未成功，请刷新核对当前版本', 'Decision failed, refresh to verify version'))
       }
     } finally {
-      if (isCurrent(reqGen)) {
+      if (isSameVisit(reqGen)) {
         inFlightRef.current = false
         setBusyId('')
       }
@@ -294,7 +295,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
       }
     } finally {
-      if (isCurrent(reqGen)) {
+      if (isSameVisit(reqGen)) {
         inFlightRef.current = false
         setBusyId('')
       }

@@ -1,7 +1,7 @@
 /**
  * HTTP API route handlers (chief) extracted from api-routes.js.
  */
-import { isInternalProfileCwd, workspaceInfo } from './workspace-paths.js'
+import { isInternalProfileCwd, pathWithin, workspaceInfo } from './workspace-paths.js'
 import path from 'node:path'
 import { routeSimpleChiefAsk, attachDeliveredMetaToLatestChat } from './simple-router.js'
 import {auditChecks} from './team-constraints.js'
@@ -233,20 +233,28 @@ export async function handleChiefAsk(ctx, req, res) {
           : (Array.isArray(rawList && rawList.workspaces) ? rawList.workspaces : (Array.isArray(rawList && rawList.items) ? rawList.items : []))
       } catch {}
       const options = wsRows.filter(Boolean).map(w => workspaceInfo(reg, w))
-      let picked = preferredWsId ? options.find(info => info.id === preferredWsId) : null
-      if (preferredWsId && !picked && typeof reg?.get === 'function') {
+      const listed = preferredWsId ? options.find(info => info.id === preferredWsId) : null
+      let live = null
+      if (preferredWsId && typeof reg?.get === 'function') {
         try {
           const row = reg.get(preferredWsId)
-          if (row) picked = workspaceInfo(reg, row)
+          if (row) live = workspaceInfo(reg, row)
         } catch {}
       }
-      if (picked?.internal) return rejectInternal()
+      if (listed?.internal || live?.internal) return rejectInternal()
+      let picked = live || listed
       if (!preferredWsId && !preferredCwd) {
         const valid = options.filter(info => !info.internal)
+        if (options.length > 0 && valid.length === 0) return rejectInternal()
         picked = valid.find(({ row }) => row.active || row.isDefault || row.current) || valid[0]
         preferredWsId = picked?.id || ''
       }
-      if (picked) preferredCwd = picked.remote ? '' : picked.dirs[0] || ''
+      if (picked) {
+        if (picked.remote) preferredCwd = ''
+        else if (!preferredCwd || !picked.dirs.some(dir => pathWithin(dir, preferredCwd))) {
+          preferredCwd = picked.dirs[0] || ''
+        }
+      }
       const candidates = []
       const seenKeys = new Set()
       const pushCandidate = (opts) => {

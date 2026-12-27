@@ -304,8 +304,44 @@ test('waiting center keeps one action in flight and ignores late callbacks acros
       writes.length = 0
       pending[0].reject(new Error('late'))
       await stale
-      assert.equal(writes.length, 0, op + ' ' + change)
+      if (change === 'early') {
+        assert.equal(writes.length, 1, op + ' early')
+        assert.ok(writes[0] === false || writes[0] === '', op + ' early must only clear busy flag')
+      } else {
+        assert.equal(writes.length, 0, op + ' ' + change)
+      }
       cleanup()
     }
+  }
+  // Transient store.sessionId flicker A -> B -> A without React commit/effect replay must unlock inFlightRef
+  for (const op of ['runReconcile', 'runDismiss', 'submitDecision', 'updateReminder']) {
+    const refs = [], writes = [], pending = []
+    let cursor = 0, setup, cleanup
+    const store = { sessionId: 'A', secView: {} }
+    const React = {
+      useRef(value) { return refs[cursor++] ||= { current: value } },
+      useState(value) { return [value, x => writes.push(x)] },
+      useLayoutEffect(fn) { setup = fn },
+    }
+    const render = runInNewContext(body + 'return {runReconcile, runDismiss, submitDecision, updateReminder} }; CuiWaitingCenter', {
+      React, store, patch: x => writes.push(x), bi: x => x,
+      call: () => new Promise((resolve, reject) => pending.push({ resolve, reject })),
+    })
+    const handlers = render({ sessionId: 'A', waitingCenter: { items: [item] } })
+    cleanup = setup()
+    const first = handlers[op](item, op === 'submitDecision' ? 'reject' : 'ack')
+    store.sessionId = 'B'
+    writes.length = 0
+    pending[0].resolve({ ok: true, waitingCenter: { stale: true } })
+    await first
+    assert.ok(!writes.some(w => w?.secView), op + ' flicker must not patch')
+    store.sessionId = 'A'
+    cursor = 0
+    const nextHandlers = render({ sessionId: 'A', waitingCenter: { items: [item] } })
+    const second = nextHandlers[op](item, op === 'submitDecision' ? 'accept' : 'ack')
+    assert.equal(pending.length, 2, op + ' flicker must not lock inFlightRef')
+    pending[1].resolve({ ok: true, waitingCenter: { items: [item] } })
+    await second
+    cleanup()
   }
 })

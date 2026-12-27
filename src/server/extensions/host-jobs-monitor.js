@@ -252,7 +252,7 @@ export function createHostJobsMonitor({
 
     if (shouldNotify) {
       try {
-        onJobSettled({ ...record })
+        onJobSettled?.({ ...record })
       } catch {}
     }
 

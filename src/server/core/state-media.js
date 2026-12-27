@@ -107,9 +107,13 @@ export function persistChiefImagesToWorkspace(deps, sessionId, rawImages) {
   // Unbound image turns still need a local attachment for text-only models.
   // Keep it private to this session; this directory is never a tool or policy root.
   if (!cwd && (!sessionId || sessionId === 'global')) throw new Error('请先选择会话或工作区。')
+  const rootId = (deps && typeof deps.resolveRootSessionId === 'function' ? deps.resolveRootSessionId(sessionId) : '') || sessionId
   const uploadDir = cwd ? path.join(cwd, '.dsh-chief', 'uploads')
-    : path.join(process.env.DSH_HOME || path.join(os.homedir(), '.dsh'), 'chief', 'uploads',
-      createHash('sha256').update(String(sessionId)).digest('hex'))
+    : path.join(
+      process.env.DSH_CHIEF_DATA_DIR || path.join(process.env.DSH_HOME || path.join(os.homedir(), '.dsh'), 'chief'),
+      'uploads',
+      createHash('sha256').update(String(rootId)).digest('hex'),
+    )
   fs.mkdirSync(uploadDir, { recursive: true })
 
   const d = new Date()

@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 
 export function pathKey(value) {
@@ -6,16 +7,35 @@ export function pathKey(value) {
   return process.platform === 'win32' ? resolved.toLowerCase() : resolved
 }
 
+export function pathWithin(root, target) {
+  const r = pathKey(root)
+  const t = pathKey(target)
+  if (t === r) return true
+  const prefix = r.endsWith(path.sep) ? r : r + path.sep
+  return t.startsWith(prefix)
+}
+
 export function isInternalProfileCwd(value) {
   if (!value || typeof value !== 'string') return false
-  const profile = pathKey(path.join(process.env.DSH_HOME || '.dsh', 'profiles'))
+  const trimmed = value.trim()
+  if (!trimmed) return false
+  const profileBase = path.join(process.env.DSH_HOME || path.join(os.homedir(), '.dsh'), 'profiles')
+  const profileKeys = [pathKey(profileBase)]
+  try {
+    const realProfile = pathKey(fs.realpathSync(profileBase))
+    if (!profileKeys.includes(realProfile)) profileKeys.push(realProfile)
+  } catch {}
   const internal = raw => {
     const key = pathKey(raw)
-    return key === profile || key.startsWith(profile + path.sep) || /[\\/]\.dsh[\\/]profiles(?:$|[\\/])/i.test(key)
+    if (/[\\/]\.dsh[\\/]profiles(?:$|[\\/])/i.test(key)) return true
+    return profileKeys.some(p => {
+      const prefix = p.endsWith(path.sep) ? p : p + path.sep
+      return key === p || key.startsWith(prefix)
+    })
   }
-  if (internal(value.trim()) || /(?:^|[\\/])\.dsh[\\/]profiles(?:$|[\\/])/i.test(value.trim())) return true
-  if (!path.isAbsolute(value)) return false
-  try { return internal(fs.realpathSync(value.trim())) } catch { return false }
+  if (internal(trimmed) || /(?:^|[\\/])\.dsh[\\/]profiles(?:$|[\\/])/i.test(trimmed)) return true
+  if (!path.isAbsolute(trimmed)) return false
+  try { return internal(fs.realpathSync(trimmed)) } catch { return false }
 }
 
 export const workspaceIdOf = w => String(w?.workspaceId || w?.id || '').trim()

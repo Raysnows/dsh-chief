@@ -84015,7 +84015,8 @@ const timedOutCount = Number(counts.timedOut || 0)
 if (!data || (!activeItems.length && !notice)) return null
 
 const actionPending = Boolean(busyId || reconciling || dismissing)
-const isCurrent = gen => aliveRef.current && gen === reqGenRef.current && sid === store.sessionId
+const isSameVisit = gen => aliveRef.current && gen === reqGenRef.current
+const isCurrent = gen => isSameVisit(gen) && sid === store.sessionId
 const beginAction = () => {
 
 if (!sid || inFlightRef.current || !isCurrent(reqGenRef.current)) return null
@@ -84062,7 +84063,7 @@ if (isCurrent(reqGen)) {
 setNotice(bi('对账请求失败，请稍后重试', 'Reconcile failed, please retry'))
 }
 } finally {
-if (isCurrent(reqGen)) {
+if (isSameVisit(reqGen)) {
 inFlightRef.current = false
 setReconciling(false)
 }
@@ -84098,7 +84099,7 @@ if (isCurrent(reqGen)) {
 setNotice(bi('清理失败，请稍后重试', 'Dismiss failed, please retry'))
 }
 } finally {
-if (isCurrent(reqGen)) {
+if (isSameVisit(reqGen)) {
 inFlightRef.current = false
 setDismissing(false)
 }
@@ -84139,7 +84140,7 @@ if (isCurrent(reqGen)) {
 setNotice(bi('操作未成功，请刷新核对当前版本', 'Decision failed, refresh to verify version'))
 }
 } finally {
-if (isCurrent(reqGen)) {
+if (isSameVisit(reqGen)) {
 inFlightRef.current = false
 setBusyId('')
 }
@@ -84172,7 +84173,7 @@ if (isCurrent(reqGen)) {
 setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
 }
 } finally {
-if (isCurrent(reqGen)) {
+if (isSameVisit(reqGen)) {
 inFlightRef.current = false
 setBusyId('')
 }

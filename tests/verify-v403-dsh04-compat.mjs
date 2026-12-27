@@ -103,16 +103,31 @@ test('DSH 0.4.0-rc.1: subagent-telemetry resolves Workspace v3 environments, mul
     const unbound = { getSessionCwd: sid => telemetry.getSessionCwd(v3Runtime, sid) }
     assert.equal(resolveSessionWorkspaceCwd(unbound, 'sess-unknown'), '')
     const prevHome = process.env.DSH_HOME
+    const prevChiefDir = process.env.DSH_CHIEF_DATA_DIR
     try {
       process.env.DSH_HOME = tmpDir
+      delete process.env.DSH_CHIEF_DATA_DIR
       const uploads = ['sess-unknown', 'sess-other'].map(sid =>
         persistChiefImagesToWorkspace(unbound, sid, [{ mediaType: 'image/png', data: 'YQ==' }])[0].path)
       assert.ok(uploads.every(p => p.startsWith(path.join(tmpDir, 'chief', 'uploads') + path.sep)))
       assert.notEqual(path.dirname(uploads[0]), path.dirname(uploads[1]))
       assert.equal(resolveSessionWorkspaceCwd(unbound, 'sess-other'), '')
+      // Verify DSH_CHIEF_DATA_DIR override & rootId bucketing
+      const customDataDir = path.join(tmpDir, 'custom-chief-data')
+      process.env.DSH_CHIEF_DATA_DIR = customDataDir
+      const rootResolver = {
+        getSessionCwd: () => '',
+        resolveRootSessionId: s => s.startsWith('child-') ? 'root-shared' : s,
+      }
+      const p1 = persistChiefImagesToWorkspace(rootResolver, 'child-1', [{ mediaType: 'image/png', data: 'YQ==' }])[0].path
+      const p2 = persistChiefImagesToWorkspace(rootResolver, 'child-2', [{ mediaType: 'image/png', data: 'YQ==' }])[0].path
+      assert.ok(p1.startsWith(path.join(customDataDir, 'uploads') + path.sep))
+      assert.equal(path.dirname(p1), path.dirname(p2))
     } finally {
       if (prevHome === undefined) delete process.env.DSH_HOME
       else process.env.DSH_HOME = prevHome
+      if (prevChiefDir === undefined) delete process.env.DSH_CHIEF_DATA_DIR
+      else process.env.DSH_CHIEF_DATA_DIR = prevChiefDir
     }
     const alias = path.join(mainDir, 'alias')
     sessionCwdMap.set('alias', alias)
@@ -123,16 +138,42 @@ test('DSH 0.4.0-rc.1: subagent-telemetry resolves Workspace v3 environments, mul
       assert.equal(telemetry.resolveWorkspaceIdForSession(override(id), 'alias'), '')
     }
     const mixed = path.join(mainDir, 'mixed')
+    const mixedSub = path.join(mixed, 'src')
     v3Rows.push({ id: 'mixed', environment: { resources: [{ kind: 'dir', path: profileDir }, { kind: 'dir', path: mixed }] }, sessionIds: ['mixed-bound'] })
     sessionCwdMap.set('mixed-cwd', mixed)
-    for (const sid of ['mixed-bound', 'mixed-cwd']) {
+    sessionCwdMap.set('mixed-sub', mixedSub)
+    for (const sid of ['mixed-bound', 'mixed-cwd', 'mixed-sub']) {
       assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, sid), '')
       assert.equal(telemetry.getSessionCwd(v3Runtime, sid), '')
     }
+    const mainSub = path.join(mainDir, 'sub')
+    sessionCwdMap.set('sess-main-sub', mainSub)
     v3Rows.push({ id: 'remote', path: mainDir, hostId: 'ssh', sessionIds: [] })
-    assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, 'sess-main'), '')
-    assert.equal(telemetry.getSessionCwd(v3Runtime, 'sess-main'), '')
+    for (const sid of ['sess-main', 'sess-main-sub']) {
+      assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, sid), '')
+      assert.equal(telemetry.getSessionCwd(v3Runtime, sid), '')
+    }
+    assert.equal(telemetry.resolveWorkspaceIdForSession(override('ws-alpha'), 'sess-main-sub'), '')
+    assert.equal(telemetry.getSessionCwd(override('ws-alpha'), 'sess-main-sub'), '')
     assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, 'sess-bound'), 'ws-alpha')
+
+    // isInternalProfileCwd must resolve symlink/junction DSH_HOME and trimmed leading whitespace
+    const { isInternalProfileCwd } = await import('../src/server/core/workspace-paths.js')
+    const realHome = path.join(tmpDir, 'real-home')
+    const realProfile = path.join(realHome, 'profiles', 'desktop')
+    const linkHome = path.join(tmpDir, 'link-home')
+    fs.mkdirSync(realProfile, { recursive: true })
+    fs.symlinkSync(realHome, linkHome, process.platform === 'win32' ? 'junction' : 'dir')
+    const prevDshHomeSym = process.env.DSH_HOME
+    try {
+      process.env.DSH_HOME = linkHome
+      assert.equal(isInternalProfileCwd(realProfile), true)
+      process.env.DSH_HOME = realHome
+      assert.equal(isInternalProfileCwd(' ' + path.join(linkHome, 'profiles', 'desktop')), true)
+    } finally {
+      if (prevDshHomeSym === undefined) delete process.env.DSH_HOME
+      else process.env.DSH_HOME = prevDshHomeSym
+    }
 
     // legacy DSH 0.2/0.3 Workspace.path compatibility
     const legacyRuntime = {
@@ -235,6 +276,82 @@ test('DSH 0.4.0-rc.1: create_simple_session uses Workspace v3 environments and s
     assert.deepEqual(calls, [{ workspaceId: 'deleted' }, {}])
     assert.equal(payload.workspaceId, undefined)
     assert.equal(payload.cwd, undefined)
+
+    // list() returns stale clean row while get() returns internal row -> must reject 400
+    calls.length = 0
+    const staleListCtx = {
+      ...ctx,
+      runtime: {
+        get(name) {
+          if (name === 'workspaceRegistry') {
+            return {
+              list: () => [{ id: 'ws-stale', defaultEnvironmentId: 'env-d' }],
+              get: id => id === 'ws-stale' ? { id, defaultEnvironmentId: 'env-p' } : null,
+              environments: {
+                mainDirectory: id => envs.get(id)?.resources?.[0]?.path || '',
+                get: id => envs.get(id) || null,
+              },
+            }
+          }
+          return runtime.get(name)
+        },
+      },
+      readBody: async () => ({ quickAction: 'create_simple_session', workspaceId: 'ws-stale' }),
+    }
+    await handleChiefAsk(staleListCtx, { headers: {} }, {})
+    assert.equal(statusCode, 400)
+    assert.equal(payload.code, 'INTERNAL_WORKSPACE')
+    assert.equal(calls.length, 0)
+
+    // Registry non-empty with only internal workspaces + empty request -> must reject 400 instead of create({})
+    const onlyInternalCtx = {
+      ...ctx,
+      runtime: {
+        get(name) {
+          if (name === 'workspaceRegistry') {
+            return {
+              list: () => [{ id: 'ws-only-internal', defaultEnvironmentId: 'env-p', active: true }],
+              environments: {
+                mainDirectory: id => envs.get(id)?.resources?.[0]?.path || '',
+                get: id => envs.get(id) || null,
+              },
+            }
+          }
+          return runtime.get(name)
+        },
+      },
+      readBody: async () => ({ quickAction: 'create_simple_session' }),
+    }
+    await handleChiefAsk(onlyInternalCtx, { headers: {} }, {})
+    assert.equal(statusCode, 400)
+    assert.equal(payload.code, 'INTERNAL_WORKSPACE')
+    assert.equal(calls.length, 0)
+
+    // Multi-root workspace: explicit valid secondary cwd must survive workspaceId fallback
+    const secondaryDir = process.platform === 'win32' ? 'D:\\Work\\DemoApp-Shared' : '/work/demo-app-shared'
+    calls.length = 0
+    failFirstCreate = true
+    const multiCtx = {
+      ...ctx,
+      runtime: {
+        get(name) {
+          if (name === 'workspaceRegistry') {
+            return {
+              list: () => [{
+                id: 'ws-multi',
+                environment: { resources: [{ kind: 'dir', path: projectDir }, { kind: 'dir', path: secondaryDir }] },
+              }],
+            }
+          }
+          return runtime.get(name)
+        },
+      },
+      readBody: async () => ({ quickAction: 'create_simple_session', workspaceId: 'ws-multi', cwd: secondaryDir }),
+    }
+    await handleChiefAsk(multiCtx, { headers: {} }, {})
+    assert.equal(statusCode, 200)
+    assert.deepEqual(calls, [{ workspaceId: 'ws-multi' }, { cwd: secondaryDir }])
+    assert.equal(payload.cwd, secondaryDir)
   } finally {
     if (prevDshHome === undefined) delete process.env.DSH_HOME
     else process.env.DSH_HOME = prevDshHome
