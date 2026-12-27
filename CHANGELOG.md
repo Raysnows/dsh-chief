@@ -5,7 +5,7 @@ All notable changes to **`dsh-chief`** (**DSH 参谋长**) will be documented in
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [4.0.3] - 2026-12-25
+## [4.0.3] - 2026-12-27
 
 > 新版交付单独复核，提醒可以逐条确认。改进多目录工作区的隔离、后台任务状态同步和跨屏显示。
 
@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 切换会话时丢弃旧页面的迟到回复。对账、清理、确认提醒和交付决策一次只执行一项，避免旧结果覆盖新操作。
 - 调整会话视图和宽屏画布，保留相邻组件原有高度，跨屏后重新匹配分辨率。
 - 修复非 BMP 标识符、属性名和展开语法附近的多行文本压缩，减少长列表验收条件的重复比较。
+- 兼容 `0.4.0-rc.1` 异步 `workspaceRegistry.resolveByPath`、同步 `resolveBySession` 及客户端 `WorkspaceBaseline.workspaceId` 字段，过滤 `.dsh/profiles` 内部工作区，防止未捕获拒绝或误选内部目录。
+- 对齐 `0.4.0-rc.1` `data-composer-overlay` 与 `data-dockkit-host` / `data-dockkit-surface` DOM 属性，修复瞬时 `A→B→A` 切回导致的等待中心误锁，并统一 `state-media` 工作区根目录分桶。
 - 将兼容性专项 `tests/verify-v403-dsh04-compat.mjs` 接入持续集成。
 - **协作者致谢**：感谢 `gluztm`（设计、实测与版本把控）、`codex`（`v4.0.3` 文档与 R1/R2 集成修复）与 `gemini-code-assist[bot]`（交叉审计、R3 收尾与 DSH `0.4.0-rc.1` 兼容修复）。
 
