@@ -35,7 +35,7 @@ test('DSH 0.4.0-rc.1: subagent-telemetry resolves Workspace v3 environments, mul
     ])
 
     const v3Rows = [
-      { id: 'ws-profile', defaultEnvironmentId: 'env-profile', sessionIds: [], updatedAt: 200 },
+      { id: 'ws-profile', defaultEnvironmentId: 'env-profile', sessionIds: ['sess-profile'], updatedAt: 200 },
       { id: 'ws-alpha', defaultEnvironmentId: 'env-alpha', sessionIds: ['sess-bound'], updatedAt: 100 },
     ]
 
@@ -94,6 +94,10 @@ test('DSH 0.4.0-rc.1: subagent-telemetry resolves Workspace v3 environments, mul
 
     // fallback ignores newer .dsh/profiles internal workspace
     assert.equal(telemetry.getSessionCwd(v3Runtime, 'sess-unknown'), mainDir)
+
+    assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, 'sess-unknown'), '')
+    assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, 'sess-profile'), '')
+    assert.notEqual(telemetry.getSessionCwd(v3Runtime, 'sess-profile'), profileDir)
 
     // legacy DSH 0.2/0.3 Workspace.path compatibility
     const legacyRuntime = {
@@ -176,6 +180,11 @@ test('DSH 0.4.0-rc.1: create_simple_session uses Workspace v3 environments and s
     assert.equal(payload?.ok, true)
     assert.equal(payload?.sessionId, 'sess-new-04')
     assert.deepEqual(calls, [{ workspaceId: 'ws-real' }, { cwd: projectDir }])
+    calls.length = 0
+    ctx.readBody = async () => ({ quickAction: 'create_simple_session', workspaceId: 'ws-internal' })
+    await handleChiefAsk(ctx, { headers: {} }, {})
+    assert.equal(statusCode, 400)
+    assert.equal(calls.length, 0)
   } finally {
     if (prevDshHome === undefined) delete process.env.DSH_HOME
     else process.env.DSH_HOME = prevDshHome
@@ -216,6 +225,8 @@ test('DSH 0.4.0-rc.1: host-jobs-monitor handles job/detached & hides attached fo
   assert.equal(monitor.hasActiveJobs('root-a'), true)
 
   // stopping must not regress back to running on late detached event
+  monitor.handleJobEvent('job/detached', { job: { id: 'bg-1', owner: 'root-a', attached: false } })
+  assert.equal(events.filter(e => e.type === 'job/detached').length, 1)
   monitor.handleJobEvent('job/stopping', {
     job: { id: 'bg-1', owner: 'root-a', attached: false, status: 'stopping' },
   })
@@ -229,6 +240,8 @@ test('DSH 0.4.0-rc.1: host-jobs-monitor handles job/detached & hides attached fo
   monitor.handleJobEvent('job/settled', {
     job: { id: 'bg-1', owner: 'root-a', attached: false, status: 'completed', exitCode: 0 },
   })
+  monitor.handleJobEvent('job/progress', { job: { id: 'bg-1', owner: 'root-a', status: 'running' } })
+  assert.equal(monitor.listJobs('root-a')[0].status, 'settled')
   assert.equal(settled.length, 1)
   assert.equal(settled[0].jobId, 'bg-1')
   assert.equal(monitor.hasActiveJobs('root-a'), false)
@@ -409,6 +422,7 @@ test('DSH 0.4.0-rc.1: real Chromium layout, stacking & hit-test gate for Convers
       <div class="dsh-header"></div>
       <div class="dsh-body" data-conversation-content="" data-dnb-chief-conv-active="1">
         <div class="dsh-scroll" data-conversation-scroll="" data-dnb-chief-conv-active="1" data-conversation-overscroll="none" data-conversation-scroll-anchor="none">
+          <aside id="unrelated" style="position:absolute;height:17px"></aside>
           <div data-slot-factory-children="conversation.content:views" style="display:contents">
             <div data-slot="conversation.session" style="display:contents">
               <div data-slot-item="" style="display:contents">
@@ -511,6 +525,7 @@ test('DSH 0.4.0-rc.1: real Chromium layout, stacking & hit-test gate for Convers
         scrollMarginRight: cs(scroll).marginRight,
         scrollOverflowY: cs(scroll).overflowY,
         slotFactoryDisplay: cs(slotFactory).display,
+        siblingH: document.querySelector("#unrelated").getBoundingClientRect().height,
         viewAreaH: viewArea.getBoundingClientRect().height,
         viewAreaMinH: cs(viewArea).minHeight,
         viewAreaFlexShrink: cs(viewArea).flexShrink,
@@ -536,6 +551,7 @@ test('DSH 0.4.0-rc.1: real Chromium layout, stacking & hit-test gate for Convers
     assert.equal(active.slotFactoryDisplay, 'contents', 'slot-factory anchor must keep display:contents')
     assert.equal(active.scrollPadEnd, '0px', 'host end reserve padding must be cleared')
     assert.equal(active.scrollMarginRight, '0px', 'host scroll margin-right must be cleared')
+    assert.equal(active.siblingH, 17)
     assert.equal(active.viewAreaH, active.bodyH, 'viewArea must match viewport height, not 3000px content')
     assert.equal(active.viewAreaMinH, '0px')
     assert.equal(active.viewAreaFlexShrink, '1')
@@ -743,5 +759,44 @@ test('DSH 0.4.0-rc.1: mission rename passes live Session object to sessionTitle.
     if (prevDshHome === undefined) delete process.env.DSH_HOME
     else process.env.DSH_HOME = prevDshHome
     fs.rmSync(tmpHome, { recursive: true, force: true })
+  }
+})
+
+test('Cordis: removing the preferred manager restores a still mounted legacy manager', () => {
+  const src = fs.readFileSync(path.join(PKG, 'src/client/store.js'), 'utf8')
+  const runtimeRefs = {}
+  const bridge = runInNewContext(src.slice(src.indexOf('function bridgeOptionalHostPluginFaces'), src.indexOf('export function saveCustomSkin')) + ';bridgeOptionalHostPluginFaces', { runtimeRefs })
+  const injectors = {}
+  bridge({ inject: ([name], fn) => { injectors[name] = fn } })
+  const primary = { installBundle() {} }
+  const legacy = { installBundle() {} }
+  let stopPrimary, stopLegacy
+  injectors['remote:pluginManager']({ get: () => primary, effect: fn => { stopPrimary = fn() } })
+  injectors.remote({ remote: { pluginManager: legacy }, effect: fn => { stopLegacy = fn() } })
+  assert.equal(runtimeRefs.pluginManager, primary)
+  stopPrimary()
+  assert.equal(runtimeRefs.pluginManager, legacy)
+  stopLegacy()
+  assert.equal(runtimeRefs.pluginManager, null)
+})
+
+test('style mounts preserve order and identity across every lazy mount order', () => {
+  const src = fs.readFileSync(path.join(PKG, 'src/client/styles/theme.js'), 'utf8')
+  const ids = ['dnb-chief-base-style', 'dnb-chief-v3-style', 'dnb-chief-simple-style', 'dnb-custom-skin-style']
+  const permutations = xs => xs.length ? xs.flatMap(x => permutations(xs.filter(y => y !== x)).map(ys => [x, ...ys])) : [[]]
+  for (const order of permutations(ids)) {
+    const nodes = []
+    const head = {
+      appendChild(node) { node.parentNode = head; nodes.push(node) },
+      insertBefore(node, anchor) { node.parentNode = head; nodes.splice(nodes.indexOf(anchor), 0, node) },
+    }
+    const document = { head, getElementById: id => nodes.find(n => n.id === id), createElement: () => ({ setAttribute() {} }) }
+    const start = src.indexOf('function ensureHeadStyleTag(')
+    const ensure = runInNewContext(src.slice(start, src.indexOf('\n}', start) + 2) + ';ensureHeadStyleTag', { document })
+    for (const id of order) assert.ok(ensure(id, 'data-test', id, 'first'))
+    const before = nodes.slice()
+    for (const id of order.reverse()) assert.ok(ensure(id, 'data-test', id, 'updated'))
+    assert.deepEqual(nodes.map(n => n.id), ids)
+    assert.ok(nodes.every((n, i) => n === before[i] && n.textContent === 'updated'))
   }
 })

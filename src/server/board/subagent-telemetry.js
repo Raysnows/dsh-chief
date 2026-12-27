@@ -976,9 +976,11 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
       return (sid && sids.includes(sid)) || (rootId && sids.includes(rootId))
     })
     if (bySid && (bySid.workspaceId || bySid.id)) {
+      if (isInternalProfileCwd(resolveWorkspaceMainDir(reg, bySid))) return ''
       return String(bySid.workspaceId || bySid.id).trim()
     }
-    const cwd = getSessionCwd(runtime, sid || rootId)
+    // A suggested default directory is not evidence of session membership.
+    const cwd = getSessionCwd(runtime, sid || rootId, false)
     if (cwd && !isInternalProfileCwd(cwd)) {
       if (reg && typeof reg.resolveByPath === 'function') {
         try {
@@ -1002,7 +1004,7 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
     return ''
   }
 
-  function getSessionCwd(runtime, sessionId) {
+  function getSessionCwd(runtime, sessionId, allowSuggestions = true) {
     const sid = String(sessionId || '').trim()
     const rootId = sid ? (resolveRootSessionId(sid) || sid) : ''
     const rt = runtime || deps.hostState.activeRuntime
@@ -1011,12 +1013,12 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
         const agents = rt.get('agents')
         const agent = (agents && typeof agents.get === 'function') ? (agents.get(sid) || agents.get(rootId)) : null
         const headerCwd = agent && agent.session && agent.session.header && agent.session.header.cwd
-        if (typeof headerCwd === 'string' && headerCwd.trim()) return headerCwd.trim()
+        if (typeof headerCwd === 'string' && headerCwd.trim() && !isInternalProfileCwd(headerCwd)) return headerCwd.trim()
         const sessionObj = agent && agent.session ? agent.session : safe(() => sessionOf(rt, sid || rootId), null)
         const wd = rt.get('workingDirectory')
         if (wd && typeof wd.get === 'function' && sessionObj) {
           const wDir = wd.get(sessionObj)
-          if (typeof wDir === 'string' && wDir.trim()) return wDir.trim()
+          if (typeof wDir === 'string' && wDir.trim() && !isInternalProfileCwd(wDir)) return wDir.trim()
         }
       } catch {}
     }
@@ -1038,7 +1040,8 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
           const sids = Array.isArray(w && w.sessionIds) ? w.sessionIds : []
           return (sid && sids.includes(sid)) || (rootId && sids.includes(rootId))
         })
-        if (matched) return matched.dir
+        if (matched) return isInternalProfileCwd(matched.dir) ? '' : matched.dir
+        if (!allowSuggestions) return ''
         const sorted = rowsWithDir
           .filter(x => !isInternalProfileCwd(x.dir))
           .slice()
@@ -1047,6 +1050,7 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
       }
     }
     try {
+      if (!allowSuggestions) return ''
       const boardsDir = path.join(path.dirname(boardFile()), 'boards')
       if (fs.existsSync(boardsDir)) {
         const recentFiles = fs.readdirSync(boardsDir)

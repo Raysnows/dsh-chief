@@ -90,6 +90,13 @@ test('v4.0.3: compaction preserves literal values across lines', () => {
   assert.ok(start >= 0 && end > start)
   const compact = runInNewContext(source.slice(start, end) + ';compactModuleBody', {}, { timeout: 1000 })
   const probes = [
+    "const obj = { return: 8, in: 8, delete: 8 }; const v = obj.return / 2; const s = `a  \n  b`; v + s",
+    "const obj = { return: 8, in: 8, delete: 8 }; const v = obj.in / 2; const s = `a  \n  b`; v + s",
+    "const obj = { return: 8, in: 8, delete: 8 }; const v = obj?.delete / 2; const s = `a  \n  b`; v + s",
+    "const π = 8; const v = π / 2; const s = `a  \n  b`; v + s",
+    "const 中文 = 8; const v = 中文 / 2; const s = `a  \n  b`; v + s",
+    "const 𐐀 = 8; const v = 𐐀 / 2; const s = `a  \n  b`; v + s",
+    "const x𐐀 = 8; const v = x𐐀 / 2; const s = `a  \n  b`; v + s",
     "let r = false; if (true) /a[/*]b/.test('a*b'); r = true; r",
     "if (true) /`/.test('`'); const s = `a  \n  b`; s",
     "{ let ok = 2 } /`/.test('`'); const t = `a  \n  b`; t",
@@ -193,4 +200,53 @@ test('v4.0.3: legacy reminder suppresses only the delivery active at replay', as
   assert.equal(read().length, 0)
   wc.recordWorkerDelivered('s', { delegationId, artifactVersion: 2, at: now - 90000 })
   assert.equal(read().length, 1)
+})
+
+test('v4.0.3: waiting actions ignore unmounted A after A → B → A and survive effect replay', async () => {
+  const src = fs.readFileSync(path.join(PKG, 'src/client/v3/waiting-center.js'), 'utf8')
+  const body = src.slice(src.indexOf('function CuiWaitingCenter('), src.indexOf('  const renderItem ='))
+  const component = body + 'return { runReconcile, runDismiss, submitDecision, updateReminder } }'
+  const item = { delegationId: 'd', reminderKey: 'k' }
+  const waitingCenter = { items: [item] }
+  for (const action of ['runReconcile', 'runDismiss', 'submitDecision', 'updateReminder']) {
+    const writes = []
+    const pending = []
+    const store = { sessionId: 'A', secView: {} }
+    const mount = () => {
+      let setup
+      const React = {
+        useState: value => [value, next => writes.push(next)],
+        useRef: current => ({ current }),
+        useLayoutEffect: fn => { setup = fn },
+        useEffect: () => {},
+      }
+      const render = runInNewContext(component + '; CuiWaitingCenter', {
+        React, store, patch: x => writes.push(x), bi: x => x,
+        call: () => new Promise(resolve => pending.push(resolve)),
+      })
+      const handlers = render({ sessionId: store.sessionId, waitingCenter })
+      const effect = setup || (() => () => {})
+      effect()() // Strict Mode cleanup and setup replay
+      const cleanup = effect()
+      const run = () => action === 'submitDecision' ? handlers.submitDecision(item, 'accept')
+        : action === 'updateReminder' ? handlers.updateReminder(item, 'ack') : handlers[action]()
+      return { cleanup, run }
+    }
+    const first = mount()
+    const stale = first.run()
+    first.cleanup()
+    store.sessionId = 'B'
+    mount().cleanup()
+    store.sessionId = 'A'
+    const current = mount()
+    const live = current.run()
+    writes.length = 0
+    pending[0]({ ok: true, waitingCenter: { stale: true } })
+    await stale
+    assert.equal(writes.length, 0, action)
+    pending[1]({ ok: true, waitingCenter })
+    await live
+    assert.ok(writes.some(x => x?.secView?.waitingCenter === waitingCenter), action)
+    current.cleanup()
+  }
 })

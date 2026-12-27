@@ -253,6 +253,10 @@ export async function handleChiefAsk(ctx, req, res) {
           ? rawList
           : (Array.isArray(rawList && rawList.workspaces) ? rawList.workspaces : (Array.isArray(rawList && rawList.items) ? rawList.items : []))
       } catch {}
+      if (preferredWsId && wsRows.some(w => w && String(w.workspaceId || w.id || '').trim() === preferredWsId
+        && isInternalProfile(resolveWsMainDir(reg, w)))) {
+        return sendJson(res, 400, { ok: false, code: 'INTERNAL_WORKSPACE', error: '请选择项目目录，不能使用宿主配置目录。' })
+      }
       const validRows = wsRows
         .filter(Boolean)
         .map(w => ({ w, dir: resolveWsMainDir(reg, w) }))

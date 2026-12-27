@@ -132,8 +132,7 @@ for (const modPath of topoOrder) {
   }
 }
 
-const ID_START_RE = /[\p{ID_Start}$_]/u
-const ID_CONT_RE = /[\p{ID_Continue}$\u200C\u200D]/u
+const identifier = /[\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*/uy
 
 // Per-module ESM unbound cross-module identifier checker (catches imports masked by flat bundling)
 function extractCodeTokens(code) {
@@ -219,10 +218,10 @@ function extractCodeTokens(code) {
         continue
       }
     }
-    if (ID_START_RE.test(ch)) {
+    identifier.lastIndex = i
+    if (identifier.test(code)) {
       const s = i
-      i += 1
-      while (i < len && ID_CONT_RE.test(code[i])) i += 1
+      i = identifier.lastIndex
       const prev = tokens[tokens.length - 1]
       const isProp = Boolean(prev && (prev.val === '.' || prev.val === '?.'))
       tokens.push({ type: isProp ? 'prop' : 'id', val: code.slice(s, i) })
@@ -417,7 +416,7 @@ if (hasReactRuntime) {
  * - Strips leading indentation whitespace only on lines outside open template literals and collapses blank runs.
  */
 function compactModuleBody(code) {
-  const ID_START_RE = /[\p{ID_Start}$_]/u
+  const identifier = /[\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*/uy
   const ID_CONT_RE = /[\p{ID_Continue}$\u200C\u200D]/u
   code = code.replace(/\r\n/g, '\n')
   let out = ''
@@ -580,10 +579,10 @@ function compactModuleBody(code) {
         continue
       }
     }
-    if (ID_START_RE.test(ch)) {
+    identifier.lastIndex = i
+    if (identifier.test(code)) {
       const s = i
-      i += 1
-      while (i < len && ID_CONT_RE.test(code[i])) i += 1
+      i = identifier.lastIndex
       const word = code.slice(s, i)
       out += word
       const isProp = lastSigType === 'punc' && lastSigVal === '.'

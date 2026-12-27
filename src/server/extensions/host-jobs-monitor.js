@@ -189,6 +189,7 @@ export function createHostJobsMonitor({
       }
       return { ok: true, ignored: true }
     }
+    if (normType === 'job/detached' && prev?.detachedNotified) return { ok: true, ignored: true }
     if (prev?.status === 'stopping' && (normType === 'job/progress' || normType === 'job/registered' || normType === 'job/detached')) {
       return { ok: true, ignored: true }
     }
@@ -230,6 +231,7 @@ export function createHostJobsMonitor({
       startedAt: (prev && prev.startedAt) || now,
       updatedAt: now,
       settledAt: isTerminal ? now : (prev ? prev.settledAt : 0),
+      detachedNotified: Boolean(prev?.detachedNotified || (!snapshot && normType === 'job/detached')),
       settledNotified: Boolean(prev?.settledNotified || shouldNotify),
     }
 

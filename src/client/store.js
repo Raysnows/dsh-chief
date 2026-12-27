@@ -1330,25 +1330,29 @@ export function buildServerSafeCustomSkin(skin) {
 
 export function bridgeOptionalHostPluginFaces(ctx) {
   if (!ctx || typeof ctx.inject !== 'function') return
-  const bindPluginManager = (sub) => {
+  const managers = { primary: null, legacy: null }
+  const bindPluginManager = (sub, slot) => {
     const pm = (sub && sub.remote && sub.remote.pluginManager)
       || (sub && typeof sub.get === 'function' && (sub.get('remote:pluginManager') || sub.get('remote.pluginManager')))
       || null
     if (pm && typeof pm.installBundle === 'function') {
-      runtimeRefs.pluginManager = pm
+      managers[slot] = pm
+      runtimeRefs.pluginManager = managers.primary || managers.legacy
       if (typeof sub.effect === 'function') {
         sub.effect(() => () => {
-          if (runtimeRefs.pluginManager === pm) runtimeRefs.pluginManager = null
+          if (managers[slot] !== pm) return
+          managers[slot] = null
+          if (runtimeRefs.pluginManager === pm) runtimeRefs.pluginManager = managers.primary || managers.legacy
         })
       }
     }
   }
   try {
-    ctx.inject(['remote:pluginManager'], bindPluginManager)
+    ctx.inject(['remote:pluginManager'], sub => bindPluginManager(sub, 'primary'))
   } catch {}
   try {
     ctx.inject(['remote'], sub => {
-      if (!runtimeRefs.pluginManager) bindPluginManager(sub)
+      bindPluginManager(sub, 'legacy')
     })
   } catch {}
   try {

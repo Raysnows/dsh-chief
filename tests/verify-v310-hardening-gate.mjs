@@ -451,6 +451,15 @@ try {
     true,
     'H2 P1-13: adding disjunctive || true weakens assertion',
   )
+  // A late exact match must not consume earlier candidates in the reordered list.
+  assert.equal(analyzeThresholdMutation(
+    'assert(a>5); assert(b>5 || c>5); assert(d>5)',
+    'assert(b>5 || c>5); assert(d>5); assert(a>5)',
+  ).thresholdWeakened, false)
+  assert.equal(analyzeThresholdMutation(
+    'assert(a>5); assert(b>5); assert(d>5)',
+    'assert(b>5 || c>5); assert(d>5); assert(a>5)',
+  ).thresholdWeakened, true)
   const largeOld = Array.from({ length: 2000 }, (_, i) => `assert(v_${i} > 5000);`).join('\n')
   const largeNew = Array.from({ length: 2000 }, (_, i) => `assert(v_${i} > 5000);`).join('\n')
   const perfT0 = Date.now()

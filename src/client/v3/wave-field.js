@@ -1300,6 +1300,7 @@ export function CuiWaveField({ theme }) {
       }
     }
 
+    let observedDpr = 0
     const syncSize = () => {
       const w = stage.clientWidth
       const hgt = stage.clientHeight
@@ -1308,7 +1309,8 @@ export function CuiWaveField({ theme }) {
         height = 0
         return
       }
-      const nextDpr = Math.min(window.devicePixelRatio || 1, MAX_CANVAS_DPR, MAX_CANVAS_BACKING_DIM / Math.max(1, w, hgt))
+      observedDpr = window.devicePixelRatio || 1
+      const nextDpr = Math.min(observedDpr, MAX_CANVAS_DPR, MAX_CANVAS_BACKING_DIM / Math.max(1, w, hgt))
       if (width > 0 && height > 0 && nextDpr === dpr && Math.abs(w - width) <= 1 && Math.abs(hgt - height) <= 1) {
         syncOffset()
         return
@@ -1361,6 +1363,8 @@ export function CuiWaveField({ theme }) {
 
     /** @param {number} now @param {boolean} staticOnly */
     const drawFrame = (now, staticOnly) => {
+      // Some Chromium hosts change DPR without firing a media-query or resize event.
+      if ((window.devicePixelRatio || 1) !== observedDpr) syncSize()
       if (width <= 0 || height <= 0) return
       const activeTheme = getThemeKey()
       lastThemeKey = activeTheme
@@ -1736,18 +1740,29 @@ export function CuiWaveField({ theme }) {
     const onReducedChange = () => wakeLoop()
 
     let resizeRafId = 0
-    const resizeObs = typeof ResizeObserver === 'function'
-      ? new ResizeObserver(() => {
-          if (disposed || resizeRafId) return
-          resizeRafId = requestAnimationFrame(() => {
-            resizeRafId = 0
-            if (disposed) return
-            syncSize()
-            drawFrame(performance.now(), isMotionPaused())
-          })
-        })
-      : null
+    const scheduleResize = () => {
+      if (disposed || resizeRafId) return
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = 0
+        if (disposed) return
+        syncSize()
+        drawFrame(performance.now(), isMotionPaused())
+      })
+    }
+    const resizeObs = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleResize) : null
     if (resizeObs) resizeObs.observe(stage)
+    // Moving the window between displays may only change devicePixelRatio.
+    let resolutionQuery = null
+    const trackResolution = () => {
+      if (disposed || typeof window.matchMedia !== 'function') return
+      resolutionQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`)
+      resolutionQuery?.addEventListener?.('change', onResolutionChange, { once: true })
+    }
+    const onResolutionChange = () => {
+      trackResolution()
+      scheduleResize()
+    }
+    trackResolution()
 
     const mutObs = typeof MutationObserver === 'function'
       ? new MutationObserver(() => {
@@ -1806,6 +1821,7 @@ export function CuiWaveField({ theme }) {
         cancelAnimationFrame(resizeRafId)
         resizeRafId = 0
       }
+      resolutionQuery?.removeEventListener?.('change', onResolutionChange)
       if (resizeObs) resizeObs.disconnect()
       if (mutObs) mutObs.disconnect()
       stage.removeEventListener('pointermove', onPointerMove)

@@ -331,13 +331,15 @@ function summarizeClauses(comps, scopeIndex) {
   return [...map.values()].filter(rec => rec.lhsSet.size > 0 || rec.andCount > 0 || rec.orCount > 0)
 }
 
-function findMatchingClause(oc, newClauses, usedNew) {
+function findMatchingClause(oc, newClauses, usedNew, firstUnused) {
+  let fallback = -1
   let bestIdx = -1
   let bestOverlap = 0
-  for (let i = 0; i < newClauses.length; i += 1) {
+  for (let i = firstUnused; i < newClauses.length; i += 1) {
     if (usedNew.has(i)) continue
     const nc = newClauses[i]
     if (nc.polarity !== oc.polarity) continue
+    if (fallback < 0) fallback = i
     let overlap = 0
     for (const lhs of oc.lhsSet) {
       if (nc.lhsSet.has(lhs)) overlap += 1
@@ -345,13 +347,10 @@ function findMatchingClause(oc, newClauses, usedNew) {
     if (overlap > bestOverlap) {
       bestOverlap = overlap
       bestIdx = i
+      if (overlap === oc.lhsSet.size) break
     }
   }
-  if (bestIdx >= 0) return bestIdx
-  for (let i = 0; i < newClauses.length; i += 1) {
-    if (!usedNew.has(i) && newClauses[i].polarity === oc.polarity) return i
-  }
-  return -1
+  return bestIdx >= 0 ? bestIdx : fallback
 }
 
 function isPureComparisonRename(oldComps, newComps) {
@@ -376,18 +375,21 @@ export function analyzeThresholdMutation(oldText, newText) {
 
   const oldClean = stripCodeComments(oldStr)
   const newClean = stripCodeComments(newStr)
+  const unchanged = oldClean === newClean
   const oldScopeIndex = buildCodeScopeIndex(oldClean)
-  const newScopeIndex = buildCodeScopeIndex(newClean)
+  const newScopeIndex = unchanged ? oldScopeIndex : buildCodeScopeIndex(newClean)
   const oldComps = extractComparisons(oldClean, oldScopeIndex)
-  const newComps = extractComparisons(newClean, newScopeIndex)
+  const newComps = unchanged ? oldComps : extractComparisons(newClean, newScopeIndex)
   const oldClauses = summarizeClauses(oldComps, oldScopeIndex)
-  const newClauses = summarizeClauses(newComps, newScopeIndex)
+  const newClauses = unchanged ? oldClauses : summarizeClauses(newComps, newScopeIndex)
+  let firstUnused = 0
   const usedNewClauses = new Set()
   for (const oc of oldClauses) {
     if (oc.lhsSet.size === 0 && !/\b(?:assert(?:\.\w+)?|expect)\b/.test(oldClean)) continue
-    const matchIdx = findMatchingClause(oc, newClauses, usedNewClauses)
+    const matchIdx = findMatchingClause(oc, newClauses, usedNewClauses, firstUnused)
     if (matchIdx < 0) continue
     usedNewClauses.add(matchIdx)
+    while (usedNewClauses.has(firstUnused)) firstUnused += 1
     const nc = newClauses[matchIdx]
     if (oc.polarity === 'pass' && nc.orCount > oc.orCount) {
       return { thresholdWeakened: true, confidence: 'high' }

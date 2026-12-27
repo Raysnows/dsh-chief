@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 客户端构建保留模板行尾空白、跨行字符串缩进及正则表达式后模板的内容。右括号或右花括号后的斜杠存在正则歧义时，保留该模块原文。
 
 ### DeepSeek Harness `0.4.0-rc.1` 兼容与收尾加固
+
+- 修复会话标题同步。新建会话时拦截宿主配置目录，避免把最近打开的工作区误认成当前会话的归属。
+- 重复的转后台通知只记录一次。切换会话后，已关闭的等待中心不会再用迟到的回复覆盖当前内容。
+- 修复扩展字符变量名后接除法时多行文本丢空格的问题，加快长列表验收条件比对。
+- 收窄会话视图的布局规则，避免改变相邻组件的高度。跨屏时根据显示比例重新计算画布尺寸。
 - **Workspace v3 环境目录适配（向下兼容 `0.2.2-rc.5+` / `0.3.x`）**：`src/server/board/subagent-telemetry.js` 与 `src/server/core/api-handlers-chief.js` 不再假定 `Workspace.path` 存在，改为优先通过 `workspaceRegistry.environments.mainDirectory(defaultEnvironmentId)` 与 `environments.get().resources`（含多文件夹工作区匹配及 `resolveByPath`）解析目录，同时保留旧版 `w.path` / `w.cwd` 回退；精简模式客户端同步支持 `WorkspaceBaseline.items`。
 - **`JobRegistry.detach()` 与前台任务过滤**：`src/server/extensions/host-jobs-monitor.js` 与 `src/server/board/waiting-center.js` 新增 `job/detached` 状态流转（`stopping` 态不被迟到 `detached` 倒退），并在接收事件及 `listJobs` 同步时静默忽略 `attached: true` 的前台 shell 调用。
 - **Cordis 4.3 关联服务键名 `:` 迁移**：`src/client/store.js`、`src/client/v3/compaction-divider.js` 与 `src/client/v3/diy-workshop.js` 优先使用 `remote:pluginManager` / `remote:session` 新键名并保留 `remote` 与 `.` 回退，兼容 `0.3.x`、`0.4.0-rc.1` 及后续移除过渡垫片的宿主版本。

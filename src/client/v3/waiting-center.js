@@ -100,7 +100,18 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
   const sid = sessionId || ''
   const aliveRef = React.useRef(true)
   const reqGenRef = React.useRef(0)
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
+    // Invalidate the previous visit before a late response can touch the shared snapshot.
+    if (reqGenRef.current) {
+      setBusyId('')
+      setReconciling(false)
+      setDismissing(false)
+      setRejectDrafts({})
+      setRejectOpenId('')
+      setShowAllPrimary(false)
+      setShowUnknownList(false)
+      setNotice('')
+    }
     aliveRef.current = true
     reqGenRef.current += 1
     return () => {

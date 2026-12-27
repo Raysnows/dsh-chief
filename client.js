@@ -3452,25 +3452,29 @@ updatedAt: Number(skin.updatedAt) || Date.now(),
 
 function bridgeOptionalHostPluginFaces(ctx) {
 if (!ctx || typeof ctx.inject !== 'function') return
-const bindPluginManager = (sub) => {
+const managers = { primary: null, legacy: null }
+const bindPluginManager = (sub, slot) => {
 const pm = (sub && sub.remote && sub.remote.pluginManager)
 || (sub && typeof sub.get === 'function' && (sub.get('remote:pluginManager') || sub.get('remote.pluginManager')))
 || null
 if (pm && typeof pm.installBundle === 'function') {
-runtimeRefs.pluginManager = pm
+managers[slot] = pm
+runtimeRefs.pluginManager = managers.primary || managers.legacy
 if (typeof sub.effect === 'function') {
 sub.effect(() => () => {
-if (runtimeRefs.pluginManager === pm) runtimeRefs.pluginManager = null
+if (managers[slot] !== pm) return
+managers[slot] = null
+if (runtimeRefs.pluginManager === pm) runtimeRefs.pluginManager = managers.primary || managers.legacy
 })
 }
 }
 }
 try {
-ctx.inject(['remote:pluginManager'], bindPluginManager)
+ctx.inject(['remote:pluginManager'], sub => bindPluginManager(sub, 'primary'))
 } catch {}
 try {
 ctx.inject(['remote'], sub => {
-if (!runtimeRefs.pluginManager) bindPluginManager(sub)
+bindPluginManager(sub, 'legacy')
 })
 } catch {}
 try {
@@ -11899,8 +11903,6 @@ const CSS_BASE = `
     display: none !important;
     pointer-events: none !important;
   }
-  [data-conversation-scroll][data-dnb-chief-conv-active="1"] > :not([data-composer-seat]):not([data-slot]):not([data-slot-item]):not([data-slot-factory]):not([data-slot-factory-children]):not([data-slot-children]),
-  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > :not([data-composer-seat]):not([data-slot]):not([data-slot-item]):not([data-slot-factory]):not([data-slot-factory-children]):not([data-slot-children]),
   [data-conversation-scroll][data-dnb-chief-conv-active="1"] [data-dnb-chief-view-area="1"],
   [data-conversation-scroll]:has([data-dnb-conv-view="1"]) :not([data-composer-seat]):not([data-slot]):not([data-slot-item]):not([data-slot-factory]):not([data-slot-factory-children]):not([data-slot-children]):has(> [data-slot="conversation.view"]) {
     position: relative !important;
@@ -83974,7 +83976,18 @@ const [notice, setNotice] = React.useState('')
 const sid = sessionId || ''
 const aliveRef = React.useRef(true)
 const reqGenRef = React.useRef(0)
-React.useEffect(() => {
+React.useLayoutEffect(() => {
+
+if (reqGenRef.current) {
+setBusyId('')
+setReconciling(false)
+setDismissing(false)
+setRejectDrafts({})
+setRejectOpenId('')
+setShowAllPrimary(false)
+setShowUnknownList(false)
+setNotice('')
+}
 aliveRef.current = true
 reqGenRef.current += 1
 return () => {
@@ -102953,6 +102966,7 @@ canvas.style.top = oy + 'px'
 }
 }
 
+let observedDpr = 0
 const syncSize = () => {
 const w = stage.clientWidth
 const hgt = stage.clientHeight
@@ -102961,7 +102975,8 @@ width = 0
 height = 0
 return
 }
-const nextDpr = Math.min(window.devicePixelRatio || 1, MAX_CANVAS_DPR, MAX_CANVAS_BACKING_DIM / Math.max(1, w, hgt))
+observedDpr = window.devicePixelRatio || 1
+const nextDpr = Math.min(observedDpr, MAX_CANVAS_DPR, MAX_CANVAS_BACKING_DIM / Math.max(1, w, hgt))
 if (width > 0 && height > 0 && nextDpr === dpr && Math.abs(w - width) <= 1 && Math.abs(hgt - height) <= 1) {
 syncOffset()
 return
@@ -103001,6 +103016,8 @@ ctx.drawImage(auroraCanvas, 0, 0, width, height)
 }
 
 const drawFrame = (now, staticOnly) => {
+
+if ((window.devicePixelRatio || 1) !== observedDpr) syncSize()
 if (width <= 0 || height <= 0) return
 const activeTheme = getThemeKey()
 lastThemeKey = activeTheme
@@ -103362,8 +103379,7 @@ windowFocused = false
 const onReducedChange = () => wakeLoop()
 
 let resizeRafId = 0
-const resizeObs = typeof ResizeObserver === 'function'
-? new ResizeObserver(() => {
+const scheduleResize = () => {
 if (disposed || resizeRafId) return
 resizeRafId = requestAnimationFrame(() => {
 resizeRafId = 0
@@ -103371,9 +103387,21 @@ if (disposed) return
 syncSize()
 drawFrame(performance.now(), isMotionPaused())
 })
-})
-: null
+}
+const resizeObs = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleResize) : null
 if (resizeObs) resizeObs.observe(stage)
+
+let resolutionQuery = null
+const trackResolution = () => {
+if (disposed || typeof window.matchMedia !== 'function') return
+resolutionQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`)
+resolutionQuery?.addEventListener?.('change', onResolutionChange, { once: true })
+}
+const onResolutionChange = () => {
+trackResolution()
+scheduleResize()
+}
+trackResolution()
 
 const mutObs = typeof MutationObserver === 'function'
 ? new MutationObserver(() => {
@@ -103432,6 +103460,7 @@ if (resizeRafId) {
 cancelAnimationFrame(resizeRafId)
 resizeRafId = 0
 }
+resolutionQuery?.removeEventListener?.('change', onResolutionChange)
 if (resizeObs) resizeObs.disconnect()
 if (mutObs) mutObs.disconnect()
 stage.removeEventListener('pointermove', onPointerMove)
