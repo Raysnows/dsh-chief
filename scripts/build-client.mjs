@@ -50,7 +50,7 @@ function parseModule(filePath) {
 
   // Track exported symbols from this module
   const exportsSet = new Set()
-  const exportDeclRe = /(?:^|\n)export\s+(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z0-9_$]+)/g
+  const exportDeclRe = /(?:^|\n)export\s+(?:async\s+)?(?:function|const|let|var|class)\s+([\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*)/gu
   while ((m = exportDeclRe.exec(src)) !== null) {
     exportsSet.add(m[1])
   }
@@ -122,7 +122,7 @@ for (const modPath of topoOrder) {
   if (mod.relName === 'react-runtime.js') continue
   const lines = mod.body.split('\n')
   for (let i = 0; i < lines.length; i += 1) {
-    const dm = lines[i].match(/^(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z0-9_$]+)/)
+    const dm = lines[i].match(/^(?:async\s+)?(?:function|const|let|var|class)\s+([\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*)/u)
     if (!dm) continue
     const sym = dm[1]
     if (declOwners.has(sym)) {
@@ -299,7 +299,7 @@ for (const modPath of topoOrder) {
   }
   const topDecls = new Set()
   for (const line of mod.body.split('\n')) {
-    const dm = line.match(/^(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z0-9_$]+)/)
+    const dm = line.match(/^(?:async\s+)?(?:function|const|let|var|class)\s+([\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*)/u)
     if (dm) topDecls.add(dm[1])
   }
   const toks = extractCodeTokens(mod.body)
@@ -595,6 +595,12 @@ function compactModuleBody(code) {
       while (i < len && /[0-9a-fA-FxXoObBn._]/.test(code[i])) i += 1
       out += code.slice(s, i)
       recordTokenChar('num', '')
+      continue
+    }
+    if (ch === '.' && code.startsWith('...', i)) {
+      out += '...'
+      recordTokenChar('punc', '...')
+      i += 3
       continue
     }
     out += ch

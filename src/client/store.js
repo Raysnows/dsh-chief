@@ -1332,20 +1332,21 @@ export function bridgeOptionalHostPluginFaces(ctx) {
   if (!ctx || typeof ctx.inject !== 'function') return
   const managers = { primary: null, legacy: null }
   const bindPluginManager = (sub, slot) => {
-    const pm = (sub && sub.remote && sub.remote.pluginManager)
-      || (sub && typeof sub.get === 'function' && (sub.get('remote:pluginManager') || sub.get('remote.pluginManager')))
-      || null
-    if (pm && typeof pm.installBundle === 'function') {
-      managers[slot] = pm
-      runtimeRefs.pluginManager = managers.primary || managers.legacy
-      if (typeof sub.effect === 'function') {
-        sub.effect(() => () => {
-          if (managers[slot] !== pm) return
-          managers[slot] = null
-          if (runtimeRefs.pluginManager === pm) runtimeRefs.pluginManager = managers.primary || managers.legacy
-        })
+    const pm = slot === 'primary'
+      ? sub?.get?.('remote:pluginManager')
+      : sub?.remote?.pluginManager || sub?.get?.('remote.pluginManager')
+    if (typeof pm?.installBundle !== 'function') return
+    // Registration identity matters when the same proxy is mounted again.
+    const registration = { pm }
+    managers[slot] = registration
+    runtimeRefs.pluginManager = (managers.primary || managers.legacy).pm
+    sub.effect?.(() => () => {
+      if (managers[slot] !== registration) return
+      managers[slot] = null
+      if (runtimeRefs.pluginManager === pm) {
+        runtimeRefs.pluginManager = (managers.primary || managers.legacy)?.pm || null
       }
-    }
+    })
   }
   try {
     ctx.inject(['remote:pluginManager'], sub => bindPluginManager(sub, 'primary'))

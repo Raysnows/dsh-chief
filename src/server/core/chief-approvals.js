@@ -4,6 +4,7 @@
  * Human decision handlers for suggestions, L2 per-action approvals, and permission elevations for DSH Chief.
  */
 
+import { pathKey } from './workspace-paths.js'
 import {
   DEFAULT_CHIEF_PERMISSION_MODE,
   CHIEF_PERMISSION_META,
@@ -974,7 +975,10 @@ export async function handleApprovalDecision(deps, {
       execOk = false
       resultMsg = '控制纪元已变更或已触发急停，已取消待执行审批动作'
     } else if (found.kind === 'tool' && payload.tool) {
-      const toolCwd = payload.cwd || resolveSessionWorkspaceCwd(deps, rootId)
+      const toolCwd = resolveSessionWorkspaceCwd(deps, rootId)
+      if (!toolCwd || (payload.cwd && pathKey(payload.cwd) !== pathKey(toolCwd))) {
+        throw new Error('会话工作区不可用或已变更，请在当前项目重新发起审批。')
+      }
       const repoPolTool = toolCwd ? loadRepoChiefPolicy(toolCwd) : null
       const boardForExec = (repoPolTool && !repoPolTool.blocked && repoPolTool.policy && Array.isArray(repoPolTool.policy.extraForbiddenBounds) && repoPolTool.policy.extraForbiddenBounds.length)
         ? { ...(board || {}), bounds: applyRepoForbiddenBounds(board && board.bounds, repoPolTool.policy) }

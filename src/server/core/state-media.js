@@ -9,6 +9,9 @@
  *   - 仅依赖 `state-schema.js` 的纯函数（如 `clamp`），不反向导入 `chief-state.js` 状态锁层。
  */
 
+import { isInternalProfileCwd } from './workspace-paths.js'
+import os from 'node:os'
+import { createHash, randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { clamp, resolveMissionKey } from './state-schema.js'
@@ -47,18 +50,18 @@ export function normalizeUploadedImage(raw, idx = 0) {
 
 export function resolveSessionWorkspaceCwd(deps, sessionId) {
   const rootId = (deps && typeof deps.resolveRootSessionId === 'function' ? deps.resolveRootSessionId(sessionId) : '') || sessionId
+  const verified = cwd => cwd && path.isAbsolute(cwd) && !isInternalProfileCwd(cwd) && fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory() ? cwd : ''
   try {
-    if (deps && typeof deps.getSessionCwd === 'function') {
-      const c = deps.getSessionCwd(rootId) || deps.getSessionCwd(sessionId)
-      if (c && fs.existsSync(c)) return c
+    if (typeof deps?.getSessionCwd === 'function') {
+      // An empty result from the live resolver is authoritative, including ambiguous bindings.
+      return verified(deps.getSessionCwd(rootId))
     }
-    if (deps && typeof deps.boardForSession === 'function' && typeof deps.boardFileFor === 'function') {
-      const b = deps.boardForSession(deps.boardFileFor(rootId))
-      const sess = b && b.sessions && (b.sessions[rootId] || b.sessions[sessionId])
-      if (sess && sess.cwd && fs.existsSync(sess.cwd)) return sess.cwd
+    if (deps?.boardForSession && deps?.boardFileFor) {
+      const board = deps.boardForSession(deps.boardFileFor(rootId))
+      return verified(board?.sessions?.[rootId]?.cwd)
     }
   } catch {}
-  return process.cwd()
+  return ''
 }
 
 export function archiveTargetForRoot(deps, rootId, extra = '') {
@@ -101,7 +104,12 @@ export function persistChiefImagesToWorkspace(deps, sessionId, rawImages) {
   if (!normalized.length) return []
 
   const cwd = resolveSessionWorkspaceCwd(deps, sessionId)
-  const uploadDir = path.join(cwd, '.dsh-chief', 'uploads')
+  // Unbound image turns still need a local attachment for text-only models.
+  // Keep it private to this session; this directory is never a tool or policy root.
+  if (!cwd && (!sessionId || sessionId === 'global')) throw new Error('请先选择会话或工作区。')
+  const uploadDir = cwd ? path.join(cwd, '.dsh-chief', 'uploads')
+    : path.join(process.env.DSH_HOME || path.join(os.homedir(), '.dsh'), 'chief', 'uploads',
+      createHash('sha256').update(String(sessionId)).digest('hex'))
   fs.mkdirSync(uploadDir, { recursive: true })
 
   const d = new Date()
@@ -121,7 +129,7 @@ export function persistChiefImagesToWorkspace(deps, sessionId, rawImages) {
     const ext = img.mediaType === 'image/jpeg' ? 'jpg' : (img.mediaType.split('/')[1] || 'png')
     const baseRaw = path.basename(String(img.name || `image-${idx + 1}`), path.extname(String(img.name || '')))
     const safeName = baseRaw.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || `image-${idx + 1}`
-    const fileName = `${stamp}-${idx + 1}-${safeName}.${ext}`
+    const fileName = `${stamp}-${idx + 1}-${randomUUID()}-${safeName}.${ext}`
     const absPath = path.join(uploadDir, fileName)
     const buf = Buffer.from(img.data, 'base64')
     fs.writeFileSync(absPath, buf)

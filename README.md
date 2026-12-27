@@ -246,7 +246,7 @@ dsh plugin --profile desktop add https://github.com/gluztm/dsh-chief/releases/do
 
 <!-- auto:metrics:readme-zh-arch-summary -->
 
-`v4.0.3` 采用 **0 外部 npm 依赖、无环依赖、无 `export let`** 的模块化架构（`src/server/` 121 模块 + `index.js` 与 `src/client/` 154 模块、38 条同源环回路由、6 个模型工具），完整结构与演进取舍见 **[架构设计 (`ARCHITECTURE.md`)](docs/ARCHITECTURE.md)**、**[演进之路 (`EVOLUTION.md`)](docs/EVOLUTION.md)** 与 **[公共扩展契约 (`docs/contracts/`)](docs/contracts/README.md)**。
+`v4.0.3` 采用 **0 外部 npm 依赖、无环依赖、无 `export let`** 的模块化架构（`src/server/` 122 模块 + `index.js` 与 `src/client/` 154 模块、38 条同源环回路由、6 个模型工具），完整结构与演进取舍见 **[架构设计 (`ARCHITECTURE.md`)](docs/ARCHITECTURE.md)**、**[演进之路 (`EVOLUTION.md`)](docs/EVOLUTION.md)** 与 **[公共扩展契约 (`docs/contracts/`)](docs/contracts/README.md)**。
 
 <!-- /auto:metrics:readme-zh-arch-summary -->
 

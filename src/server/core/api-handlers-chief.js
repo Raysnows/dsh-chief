@@ -1,6 +1,7 @@
 /**
  * HTTP API route handlers (chief) extracted from api-routes.js.
  */
+import { isInternalProfileCwd, workspaceInfo } from './workspace-paths.js'
 import path from 'node:path'
 import { routeSimpleChiefAsk, attachDeliveredMetaToLatestChat } from './simple-router.js'
 import {auditChecks} from './team-constraints.js'
@@ -218,32 +219,10 @@ export async function handleChiefAsk(ctx, req, res) {
           error: '当前宿主暂不支持自动新建对话，请先点击左侧「新会话」后再发送。',
         })
       }
-      const isInternalProfile = (p) => /[\\/]\.dsh[\\/]+profiles(?:$|[\\/])/i.test(String(p || '').trim())
-      const resolveWsMainDir = (regObj, w) => {
-        if (!w || typeof w !== 'object') return ''
-        const envId = typeof w.defaultEnvironmentId === 'string' ? w.defaultEnvironmentId.trim() : ''
-        if (envId && regObj && regObj.environments) {
-          try {
-            if (typeof regObj.environments.mainDirectory === 'function') {
-              const mainDir = regObj.environments.mainDirectory(envId)
-              if (typeof mainDir === 'string' && mainDir.trim()) return mainDir.trim()
-            }
-          } catch {}
-          try {
-            const env = typeof regObj.environments.get === 'function' ? regObj.environments.get(envId) : null
-            const resources = env && Array.isArray(env.resources) ? env.resources : []
-            const firstDir = resources.find(r => r && r.kind === 'dir' && typeof r.path === 'string' && r.path.trim())
-            if (firstDir) return firstDir.path.trim()
-          } catch {}
-        }
-        const inlineResources = w.environment && Array.isArray(w.environment.resources) ? w.environment.resources : []
-        const inlineDir = inlineResources.find(r => r && r.kind === 'dir' && typeof r.path === 'string' && r.path.trim())
-        if (inlineDir) return inlineDir.path.trim()
-        return typeof w.path === 'string' && w.path.trim() ? w.path.trim() : (typeof w.cwd === 'string' ? w.cwd.trim() : '')
-      }
       let preferredWsId = typeof body.workspaceId === 'string' ? body.workspaceId.trim() : ''
       let preferredCwd = typeof body.cwd === 'string' ? body.cwd.trim() : ''
-      if (isInternalProfile(preferredCwd)) preferredCwd = ''
+      const rejectInternal = () => sendJson(res, 400, { ok: false, code: 'INTERNAL_WORKSPACE', error: '请选择项目目录，不能使用宿主配置目录。' })
+      if (isInternalProfileCwd(preferredCwd)) return rejectInternal()
       let reg = null
       let wsRows = []
       try {
@@ -253,26 +232,21 @@ export async function handleChiefAsk(ctx, req, res) {
           ? rawList
           : (Array.isArray(rawList && rawList.workspaces) ? rawList.workspaces : (Array.isArray(rawList && rawList.items) ? rawList.items : []))
       } catch {}
-      if (preferredWsId && wsRows.some(w => w && String(w.workspaceId || w.id || '').trim() === preferredWsId
-        && isInternalProfile(resolveWsMainDir(reg, w)))) {
-        return sendJson(res, 400, { ok: false, code: 'INTERNAL_WORKSPACE', error: '请选择项目目录，不能使用宿主配置目录。' })
+      const options = wsRows.filter(Boolean).map(w => workspaceInfo(reg, w))
+      let picked = preferredWsId ? options.find(info => info.id === preferredWsId) : null
+      if (preferredWsId && !picked && typeof reg?.get === 'function') {
+        try {
+          const row = reg.get(preferredWsId)
+          if (row) picked = workspaceInfo(reg, row)
+        } catch {}
       }
-      const validRows = wsRows
-        .filter(Boolean)
-        .map(w => ({ w, dir: resolveWsMainDir(reg, w) }))
-        .filter(x => !isInternalProfile(x.dir))
-      if (!preferredWsId && !preferredCwd && validRows.length > 0) {
-        const picked = validRows.find(({ w }) => w.active === true || w.isDefault === true || w.current === true) || validRows[0]
-        preferredWsId = String(picked.w.workspaceId || picked.w.id || '').trim()
-        preferredCwd = picked.dir
-        if (isInternalProfile(preferredCwd)) preferredCwd = ''
-      } else if (preferredWsId && !preferredCwd && validRows.length > 0) {
-        const matched = validRows.find(({ w }) => String(w.workspaceId || w.id || '').trim() === preferredWsId)
-        if (matched) {
-          preferredCwd = matched.dir
-          if (isInternalProfile(preferredCwd)) preferredCwd = ''
-        }
+      if (picked?.internal) return rejectInternal()
+      if (!preferredWsId && !preferredCwd) {
+        const valid = options.filter(info => !info.internal)
+        picked = valid.find(({ row }) => row.active || row.isDefault || row.current) || valid[0]
+        preferredWsId = picked?.id || ''
       }
+      if (picked) preferredCwd = picked.remote ? '' : picked.dirs[0] || ''
       const candidates = []
       const seenKeys = new Set()
       const pushCandidate = (opts) => {
@@ -283,7 +257,7 @@ export async function handleChiefAsk(ctx, req, res) {
       }
       if (preferredWsId) pushCandidate({ workspaceId: preferredWsId })
       if (preferredCwd) pushCandidate({ cwd: preferredCwd })
-      pushCandidate({})
+      if (!picked && !preferredCwd) pushCandidate({})
       let newSid = ''
       let usedOpts = null
       let lastErr = ''
@@ -319,8 +293,8 @@ export async function handleChiefAsk(ctx, req, res) {
           by: 'operator',
         })
       } catch {}
-      const resolvedWsId = String((usedOpts && usedOpts.workspaceId) || preferredWsId || '').trim()
-      const resolvedCwd = String((usedOpts && usedOpts.cwd) || preferredCwd || '').trim()
+      const resolvedWsId = String((usedOpts && usedOpts.workspaceId) || '').trim()
+      const resolvedCwd = String((usedOpts && usedOpts.cwd) || (resolvedWsId && preferredCwd) || '').trim()
       return sendJson(res, 200, {
         ok: true,
         sessionId: newSid,
@@ -350,6 +324,7 @@ export async function handleChiefAsk(ctx, req, res) {
       }
       const deps = makeChiefDeps(runtime)
       const wsCwd = resolveSessionWorkspaceCwd(deps, rootSid)
+      if (!wsCwd) return sendJson(res, 409, { ok: false, code: 'NO_BOUND_WORKSPACE', error: '未找到可用的会话工作区，请重新选择项目。' })
       const delivered = readDeliverableFile(wsCwd, body.relPath, { saveToDownloads: body.saveToDownloads === true })
       if (!delivered.ok) return sendJson(res, delivered.status || 400, { ok: false, error: delivered.error || '无法读取成品文件' })
       return sendJson(res, 200, delivered)
@@ -369,6 +344,7 @@ export async function handleChiefAsk(ctx, req, res) {
       }
       const deps = makeChiefDeps(runtime)
       const wsCwd = resolveSessionWorkspaceCwd(deps, rootSid)
+      if (!wsCwd) return sendJson(res, 409, { ok: false, code: 'NO_BOUND_WORKSPACE', error: '未找到可用的会话工作区，请重新选择项目。' })
       const out = openDeliverableFile(wsCwd, body.relPath, {
         action: body.action === 'reveal' ? 'reveal' : 'open',
         appId: String(body.appId || 'default'),

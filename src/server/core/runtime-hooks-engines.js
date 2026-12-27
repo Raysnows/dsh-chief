@@ -258,7 +258,7 @@ export function createRuntimeHookEngines(env) {
           }
 
           // Check forbidden bounds and active guard walls BEFORE continuing
-          const cwdForCheck = (key && key !== 'global' && getSessionCwd(runtime, key)) || process.cwd()
+          const cwdForCheck = (key && key !== 'global' && getSessionCwd(runtime, key)) || ''
           const board = key && key !== 'global' ? boardForSession(boardFileFor(key)) : null
 
           const isChildSession = Boolean(rootId && sessionId && rootId !== sessionId)

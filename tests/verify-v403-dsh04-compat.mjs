@@ -92,12 +92,47 @@ test('DSH 0.4.0-rc.1: subagent-telemetry resolves Workspace v3 environments, mul
     // multi-folder secondary directory match (resolveByPath returns undefined, falls back to resources scan)
     assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, 'sess-extra'), 'ws-alpha')
 
-    // fallback ignores newer .dsh/profiles internal workspace
-    assert.equal(telemetry.getSessionCwd(v3Runtime, 'sess-unknown'), mainDir)
+    // Directory hints must never serve as a session binding.
+    assert.equal(telemetry.getSessionCwd(v3Runtime, 'sess-unknown'), '')
 
     assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, 'sess-unknown'), '')
     assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, 'sess-profile'), '')
     assert.notEqual(telemetry.getSessionCwd(v3Runtime, 'sess-profile'), profileDir)
+
+    const { resolveSessionWorkspaceCwd, persistChiefImagesToWorkspace } = await import('../src/server/core/state-media.js')
+    const unbound = { getSessionCwd: sid => telemetry.getSessionCwd(v3Runtime, sid) }
+    assert.equal(resolveSessionWorkspaceCwd(unbound, 'sess-unknown'), '')
+    const prevHome = process.env.DSH_HOME
+    try {
+      process.env.DSH_HOME = tmpDir
+      const uploads = ['sess-unknown', 'sess-other'].map(sid =>
+        persistChiefImagesToWorkspace(unbound, sid, [{ mediaType: 'image/png', data: 'YQ==' }])[0].path)
+      assert.ok(uploads.every(p => p.startsWith(path.join(tmpDir, 'chief', 'uploads') + path.sep)))
+      assert.notEqual(path.dirname(uploads[0]), path.dirname(uploads[1]))
+      assert.equal(resolveSessionWorkspaceCwd(unbound, 'sess-other'), '')
+    } finally {
+      if (prevHome === undefined) delete process.env.DSH_HOME
+      else process.env.DSH_HOME = prevHome
+    }
+    const alias = path.join(mainDir, 'alias')
+    sessionCwdMap.set('alias', alias)
+    const reg = v3Runtime.get('workspaceRegistry')
+    const override = id => ({ get: name => name === 'workspaceRegistry'
+      ? { ...reg, resolveByPath: () => id } : v3Runtime.get(name) })
+    for (const id of ['ws-profile', 'deleted']) {
+      assert.equal(telemetry.resolveWorkspaceIdForSession(override(id), 'alias'), '')
+    }
+    const mixed = path.join(mainDir, 'mixed')
+    v3Rows.push({ id: 'mixed', environment: { resources: [{ kind: 'dir', path: profileDir }, { kind: 'dir', path: mixed }] }, sessionIds: ['mixed-bound'] })
+    sessionCwdMap.set('mixed-cwd', mixed)
+    for (const sid of ['mixed-bound', 'mixed-cwd']) {
+      assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, sid), '')
+      assert.equal(telemetry.getSessionCwd(v3Runtime, sid), '')
+    }
+    v3Rows.push({ id: 'remote', path: mainDir, hostId: 'ssh', sessionIds: [] })
+    assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, 'sess-main'), '')
+    assert.equal(telemetry.getSessionCwd(v3Runtime, 'sess-main'), '')
+    assert.equal(telemetry.resolveWorkspaceIdForSession(v3Runtime, 'sess-bound'), 'ws-alpha')
 
     // legacy DSH 0.2/0.3 Workspace.path compatibility
     const legacyRuntime = {
@@ -137,6 +172,7 @@ test('DSH 0.4.0-rc.1: create_simple_session uses Workspace v3 environments and s
       get(name) {
         if (name === 'workspaceRegistry') {
           return {
+            get: id => id === 'hidden' ? { id, defaultEnvironmentId: 'env-p' } : null,
             list: () => [
               { id: 'ws-internal', defaultEnvironmentId: 'env-p', active: true },
               { id: 'ws-real', defaultEnvironmentId: 'env-d', active: false },
@@ -185,6 +221,20 @@ test('DSH 0.4.0-rc.1: create_simple_session uses Workspace v3 environments and s
     await handleChiefAsk(ctx, { headers: {} }, {})
     assert.equal(statusCode, 400)
     assert.equal(calls.length, 0)
+    for (const input of [{ workspaceId: 'hidden' }, { cwd: profileDir }, { cwd: profileDir, workspaceId: 'ws-real' }]) {
+      ctx.readBody = async () => ({ quickAction: 'create_simple_session', ...input })
+      await handleChiefAsk(ctx, { headers: {} }, {})
+      assert.equal(statusCode, 400)
+      assert.equal(payload.code, 'INTERNAL_WORKSPACE')
+      assert.equal(calls.length, 0)
+    }
+    failFirstCreate = true
+    ctx.readBody = async () => ({ quickAction: 'create_simple_session', workspaceId: 'deleted' })
+    await handleChiefAsk(ctx, { headers: {} }, {})
+    assert.equal(statusCode, 200)
+    assert.deepEqual(calls, [{ workspaceId: 'deleted' }, {}])
+    assert.equal(payload.workspaceId, undefined)
+    assert.equal(payload.cwd, undefined)
   } finally {
     if (prevDshHome === undefined) delete process.env.DSH_HOME
     else process.env.DSH_HOME = prevDshHome
@@ -572,6 +622,16 @@ test('DSH 0.4.0-rc.1: real Chromium layout, stacking & hit-test gate for Convers
     })()`)
     assert.equal(glassBg, 'rgba(0, 0, 0, 0)', 'convPage must be transparent when hostGlass=1')
 
+    const legacy = await evalJs(`(() => {
+      const wrap = document.querySelector('.dsh-view-area')
+      const page = wrap.querySelector('.dnb-conv-page')
+      wrap.removeAttribute('data-dnb-chief-view-area')
+      wrap.parentElement.removeAttribute('data-dnb-chief-conv-active')
+      wrap.replaceChildren(page)
+      return [getComputedStyle(wrap).minHeight, getComputedStyle(wrap).overflow, document.querySelector('#unrelated').offsetHeight]
+    })()`)
+    assert.deepEqual(legacy, ['0px', 'hidden', 17])
+
     // Switching back to Chat (removing Chief view & marks) restores host composer and width handles
     const restored = await evalJs(`(() => {
       const body = document.querySelector('[data-conversation-content]');
@@ -799,4 +859,80 @@ test('style mounts preserve order and identity across every lazy mount order', (
     assert.deepEqual(nodes.map(n => n.id), ids)
     assert.ok(nodes.every((n, i) => n === before[i] && n.textContent === 'updated'))
   }
+})
+
+test('Cordis isolates primary and legacy sources, including cleanup of an old registration', () => {
+  const src = fs.readFileSync(path.join(PKG, 'src/client/store.js'), 'utf8')
+  for (const shim of [null, { installBundle() {} }]) {
+    const runtimeRefs = {}
+    const bridge = runInNewContext(src.slice(src.indexOf('function bridgeOptionalHostPluginFaces'), src.indexOf('export function saveCustomSkin')) + ';bridgeOptionalHostPluginFaces', { runtimeRefs })
+    const injectors = {}
+    bridge({ inject: ([name], fn) => { injectors[name] = fn } })
+    const primary = { installBundle() {} }
+    const ctx = { remote: { pluginManager: shim }, get: k => k === 'remote:pluginManager' ? primary : shim }
+    const bind = key => {
+      let stop
+      injectors[key]({ ...ctx, effect: fn => { stop = fn() } })
+      return stop
+    }
+    const stopPrimary = bind('remote:pluginManager')
+    bind('remote')
+    assert.equal(runtimeRefs.pluginManager, primary)
+    const stopReplacement = bind('remote:pluginManager')
+    stopPrimary()
+    assert.equal(runtimeRefs.pluginManager, primary)
+    stopReplacement()
+    assert.equal(runtimeRefs.pluginManager, shim)
+  }
+})
+
+test('job snapshot can establish a reused id and terminal events notify both consumers exactly once', async () => {
+  const { createHostJobsMonitor } = await import('../src/server/extensions/host-jobs-monitor.js')
+  for (const withCallback of [true, false]) {
+    let settled = 0
+    const events = []
+    const monitor = createHostJobsMonitor({
+      resolveRootSessionId: s => s, isSessionActive: () => true,
+      onJobSettled: withCallback ? () => settled++ : null,
+      onJobEvent: type => events.push(type),
+    })
+    const job = { id: 'reuse', owner: 'root', status: 'running' }
+    monitor.attachToContext({ inject: (_, cb) => cb({ jobs: { list: () => [job], events: { subscribe: () => () => {} } }, effect() {} }) })
+    const fire = t => monitor.handleJobEvent('job/' + t, { job })
+    fire('detached')
+    fire('removed')
+    assert.equal(fire('progress').ignored, true)
+    assert.equal(monitor.listJobs('root')[0].status, 'running')
+    job.status = 'completed'
+    assert.equal(monitor.listJobs('root')[0].status, 'settled')
+    fire('settled')
+    fire('settled')
+    assert.equal(settled, withCallback ? 1 : 0)
+    assert.equal(events.filter(t => t === 'job/settled').length, 1)
+  }
+})
+
+test('silent DPR change during redraw updates the sole active resolution listener before sleep', () => {
+  const src = fs.readFileSync(path.join(PKG, 'src/client/v3/wave-field.js'), 'utf8')
+  const queries = []
+  const window = { devicePixelRatio: 1, matchMedia(media) {
+    const q = { media, addEventListener(_, fn) { this.fn = fn }, removeEventListener(_, fn) { if (this.fn === fn) this.fn = null } }
+    queries.push(q)
+    return q
+  } }
+  const block = (start, end) => src.slice(src.indexOf(start), src.indexOf(end, src.indexOf(start)))
+  const sync = block('let observedDpr =', '      const nextDpr') + '}'
+  const listen = block('let resolutionQuery =', '    const mutObs')
+  const frame = block('const drawFrame =', '      if (width <= 0') + '}'
+  const api = runInNewContext(sync + '\n' + listen + '\n' + frame + ';syncSize(); ({drawFrame})', {
+    window, stage: { clientWidth: 100, clientHeight: 100 }, disposed: false, scheduleResize() {},
+  })
+  window.devicePixelRatio = 2
+  api.drawFrame()
+  assert.equal(queries.at(-1).media, '(resolution: 2dppx)')
+  assert.equal(queries.filter(q => q.fn).length, 1)
+  window.devicePixelRatio = 1.5
+  queries.at(-1).fn()
+  assert.equal(queries.at(-1).media, '(resolution: 1.5dppx)')
+  assert.equal(queries.filter(q => q.fn).length, 1)
 })

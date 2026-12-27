@@ -182,10 +182,14 @@ export function createHostJobsMonitor({
       return { ok: true, ignored: true, reason: 'attached_foreground' }
     }
     if (prev && prev.sessionId !== parsed.sessionId) return { ok: false, ignored: true }
+    if (snapshot && (normType === 'job/registered' || normType === 'job/stopping')) {
+      removedTombstones.delete(tombKey)
+    }
     if (prev && prev.settledAt && normType !== 'job/removed') {
-      if (!snapshot && normType === 'job/settled' && !prev.settledNotified && typeof onJobSettled === 'function') {
+      if (!snapshot && normType === 'job/settled' && !prev.settledNotified) {
         prev.settledNotified = true
-        try { onJobSettled({ ...prev }) } catch {}
+        try { onJobSettled?.({ ...prev }) } catch {}
+        try { onJobEvent?.(normType, { ...prev }) } catch {}
       }
       return { ok: true, ignored: true }
     }
@@ -213,7 +217,7 @@ export function createHostJobsMonitor({
     }
 
     const isTerminal = normType === 'job/settled' || normType === 'job/removed'
-    const shouldNotify = Boolean(!snapshot && normType === 'job/settled' && typeof onJobSettled === 'function' && !prev?.settledNotified)
+    const shouldNotify = Boolean(!snapshot && normType === 'job/settled' && !prev?.settledNotified)
     const record = {
       jobId: parsed.jobId,
       delegationId: prev?.delegationId || parsed.delegationId,

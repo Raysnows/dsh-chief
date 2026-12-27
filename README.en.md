@@ -232,7 +232,7 @@ For work saved in the [library](src/server/core/result-library.js), compare revi
 
 <!-- auto:metrics:readme-en-arch-summary -->
 
-`v4.0.3` ships with **zero external npm dependencies, acyclic modules, and zero `export let`** (`121` server modules + `index.js`, `154` client modules, `38` loopback routes, `6` model tools). See **[Architecture (`ARCHITECTURE.md`)](docs/ARCHITECTURE.md)**, **[Evolution (`EVOLUTION.en.md`)](docs/EVOLUTION.en.md)**, and **[Public Contracts (`docs/contracts/`)](docs/contracts/README.md)**.
+`v4.0.3` ships with **zero external npm dependencies, acyclic modules, and zero `export let`** (`122` server modules + `index.js`, `154` client modules, `38` loopback routes, `6` model tools). See **[Architecture (`ARCHITECTURE.md`)](docs/ARCHITECTURE.md)**, **[Evolution (`EVOLUTION.en.md`)](docs/EVOLUTION.en.md)**, and **[Public Contracts (`docs/contracts/`)](docs/contracts/README.md)**.
 
 <!-- /auto:metrics:readme-en-arch-summary -->
 

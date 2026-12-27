@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.0.3] - 2026-12-25
 
-> 工程与文档收口精修版：彻底根治文档口径漂移（新增零依赖自动化指标门禁）、压缩 `client.js` 加载体积、补齐漏挂测试与双语 README 新版 4K60 演示链接。
+> 新版交付单独复核，提醒可以逐条确认。改进多目录工作区的隔离、后台任务状态同步和跨屏显示。
 
 ### 交付复核与等待中心
 
@@ -16,18 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 复核期间换版后，旧版阻断意见不再误报为新版阻断。旧格式提醒按事件当时的交付版本回放。
 - 客户端构建保留模板行尾空白、跨行字符串缩进及正则表达式后模板的内容。右括号或右花括号后的斜杠存在正则歧义时，保留该模块原文。
 
-### DeepSeek Harness `0.4.0-rc.1` 兼容与收尾加固
+### DeepSeek Harness `0.4.0-rc.1` 兼容与修复
 
-- 修复会话标题同步。新建会话时拦截宿主配置目录，避免把最近打开的工作区误认成当前会话的归属。
-- 重复的转后台通知只记录一次。切换会话后，已关闭的等待中心不会再用迟到的回复覆盖当前内容。
-- 修复扩展字符变量名后接除法时多行文本丢空格的问题，加快长列表验收条件比对。
-- 收窄会话视图的布局规则，避免改变相邻组件的高度。跨屏时根据显示比例重新计算画布尺寸。
-- **Workspace v3 环境目录适配（向下兼容 `0.2.2-rc.5+` / `0.3.x`）**：`src/server/board/subagent-telemetry.js` 与 `src/server/core/api-handlers-chief.js` 不再假定 `Workspace.path` 存在，改为优先通过 `workspaceRegistry.environments.mainDirectory(defaultEnvironmentId)` 与 `environments.get().resources`（含多文件夹工作区匹配及 `resolveByPath`）解析目录，同时保留旧版 `w.path` / `w.cwd` 回退；精简模式客户端同步支持 `WorkspaceBaseline.items`。
-- **`JobRegistry.detach()` 与前台任务过滤**：`src/server/extensions/host-jobs-monitor.js` 与 `src/server/board/waiting-center.js` 新增 `job/detached` 状态流转（`stopping` 态不被迟到 `detached` 倒退），并在接收事件及 `listJobs` 同步时静默忽略 `attached: true` 的前台 shell 调用。
-- **Cordis 4.3 关联服务键名 `:` 迁移**：`src/client/store.js`、`src/client/v3/compaction-divider.js` 与 `src/client/v3/diy-workshop.js` 优先使用 `remote:pluginManager` / `remote:session` 新键名并保留 `remote` 与 `.` 回退，兼容 `0.3.x`、`0.4.0-rc.1` 及后续移除过渡垫片的宿主版本。
-- **DSH `0.4.0-rc.1` `conversation-scroll-marks` 与防闪烁/防透底修复**：`ConversationChiefView` 改为在 `useLayoutEffect` 中同步向 `[data-conversation-scroll]` / `[data-conversation-content]` 写入并清理标记；`src/client/styles/base.js` 改为双通道（属性 + `:has()` 兜底）隐藏 `[data-composer-seat]` 与 `[data-width-handle]`、用精准后代选择器锁定 `.viewArea` 而不破坏 `display: contents` 插槽锚点，并恢复非玻璃态下的不透明实底与独立层叠上下文；同时收敛 `simple/home.js` 的 `data-motion` 抖动切换、给 `.cui-wave-canvas` 加平滑透明度过渡，并合并 `wave-field.js` 的 1px 抖动 `ResizeObserver` 重绘。
-- **R2 复审收尾**：`src/client/v3/waiting-center.js` 新增 `aliveRef` 与请求代次守卫，防止卸载重挂载或 `A → B → A` 切会话时过期响应覆写状态；`scripts/build-client.mjs` 修复属性访问点号后的关键字（如 `obj.return / 2`）及 Unicode 标识符（如 `π / 2`）触发正则误判的边界。
-- **新增专项回归门禁**：`tests/verify-v403-dsh04-compat.mjs` 纳入 `test:ci` 与 `test`。
+- 支持多目录工作区并保留旧版目录读取方式。未绑定的会话不再借用最近打开的项目。工作区归属有冲突时暂停文件操作，避免把成品或图片写入其他项目。
+- 修复会话标题同步和插件管理服务切换。前台短命令不进入待办，转后台只通知一次。修复任务 ID 复用后漏报结束的问题。
+- 切换会话时丢弃旧页面的迟到回复。对账、清理、确认提醒和交付决策一次只执行一项，避免旧结果覆盖新操作。
+- 调整会话视图和宽屏画布，保留相邻组件原有高度，跨屏后重新匹配分辨率。
+- 修复非 BMP 标识符、属性名和展开语法附近的多行文本压缩，减少长列表验收条件的重复比较。
+- 将兼容性专项 `tests/verify-v403-dsh04-compat.mjs` 接入持续集成。
 - **协作者致谢**：感谢 `gluztm`（设计、实测与版本把控）、`codex`（`v4.0.3` 文档与 R1/R2 集成修复）与 `gemini-code-assist[bot]`（交叉审计、R3 收尾与 DSH `0.4.0-rc.1` 兼容修复）。
 
 ### 📐 一、自动化文档指标门禁（告别手工同步）

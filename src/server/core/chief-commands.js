@@ -1,3 +1,4 @@
+import { resolveSessionWorkspaceCwd } from './state-media.js'
 import {constraintPrompt,extractChecks} from './team-constraints.js'
 /**
  * chief-commands.js — 助手自然语言指令主循环（`askOrCommandChief`）与 Lead 直连处理入口
@@ -579,7 +580,12 @@ export async function askOrCommandChief(deps, {
   const safetyGuardEnabled = !(effCfg && effCfg.tacticalModes && effCfg.tacticalModes.safetyGuardEnabled === false)
   const canRequestReview = !isVoiceChat && !statusOnlyInquiry && !isResumeTurn && !_wallBlockerEscalation &&
     !['lead_final_gate', 'strong_intervention'].includes(askReasonKind) && effCfg.advisorEnabled !== false && !effCfg.advisorDisabled && effCfg.tacticalModes?.advisorReviewEnabled !== false
-  const loopRes = await runChiefAgenticLoop(deps, {
+  // Pin the verified root for this loop. The executor otherwise falls back to process.cwd().
+  const toolRoot = resolveSessionWorkspaceCwd(deps, rootId)
+  const passive = Boolean(statusOnlyInquiry || isVoiceChat || (_wallBlockerEscalation && permRank < 3))
+  let unboundReply = null
+  const loopDeps = { ...deps, getSessionCwd: sid => sid === rootId ? toolRoot : deps.getSessionCwd?.(sid) }
+  const loopRes = await runChiefAgenticLoop(loopDeps, {
     rootId,
     sessionId: rootId,
     system: autoTeam&&renderResult&&!resultSource
@@ -597,7 +603,7 @@ export async function askOrCommandChief(deps, {
     maxSteps: (statusOnlyInquiry || isVoiceChat) ? 1 : 4,
     readOnlyToolsOnly: false,
     safetyGuardEnabled,
-    disableTools: Boolean(statusOnlyInquiry || isVoiceChat || (_wallBlockerEscalation && permRank < 3)),
+    disableTools: !toolRoot || passive,
     lazyDeferWorkspaceWritesToLead,
     lazyDeferWorkspaceAnalysisToLead,
     callLlmFn: async (callOpts) => {
@@ -608,9 +614,14 @@ export async function askOrCommandChief(deps, {
         ...callOpts,
         maxTokens: isVoiceChat ? Math.min(SUMMARY_MAX_TOKENS, 420) : SUMMARY_MAX_TOKENS,
       })
-      if (!canRequestReview || !result?.ok || result.truncated) return result
-      const request = extractJsonObject(result.text)
-      if (typeof request?.advisorReview !== 'string' || !request.advisorReview.trim() || Object.keys(request).length !== 1) return result
+      const request = result?.ok && !result.truncated ? extractJsonObject(result.text) : null
+      // The tool-free executor strips structured replies. Preserve non-tool
+      // requests for the normal team, board and relay approval paths.
+      if (!toolRoot && !passive && request && !request.advisorReview &&
+          (request.toolCalls == null || (Array.isArray(request.toolCalls) && !request.toolCalls.length))) {
+        unboundReply = request
+      }
+      if (!canRequestReview || typeof request?.advisorReview !== 'string' || !request.advisorReview.trim() || Object.keys(request).length !== 1) return result
       const review = await consultChiefRouter(deps, {
         sessionId: rootId, fieldSnapshot: field, intent: 'escalation', by: 'chief',
         question: clamp(request.advisorReview, 280) + '\n原始请求：' + clamp(rawInput, 300),
@@ -619,7 +630,7 @@ export async function askOrCommandChief(deps, {
       const reply = stripToolCallMarkup(review.guidance || review.error) || '本次未获得有效复核结果。'
       return { ...result, text: JSON.stringify({ reply }).replaceAll('<', '\\u003c') }
     },
-    extractJsonFn: extractJsonObject,
+    extractJsonFn: text => unboundReply || extractJsonObject(text),
     upsertArchiveFn,
     compactNowFn,
     queueApprovalFn: (item) => queueChiefApproval(rootId, item),

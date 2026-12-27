@@ -1309,7 +1309,11 @@ export function CuiWaveField({ theme }) {
         height = 0
         return
       }
-      observedDpr = window.devicePixelRatio || 1
+      const displayDpr = window.devicePixelRatio || 1
+      if (displayDpr !== observedDpr) {
+        observedDpr = displayDpr
+        trackResolution()
+      }
       const nextDpr = Math.min(observedDpr, MAX_CANVAS_DPR, MAX_CANVAS_BACKING_DIM / Math.max(1, w, hgt))
       if (width > 0 && height > 0 && nextDpr === dpr && Math.abs(w - width) <= 1 && Math.abs(hgt - height) <= 1) {
         syncOffset()
@@ -1755,6 +1759,7 @@ export function CuiWaveField({ theme }) {
     let resolutionQuery = null
     const trackResolution = () => {
       if (disposed || typeof window.matchMedia !== 'function') return
+      resolutionQuery?.removeEventListener?.('change', onResolutionChange)
       resolutionQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`)
       resolutionQuery?.addEventListener?.('change', onResolutionChange, { once: true })
     }
@@ -1762,8 +1767,6 @@ export function CuiWaveField({ theme }) {
       trackResolution()
       scheduleResize()
     }
-    trackResolution()
-
     const mutObs = typeof MutationObserver === 'function'
       ? new MutationObserver(() => {
           if (isMotionPaused()) {

@@ -873,7 +873,7 @@ export function createRuntimeHooks(deps) {
             const preState = loadChiefState()
             const preEffCfg = resolveWorkspaceConfig(preState, rootId)
             const safetyGuardEnabled = !(preEffCfg && preEffCfg.tacticalModes && preEffCfg.tacticalModes.safetyGuardEnabled === false)
-            const cwd = (sid && getSessionCwd(runtime, sid)) || (rootId !== 'global' && getSessionCwd(runtime, rootId)) || process.cwd()
+            const cwd = getSessionCwd(runtime, sid || rootId) || ''
             const board = rootId && rootId !== 'global' ? boardForSession(boardFileFor(rootId)) : loadBoard(boardFile())
             let verdict = null
             if (safetyGuardEnabled) {

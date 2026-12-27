@@ -89,7 +89,17 @@ test('v4.0.3: compaction preserves literal values across lines', () => {
   const end = source.indexOf('for (const modPath of topoOrder)', start)
   assert.ok(start >= 0 && end > start)
   const compact = runInNewContext(source.slice(start, end) + ';compactModuleBody', {}, { timeout: 1000 })
+  const declarationPatterns = source.split('\n')
+    .filter(line => line.includes('const exportDeclRe =') || line.includes('const dm =') && line.includes('class)'))
+    .map(line => runInNewContext(line.slice(line.indexOf('/'), line.lastIndexOf('/') + 1) + 'u'))
+  assert.equal(declarationPatterns.length, 3)
+  for (const [i, re] of declarationPatterns.entries()) {
+    for (const name of ['π', '工程', '𐐀', 'x𐐀']) {
+      assert.equal(re.exec((i === 0 ? 'export ' : '') + 'const ' + name + ' = 1')?.[1], name)
+    }
+  }
   const probes = [
+    "const v = [...typeof /`/]; const s = `a  \n  b`; s",
     "const obj = { return: 8, in: 8, delete: 8 }; const v = obj.return / 2; const s = `a  \n  b`; v + s",
     "const obj = { return: 8, in: 8, delete: 8 }; const v = obj.in / 2; const s = `a  \n  b`; v + s",
     "const obj = { return: 8, in: 8, delete: 8 }; const v = obj?.delete / 2; const s = `a  \n  b`; v + s",
@@ -227,7 +237,9 @@ test('v4.0.3: waiting actions ignore unmounted A after A → B → A and survive
       const handlers = render({ sessionId: store.sessionId, waitingCenter })
       const effect = setup || (() => () => {})
       effect()() // Strict Mode cleanup and setup replay
+      const before = writes.length
       const cleanup = effect()
+      assert.equal(writes.length, before, 'strict replay should not reset local state')
       const run = () => action === 'submitDecision' ? handlers.submitDecision(item, 'accept')
         : action === 'updateReminder' ? handlers.updateReminder(item, 'ack') : handlers[action]()
       return { cleanup, run }
@@ -248,5 +260,52 @@ test('v4.0.3: waiting actions ignore unmounted A after A → B → A and survive
     await live
     assert.ok(writes.some(x => x?.secView?.waitingCenter === waitingCenter), action)
     current.cleanup()
+  }
+})
+
+test('waiting center keeps one action in flight and ignores late callbacks across session changes', async () => {
+  const src = fs.readFileSync(path.join(PKG, 'src/client/v3/waiting-center.js'), 'utf8')
+  const body = src.slice(src.indexOf('function CuiWaitingCenter('), src.indexOf('  const renderItem ='))
+  const item = { delegationId: 'd', reminderKey: 'k' }
+  for (const op of ['runReconcile', 'runDismiss', 'submitDecision', 'updateReminder']) {
+    for (const change of ['early', 'same-instance', 'concurrent']) {
+      const refs = [], writes = [], pending = []
+      let cursor, setup, cleanup
+      const store = { sessionId: 'A', secView: {} }
+      const React = {
+        useRef(value) { return refs[cursor++] ||= { current: value } },
+        useState(value) { return [value, x => writes.push(x)] },
+        useLayoutEffect(fn) { setup = fn },
+      }
+      const render = runInNewContext(body + 'return {runReconcile, runDismiss, submitDecision, updateReminder} }; CuiWaitingCenter', {
+        React, store, patch: x => writes.push(x), bi: x => x,
+        call: () => new Promise((resolve, reject) => pending.push({ resolve, reject })),
+      })
+      function visit(sessionId) {
+        cursor = 0
+        store.sessionId = sessionId
+        const handlers = render({ sessionId, waitingCenter: { items: [item] } })
+        cleanup?.()
+        cleanup = setup()
+        return handlers
+      }
+      const handlers = visit('A')
+      const stale = handlers[op](item, op === 'submitDecision' ? 'reject' : 'ack')
+      if (change === 'concurrent') {
+        handlers.submitDecision(item, 'accept')
+        assert.equal(pending.length, 1, op)
+        pending[0].resolve({ ok: true, waitingCenter: {} })
+        await stale
+        assert.ok(writes.some(w => w?.secView))
+        continue
+      }
+      if (change === 'same-instance') { visit('B'); visit('A') }
+      else store.sessionId = 'B'
+      writes.length = 0
+      pending[0].reject(new Error('late'))
+      await stale
+      assert.equal(writes.length, 0, op + ' ' + change)
+      cleanup()
+    }
   }
 })

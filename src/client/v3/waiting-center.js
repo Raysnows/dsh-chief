@@ -100,9 +100,12 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
   const sid = sessionId || ''
   const aliveRef = React.useRef(true)
   const reqGenRef = React.useRef(0)
+  const prevSidRef = React.useRef(sid)
+  const inFlightRef = React.useRef(false)
   React.useLayoutEffect(() => {
     // Invalidate the previous visit before a late response can touch the shared snapshot.
-    if (reqGenRef.current) {
+    if (prevSidRef.current !== sid) {
+      prevSidRef.current = sid
       setBusyId('')
       setReconciling(false)
       setDismissing(false)
@@ -112,6 +115,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
       setShowUnknownList(false)
       setNotice('')
     }
+    inFlightRef.current = false
     aliveRef.current = true
     reqGenRef.current += 1
     return () => {
@@ -132,9 +136,17 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
 
   if (!data || (!activeItems.length && !notice)) return null
 
+  const actionPending = Boolean(busyId || reconciling || dismissing)
+  const isCurrent = gen => aliveRef.current && gen === reqGenRef.current && sid === store.sessionId
+  const beginAction = () => {
+    // A ref also covers two clicks before React commits the disabled state.
+    if (!sid || inFlightRef.current || !isCurrent(reqGenRef.current)) return null
+    inFlightRef.current = true
+    return reqGenRef.current
+  }
+
   const applyUpdatedWaiting = (nextWc, reqGen) => {
-    if (!aliveRef.current || (reqGen !== undefined && reqGen !== reqGenRef.current)) return
-    if (!nextWc || sid !== store.sessionId) return
+    if (!nextWc || !isCurrent(reqGen)) return
     const nextPatch = {}
     if (store.secView && typeof store.secView === 'object') {
       nextPatch.secView = { ...store.secView, waitingCenter: nextWc }
@@ -146,8 +158,8 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
   }
 
   const runReconcile = async () => {
-    if (reconciling || !sid) return
-    const reqGen = reqGenRef.current
+    const reqGen = beginAction()
+    if (reqGen === null) return
     setReconciling(true)
     setNotice('')
     try {
@@ -156,7 +168,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ session: sid, op: 'waiting.reconcile' }),
       })
-      if (!aliveRef.current || reqGen !== reqGenRef.current) return
+      if (!isCurrent(reqGen)) return
       if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter, reqGen)
       const archived = Array.isArray(out?.reconcile?.autoArchived) ? out.reconcile.autoArchived.length : 0
       const marked = Array.isArray(out?.reconcile?.markedUnknown) ? out.reconcile.markedUnknown.length : 0
@@ -168,17 +180,20 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         setNotice(bi('对账完成，当前状态已刷新', 'Reconciled and refreshed'))
       }
     } catch {
-      if (aliveRef.current && reqGen === reqGenRef.current) {
+      if (isCurrent(reqGen)) {
         setNotice(bi('对账请求失败，请稍后重试', 'Reconcile failed, please retry'))
       }
     } finally {
-      if (aliveRef.current && reqGen === reqGenRef.current) setReconciling(false)
+      if (isCurrent(reqGen)) {
+        inFlightRef.current = false
+        setReconciling(false)
+      }
     }
   }
 
   const runDismiss = async (scope = 'unknown', delegationId = '') => {
-    if (dismissing || busyId || !sid) return
-    const reqGen = reqGenRef.current
+    const reqGen = beginAction()
+    if (reqGen === null) return
     setDismissing(true)
     setNotice('')
     try {
@@ -193,7 +208,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
           reason: delegationId ? bi('用户忽略此项', 'Dismissed by user') : bi('一键清理未知残留', 'Bulk dismissed unknown items'),
         }),
       })
-      if (!aliveRef.current || reqGen !== reqGenRef.current) return
+      if (!isCurrent(reqGen)) return
       if (out?.waitingCenter) applyUpdatedWaiting(out.waitingCenter, reqGen)
       const n = Number(out?.dismissed?.dismissed || 0)
       if (scope === 'unknown') setShowUnknownList(false)
@@ -201,17 +216,21 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         ? bi(`已清理 ${n} 项`, `Dismissed ${n} item${n > 1 ? 's' : ''}`)
         : bi('没有可清理的项目', 'Nothing to dismiss'))
     } catch {
-      if (aliveRef.current && reqGen === reqGenRef.current) {
+      if (isCurrent(reqGen)) {
         setNotice(bi('清理失败，请稍后重试', 'Dismiss failed, please retry'))
       }
     } finally {
-      if (aliveRef.current && reqGen === reqGenRef.current) setDismissing(false)
+      if (isCurrent(reqGen)) {
+        inFlightRef.current = false
+        setDismissing(false)
+      }
     }
   }
 
   const submitDecision = async (item, decision) => {
-    if (busyId || !sid || stopped) return
-    const reqGen = reqGenRef.current
+    if (stopped) return
+    const reqGen = beginAction()
+    if (reqGen === null) return
     const reason = decision === 'reject' ? String(rejectDrafts[item.delegationId] || '').trim() : ''
     setBusyId(item.delegationId)
     setNotice('')
@@ -229,7 +248,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
           artifactVersion: item.latestArtifactVersion || 0,
         }),
       })
-      if (!aliveRef.current || reqGen !== reqGenRef.current) return
+      if (!isCurrent(reqGen)) return
       if (!out?.ok) throw new Error(out?.error || 'failed')
       if (out.waitingCenter) applyUpdatedWaiting(out.waitingCenter, reqGen)
       setRejectOpenId('')
@@ -238,18 +257,21 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
         ? bi(`已采纳 #${item.delegationId}`, `Accepted #${item.delegationId}`)
         : bi(`已退回 #${item.delegationId}`, `Returned #${item.delegationId}`))
     } catch {
-      if (aliveRef.current && reqGen === reqGenRef.current) {
+      if (isCurrent(reqGen)) {
         setNotice(bi('操作未成功，请刷新核对当前版本', 'Decision failed, refresh to verify version'))
       }
     } finally {
-      if (aliveRef.current && reqGen === reqGenRef.current) setBusyId('')
+      if (isCurrent(reqGen)) {
+        inFlightRef.current = false
+        setBusyId('')
+      }
     }
   }
 
   const reminder = !stopped && !data.silenced && data.reminders?.[0]
   const updateReminder = async (item, action) => {
-    if (busyId || !sid) return
-    const reqGen = reqGenRef.current
+    const reqGen = beginAction()
+    if (reqGen === null) return
     setBusyId(item.delegationId)
     try {
       const out = await call('missions', {
@@ -263,16 +285,19 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
           delegationId: item.delegationId,
         }),
       })
-      if (!aliveRef.current || reqGen !== reqGenRef.current || sid !== store.sessionId) return
+      if (!isCurrent(reqGen)) return
       if (!out?.ok || !out.waitingCenter) throw new Error('waiting_update_failed')
       applyUpdatedWaiting(out.waitingCenter, reqGen)
       setNotice('')
     } catch {
-      if (aliveRef.current && reqGen === reqGenRef.current && sid === store.sessionId) {
+      if (isCurrent(reqGen)) {
         setNotice(bi('提醒更新失败，请重试', 'Reminder update failed. Try again.'))
       }
     } finally {
-      if (aliveRef.current && reqGen === reqGenRef.current && sid === store.sessionId) setBusyId('')
+      if (isCurrent(reqGen)) {
+        inFlightRef.current = false
+        setBusyId('')
+      }
     }
   }
 
@@ -366,25 +391,25 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
             type: 'button',
             className: 'cui-btn',
             'data-tone': 'primary',
-            disabled: Boolean(busyId || dismissing),
+            disabled: actionPending,
             onClick: () => void submitDecision(item, 'accept'),
           }, busyId === item.delegationId ? bi('处理中…', 'Saving…') : bi('采纳结案', 'Accept')) : null,
           canDecide ? h('button', {
             type: 'button',
             className: 'cui-btn',
-            disabled: Boolean(busyId || dismissing),
+            disabled: actionPending,
             onClick: () => setRejectOpenId(rejectOpen ? '' : item.delegationId),
           }, bi('退回修改', 'Return')) : null,
           item.singleWakeupOwner ? h('button', {
             type: 'button',
             className: 'cui-mini-chip-btn',
-            disabled: Boolean(busyId || dismissing),
+            disabled: actionPending,
             onClick: () => void updateReminder(item, item.muted ? 'unmute' : 'mute'),
           }, item.muted ? bi('恢复提醒', 'Unmute') : bi('静默', 'Mute')) : null,
           !item.terminalState ? h('button', {
             type: 'button',
             className: 'cui-mini-chip-btn',
-            disabled: Boolean(busyId || dismissing),
+            disabled: actionPending,
             onClick: () => void runDismiss('single', item.delegationId),
           }, bi('忽略清理', 'Dismiss')) : null,
         ),
@@ -400,7 +425,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
           h('button', {
             type: 'button',
             className: 'cui-btn',
-            disabled: Boolean(busyId),
+            disabled: actionPending,
             onClick: () => void submitDecision(item, 'reject'),
           }, bi('确认退回', 'Confirm')),
         ) : null,
@@ -457,7 +482,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
               type: 'button',
               className: 'dnb-pill cui-waiting-reconcile-btn',
               'data-cui-waiting-dismiss-unknown': '1',
-              disabled: dismissing || reconciling,
+              disabled: actionPending,
               onClick: () => void runDismiss('unknown'),
             }, dismissing ? bi('清理中…', 'Clearing…') : bi('清理未知', 'Clear unk'))
           : null,
@@ -465,7 +490,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
           type: 'button',
           className: 'dnb-pill cui-waiting-reconcile-btn',
           'data-cui-waiting-reconcile': '1',
-          disabled: reconciling || dismissing,
+          disabled: actionPending,
           onClick: () => void runReconcile(),
         }, reconciling ? bi('对账中…', 'Checking…') : bi('对账', 'Reconcile')),
       ),
@@ -477,7 +502,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
           h('button', {
             type: 'button',
             className: 'cui-mini-chip-btn',
-            disabled: Boolean(busyId),
+            disabled: actionPending,
             onClick: () => void updateReminder(reminder, 'ack'),
           }, bi('知道了', 'Got it')),
         )
@@ -505,7 +530,7 @@ export function CuiWaitingCenter({ sessionId, waitingCenter, stopped }) {
             h('button', {
               type: 'button',
               className: 'cui-mini-chip-btn',
-              disabled: dismissing,
+              disabled: actionPending,
               onClick: () => void runDismiss('unknown'),
             }, bi('一键清理', 'Clear all')),
           ),

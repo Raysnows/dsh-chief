@@ -9,6 +9,7 @@ import { readHostTeamTasks } from '../extensions/host-teams-bridge.js'
  * Subagent tree resolution, workspace lookup, context accounting, compaction, and Chief runtime bridges.
  */
 
+import { isInternalProfileCwd, pathKey, workspaceInfo, workspaceIdOf } from '../core/workspace-paths.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -899,56 +900,10 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
     return lines.join('\n')
   }
 
-  function isInternalProfileCwd(dirPath) {
-    return /[\\/]\.dsh[\\/]+profiles(?:$|[\\/])/i.test(String(dirPath || '').trim())
-  }
-
   function getWorkspaceRegistry(runtime) {
     const rt = runtime || deps.hostState.activeRuntime
     if (!rt || typeof rt.get !== 'function') return null
     try { return rt.get('workspaceRegistry') || null } catch { return null }
-  }
-
-  function resolveWorkspaceDirs(reg, w) {
-    const out = []
-    const seen = new Set()
-    const pushDir = (raw) => {
-      if (typeof raw !== 'string') return
-      const clean = raw.trim()
-      if (!clean) return
-      const key = process.platform === 'win32' ? path.resolve(clean).toLowerCase() : path.resolve(clean)
-      if (seen.has(key)) return
-      seen.add(key)
-      out.push(clean)
-    }
-    if (!w || typeof w !== 'object') return out
-    const envId = typeof w.defaultEnvironmentId === 'string' ? w.defaultEnvironmentId.trim() : ''
-    if (envId && reg && reg.environments) {
-      try {
-        if (typeof reg.environments.mainDirectory === 'function') {
-          pushDir(reg.environments.mainDirectory(envId))
-        }
-      } catch {}
-      try {
-        const env = typeof reg.environments.get === 'function' ? reg.environments.get(envId) : null
-        const resources = env && Array.isArray(env.resources) ? env.resources : []
-        for (const r of resources) {
-          if (r && r.kind === 'dir') pushDir(r.path)
-        }
-      } catch {}
-    }
-    const inlineResources = w.environment && Array.isArray(w.environment.resources) ? w.environment.resources : []
-    for (const r of inlineResources) {
-      if (r && r.kind === 'dir') pushDir(r.path)
-    }
-    pushDir(w.path)
-    pushDir(w.cwd)
-    return out
-  }
-
-  function resolveWorkspaceMainDir(reg, w) {
-    const dirs = resolveWorkspaceDirs(reg, w)
-    return dirs.length > 0 ? dirs[0] : ''
   }
 
   function listWorkspaceRows(runtime) {
@@ -964,50 +919,59 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
     }
   }
 
-  function resolveWorkspaceIdForSession(runtime, sessionId) {
+  // Project suggestions belong only in the new-session picker. A live session
+  // needs a unique binding; path-only evidence cannot distinguish two hosts.
+  function resolveLocation(runtime, sessionId) {
     const sid = String(sessionId || '').trim()
-    const rootId = sid ? (resolveRootSessionId(sid) || sid) : ''
-    const reg = getWorkspaceRegistry(runtime)
-    const rows = listWorkspaceRows(runtime)
-    if (!rows.length && !reg) return ''
-    const bySid = rows.find((w) => {
-      if (!w) return false
-      const sids = Array.isArray(w.sessionIds) ? w.sessionIds : []
-      return (sid && sids.includes(sid)) || (rootId && sids.includes(rootId))
-    })
-    if (bySid && (bySid.workspaceId || bySid.id)) {
-      if (isInternalProfileCwd(resolveWorkspaceMainDir(reg, bySid))) return ''
-      return String(bySid.workspaceId || bySid.id).trim()
+    if (!sid || sid === 'global') return null
+    const rootId = resolveRootSessionId(sid) || sid
+    const rt = runtime || deps.hostState.activeRuntime
+    const reg = getWorkspaceRegistry(rt)
+    const rows = listWorkspaceRows(rt)
+    const bound = rows.filter(w => Array.isArray(w?.sessionIds) && w.sessionIds.includes(sid))
+    if (!bound.length && rootId !== sid) {
+      bound.push(...rows.filter(w => Array.isArray(w?.sessionIds) && w.sessionIds.includes(rootId)))
     }
-    // A suggested default directory is not evidence of session membership.
-    const cwd = getSessionCwd(runtime, sid || rootId, false)
-    if (cwd && !isInternalProfileCwd(cwd)) {
-      if (reg && typeof reg.resolveByPath === 'function') {
-        try {
-          const hit = reg.resolveByPath(cwd)
-          const hitId = typeof hit === 'string' ? hit : (hit && (hit.workspaceId || hit.id))
-          if (hitId) return String(hitId).trim()
-        } catch {}
-      }
-      const normCwd = process.platform === 'win32' ? path.resolve(cwd).toLowerCase() : path.resolve(cwd)
-      const byPath = rows.find((w) => {
-        if (!w) return false
-        return resolveWorkspaceDirs(reg, w).some((dir) => {
-          const wNorm = process.platform === 'win32' ? path.resolve(dir).toLowerCase() : path.resolve(dir)
-          return wNorm === normCwd
-        })
-      })
-      if (byPath && (byPath.workspaceId || byPath.id)) {
-        return String(byPath.workspaceId || byPath.id).trim()
-      }
+    if (bound.length > 1) return null
+    const direct = bound.length ? workspaceInfo(reg, bound[0]) : null
+    if (direct?.internal) return null
+    if (direct?.remote) return { id: direct.id, cwd: '' }
+    const cwd = sessionDirectory(rt, sid, rootId)
+    if (direct) {
+      const inRoot = dir => pathKey(dir) === pathKey(cwd) || pathKey(cwd).startsWith(pathKey(dir) + path.sep)
+      const useCwd = cwd && !isInternalProfileCwd(cwd) && (!direct.dirs.length || direct.dirs.some(inRoot))
+      return { id: direct.id, cwd: useCwd ? cwd : direct.dirs[0] || '' }
     }
-    return ''
+    if (!cwd || isInternalProfileCwd(cwd)) return null
+    const key = pathKey(cwd)
+    const matches = rows.filter(Boolean).map(w => workspaceInfo(reg, w))
+      .filter(info => info.dirs.some(dir => pathKey(dir) === key))
+    if (matches.length > 1 || matches[0]?.internal || matches[0]?.remote) return null
+    if (matches.length) return { id: matches[0].id, cwd }
+    try {
+      const hit = reg?.resolveByPath?.(cwd)
+      const id = typeof hit === 'string' ? hit.trim() : workspaceIdOf(hit)
+      if (id) {
+        const row = rows.length ? rows.find(w => workspaceIdOf(w) === id)
+          : reg.get?.(id) || (typeof hit === 'object' ? hit : null)
+        if (!row) return null
+        const info = workspaceInfo(reg, row)
+        if (info.internal || info.remote || !info.dirs.some(dir => key.startsWith(pathKey(dir) + path.sep) || key === pathKey(dir))) return null
+        return { id, cwd }
+      }
+    } catch { return null }
+    return { id: '', cwd }
   }
 
-  function getSessionCwd(runtime, sessionId, allowSuggestions = true) {
-    const sid = String(sessionId || '').trim()
-    const rootId = sid ? (resolveRootSessionId(sid) || sid) : ''
-    const rt = runtime || deps.hostState.activeRuntime
+  function resolveWorkspaceIdForSession(runtime, sessionId) {
+    return resolveLocation(runtime, sessionId)?.id || ''
+  }
+
+  function getSessionCwd(runtime, sessionId) {
+    return resolveLocation(runtime, sessionId)?.cwd || ''
+  }
+
+  function sessionDirectory(rt, sid, rootId) {
     if (rt) {
       try {
         const agents = rt.get('agents')
@@ -1031,48 +995,7 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
         }
       } catch {}
     }
-    {
-      const reg = getWorkspaceRegistry(rt)
-      const rows = listWorkspaceRows(rt)
-      if (rows.length) {
-        const rowsWithDir = rows.map(w => ({ w, dir: resolveWorkspaceMainDir(reg, w) })).filter(x => x.dir)
-        const matched = rowsWithDir.find(({ w }) => {
-          const sids = Array.isArray(w && w.sessionIds) ? w.sessionIds : []
-          return (sid && sids.includes(sid)) || (rootId && sids.includes(rootId))
-        })
-        if (matched) return isInternalProfileCwd(matched.dir) ? '' : matched.dir
-        if (!allowSuggestions) return ''
-        const sorted = rowsWithDir
-          .filter(x => !isInternalProfileCwd(x.dir))
-          .slice()
-          .sort((a, b) => Number((b.w && (b.w.updatedAt || b.w.createdAt)) || 0) - Number((a.w && (a.w.updatedAt || a.w.createdAt)) || 0))
-        if (sorted[0]) return sorted[0].dir
-      }
-    }
-    try {
-      if (!allowSuggestions) return ''
-      const boardsDir = path.join(path.dirname(boardFile()), 'boards')
-      if (fs.existsSync(boardsDir)) {
-        const recentFiles = fs.readdirSync(boardsDir)
-          .filter(name => name.endsWith('.json'))
-          .map((name) => {
-            const full = path.join(boardsDir, name)
-            return { full, mtimeMs: safe(() => fs.statSync(full).mtimeMs, 0) }
-          })
-          .sort((a, b) => b.mtimeMs - a.mtimeMs)
-          .slice(0, 15)
-        for (const f of recentFiles) {
-          const b = safe(() => loadBoard(f.full), null)
-          const sessMap = b && b.sessions && typeof b.sessions === 'object' ? Object.values(b.sessions) : []
-          for (const row of sessMap) {
-            if (row && typeof row.cwd === 'string' && row.cwd.trim() && !isInternalProfileCwd(row.cwd)) {
-              return row.cwd.trim()
-            }
-          }
-        }
-      }
-    } catch {}
-    return process.cwd()
+    return ''
   }
 
   function getSessionContextBreakdown(runtime, sessionId, agentArg = null) {
