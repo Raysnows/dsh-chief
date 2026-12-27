@@ -932,6 +932,16 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
     if (!bound.length && rootId !== sid) {
       bound.push(...rows.filter(w => Array.isArray(w?.sessionIds) && w.sessionIds.includes(rootId)))
     }
+    if (!bound.length && typeof reg?.resolveBySession === 'function') {
+      try {
+        const hit = reg.resolveBySession(sid) || (rootId !== sid ? reg.resolveBySession(rootId) : null)
+        if (hit && typeof hit.then === 'function') {
+          hit.catch(() => {})
+        } else if (hit && typeof hit === 'object') {
+          bound.push(hit)
+        }
+      } catch {}
+    }
     if (bound.length > 1) return null
     const direct = bound.length ? workspaceInfo(reg, bound[0]) : null
     if (direct?.internal) return null
@@ -943,8 +953,37 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
     }
     if (!cwd || isInternalProfileCwd(cwd)) return null
     const key = pathKey(cwd)
+    let realCwd = ''
+    try {
+      if (path.isAbsolute(cwd)) realCwd = fs.realpathSync(cwd)
+    } catch {}
+    const realKey = realCwd ? pathKey(realCwd) : ''
+    const dirCandidates = (dir) => {
+      const list = [dir]
+      try {
+        if (path.isAbsolute(dir)) {
+          const r = fs.realpathSync(dir)
+          if (r && pathKey(r) !== pathKey(dir)) list.push(r)
+        }
+      } catch {}
+      return list
+    }
+    const dirEquals = (dir) => dirCandidates(dir).some(d => {
+      const dk = pathKey(d)
+      return dk === key || (realKey && dk === realKey)
+    })
+    const dirEncloses = (dir) => {
+      let best = -1
+      for (const d of dirCandidates(dir)) {
+        if (pathWithin(d, cwd) || (realCwd && pathWithin(d, realCwd))) {
+          const len = pathKey(d).length
+          if (len > best) best = len
+        }
+      }
+      return best
+    }
     const infos = rows.filter(Boolean).map(w => workspaceInfo(reg, w))
-    const exactMatches = infos.filter(info => info.dirs.some(dir => pathKey(dir) === key))
+    const exactMatches = infos.filter(info => info.dirs.some(dirEquals))
     let enclosingMatches = exactMatches
     if (!enclosingMatches.length) {
       let maxDepth = -1
@@ -952,10 +991,8 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
       for (const info of infos) {
         let bestForInfo = -1
         for (const dir of info.dirs) {
-          if (pathWithin(dir, cwd)) {
-            const len = pathKey(dir).length
-            if (len > bestForInfo) bestForInfo = len
-          }
+          const len = dirEncloses(dir)
+          if (len > bestForInfo) bestForInfo = len
         }
         if (bestForInfo < 0) continue
         if (bestForInfo > maxDepth) {
@@ -970,18 +1007,27 @@ export function createSubagentTelemetry(deps, { getMakeChiefDeps } = {}) {
     }
     if (enclosingMatches.length > 1 || enclosingMatches.some(info => info.internal || info.remote)) return null
     if (exactMatches.length === 1) return { id: exactMatches[0].id, cwd }
+    let asyncResolveByPath = false
     try {
       const hit = reg?.resolveByPath?.(cwd)
-      const id = typeof hit === 'string' ? hit.trim() : workspaceIdOf(hit)
-      if (id) {
-        const row = rows.length ? rows.find(w => workspaceIdOf(w) === id)
-          : reg.get?.(id) || (typeof hit === 'object' ? hit : null)
-        if (!row) return null
-        const info = workspaceInfo(reg, row)
-        if (info.internal || info.remote || !info.dirs.some(dir => pathWithin(dir, cwd))) return null
-        return { id, cwd }
+      if (hit && typeof hit.then === 'function') {
+        asyncResolveByPath = true
+        hit.catch(() => {})
+      } else {
+        const id = typeof hit === 'string' ? hit.trim() : workspaceIdOf(hit)
+        if (id) {
+          const row = rows.length ? rows.find(w => workspaceIdOf(w) === id)
+            : reg.get?.(id) || (typeof hit === 'object' ? hit : null)
+          if (!row) return null
+          const info = workspaceInfo(reg, row)
+          if (info.internal || info.remote || !info.dirs.some(dir => dirEncloses(dir) >= 0)) return null
+          return { id, cwd }
+        }
       }
     } catch { return null }
+    if (asyncResolveByPath && enclosingMatches.length === 1) {
+      return { id: enclosingMatches[0].id, cwd }
+    }
     return { id: '', cwd }
   }
 

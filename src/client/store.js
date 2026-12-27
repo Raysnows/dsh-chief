@@ -978,7 +978,7 @@ function findConversationTabEl(targetViewId) {
   if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return null
   const isInsideChiefOrDock = (el) => Boolean(
     el && typeof el.closest === 'function' && el.closest(
-      '.dnb-panel, .dnb-dock-page, [data-dockkit-strip-tabs], [data-dockkit-pane], [data-dockkit-root], [data-dockkit-tab], [data-sidebar-right], [class*="dockkit"]',
+      '.dnb-panel, .dnb-dock-page, [data-dockkit-strip-tabs], [data-dockkit-pane], [data-dockkit-host], [data-dockkit-surface], [data-dockkit-root], [data-dockkit-tab], [data-sidebar-right], [class*="dockkit"]',
     ),
   )
   const isChiefTab = (el) => {

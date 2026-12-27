@@ -503,6 +503,9 @@ test('DSH 0.4.0-rc.1: conversation-scroll-marks contract & canvas anti-flicker h
   assert.ok(panelSrc.includes("area.removeAttribute('data-dnb-chief-view-area')"))
   assert.ok(panelSrc.includes("scroller.removeAttribute('data-dnb-chief-conv-active')"))
   assert.ok(panelSrc.includes("content.removeAttribute('data-dnb-chief-conv-active')"))
+  assert.ok(panelSrc.includes("'data-composer-overlay'"), 'Panel.js must set DSH 0.4.0-rc.1 data-composer-overlay')
+  const storeSrc = fs.readFileSync(path.join(PKG, 'src/client/store.js'), 'utf8')
+  assert.ok(storeSrc.includes('[data-dockkit-host]'), 'store.js must exclude DSH 0.4.0-rc.1 [data-dockkit-host]')
 
   // Dual-channel CSS hides composer seat and width handles, keeps non-glass opaque
   assert.ok(baseCss.includes('[data-width-handle]'))
@@ -1052,4 +1055,113 @@ test('silent DPR change during redraw updates the sole active resolution listene
   queries.at(-1).fn()
   assert.equal(queries.at(-1).media, '(resolution: 1.5dppx)')
   assert.equal(queries.filter(q => q.fn).length, 1)
+})
+
+test('DSH 0.4.0-rc.1: async resolveByPath never leaks unhandledRejection and resolveBySession works synchronously', async () => {
+  const { createSubagentTelemetry } = await import('../src/server/board/subagent-telemetry.js')
+  const tmpDir = makeTempBoardDir('dsh04-async-rbp')
+  const rejections = []
+  const onReject = (reason) => rejections.push(reason)
+  process.on('unhandledRejection', onReject)
+  try {
+    const mainDir = path.join(tmpDir, 'alpha')
+    const subDir = path.join(mainDir, 'sub')
+    const ghostDir = path.join(tmpDir, 'deleted-ghost')
+    fs.mkdirSync(subDir, { recursive: true })
+    const wsAlpha = { id: 'ws-alpha', path: mainDir, sessionIds: [] }
+    const rt = {
+      get(name) {
+        if (name === 'workspaceRegistry') {
+          return {
+            list: () => [wsAlpha],
+            resolveBySession: (sid) => sid === 'sess-by-method' ? wsAlpha : undefined,
+            resolveByPath: async (dir) => {
+              if (dir === ghostDir) throw new Error('ENOENT: ghost dir')
+              return wsAlpha
+            },
+          }
+        }
+        if (name === 'agents') {
+          return {
+            get: (sid) => {
+              if (sid === 'sess-sub') return { session: { header: { cwd: subDir } } }
+              if (sid === 'sess-ghost') return { session: { header: { cwd: ghostDir } } }
+              return null
+            },
+          }
+        }
+        return null
+      },
+    }
+    const telemetry = createSubagentTelemetry({
+      hostState: { activeRuntime: rt, subagentRootMap: new Map() },
+      boardFile: () => path.join(tmpDir, 'board.json'),
+      boardFileFor: (id) => path.join(tmpDir, 'boards', `${id}.json`),
+      boardForSession: () => ({ sessions: {} }),
+      loadBoard: () => ({ sessions: {} }),
+      resolveRootSessionId: (s) => s,
+      sessionOf: () => null,
+    })
+
+    // Sync resolveBySession works even when sessionIds array is empty
+    assert.equal(telemetry.resolveWorkspaceIdForSession(rt, 'sess-by-method'), 'ws-alpha')
+    assert.equal(telemetry.getSessionCwd(rt, 'sess-by-method'), mainDir)
+
+    // Async resolveByPath returning a resolved Promise preserves enclosing workspaceId for valid subdirs
+    assert.equal(telemetry.resolveWorkspaceIdForSession(rt, 'sess-sub'), 'ws-alpha')
+    assert.equal(telemetry.getSessionCwd(rt, 'sess-sub'), subDir)
+
+    // Async resolveByPath returning a rejected Promise must not trigger unhandledRejection
+    assert.equal(telemetry.resolveWorkspaceIdForSession(rt, 'sess-ghost'), '')
+    assert.equal(telemetry.getSessionCwd(rt, 'sess-ghost'), ghostDir)
+    await new Promise(r => setTimeout(r, 30))
+    assert.equal(rejections.length, 0, 'async resolveByPath rejection must be caught')
+  } finally {
+    process.off('unhandledRejection', onReject)
+    fs.rmSync(tmpDir, { recursive: true, force: true })
+  }
+})
+
+test('DSH 0.4.0-rc.1: client pickPreferredHostWorkspaceId reads WorkspaceBaseline.items.workspaceId and skips internal dirs', () => {
+  const src = fs.readFileSync(path.join(PKG, 'src/client/api/chief.js'), 'utf8')
+  const start = src.indexOf('function pickPreferredHostWorkspaceId()')
+  const end = src.indexOf('export async function ensureSimpleSession(')
+  assert.ok(start >= 0 && end > start)
+  const makePicker = (snap) => runInNewContext(src.slice(start, end) + ';pickPreferredHostWorkspaceId', {
+    service: (name) => name === 'workspaces' ? { list: { getSnapshot: () => snap } } : null,
+  })
+  const profileDir = process.platform === 'win32' ? 'C:\\Users\\demo\\.dsh\\profiles\\desktop' : '/home/demo/.dsh/profiles/desktop'
+  const projDir = process.platform === 'win32' ? 'D:\\Projects\\App' : '/projects/app'
+
+  // 0.4.0-rc.1 shape: items with workspaceId (no id, no active), environments array, internal item first
+  assert.equal(makePicker({
+    items: [
+      { workspaceId: 'ws-profile-04', defaultEnvironmentId: 'env-p', path: profileDir },
+      { workspaceId: 'ws-real-04', defaultEnvironmentId: 'env-r', path: projDir },
+    ],
+    environments: [
+      { environmentId: 'env-p', resources: [{ kind: 'dir', path: profileDir }] },
+      { environmentId: 'env-r', resources: [{ kind: 'dir', path: projDir }] },
+    ],
+  })(), 'ws-real-04')
+
+  // Only internal workspace -> returns empty string so server can reject or decide safely
+  assert.equal(makePicker({
+    items: [{ workspaceId: 'ws-only-profile', defaultEnvironmentId: 'env-p', path: profileDir }],
+    environments: [{ environmentId: 'env-p', resources: [{ kind: 'dir', path: profileDir }] }],
+  })(), '')
+
+  // Explicit activeWorkspaceId pointing to internal workspace must be skipped
+  assert.equal(makePicker({
+    activeWorkspaceId: 'ws-profile-04',
+    items: [
+      { workspaceId: 'ws-profile-04', defaultEnvironmentId: 'env-p', path: profileDir },
+      { workspaceId: 'ws-real-04', defaultEnvironmentId: 'env-r', path: projDir },
+    ],
+  })(), 'ws-real-04')
+
+  // Legacy 0.3 shape still works
+  assert.equal(makePicker({
+    workspaces: [{ id: 'ws-leg-0', active: false, path: projDir }, { id: 'ws-leg-1', active: true, path: projDir }],
+  })(), 'ws-leg-1')
 })

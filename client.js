@@ -3100,7 +3100,7 @@ function findConversationTabEl(targetViewId) {
 if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return null
 const isInsideChiefOrDock = (el) => Boolean(
 el && typeof el.closest === 'function' && el.closest(
-'.dnb-panel, .dnb-dock-page, [data-dockkit-strip-tabs], [data-dockkit-pane], [data-dockkit-root], [data-dockkit-tab], [data-sidebar-right], [class*="dockkit"]',
+'.dnb-panel, .dnb-dock-page, [data-dockkit-strip-tabs], [data-dockkit-pane], [data-dockkit-host], [data-dockkit-surface], [data-dockkit-root], [data-dockkit-tab], [data-sidebar-right], [class*="dockkit"]',
 ),
 )
 const isChiefTab = (el) => {
@@ -9803,14 +9803,7 @@ error: '',
 })
 if (store.uiExperienceMode !== 'expert' && !activeSessionId) {
 const wasInMainPage = Boolean(store.panel === SIDE_ID || store.convView)
-let preferredWorkspaceId = ''
-try {
-const wsSvc = service('workspaces')
-const snap = wsSvc && wsSvc.list && typeof wsSvc.list.getSnapshot === 'function' ? wsSvc.list.getSnapshot() : null
-const wsList = snap && (Array.isArray(snap.workspaces) ? snap.workspaces : (Array.isArray(snap.items) ? snap.items : null))
-const activeWs = snap && (snap.activeWorkspaceId || snap.currentWorkspaceId || (wsList ? (wsList.find(w => w && w.active)?.id || wsList[0]?.id) : ''))
-if (activeWs) preferredWorkspaceId = String(activeWs).trim()
-} catch {}
+const preferredWorkspaceId = pickPreferredHostWorkspaceId()
 const created = await call('chief/ask', {
 method: 'POST',
 headers: { 'content-type': 'application/json' },
@@ -10375,19 +10368,38 @@ return { ok: false, error: msg }
 }
 }
 
+function pickPreferredHostWorkspaceId() {
+try {
+const snap = service('workspaces')?.list?.getSnapshot?.()
+if (!snap || typeof snap !== 'object') return ''
+const wsList = Array.isArray(snap.workspaces) ? snap.workspaces : (Array.isArray(snap.items) ? snap.items : [])
+const envRaw = snap.environments
+const getEnv = id => (!id || !envRaw) ? null : (typeof envRaw.get === 'function' ? envRaw.get(id) : (Array.isArray(envRaw) ? envRaw.find(e => e && (e.environmentId === id || e.id === id)) : envRaw[id])) || null
+const isInternalPath = p => /[\\/]\.dsh[\\/]+profiles(?:$|[\\/])/i.test(String(p || '').trim())
+const wsIdOf = w => String((w && (w.workspaceId || w.id)) || '').trim()
+const isInternalWs = w => {
+if (!w || typeof w !== 'object') return false
+const res = (getEnv(w.defaultEnvironmentId) || w.environment)?.resources
+const dirs = [w.path, w.cwd, ...(Array.isArray(res) ? res.filter(r => r && r.kind === 'dir').map(r => r.path) : [])]
+return dirs.some(p => typeof p === 'string' && isInternalPath(p))
+}
+const valid = wsList.filter(w => w && wsIdOf(w) && !isInternalWs(w))
+const explicit = String(snap.activeWorkspaceId || snap.currentWorkspaceId || '').trim()
+if (explicit) {
+const explicitRow = wsList.find(w => wsIdOf(w) === explicit)
+if (!explicitRow || !isInternalWs(explicitRow)) return explicit
+}
+const picked = valid.find(w => w.active || w.isDefault || w.current) || valid[0]
+return picked ? wsIdOf(picked) : ''
+} catch { return '' }
+}
+
 async function ensureSimpleSession({ openInHost = true } = {}) {
 if (store.sessionId && store.sessionId !== 'global') {
 return { ok: true, sessionId: store.sessionId, created: false }
 }
 const wasInMainPage = Boolean(store.panel === SIDE_ID || store.convView)
-let preferredWorkspaceId = ''
-try {
-const wsSvc = service('workspaces')
-const snap = wsSvc && wsSvc.list && typeof wsSvc.list.getSnapshot === 'function' ? wsSvc.list.getSnapshot() : null
-const wsList = snap && (Array.isArray(snap.workspaces) ? snap.workspaces : (Array.isArray(snap.items) ? snap.items : null))
-const activeWs = snap && (snap.activeWorkspaceId || snap.currentWorkspaceId || (wsList ? (wsList.find(w => w && w.active)?.id || wsList[0]?.id) : ''))
-if (activeWs) preferredWorkspaceId = String(activeWs).trim()
-} catch {}
+const preferredWorkspaceId = pickPreferredHostWorkspaceId()
 const created = await call('chief/ask', {
 method: 'POST',
 headers: { 'content-type': 'application/json' },
@@ -108590,6 +108602,7 @@ return h(
 ref: convRootRef,
 className: 'dnb-page dnb-conv-page',
 'data-conversation-composer-overlay': '',
+'data-composer-overlay': '',
 'data-dnb-conv-view': '1',
 style: { alignItems: 'center', justifyContent: 'center', padding: 24 },
 },
@@ -108630,6 +108643,7 @@ return h(
 ref: convRootRef,
 className: 'dnb-page dnb-conv-page',
 'data-conversation-composer-overlay': '',
+'data-composer-overlay': '',
 'data-dnb-conv-view': '1',
 },
 h(Panel, { variant: 'main', inConversationView: true, openView, renderSlot: props && props.renderSlot, childSlotPrefix: 'chief.conv' }),
