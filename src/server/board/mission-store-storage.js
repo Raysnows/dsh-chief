@@ -479,15 +479,44 @@ export function createMissionStoreStorage(deps) {
   }
 
   function trySetHostSessionTitle(runtime, sid, title) {
-    try {
-      const titleSvc = runtime && typeof runtime.get === 'function' ? runtime.get('sessionTitle') : null
-      if (!titleSvc) return
-      if (typeof titleSvc.set === 'function') {
-        void Promise.resolve(titleSvc.set(sid, title)).catch(() => {})
-      } else if (typeof titleSvc.rename === 'function') {
-        void Promise.resolve(titleSvc.rename(sid, title)).catch(() => {})
-      }
-    } catch {}
+    const id = cleanSid(sid)
+    const cleanTitle = str(title, '').trim()
+    if (!id || !cleanTitle || !runtime || typeof runtime.get !== 'function') return
+    void (async () => {
+      try {
+        const titleSvc = runtime.get('sessionTitle')
+        if (titleSvc && typeof titleSvc.set === 'function') {
+          await Promise.resolve(titleSvc.set(id, cleanTitle))
+          return
+        }
+        let sessionObj = null
+        const sessions = runtime.get('sessions')
+        const directSession = sessions && typeof sessions.get === 'function' ? sessions.get(id) : null
+        if (directSession) {
+          sessionObj = directSession
+        } else {
+          const agents = runtime.get('agents')
+          const directAgent = agents && typeof agents.get === 'function' ? agents.get(id) : null
+          if (directAgent && directAgent.session) sessionObj = directAgent.session
+        }
+        if (sessionObj && titleSvc && typeof titleSvc.rename === 'function') {
+          await Promise.resolve(titleSvc.rename(sessionObj, cleanTitle))
+          return
+        }
+        const sc = runtime.get('sessionController')
+        if (sc && typeof sc.rename === 'function') {
+          await Promise.resolve(sc.rename({ sessionId: id, title: cleanTitle }))
+          return
+        }
+        if (sc && typeof sc.resolveAgent === 'function' && titleSvc && typeof titleSvc.rename === 'function') {
+          const resolved = await sc.resolveAgent(id).catch(() => null)
+          const resolvedSession = resolved && (resolved.session || (resolved.agent && resolved.agent.session))
+          if (resolvedSession) {
+            await Promise.resolve(titleSvc.rename(resolvedSession, cleanTitle))
+          }
+        }
+      } catch {}
+    })()
   }
 
   function bindSessionToMission(runtime, {

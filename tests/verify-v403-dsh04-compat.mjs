@@ -581,7 +581,167 @@ test('DSH 0.4.0-rc.1: real Chromium layout, stacking & hit-test gate for Convers
   } finally {
     if (ws) { try { ws.close() } catch {} }
     try { proc.kill() } catch {}
-    await new Promise(r => setTimeout(r, 100))
-    fs.rmSync(tmpDir, { recursive: true, force: true })
+    await new Promise(r => setTimeout(r, 250))
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }) } catch {}
+  }
+})
+
+test('DSH 0.4.0-rc.1: syncHostSessionTitleFromProgress handles resolveAgent().agent.session and sc.rename fallback', async () => {
+  const prevDshHome = process.env.DSH_HOME
+  const tmpHome = makeTempBoardDir('dsh04-title')
+  process.env.DSH_HOME = tmpHome
+  try {
+    const { syncHostSessionTitleFromProgress } = await import('../src/server/core/chief-view.js')
+
+    // Case 1: sc.resolveAgent returns DSH 0.4.0-rc.1 shape { agent: { session } }
+    const fakeSession = { id: 'session-resolve-agent-test', header: { id: 'session-resolve-agent-test', cwd: tmpHome } }
+    const renameCalls = []
+    const rtResolve = {
+      get(name) {
+        if (name === 'sessions') return { get: () => null }
+        if (name === 'agents') return { get: () => null }
+        if (name === 'sessionController') {
+          return {
+            resolveAgent: async () => ({ agent: { session: fakeSession } }),
+          }
+        }
+        if (name === 'sessionTitle') {
+          return {
+            get: () => ({ title: 'session-resolve-agent-test' }),
+            rename: (sessionArg, titleArg) => {
+              renameCalls.push({ sessionArg, titleArg })
+              return { title: titleArg }
+            },
+          }
+        }
+        return null
+      },
+    }
+    const ok1 = await syncHostSessionTitleFromProgress(
+      { runtime: rtResolve },
+      'session-resolve-agent-test',
+      {
+        narrativeText: '- 《浣熊漫游号》单文件成品已交付',
+        onlyIfUnnamed: true,
+      },
+    )
+    assert.equal(ok1, true)
+    assert.equal(renameCalls.length, 1)
+    assert.equal(renameCalls[0].sessionArg, fakeSession, 'must pass live Session object, not raw string')
+    assert.ok(String(renameCalls[0].titleArg).length > 0)
+
+    // Case 2: no live Session object, falls back to sc.rename({ sessionId, title }) when !onlyIfUnnamed
+    const scRenameCalls = []
+    const rtFallback = {
+      get(name) {
+        if (name === 'sessions') return { get: () => null }
+        if (name === 'agents') return { get: () => null }
+        if (name === 'sessionController') {
+          return {
+            resolveAgent: async () => null,
+            rename: async (req) => { scRenameCalls.push(req); return { title: req.title } },
+          }
+        }
+        if (name === 'sessionTitle') {
+          return {
+            get: () => null,
+            rename: () => { throw new Error('must not be called without live Session') },
+          }
+        }
+        return null
+      },
+    }
+    const ok2 = await syncHostSessionTitleFromProgress(
+      { runtime: rtFallback },
+      'session-cold-fallback-test',
+      {
+        narrativeText: '- 冷会话标题同步验证',
+        onlyIfUnnamed: false,
+      },
+    )
+    assert.equal(ok2, true)
+    assert.equal(scRenameCalls.length, 1)
+    assert.equal(scRenameCalls[0].sessionId, 'session-cold-fallback-test')
+    assert.ok(String(scRenameCalls[0].title).length > 0)
+  } finally {
+    if (prevDshHome === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = prevDshHome
+    fs.rmSync(tmpHome, { recursive: true, force: true })
+  }
+})
+
+test('DSH 0.4.0-rc.1: mission rename passes live Session object to sessionTitle.rename and falls back to sc.rename', async () => {
+  const prevDshHome = process.env.DSH_HOME
+  const tmpHome = makeTempBoardDir('dsh04-mission-title')
+  process.env.DSH_HOME = tmpHome
+  try {
+    const { createMissionStore } = await import('../src/server/board/mission-store.js')
+    const store = createMissionStore({
+      resolveRootSessionId: (s) => s,
+      getSessionCwd: () => tmpHome,
+      resolveWorkspaceIdForSession: () => 'ws-test',
+      boardFile: () => path.join(tmpHome, 'board.json'),
+      loadBoard: () => ({ objective: '', tasks: [], notes: [] }),
+      saveBoard: () => {},
+      withBoardLock: (_f, fn) => fn(),
+      boardFileFor: (id) => path.join(tmpHome, 'boards', `${id}.json`),
+    })
+    const created = store.createStandbyMission(null, { title: '初始任务线', cwd: tmpHome, workspaceId: 'ws-test' })
+    assert.ok(created && created.id)
+    const mId = created.id
+
+    // Bind a session using live session object
+    const fakeSession = { id: 'session-mission-live', header: { id: 'session-mission-live', cwd: tmpHome } }
+    const titleCalls = []
+    const rtLive = {
+      get(name) {
+        if (name === 'sessions') return { get: (id) => id === 'session-mission-live' ? fakeSession : null }
+        if (name === 'agents') return { get: () => null }
+        if (name === 'sessionTitle') {
+          return {
+            rename: (sessionArg, titleArg) => {
+              assert.equal(typeof sessionArg, 'object', 'sessionTitle.rename must receive Session object, never raw string')
+              titleCalls.push({ sessionArg, titleArg })
+            },
+          }
+        }
+        return null
+      },
+    }
+    const bound = store.bindSessionToMission(rtLive, { missionId: mId, sessionId: 'session-mission-live' })
+    assert.equal(bound.ok, true)
+    await new Promise(r => setTimeout(r, 40))
+    assert.equal(titleCalls.length, 1)
+    assert.equal(titleCalls[0].sessionArg, fakeSession)
+    assert.equal(titleCalls[0].titleArg, '初始任务线 · #1')
+
+    // Rename mission with cold session -> falls back to sessionController.rename({ sessionId, title })
+    const scRenameCalls = []
+    const rtCold = {
+      get(name) {
+        if (name === 'sessions') return { get: () => null }
+        if (name === 'agents') return { get: () => null }
+        if (name === 'sessionController') {
+          return {
+            rename: async (req) => { scRenameCalls.push(req); return { title: req.title } },
+          }
+        }
+        if (name === 'sessionTitle') {
+          return {
+            rename: () => { throw new Error('must not be called with raw sessionId string') },
+          }
+        }
+        return null
+      },
+    }
+    const renamed = store.renameMission(mId, '新版任务线', rtCold)
+    assert.equal(renamed.ok, true)
+    await new Promise(r => setTimeout(r, 40))
+    assert.equal(scRenameCalls.length, 1)
+    assert.deepEqual(scRenameCalls[0], { sessionId: 'session-mission-live', title: '新版任务线 · #1' })
+  } finally {
+    if (prevDshHome === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = prevDshHome
+    fs.rmSync(tmpHome, { recursive: true, force: true })
   }
 })

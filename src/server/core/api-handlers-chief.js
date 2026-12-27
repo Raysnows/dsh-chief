@@ -172,15 +172,22 @@ export async function handleChiefAsk(ctx, req, res) {
         const titleSvc = rt.get('sessionTitle')
         if (!titleSvc || typeof titleSvc.rename !== 'function') return false
         let sessionObj = null
-        const agents = rt.get('agents')
-        const directAgent = agents && typeof agents.get === 'function' ? agents.get(sid) : null
-        if (directAgent && directAgent.session) {
-          sessionObj = directAgent.session
+        const sessions = rt.get('sessions')
+        const directSession = sessions && typeof sessions.get === 'function' ? sessions.get(sid) : null
+        if (directSession) {
+          sessionObj = directSession
         } else {
-          const sc = rt.get('sessionController')
-          if (sc && typeof sc.resolveAgent === 'function') {
-            const resolved = await sc.resolveAgent(sid).catch(() => null)
-            if (resolved && resolved.session) sessionObj = resolved.session
+          const agents = rt.get('agents')
+          const directAgent = agents && typeof agents.get === 'function' ? agents.get(sid) : null
+          if (directAgent && directAgent.session) {
+            sessionObj = directAgent.session
+          } else {
+            const sc = rt.get('sessionController')
+            if (sc && typeof sc.resolveAgent === 'function') {
+              const resolved = await sc.resolveAgent(sid).catch(() => null)
+              if (resolved && resolved.session) sessionObj = resolved.session
+              else if (resolved && resolved.agent && resolved.agent.session) sessionObj = resolved.agent.session
+            }
           }
         }
         if (!sessionObj) return false

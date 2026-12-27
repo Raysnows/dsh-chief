@@ -737,18 +737,34 @@ export async function syncHostSessionTitleFromProgress(deps, rootId, { narrative
     if (!nextTitle) return false
 
     let sessionObj = null
-    const agents = runtime.get('agents')
-    const directAgent = agents && typeof agents.get === 'function' ? agents.get(sid) : null
-    if (directAgent && directAgent.session) {
-      sessionObj = directAgent.session
+    const sessions = runtime.get('sessions')
+    const directSession = sessions && typeof sessions.get === 'function' ? sessions.get(sid) : null
+    if (directSession) {
+      sessionObj = directSession
     } else {
-      const sc = runtime.get('sessionController')
-      if (sc && typeof sc.resolveAgent === 'function') {
-        const resolved = await sc.resolveAgent(sid).catch(() => null)
-        if (resolved && resolved.session) sessionObj = resolved.session
+      const agents = runtime.get('agents')
+      const directAgent = agents && typeof agents.get === 'function' ? agents.get(sid) : null
+      if (directAgent && directAgent.session) {
+        sessionObj = directAgent.session
       }
     }
-    if (!sessionObj) return false
+    const sc = runtime.get('sessionController')
+    if (!sessionObj && sc && typeof sc.resolveAgent === 'function') {
+      const resolved = await sc.resolveAgent(sid).catch(() => null)
+      if (resolved && resolved.session) sessionObj = resolved.session
+      else if (resolved && resolved.agent && resolved.agent.session) sessionObj = resolved.agent.session
+    }
+    if (!sessionObj) {
+      if (!onlyIfUnnamed && sc && typeof sc.rename === 'function') {
+        try {
+          await Promise.resolve(sc.rename({ sessionId: sid, title: nextTitle }))
+          return true
+        } catch {
+          return false
+        }
+      }
+      return false
+    }
 
     const curSnap = typeof titleSvc.get === 'function' ? titleSvc.get(sessionObj) : null
     const curTitle = String((curSnap && curSnap.title) || '').trim()
