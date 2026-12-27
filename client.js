@@ -716,15 +716,22 @@ if (!styleEl) {
 styleEl = document.createElement('style')
 styleEl.id = id
 styleEl.setAttribute(attrName, attrVal)
-const v3El = id === 'dnb-chief-base-style' && typeof document.getElementById === 'function'
-? document.getElementById('dnb-chief-v3-style')
-: null
-const customEl = typeof document.getElementById === 'function'
-? document.getElementById('dnb-custom-skin-style')
-: null
-const anchor = (v3El && v3El.parentNode === head)
-? v3El
-: ((customEl && customEl.parentNode === head) ? customEl : null)
+const byId = nextId => (typeof document.getElementById === 'function' ? document.getElementById(nextId) : null)
+const order = ['dnb-chief-base-style', 'dnb-chief-v3-style', 'dnb-chief-simple-style', 'dnb-custom-skin-style']
+const idx = order.indexOf(id)
+let anchor = null
+if (idx >= 0) {
+for (let i = idx + 1; i < order.length; i += 1) {
+const candidate = byId(order[i])
+if (candidate && candidate.parentNode === head) {
+anchor = candidate
+break
+}
+}
+} else {
+const customEl = byId('dnb-custom-skin-style')
+if (customEl && customEl.parentNode === head) anchor = customEl
+}
 if (anchor && typeof head.insertBefore === 'function') head.insertBefore(styleEl, anchor)
 else head.appendChild(styleEl)
 }
@@ -11892,10 +11899,10 @@ const CSS_BASE = `
     display: none !important;
     pointer-events: none !important;
   }
-  [data-conversation-scroll][data-dnb-chief-conv-active="1"] > :not([data-composer-seat]):not([data-slot]):not([data-slot-factory-children]),
-  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > :not([data-composer-seat]):not([data-slot]):not([data-slot-factory-children]),
-  [data-conversation-scroll][data-dnb-chief-conv-active="1"] [data-slot="conversation.session"] > :not([data-slot]):not([data-slot-item]):not([data-slot-factory-children]),
-  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) [data-slot="conversation.session"] > :not([data-slot]):not([data-slot-item]):not([data-slot-factory-children]) {
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] > :not([data-composer-seat]):not([data-slot]):not([data-slot-item]):not([data-slot-factory]):not([data-slot-factory-children]):not([data-slot-children]),
+  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > :not([data-composer-seat]):not([data-slot]):not([data-slot-item]):not([data-slot-factory]):not([data-slot-factory-children]):not([data-slot-children]),
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] [data-dnb-chief-view-area="1"],
+  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) :not([data-composer-seat]):not([data-slot]):not([data-slot-item]):not([data-slot-factory]):not([data-slot-factory-children]):not([data-slot-children]):has(> [data-slot="conversation.view"]) {
     position: relative !important;
     z-index: 2 !important;
     isolation: isolate !important;
@@ -28729,8 +28736,6 @@ const CSS_CUI_AMBIENT = `
   display: block;
   pointer-events: none;
   transition: opacity 260ms ease;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 56px, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 56px, black 100%);
 }
 [data-motion="still"] .cui-wave-canvas {
   opacity: 0.45;
@@ -101792,6 +101797,7 @@ drawPineTreeStatic(ctx, width - 38, hLoc - 8, 40, light)
 const MAX_GRID_LONG = 148
 const MIN_GRID_SIDE = 52
 const MAX_CANVAS_DPR = 1.25
+const MAX_CANVAS_BACKING_DIM = 1600
 const AURORA_CACHE_W = 256
 const AURORA_CACHE_H = 144
 const AURORA_REFRESH_MS = 180
@@ -102115,7 +102121,7 @@ function buildGlowSprite(size, c0, c1, a0, midStop, aMid) {
 const cv = document.createElement('canvas')
 cv.width = size
 cv.height = size
-const c = cv.getContext('2d')
+const c = cv.getContext('2d', { alpha: true, willReadFrequently: true })
 if (c) {
 const half = size * 0.5
 const g = c.createRadialGradient(half, half, 0, half, half, half)
@@ -102146,23 +102152,23 @@ const canvas = canvasRef.current
 if (!anchor || !canvas) return undefined
 const stage = anchor.parentElement
 if (!stage) return undefined
-const ctx = canvas.getContext('2d', { alpha: true })
+const ctx = canvas.getContext('2d', { alpha: true, willReadFrequently: true })
 if (!ctx) return undefined
 
 const offCanvas = document.createElement('canvas')
-const offCtx = offCanvas.getContext('2d', { alpha: true })
+const offCtx = offCanvas.getContext('2d', { alpha: true, willReadFrequently: true })
 if (!offCtx) return undefined
 
 const auroraCanvas = document.createElement('canvas')
 auroraCanvas.width = AURORA_CACHE_W
 auroraCanvas.height = AURORA_CACHE_H
-const auroraCtx = auroraCanvas.getContext('2d', { alpha: true })
+const auroraCtx = auroraCanvas.getContext('2d', { alpha: true, willReadFrequently: true })
 let auroraCacheKey = ''
 let lastAuroraAt = -Infinity
 const restCanvas = document.createElement('canvas')
-const restCtx = restCanvas.getContext('2d', { alpha: true })
+const restCtx = restCanvas.getContext('2d', { alpha: true, willReadFrequently: true })
 const holidayBgCanvas = document.createElement('canvas')
-const holidayBgCtx = holidayBgCanvas.getContext('2d', { alpha: true })
+const holidayBgCtx = holidayBgCanvas.getContext('2d', { alpha: true, willReadFrequently: true })
 
 let flakeMidSprite = null
 
@@ -102630,7 +102636,7 @@ return { h, g, gx, gy, slope: Math.sqrt(gx * gx + gy * gy) }
 
 const ensureRestCache = (activeTheme, light, welcome, dockScale) => {
 if (!restCtx) return
-const restDpr = 1
+const restDpr = Math.min(1, MAX_CANVAS_BACKING_DIM / Math.max(1, width, height))
 const key = `${width}x${height}@${restDpr}:${activeTheme}:${light ? 1 : 0}:${welcome ? 1 : 0}:${dockScale}`
 if (restCacheKey === key) return
 restCacheKey = key
@@ -102955,7 +102961,7 @@ width = 0
 height = 0
 return
 }
-const nextDpr = Math.min(window.devicePixelRatio || 1, MAX_CANVAS_DPR)
+const nextDpr = Math.min(window.devicePixelRatio || 1, MAX_CANVAS_DPR, MAX_CANVAS_BACKING_DIM / Math.max(1, w, hgt))
 if (width > 0 && height > 0 && nextDpr === dpr && Math.abs(w - width) <= 1 && Math.abs(hgt - height) <= 1) {
 syncOffset()
 return
@@ -102969,7 +102975,7 @@ canvas.width = Math.max(1, Math.round(w * dpr))
 canvas.height = Math.max(1, Math.round(hgt * dpr))
 canvas.style.width = w + 'px'
 canvas.style.height = hgt + 'px'
-ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+ctx.setTransform(canvas.width / w, 0, 0, canvas.height / hgt, 0, 0)
 if (sizeChanged) {
 initGrid(w, hgt)
 lattice = buildLattice(w, hgt)
@@ -103117,6 +103123,18 @@ drawPineTreeLights(ctx, width - 48, height - 10, 50, t, staticOnly, 3.4)
 drawSnowmanScarfTail(ctx, 34, height - 8, 0.78, t, staticOnly)
 drawPineTreeLights(ctx, width - 38, height - 8, 40, t, staticOnly, 2.1)
 }
+}
+
+const fadeH = Math.min(56, height)
+if (fadeH > 0) {
+ctx.save()
+ctx.globalCompositeOperation = 'destination-out'
+const fadeGrad = ctx.createLinearGradient(0, 0, 0, fadeH)
+fadeGrad.addColorStop(0, 'rgba(0,0,0,1)')
+fadeGrad.addColorStop(1, 'rgba(0,0,0,0)')
+ctx.fillStyle = fadeGrad
+ctx.fillRect(0, 0, width, fadeH)
+ctx.restore()
 }
 }
 
@@ -104917,6 +104935,14 @@ h(CuiTooltipLayer, null),
 }
 // === [module: src/client/v3/shell.js] ===
 
+const SimpleStyle = (typeof React.memo === 'function' ? React.memo : fn => fn)(function SimpleStyle() {
+const mountedInHead = ensureHeadStyleTag('dnb-chief-simple-style', 'data-c4-style', '1', simpleStyle)
+React.useEffect(() => {
+ensureHeadStyleTag('dnb-chief-simple-style', 'data-c4-style', '1', simpleStyle)
+}, [])
+return mountedInHead ? null : h('style', { 'data-c4-style': '1' }, simpleStyle)
+})
+
 function CuiWorkbench({
 view,
 board,
@@ -106078,7 +106104,7 @@ if (!sameOpen) void loadChiefModels(true)
 }
 return h(React.Fragment, null,
 h('div', { className: 'cui-root c4-root', 'data-cui-theme': v3Theme, 'data-c4-page': isPage ? '1' : '0' },
-h('style', null, simpleStyle),
+h(SimpleStyle, null),
 briefOpen
 ? h('header', { className: 'c4-head' }, h('button', {
 type: 'button', onClick: () => setBriefOpen(false),
@@ -108439,15 +108465,33 @@ const scroller = el.closest('[data-conversation-scroll]')
 const content = el.closest('[data-conversation-content]')
 const prevOverscroll = scroller ? scroller.getAttribute('data-conversation-overscroll') : null
 const prevAnchor = scroller ? scroller.getAttribute('data-conversation-scroll-anchor') : null
+const markedAreas = []
 if (scroller) {
 scroller.setAttribute('data-conversation-overscroll', 'none')
 scroller.setAttribute('data-conversation-scroll-anchor', 'none')
 scroller.setAttribute('data-dnb-chief-conv-active', '1')
+let node = el.parentElement
+while (node && node !== scroller) {
+if (
+!node.hasAttribute('data-slot')
+&& !node.hasAttribute('data-slot-item')
+&& !node.hasAttribute('data-slot-factory')
+&& !node.hasAttribute('data-slot-factory-children')
+&& !node.hasAttribute('data-slot-children')
+) {
+node.setAttribute('data-dnb-chief-view-area', '1')
+markedAreas.push(node)
+}
+node = node.parentElement
+}
 }
 if (content) {
 content.setAttribute('data-dnb-chief-conv-active', '1')
 }
 return () => {
+for (const area of markedAreas) {
+area.removeAttribute('data-dnb-chief-view-area')
+}
 if (scroller) {
 scroller.removeAttribute('data-dnb-chief-conv-active')
 if (prevOverscroll === null) scroller.removeAttribute('data-conversation-overscroll')

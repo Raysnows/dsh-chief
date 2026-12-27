@@ -29,6 +29,7 @@ import {
 const MAX_GRID_LONG = 148
 const MIN_GRID_SIDE = 52
 const MAX_CANVAS_DPR = 1.25
+const MAX_CANVAS_BACKING_DIM = 1600
 const AURORA_CACHE_W = 256
 const AURORA_CACHE_H = 144
 const AURORA_REFRESH_MS = 180
@@ -404,7 +405,7 @@ function buildGlowSprite(size, c0, c1, a0, midStop, aMid) {
   const cv = document.createElement('canvas')
   cv.width = size
   cv.height = size
-  const c = cv.getContext('2d')
+  const c = cv.getContext('2d', { alpha: true, willReadFrequently: true })
   if (c) {
     const half = size * 0.5
     const g = c.createRadialGradient(half, half, 0, half, half, half)
@@ -436,23 +437,23 @@ export function CuiWaveField({ theme }) {
     if (!anchor || !canvas) return undefined
     const stage = anchor.parentElement
     if (!stage) return undefined
-    const ctx = canvas.getContext('2d', { alpha: true })
+    const ctx = canvas.getContext('2d', { alpha: true, willReadFrequently: true })
     if (!ctx) return undefined
 
     const offCanvas = document.createElement('canvas')
-    const offCtx = offCanvas.getContext('2d', { alpha: true })
+    const offCtx = offCanvas.getContext('2d', { alpha: true, willReadFrequently: true })
     if (!offCtx) return undefined
 
     const auroraCanvas = document.createElement('canvas')
     auroraCanvas.width = AURORA_CACHE_W
     auroraCanvas.height = AURORA_CACHE_H
-    const auroraCtx = auroraCanvas.getContext('2d', { alpha: true })
+    const auroraCtx = auroraCanvas.getContext('2d', { alpha: true, willReadFrequently: true })
     let auroraCacheKey = ''
     let lastAuroraAt = -Infinity
     const restCanvas = document.createElement('canvas')
-    const restCtx = restCanvas.getContext('2d', { alpha: true })
+    const restCtx = restCanvas.getContext('2d', { alpha: true, willReadFrequently: true })
     const holidayBgCanvas = document.createElement('canvas')
-    const holidayBgCtx = holidayBgCanvas.getContext('2d', { alpha: true })
+    const holidayBgCtx = holidayBgCanvas.getContext('2d', { alpha: true, willReadFrequently: true })
     /** @type {HTMLCanvasElement | null} */
     let flakeMidSprite = null
     /** @type {HTMLCanvasElement | null} */
@@ -965,7 +966,7 @@ export function CuiWaveField({ theme }) {
      */
     const ensureRestCache = (activeTheme, light, welcome, dockScale) => {
       if (!restCtx) return
-      const restDpr = 1
+      const restDpr = Math.min(1, MAX_CANVAS_BACKING_DIM / Math.max(1, width, height))
       const key = `${width}x${height}@${restDpr}:${activeTheme}:${light ? 1 : 0}:${welcome ? 1 : 0}:${dockScale}`
       if (restCacheKey === key) return
       restCacheKey = key
@@ -1307,7 +1308,7 @@ export function CuiWaveField({ theme }) {
         height = 0
         return
       }
-      const nextDpr = Math.min(window.devicePixelRatio || 1, MAX_CANVAS_DPR)
+      const nextDpr = Math.min(window.devicePixelRatio || 1, MAX_CANVAS_DPR, MAX_CANVAS_BACKING_DIM / Math.max(1, w, hgt))
       if (width > 0 && height > 0 && nextDpr === dpr && Math.abs(w - width) <= 1 && Math.abs(hgt - height) <= 1) {
         syncOffset()
         return
@@ -1321,7 +1322,7 @@ export function CuiWaveField({ theme }) {
         canvas.height = Math.max(1, Math.round(hgt * dpr))
         canvas.style.width = w + 'px'
         canvas.style.height = hgt + 'px'
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        ctx.setTransform(canvas.width / w, 0, 0, canvas.height / hgt, 0, 0)
         if (sizeChanged) {
           initGrid(w, hgt)
           lattice = buildLattice(w, hgt)
@@ -1490,6 +1491,19 @@ export function CuiWaveField({ theme }) {
           drawSnowmanScarfTail(ctx, 34, height - 8, 0.78, t, staticOnly)
           drawPineTreeLights(ctx, width - 38, height - 8, 40, t, staticOnly, 2.1)
         }
+      }
+
+      // Soft top fade inside the canvas bitmap to avoid a full-screen compositor CSS mask-image pass
+      const fadeH = Math.min(56, height)
+      if (fadeH > 0) {
+        ctx.save()
+        ctx.globalCompositeOperation = 'destination-out'
+        const fadeGrad = ctx.createLinearGradient(0, 0, 0, fadeH)
+        fadeGrad.addColorStop(0, 'rgba(0,0,0,1)')
+        fadeGrad.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.fillStyle = fadeGrad
+        ctx.fillRect(0, 0, width, fadeH)
+        ctx.restore()
       }
     }
 

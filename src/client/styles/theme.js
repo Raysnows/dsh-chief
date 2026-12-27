@@ -67,7 +67,7 @@ export function expandLightThemeSelectors(cssText) {
 
 /**
  * Idempotently mounts or updates a single global <style> tag in document.head while
- * preserving cascade order (base -> v3 -> custom-skin) and avoiding per-mount Blink StyleSheet churn.
+ * preserving cascade order (base -> v3 -> simple -> custom-skin) and avoiding per-mount Blink StyleSheet churn.
  */
 export function ensureHeadStyleTag(id, attrName, attrVal, cssText) {
   if (typeof document === 'undefined') return false
@@ -82,15 +82,22 @@ export function ensureHeadStyleTag(id, attrName, attrVal, cssText) {
       styleEl = document.createElement('style')
       styleEl.id = id
       styleEl.setAttribute(attrName, attrVal)
-      const v3El = id === 'dnb-chief-base-style' && typeof document.getElementById === 'function'
-        ? document.getElementById('dnb-chief-v3-style')
-        : null
-      const customEl = typeof document.getElementById === 'function'
-        ? document.getElementById('dnb-custom-skin-style')
-        : null
-      const anchor = (v3El && v3El.parentNode === head)
-        ? v3El
-        : ((customEl && customEl.parentNode === head) ? customEl : null)
+      const byId = nextId => (typeof document.getElementById === 'function' ? document.getElementById(nextId) : null)
+      const order = ['dnb-chief-base-style', 'dnb-chief-v3-style', 'dnb-chief-simple-style', 'dnb-custom-skin-style']
+      const idx = order.indexOf(id)
+      let anchor = null
+      if (idx >= 0) {
+        for (let i = idx + 1; i < order.length; i += 1) {
+          const candidate = byId(order[i])
+          if (candidate && candidate.parentNode === head) {
+            anchor = candidate
+            break
+          }
+        }
+      } else {
+        const customEl = byId('dnb-custom-skin-style')
+        if (customEl && customEl.parentNode === head) anchor = customEl
+      }
       if (anchor && typeof head.insertBefore === 'function') head.insertBefore(styleEl, anchor)
       else head.appendChild(styleEl)
     }

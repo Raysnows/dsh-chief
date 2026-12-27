@@ -269,10 +269,10 @@ export const CSS_BASE = `
     display: none !important;
     pointer-events: none !important;
   }
-  [data-conversation-scroll][data-dnb-chief-conv-active="1"] > :not([data-composer-seat]):not([data-slot]):not([data-slot-factory-children]),
-  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > :not([data-composer-seat]):not([data-slot]):not([data-slot-factory-children]),
-  [data-conversation-scroll][data-dnb-chief-conv-active="1"] [data-slot="conversation.session"] > :not([data-slot]):not([data-slot-item]):not([data-slot-factory-children]),
-  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) [data-slot="conversation.session"] > :not([data-slot]):not([data-slot-item]):not([data-slot-factory-children]) {
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] > :not([data-composer-seat]):not([data-slot]):not([data-slot-item]):not([data-slot-factory]):not([data-slot-factory-children]):not([data-slot-children]),
+  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) > :not([data-composer-seat]):not([data-slot]):not([data-slot-item]):not([data-slot-factory]):not([data-slot-factory-children]):not([data-slot-children]),
+  [data-conversation-scroll][data-dnb-chief-conv-active="1"] [data-dnb-chief-view-area="1"],
+  [data-conversation-scroll]:has([data-dnb-conv-view="1"]) :not([data-composer-seat]):not([data-slot]):not([data-slot-item]):not([data-slot-factory]):not([data-slot-factory-children]):not([data-slot-children]):has(> [data-slot="conversation.view"]) {
     position: relative !important;
     z-index: 2 !important;
     isolation: isolate !important;

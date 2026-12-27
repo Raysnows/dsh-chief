@@ -23,8 +23,6 @@ export const CSS_CUI_AMBIENT = `
   display: block;
   pointer-events: none;
   transition: opacity 260ms ease;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 56px, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 56px, black 100%);
 }
 [data-motion="still"] .cui-wave-canvas {
   opacity: 0.45;

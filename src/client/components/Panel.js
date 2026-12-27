@@ -1374,15 +1374,33 @@ export function ConversationChiefView(props) {
     const content = el.closest('[data-conversation-content]')
     const prevOverscroll = scroller ? scroller.getAttribute('data-conversation-overscroll') : null
     const prevAnchor = scroller ? scroller.getAttribute('data-conversation-scroll-anchor') : null
+    const markedAreas = []
     if (scroller) {
       scroller.setAttribute('data-conversation-overscroll', 'none')
       scroller.setAttribute('data-conversation-scroll-anchor', 'none')
       scroller.setAttribute('data-dnb-chief-conv-active', '1')
+      let node = el.parentElement
+      while (node && node !== scroller) {
+        if (
+          !node.hasAttribute('data-slot')
+          && !node.hasAttribute('data-slot-item')
+          && !node.hasAttribute('data-slot-factory')
+          && !node.hasAttribute('data-slot-factory-children')
+          && !node.hasAttribute('data-slot-children')
+        ) {
+          node.setAttribute('data-dnb-chief-view-area', '1')
+          markedAreas.push(node)
+        }
+        node = node.parentElement
+      }
     }
     if (content) {
       content.setAttribute('data-dnb-chief-conv-active', '1')
     }
     return () => {
+      for (const area of markedAreas) {
+        area.removeAttribute('data-dnb-chief-view-area')
+      }
       if (scroller) {
         scroller.removeAttribute('data-dnb-chief-conv-active')
         if (prevOverscroll === null) scroller.removeAttribute('data-conversation-overscroll')

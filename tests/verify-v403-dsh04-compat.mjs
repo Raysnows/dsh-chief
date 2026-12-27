@@ -312,12 +312,15 @@ test('DSH 0.4.0-rc.1: conversation-scroll-marks contract & canvas anti-flicker h
   const homeSrc = fs.readFileSync(path.join(PKG, 'src/client/simple/home.js'), 'utf8')
   const ambientSrc = fs.readFileSync(path.join(PKG, 'src/client/v3/styles/ambient.js'), 'utf8')
   const waveSrc = fs.readFileSync(path.join(PKG, 'src/client/v3/wave-field.js'), 'utf8')
+  const shellSrc = fs.readFileSync(path.join(PKG, 'src/client/v3/shell.js'), 'utf8')
 
-  // Imperative DSH 0.4.0 scroll marks + cleanup
+  // Imperative DSH 0.4.0 scroll marks + view-area marks + cleanup
   assert.ok(panelSrc.includes("scroller.setAttribute('data-conversation-overscroll', 'none')"))
   assert.ok(panelSrc.includes("scroller.setAttribute('data-conversation-scroll-anchor', 'none')"))
   assert.ok(panelSrc.includes("scroller.setAttribute('data-dnb-chief-conv-active', '1')"))
   assert.ok(panelSrc.includes("content.setAttribute('data-dnb-chief-conv-active', '1')"))
+  assert.ok(panelSrc.includes("node.setAttribute('data-dnb-chief-view-area', '1')"))
+  assert.ok(panelSrc.includes("area.removeAttribute('data-dnb-chief-view-area')"))
   assert.ok(panelSrc.includes("scroller.removeAttribute('data-dnb-chief-conv-active')"))
   assert.ok(panelSrc.includes("content.removeAttribute('data-dnb-chief-conv-active')"))
 
@@ -325,14 +328,22 @@ test('DSH 0.4.0-rc.1: conversation-scroll-marks contract & canvas anti-flicker h
   assert.ok(baseCss.includes('[data-width-handle]'))
   assert.ok(baseCss.includes('[data-composer-seat]'))
   assert.ok(baseCss.includes('data-dnb-chief-conv-active="1"'))
+  assert.ok(baseCss.includes('data-dnb-chief-view-area="1"'))
   assert.equal(baseCss.includes('.dnb-page:has(.dnb-panel.cui-v3-host:not([data-dnb-skin="custom"]))'), false)
   assert.equal(baseCss.includes('height: calc(var(--dsh-conversation-viewport-height, 100%) - var(--dsh-composer-height, 0px))'), false)
 
-  // Anti-flicker canvas hardening
+  // Anti-flicker canvas hardening (Chromium 149 / Skia Graphite >2048px tile corruption guard)
   assert.ok(homeSrc.includes('badStreak >= 2'))
   assert.ok(ambientSrc.includes('transition: opacity 260ms ease'))
+  assert.equal(ambientSrc.includes('mask-image'), false, 'ambient.js must not trigger full-screen CSS mask-image compositor pass')
   assert.ok(waveSrc.includes('Math.abs(w - width) <= 1 && Math.abs(hgt - height) <= 1'))
   assert.ok(waveSrc.includes('resizeRafId = requestAnimationFrame'))
+  const dimMatch = waveSrc.match(/const MAX_CANVAS_BACKING_DIM\s*=\s*(\d+)/)
+  assert.ok(dimMatch && Number(dimMatch[1]) < 2048, 'MAX_CANVAS_BACKING_DIM must be strictly below 2048px')
+  assert.ok(waveSrc.includes('willReadFrequently: true'), 'wave-field.js canvases must use willReadFrequently: true')
+  assert.ok(waveSrc.includes("ctx.globalCompositeOperation = 'destination-out'"), 'wave-field.js must apply top fade via destination-out')
+  assert.ok(shellSrc.includes("ensureHeadStyleTag('dnb-chief-simple-style'"), 'shell.js must hoist simpleStyle into <head>')
+  assert.equal(shellSrc.includes("h('style', null, simpleStyle)"), false, 'shell.js must not emit inline <style> inside .c4-root')
 })
 
 test('DSH 0.4.0-rc.1: real Chromium layout, stacking & hit-test gate for ConversationChiefView', async (t) => {
@@ -400,11 +411,15 @@ test('DSH 0.4.0-rc.1: real Chromium layout, stacking & hit-test gate for Convers
         <div class="dsh-scroll" data-conversation-scroll="" data-dnb-chief-conv-active="1" data-conversation-overscroll="none" data-conversation-scroll-anchor="none">
           <div data-slot-factory-children="conversation.content:views" style="display:contents">
             <div data-slot="conversation.session" style="display:contents">
-              <div class="dsh-view-area">
-                <div data-slot="conversation.view" style="display:contents">
-                  <div class="dnb-page dnb-conv-page" data-conversation-composer-overlay="" data-dnb-conv-view="1">
-                    <div class="dnb-panel dnb-main cui-v3-host" data-dnb-skin="starlight" data-cui-theme="prism" data-cui-host-glass="0">
-                      <div class="cui-root" style="height:3000px">Chief content</div>
+              <div data-slot-item="" style="display:contents">
+                <div class="dsh-view-area" data-dnb-chief-view-area="1">
+                  <div data-slot="conversation.view" style="display:contents">
+                    <div data-slot-item="" style="display:contents">
+                      <div class="dnb-page dnb-conv-page" data-conversation-composer-overlay="" data-dnb-conv-view="1">
+                        <div class="dnb-panel dnb-main cui-v3-host" data-dnb-skin="starlight" data-cui-theme="prism" data-cui-host-glass="0">
+                          <div class="cui-root" style="height:3000px">Chief content</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -498,7 +513,10 @@ test('DSH 0.4.0-rc.1: real Chromium layout, stacking & hit-test gate for Convers
         slotFactoryDisplay: cs(slotFactory).display,
         viewAreaH: viewArea.getBoundingClientRect().height,
         viewAreaMinH: cs(viewArea).minHeight,
+        viewAreaFlexShrink: cs(viewArea).flexShrink,
         viewAreaOverflow: cs(viewArea).overflow,
+        viewAreaMarked: viewArea.getAttribute('data-dnb-chief-view-area'),
+        slotItemDisplays: Array.from(document.querySelectorAll('[data-slot-item]')).map(e => cs(e).display),
         convPageZ: cs(convPage).zIndex,
         convPageIso: cs(convPage).isolation,
         convPageH: convPage.getBoundingClientRect().height,
@@ -520,7 +538,10 @@ test('DSH 0.4.0-rc.1: real Chromium layout, stacking & hit-test gate for Convers
     assert.equal(active.scrollMarginRight, '0px', 'host scroll margin-right must be cleared')
     assert.equal(active.viewAreaH, active.bodyH, 'viewArea must match viewport height, not 3000px content')
     assert.equal(active.viewAreaMinH, '0px')
+    assert.equal(active.viewAreaFlexShrink, '1')
     assert.equal(active.viewAreaOverflow, 'hidden')
+    assert.equal(active.viewAreaMarked, '1')
+    assert.deepEqual(active.slotItemDisplays, ['contents', 'contents'], 'slot-item anchors must keep display:contents')
     assert.equal(active.convPageZ, '2')
     assert.equal(active.convPageIso, 'isolate')
     assert.equal(active.convPageH, active.bodyH)
@@ -539,20 +560,24 @@ test('DSH 0.4.0-rc.1: real Chromium layout, stacking & hit-test gate for Convers
     const restored = await evalJs(`(() => {
       const body = document.querySelector('[data-conversation-content]');
       const scroll = document.querySelector('[data-conversation-scroll]');
+      const viewArea = document.querySelector('.dsh-view-area');
       body.removeAttribute('data-dnb-chief-conv-active');
       scroll.removeAttribute('data-dnb-chief-conv-active');
+      viewArea.removeAttribute('data-dnb-chief-view-area');
       document.querySelector('.dnb-conv-page').remove();
       return {
         composerDisplay: getComputedStyle(document.querySelector('[data-composer-seat]')).display,
         leftHDisplay: getComputedStyle(document.querySelector('[data-width-handle="left"]')).display,
         rightHDisplay: getComputedStyle(document.querySelector('[data-width-handle="right"]')).display,
         scrollPadEnd: getComputedStyle(scroll).paddingInlineEnd,
+        viewAreaMarked: viewArea.getAttribute('data-dnb-chief-view-area'),
       };
     })()`)
     assert.equal(restored.composerDisplay, 'flex')
     assert.equal(restored.leftHDisplay, 'block')
     assert.equal(restored.rightHDisplay, 'block')
     assert.equal(restored.scrollPadEnd, '348px')
+    assert.equal(restored.viewAreaMarked, null)
   } finally {
     if (ws) { try { ws.close() } catch {} }
     try { proc.kill() } catch {}

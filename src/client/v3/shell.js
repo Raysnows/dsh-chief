@@ -7,6 +7,7 @@
 import { SimpleHeader } from '../simple/home.js'
 import { C4CollabDrawer } from '../simple/collab-controls.js'
 import { simpleStyle } from '../simple/style.js'
+import { ensureHeadStyleTag } from '../styles/theme.js'
 import { syncTeam } from '../simple/team.js'
 import { React, h } from '../react-runtime.js'
 import {
@@ -89,6 +90,14 @@ import {
   useShellNavDnd,
 } from './shell/chrome-and-modals.js'
 import { renderShellThemeLayout } from './shell/theme-layouts.js'
+
+const SimpleStyle = (typeof React.memo === 'function' ? React.memo : fn => fn)(function SimpleStyle() {
+  const mountedInHead = ensureHeadStyleTag('dnb-chief-simple-style', 'data-c4-style', '1', simpleStyle)
+  React.useEffect(() => {
+    ensureHeadStyleTag('dnb-chief-simple-style', 'data-c4-style', '1', simpleStyle)
+  }, [])
+  return mountedInHead ? null : h('style', { 'data-c4-style': '1' }, simpleStyle)
+})
 
 export function CuiWorkbench({
   view,
@@ -1255,7 +1264,7 @@ export function CuiWorkbench({
     }
     return h(React.Fragment, null,
       h('div', { className: 'cui-root c4-root', 'data-cui-theme': v3Theme, 'data-c4-page': isPage ? '1' : '0' },
-        h('style', null, simpleStyle),
+        h(SimpleStyle, null),
       briefOpen
         ? h('header', { className: 'c4-head' }, h('button', {
             type: 'button', onClick: () => setBriefOpen(false),
