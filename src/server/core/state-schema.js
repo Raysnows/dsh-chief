@@ -1155,7 +1155,7 @@ export function normalizeInquiryItem(raw) {
     target: clamp(raw.target || 'lead', 64),
     question,
     context: clamp(raw.context || '', 220),
-    answer: cleanMultiline(raw.answer || '', 1200),
+    answer: cleanMultiline(raw.answer || '', 6000),
     status,
     by: clamp(raw.by || (channel === 'advisor' ? 'advisor' : 'chief'), 40),
     answeredBy: clamp(raw.answeredBy || '', 40),

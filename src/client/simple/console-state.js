@@ -2,7 +2,7 @@
 import { bi } from '../i18n.js'
 
 const c4StageInternalRe = /\b(?:chief_router|chief_advisor|delegationId|childSessionId|mnemon|subagent|advisor_consult|boardOps|relays)\b/gi
-const C4_INTERNAL_CONCLUSION_RE = /(?:已通过\s*Chief\+Router\s*原路回传问询|看板侧提示该问询已结案|优先问询回执|Advisor\s*只读通道|Chief\+Router\s*通道|水泡派单|链式接力|强介入督导|主动取档上桌|梦境漫游)/i
+const C4_INTERNAL_CONCLUSION_RE = /(?:已通过\s*Chief\+Router\s*原路回传问询|看板侧提示该问询已结案|优先问询回执|Advisor\s*只读通道|Chief\+Router\s*通道|chief_router\b|reply_inquiry\b|#inq-[a-z0-9-]+|已原路回传|未向老板直接发送零散消息|统一由参谋长向|水泡派单|链式接力|强介入督导|主动取档上桌|梦境漫游)/i
 
 export function c4StagePlain(raw, fallback = '', maxLen = 56) {
   const s = String(raw ?? '')

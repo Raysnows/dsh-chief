@@ -687,7 +687,7 @@ export function enqueueChiefInquiryOnWs(ws, raw = {}) {
 
 export function answerChiefInquiry(sessionId = 'global', { inquiryId = '', answer = '', by = 'lead', channel = '', senderId = '' } = {}) {
   const rootId = String(sessionId || 'global').trim() || 'global'
-  const cleanAns = cleanMultiline(answer || '', 1200)
+  const cleanAns = cleanMultiline(answer || '', 6000)
   if (!cleanAns) return { ok: false, error: 'inquiry.reply 需要非空答复文本 (text)' }
   const cleanCh = channel === 'advisor' ? 'advisor' : (channel === 'chief_router' ? 'chief_router' : '')
   return mutateChiefState((state) => {

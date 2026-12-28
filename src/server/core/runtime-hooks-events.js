@@ -911,14 +911,20 @@ export function registerRuntimeHookEvents(env) {
                           if (ws.chat[ci] && ws.chat[ci].role === 'user') { lastUserIdx = ci; break }
                         }
                         const tailAfterUser = lastUserIdx >= 0 ? ws.chat.slice(lastUserIdx + 1) : []
-                        const alreadyCompleted = tailAfterUser.some(m => m && (m.kind === 'completion' || String(m.text || '').trim() === turnConclusion.summary))
-                        if (!alreadyCompleted) {
+                        const chatText = String(turnConclusion.chatSummary || turnConclusion.summary || '').trim()
+                        const alreadyCompleted = tailAfterUser.some(m => {
+                          if (!m) return false
+                          if (m.kind === 'completion') return true
+                          const mText = String(m.text || '').trim()
+                          return Boolean(mText && (mText === chatText || mText === turnConclusion.summary))
+                        })
+                        if (!alreadyCompleted && chatText) {
                           ws.runtimeGuard.lastCompletionChatStamp = turnDigest.stamp
                           ws.chat.push({
                             id: nextId('chat'),
                             role: 'chief',
                             kind: 'completion',
-                            text: turnConclusion.summary,
+                            text: chatText,
                             receiptEvent: { kind: 'completion', headline: turnConclusion.headline },
                             at: endNow,
                           })

@@ -310,3 +310,79 @@ test('v4.0.4: duration breakdown spans full width without flex collapse and grow
   assert.ok(visualsSrc.includes('rowsAnchorRef'), 'C4ProgressMetrics must track live tick delta for running duration rows')
   assert.ok(visualsSrc.includes('liveDurationRows'), 'C4ProgressMetrics must render liveDurationRows')
 })
+
+test('v4.0.4: internal inquiry receipts are filtered, chat completion preserves full sentences, and inquiry replies allow 6000 chars', async () => {
+  const { buildConclusionSummary, isInternalChannelConclusionText } = await import('../src/server/core/chief-view.js')
+  const receiptText = '报告被截断的后半段已通过 chief_router reply_inquiry (#inq-my6sr0p1-4h) 一次性原文补发完毕（回执确认「已原路回传」），按参谋长要求未重跑任何命令，也未向老板直接发送零散消息（统一由参谋长向老板口述）。'
+  assert.equal(isInternalChannelConclusionText(receiptText), true, 'must filter internal chief_router/reply_inquiry receipt')
+  assert.equal(isInternalChannelConclusionText('已完成 3D 鹈鹕模型精简并验证通过。'), false, 'must not false-positive normal completion')
+  assert.equal(buildConclusionSummary({
+    liveConversations: [{ kind: 'lead', status: 'idle', lastAssistant: receiptText }],
+    conciseBrief: true,
+    deliveredFiles: [],
+    liveToolActivity: { running: false },
+  }), null, 'internal receipt must not become completion conclusion')
+
+  const clientStateSrc = fs.readFileSync(path.join(PKG, 'src/client/simple/console-state.js'), 'utf8')
+  for (const pat of ['chief_router', 'reply_inquiry', '#inq-', '已原路回传', '未向老板直接发送零散消息', '统一由参谋长向']) {
+    assert.ok(clientStateSrc.includes(pat), `C4_INTERNAL_CONCLUSION_RE missing ${pat}`)
+  }
+
+  const twoSentence = '已完成全部省流改造，包含消息去重、压缩上下文、批量查询合并、空闲巡检优化以及连接池保活等多项核心改动，端到端实测消息收发稳定通过，没有影响既有生产配置，也没有残留任何临时脚本，各项响应延迟和缓存命中率均已达标。同时完成了真实入站闭环核验，逐项核对了消息回执、后台处理记录、队列消费状态与端到端实测结果，确认全部链路保持一致且运行平稳，最终效果和关键数据已整理清楚供你随时查看与复盘。'
+  assert.ok(twoSentence.length >= 180)
+  const out = buildConclusionSummary({
+    liveConversations: [{ kind: 'lead', status: 'idle', lastAssistant: twoSentence }],
+    conciseBrief: true,
+    deliveredFiles: [],
+    liveToolActivity: { running: false },
+  })
+  assert.ok(out && out.ready)
+  assert.ok(out.summary.length <= 120, `summary must stay <= 120 (got ${out.summary.length})`)
+  assert.ok(out.chatSummary.includes('同时完成了真实入站闭环核验'), 'chatSummary must preserve full two-sentence conclusion')
+  assert.ok(!out.chatSummary.endsWith('…'), '2-sentence text under 420 chars must not be truncated')
+
+  const hookEvtSrc = fs.readFileSync(path.join(PKG, 'src/server/core/runtime-hooks-events.js'), 'utf8')
+  assert.ok(hookEvtSrc.includes('turnConclusion.chatSummary || turnConclusion.summary'), 'runtime-hooks-events must write chatSummary to ws.chat')
+  const deliverySrc = fs.readFileSync(path.join(PKG, 'src/server/core/chief-network-delivery.js'), 'utf8')
+  assert.ok(deliverySrc.includes('cleanMultiline(text, 6000)'), 'chief-network-delivery must allow 6000-char inquiry reply')
+
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'chief-v404-inq6000-'))
+  const origHome = process.env.DSH_HOME
+  const origData = process.env.DSH_CHIEF_DATA_DIR
+  process.env.DSH_HOME = tmpHome
+  process.env.DSH_CHIEF_DATA_DIR = path.join(tmpHome, 'chief')
+  try {
+    const stateMod = await import('../src/server/core/chief-state.js')
+    const schemaMod = await import('../src/server/core/state-schema.js')
+    const sid = 'sess-v404-inq-' + Date.now()
+    const created = stateMod.mutateChiefState((s) => {
+      const ws = stateMod.ensureWorkspace(s, sid)
+      return stateMod.enqueueChiefInquiryOnWs(ws, {
+        inquiryId: 'inq-v404-long',
+        channel: 'chief_router',
+        target: 'lead',
+        question: '请回传完整验收报告',
+        by: 'chief',
+      })
+    })
+    assert.ok(created && created.inquiryId === 'inq-v404-long')
+    const longAnswer = '验收段落内容：' + '实测数据正常无异常。'.repeat(260)
+    assert.ok(longAnswer.length > 2500 && longAnswer.length < 6000)
+    const ansRes = stateMod.answerChiefInquiry(sid, {
+      inquiryId: 'inq-v404-long',
+      answer: longAnswer,
+      by: 'lead',
+      channel: 'chief_router',
+    })
+    assert.equal(ansRes.ok, true)
+    assert.equal(ansRes.inquiry.answer.length, longAnswer.length, 'answerChiefInquiry must preserve 2500+ char answer intact')
+    const normalized = schemaMod.normalizeInquiryItem(ansRes.inquiry)
+    assert.equal(normalized.answer.length, longAnswer.length, 'normalizeInquiryItem must preserve 2500+ char answer intact')
+  } finally {
+    if (origHome === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = origHome
+    if (origData === undefined) delete process.env.DSH_CHIEF_DATA_DIR
+    else process.env.DSH_CHIEF_DATA_DIR = origData
+    try { fs.rmSync(tmpHome, { recursive: true, force: true }) } catch {}
+  }
+})

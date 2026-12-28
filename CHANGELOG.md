@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🛡️ 二、堵住安全拦截「假报喜」与回执透出
 - **新增拦截回复中和改写 `rewriteBlockedDispatchReply`**：当 `relay` 被安全卫兵命中禁止红线拦截且无任何成功送达时，强制中和「我已经安排继续排查 / 已下发」等提前报喜表述，并在回复顶部醒目提示「指令未实际发出」。
 - **精简模式不再吞掉拦截、通道受阻与预算熔断回执**：修复 `src/client/tabs/chief.js` 的 `formatSimpleChatText`——非提权场景下就地转译为清晰人话警示，不再把「托管硬预算熔断」误翻为「已完成一次后台协同整理」（旧混合提权场景仍严格不泄露内部术语）。
+- **过滤内部问询回执泄露、避免聊天完成气泡半句截断并放宽问询答复上限**：扩展服务端 `INTERNAL_CONCLUSION_TEXT_RE` 与前端 `C4_INTERNAL_CONCLUSION_RE` 拦截 `chief_router` / `reply_inquiry` / `#inq-...` / `已原路回传` / `未向老板直接发送零散消息` / `统一由参谋长向` 等内部回执；`buildConclusionSummary` 保留右侧卡片 `summary <= 120`（按标点边界截断）的同时新增整句聚合的 `chatSummary`（精简 `420` / 工程 `600`）写入对话气泡；`answerChiefInquiry`、`chief-network-delivery.js` 与 `normalizeInquiryItem` 答复上限统一提升至 `6000` 字，避免长报告被截断。
 - **递话提示词防自拦**：在 `src/server/core/command-helpers.js` 的 `relays` 约束中提醒模型勿逐字复述禁止红线的受限文件名或禁用词，降低“叮嘱别改 X”误撞红线的概率。
 
 ### 🧪 三、回归门禁与 CI 稳定性加固

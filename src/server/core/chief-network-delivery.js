@@ -171,7 +171,7 @@ export function createChiefNetworkDelivery({ listPeerDirectory, matchTargetPeer 
     const isAdvisorTarget = /^(?:advisor|顾问)$/i.test(rawTargetPre)
     const isChiefRouterTarget = /^(?:chief|dsh-chief|chief_router|router|助手|参谋长|参谋)$/i.test(rawTargetPre)
     if ((envelopeKind === 'inquiry_reply' && (isChiefRouterTarget || isAdvisorTarget)) || isChiefRouterTarget) {
-      const cleanChiefBody = cleanMultiline(text, 2400)
+      const cleanChiefBody = cleanMultiline(text, 6000)
       if (envelopeKind === 'inquiry_reply') {
         if (!cleanChiefBody) return { ok: false, error: 'inquiry.reply 必须提供非空答复文本 (text)' }
         const effInqId = String(inquiryId || taskId || '').trim()

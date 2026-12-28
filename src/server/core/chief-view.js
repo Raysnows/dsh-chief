@@ -125,7 +125,23 @@ export function sanitizeConciseBriefText(text) {
 }
 
 /** Synthesize structured, plain-language bullet brief when Concise Brief Mode (`极简战报模式`) falls back offline. */
-const INTERNAL_CONCLUSION_TEXT_RE = /(?:已通过\s*Chief\+Router\s*原路回传问询|看板侧提示该问询已结案|优先问询回执|Advisor\s*只读通道|Chief\+Router\s*通道|收到主对话直传请求|水泡派单|链式接力|L0\s*顾问只读督导巡检|L1\s*助手督导建议|强介入督导|主动取档上桌|梦境漫游)/i
+const INTERNAL_CONCLUSION_TEXT_RE = /(?:已通过\s*Chief\+Router\s*原路回传问询|看板侧提示该问询已结案|优先问询回执|Advisor\s*只读通道|Chief\+Router\s*通道|chief_router\b|reply_inquiry\b|#inq-[a-z0-9-]+|已原路回传|未向老板直接发送零散消息|统一由参谋长向|收到主对话直传请求|水泡派单|链式接力|L0\s*顾问只读督导巡检|L1\s*助手督导建议|强介入督导|主动取档上桌|梦境漫游)/i
+
+function trimAtReadableBoundary(text, maxLen) {
+  const s = String(text || '').trim()
+  if (s.length <= maxLen) return s
+  const slice = s.slice(0, maxLen)
+  const minKeep = Math.floor(maxLen * 0.5)
+  let cutIdx = -1
+  for (let i = slice.length - 1; i >= minKeep; i -= 1) {
+    if (/[，,；;：:。！？!?、\s]/.test(slice[i])) {
+      cutIdx = i
+      break
+    }
+  }
+  const head = cutIdx >= minKeep ? slice.slice(0, cutIdx) : slice
+  return head.replace(/[，,、；;：:\s]+$/, '') + '…'
+}
 
 export function isInternalChannelConclusionText(raw) {
   const s = String(raw || '').trim()
@@ -223,6 +239,7 @@ export function buildConclusionSummary({
     && typeof savedConclusion === 'object'
     && String(savedConclusion.summary || '').trim()
     && !isInternalChannelConclusionText(savedConclusion.summary)
+    && !isInternalChannelConclusionText(savedConclusion.chatSummary)
     && !isInternalChannelConclusionText(savedConclusion.headline)
   ) {
     return { ...savedConclusion, ready: true }
@@ -246,6 +263,7 @@ export function buildConclusionSummary({
       ready: true,
       headline: clamp(firstTitle || '本轮任务已完成', 28),
       summary: fallbackSummary,
+      chatSummary: fallbackSummary,
       detail: '',
       detailLevel: 'plain',
       preferenceNote: '',
@@ -307,6 +325,7 @@ export function buildConclusionSummary({
       ready: true,
       headline: clamp(firstTitle || '本轮任务已完成', 28),
       summary: fallbackSummary,
+      chatSummary: fallbackSummary,
       detail: '',
       detailLevel: 'plain',
       preferenceNote: '',
@@ -314,9 +333,21 @@ export function buildConclusionSummary({
     }
   }
   let summary = picked.join('') || normalized
-  if (summary.length > maxLen) summary = summary.slice(0, maxLen).replace(/[，,、；;\s]+$/, '') + '…'
+  if (summary.length > maxLen) summary = trimAtReadableBoundary(summary, maxLen)
   if (!/[。！？!?…]$/.test(summary)) summary += '。'
-  if (isInternalChannelConclusionText(summary)) return null
+  const chatMaxLen = detailLevel === 'plain' ? 420 : 600
+  const chatPicked = []
+  let chatLenSum = 0
+  for (const sen of rawSentences) {
+    if (chatPicked.length > 0 && chatLenSum + sen.length > chatMaxLen) break
+    chatPicked.push(sen)
+    chatLenSum += sen.length
+    if (chatLenSum >= chatMaxLen) break
+  }
+  let chatSummary = chatPicked.join('') || normalized
+  if (chatSummary.length > chatMaxLen) chatSummary = trimAtReadableBoundary(chatSummary, chatMaxLen)
+  if (!/[。！？!?…]$/.test(chatSummary)) chatSummary += '。'
+  if (isInternalChannelConclusionText(summary) || isInternalChannelConclusionText(chatSummary)) return null
 
   const firstClause = summary.split(/[。！？!?；;：:]/)[0].trim()
   const headline = clamp(firstClause || '本轮任务已完成', 28)
@@ -324,6 +355,7 @@ export function buildConclusionSummary({
     ready: true,
     headline,
     summary,
+    chatSummary,
     detail: clamp(scrubbed, 2000),
     detailLevel,
     preferenceNote,
