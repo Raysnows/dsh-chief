@@ -298,3 +298,15 @@ test('v4.0.4: all 10 safety kernel files remain MD5 locked and dom-geometry retr
   assert.ok(domGeo.includes('launchCdpOnce'))
   assert.ok(domGeo.includes("proc.kill('SIGKILL')"))
 })
+
+test('v4.0.4: duration breakdown spans full width without flex collapse and grows live per tick', () => {
+  const extrasCss = fs.readFileSync(path.join(PKG, 'src/client/simple/styles/stage-extras.js'), 'utf8')
+  assert.ok(extrasCss.includes('flex: 1 0 100%; width: 100%;'), 'c4-dur-fold must span full width inside flex .c4-metrics')
+  assert.ok(extrasCss.includes('& .c4-dur-track { height: 6px; }'), 'c4-dur-track must keep 6px height')
+  assert.ok(extrasCss.includes('minmax(96px,1fr)'), 'c4-dur-row must reserve wide track column')
+
+  const visualsSrc = fs.readFileSync(path.join(PKG, 'src/client/simple/stage-visuals.js'), 'utf8')
+  assert.ok(visualsSrc.includes('const [durOpen, setDurOpen] = React.useState(true)'), 'duration breakdown should default expanded')
+  assert.ok(visualsSrc.includes('rowsAnchorRef'), 'C4ProgressMetrics must track live tick delta for running duration rows')
+  assert.ok(visualsSrc.includes('liveDurationRows'), 'C4ProgressMetrics must render liveDurationRows')
+})

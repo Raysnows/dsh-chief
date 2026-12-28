@@ -162,7 +162,7 @@ export const C4_STYLE_STAGE_EXTRAS = `.c4-root .c4-head:has(.c4-menu) { z-index:
   & .c4-cta-pill[data-tone="active"] { border-color: var(--c4-accent-edge); background: var(--c4-soft); color: var(--c4-accent); }
   & .c4-cta-pill[data-tone="ok"] { border-color: var(--c4-ok); background: var(--c4-ok-soft); color: var(--c4-ok); }
   & .c4-freshness { color: var(--c4-muted); font-size: 11.5px; font-weight: 400; white-space: nowrap; }
-  & .c4-dur-fold { grid-column: 1 / -1; min-width: 0; }
+  & .c4-dur-fold { flex: 1 0 100%; width: 100%; grid-column: 1 / -1; min-width: 0; }
   & .c4-dur-fold-sum { cursor: pointer; font-size: 11.5px; color: var(--c4-muted); user-select: none; padding: 2px 0; list-style: none; }
   & .c4-dur-fold-sum::before { content: "▸ "; display: inline-block; transition: transform .15s ease; }
   & .c4-dur-fold[open] > .c4-dur-fold-sum::before { transform: rotate(90deg); }
@@ -170,7 +170,7 @@ export const C4_STYLE_STAGE_EXTRAS = `.c4-root .c4-head:has(.c4-menu) { z-index:
   & .c4-stat-chip { background: none; border: none; box-shadow: none; padding: 2px; }
   & .c4-stat-v { font-size: 15px; font-weight: 500; }
   & .c4-metrics-stats:not(:has(> :nth-child(3))) { grid-template-columns: 1.5fr 1fr; }
-  & .c4-dur-track { height: 4px; }
+  & .c4-dur-track { height: 6px; }
   & .c4-deliver-card {
     padding: 12px;
     border-radius: var(--c4-radius-card);
@@ -243,7 +243,7 @@ export const C4_STYLE_STAGE_EXTRAS = `.c4-root .c4-head:has(.c4-menu) { z-index:
   .c4-root .c4-stage-card .c4-metrics { min-width: 0; gap: 12px; }
   .c4-root .c4-stage-card .c4-stat-chip { flex-direction: column; gap: 2px; }
   .c4-root .c4-stage-card .c4-dur-bars { grid-template-columns: minmax(0,1fr); gap: 4px; }
-  .c4-root .c4-stage-card .c4-dur-row { min-height: 22px; grid-template-columns: 38% minmax(0,1fr) max-content; }
+  .c4-root .c4-stage-card .c4-dur-row { min-height: 24px; grid-template-columns: minmax(64px,28%) minmax(96px,1fr) max-content; }
 }
 @container (max-width: 879px) {
   .dnb-panel.cui-v3-host .cui-root.c4-root[data-c4-page="1"][data-cui-theme] .c4-page-grid .c4-page-stage { max-height: none; }

@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **递话提示词防自拦**：在 `src/server/core/command-helpers.js` 的 `relays` 约束中提醒模型勿逐字复述禁止红线的受限文件名或禁用词，降低“叮嘱别改 X”误撞红线的概率。
 
 ### 🧪 三、回归门禁与 CI 稳定性加固
+- **修复耗时明细进度条在 Flex 容器中被压窄成小圆点**：修复 `src/client/simple/styles/stage-extras.js` 中 `.c4-dur-fold` 缺失 `flex: 1 0 100%; width: 100%` 导致的窄列坍缩，恢复 `6px` 饱满轨道与宽敞标签比例；`src/client/simple/stage-visuals.js` 恢复默认展开（仍支持手动折叠），并对运行中阶段按 `nowTick` 实时叠加流逝时间平滑涨条。
 - **修复无头 Chrome 启动超时孤儿进程挂起**：`tests/verify-v400-dom-geometry.mjs` 的 `launchCdp` 在超时或提前退出时立即 `SIGKILL` 并清理临时目录，同时支持一次冷启动重试。
 - **新增 `tests/verify-v404-field-hotfix.mjs` 专项回归**：覆盖托管自动续跑、同戳唤醒、死循环熔断、拦截假报喜改写、精简模式回执显示及 10 个安全内核 MD5 锁定校验，并接入 `test` / `test:ci`。
 

@@ -445,7 +445,9 @@ export function C4LiveTopology({ view, board, team, output, deliveredFiles, cons
 
 export function C4ProgressMetrics({ view, board, team, output, progress, deliveredFiles, consoleState = null, onInspect = null, activeInspectId = '' }) {
   const [nowTick, setNowTick] = React.useState(() => Date.now())
+  const [durOpen, setDurOpen] = React.useState(true)
   const lastElapsedRef = React.useRef({ sid: '', ms: 0 })
+  const rowsAnchorRef = React.useRef({ sig: '', at: Date.now() })
   const snap = consoleState || deriveSimpleConsoleState({ view, board, team, output, deliveredFiles, progress, now: Math.max(nowTick, Date.now()) })
   const { elapsedAnchor, elapsedEnd, durationRows } = snap.timing
 
@@ -461,12 +463,22 @@ export function C4ProgressMetrics({ view, board, team, output, progress, deliver
   const ratio = hasExactCount && totalCount > 0 ? Math.min(1, Math.max(0, doneCount / totalCount)) : 0
   const circ = 2 * Math.PI * 22
   const dashOffset = circ * (1 - ratio)
-  const maxMs = durationRows.reduce((m, r) => Math.max(m, r.ms), 0) || 1
+  const rawRowsSig = durationRows.map(r => `${r.key}:${Math.round(Number(r.ms) || 0)}:${r.active ? 1 : 0}`).join('|')
+  if (rowsAnchorRef.current.sig !== rawRowsSig) {
+    rowsAnchorRef.current = { sig: rawRowsSig, at: Date.now() }
+  }
+  const liveDeltaMs = snap.busy ? Math.max(0, nowTick - rowsAnchorRef.current.at) : 0
+  const liveDurationRows = durationRows.map(row => {
+    const running = Boolean(row.active ?? snap.events.some(event => event?.kind === row.key && event.status === 'running' && !event.end))
+    const ms = Math.max(0, Number(row.ms) || 0) + (running ? liveDeltaMs : 0)
+    return { ...row, ms, running }
+  })
+  const maxMs = liveDurationRows.reduce((m, r) => Math.max(m, r.ms), 0) || 1
   const effEnd = snap.busy ? Math.max(nowTick, elapsedEnd) : elapsedEnd
   const sidKey = String(view?.sessionId || '')
   let elapsedMs = (elapsedAnchor > 0 && effEnd >= elapsedAnchor) ? (effEnd - elapsedAnchor) : 0
-  if (elapsedMs <= 0 && durationRows.length > 0) {
-    elapsedMs = durationRows.reduce((s, r) => s + (Number(r.ms) || 0), 0)
+  if (elapsedMs <= 0 && liveDurationRows.length > 0) {
+    elapsedMs = liveDurationRows.reduce((s, r) => s + (Number(r.ms) || 0), 0)
   }
   if (lastElapsedRef.current.sid !== sidKey) {
     lastElapsedRef.current = { sid: sidKey, ms: elapsedMs }
@@ -515,12 +527,20 @@ export function C4ProgressMetrics({ view, board, team, output, progress, deliver
       ((snap.autoHarnessOn ? snap.enrolledHarnesses.length : snap.activeExternalRuns.length) + snap.linkedPeersCount > 0) && h('div', { className: 'c4-stat-chip' },
         h('span', { className: 'c4-stat-k' }, bi('协同', 'Peers')),
         h('strong', { className: 'c4-stat-v' }, String((snap.autoHarnessOn ? snap.enrolledHarnesses.length : snap.activeExternalRuns.length) + snap.linkedPeersCount)))),
-    durationRows.length > 0 && h('details', { className: 'c4-dur-fold', 'data-c4-dur-fold': '1' },
-      h('summary', { className: 'c4-dur-fold-sum' }, bi(`耗时明细（${durationRows.length} 项）`, `Timing breakdown (${durationRows.length})`)),
+    liveDurationRows.length > 0 && h('details', { className: 'c4-dur-fold', 'data-c4-dur-fold': '1', open: durOpen },
+      h('summary', {
+        className: 'c4-dur-fold-sum',
+        onClick: e => {
+          e.preventDefault()
+          setDurOpen(v => !v)
+        },
+      }, bi(`耗时明细（${liveDurationRows.length} 项）`, `Timing breakdown (${liveDurationRows.length})`)),
       h('div', { className: 'c4-dur-bars' },
-      durationRows.map(row => {
+      liveDurationRows.map(row => {
         const task = snap.tasks.find(t => t.id === row.key)
-        const running = row.active ?? snap.events.some(event => event?.kind === row.key && event.status === 'running' && !event.end)
+        const running = row.running
+        const pct = maxMs > 0 ? (row.ms / maxMs) * 100 : 0
+        const barWidth = running ? Math.max(6, Math.min(100, pct)) : Math.max(0, Math.min(100, pct))
         const status = running ? bi('进行中','Running') : task?.status === 'blocked' ? bi('受阻','Blocked')
           : task?.status === 'done' ? bi('已完成','Done') : bi('累计','Recorded')
         const info = [task?.title || row.label, status, c4StageFormatElapsed(row.ms)].join(' · ')
@@ -545,7 +565,7 @@ export function C4ProgressMetrics({ view, board, team, output, progress, deliver
         },
         h('span', { className: 'c4-dur-label' }, task?.title || row.label),
         h('div', { className: 'c4-dur-track' },
-          h('span', { className: 'c4-dur-fill', style: { width: (row.ms / maxMs) * 100 + '%' } })),
+          h('span', { className: 'c4-dur-fill', style: { width: barWidth + '%' } })),
         h('span', { className: 'c4-dur-time' }, c4StageFormatElapsed(row.ms)))
       }))))
 }
