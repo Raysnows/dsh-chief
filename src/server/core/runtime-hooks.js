@@ -57,18 +57,20 @@ import {
   recordWorkspaceAlertEvent,
   isChiefSessionEnabled,
   activateChiefSession,
+  archiveTargetForRoot,
   SUGGESTIONS_CAP,
   CHAT_CAP,
   nextId,
   clamp,
 } from './chief-state.js'
+import { findPendingWikiClusterInfo, runManagedDreamRoam } from './chief-archives.js'
 import { createAutoContinueEngine } from '../board/auto-continue.js'
 import {
   clearPeerDropState,
   hasUnansweredIncomingPeerMail,
   syncPeerDropToWaitingSenders,
 } from './chief-network.js'
-import { bootstrapArchivesFromSharedBoard, resolveProjectKey } from '../memory/archives.js'
+import { bootstrapArchivesFromSharedBoard, loadArchiveStore, resolveProjectKey } from '../memory/archives.js'
 import { createChiefMemoryHostService, resolveWorkspaceExternalPolicy, syncChiefTurnAsync } from '../memory/external-memory.js'
 import { normalizePermissionMode, buildCapabilityScope, evaluatePreExecuteDefense, evaluateSafetyGuardHardRules, listGuardWalls } from '../chief-executor.js'
 import { isHighRiskDynamicShellCommand } from '../safety/command-analyzer.js'
@@ -1161,13 +1163,51 @@ export function createRuntimeHooks(deps) {
               }
             } catch {}
           }
+          const ws = state.workspaces && state.workspaces[rootId] ? state.workspaces[rootId] : null
+          const rg = (ws && ws.runtimeGuard) || {}
+          if (
+            !hasRunningChild
+            && (effCfg.runMode === 'patrol' || effCfg.runMode === 'managed')
+            && effCfg.permissionMode !== 'advisor'
+            && !rg.circuitBroken
+            && !rg.hazardAlert
+            && !(deps.hostState.dreamRoamInFlight instanceof Set && deps.hostState.dreamRoamInFlight.has(rootId))
+            && (now - (Number(rg.lastActivityAt) || 0) >= 90_000)
+            && (now - (Number(rg.lastDreamRoamAt) || 0) >= 10 * 60_000)
+          ) {
+            try {
+              const sessWikiPending = findPendingWikiClusterInfo(
+                loadArchiveStore(archiveTargetForRoot(hygieneDeps, rootId, { vaultScope: 'session' })),
+                4,
+              ).clusters.length > 0
+              const globWikiPending = !sessWikiPending && findPendingWikiClusterInfo(
+                loadArchiveStore(archiveTargetForRoot(hygieneDeps, rootId, { vaultScope: 'global' })),
+                4,
+              ).clusters.length > 0
+              if (sessWikiPending || globWikiPending) {
+                if (!(deps.hostState.dreamRoamInFlight instanceof Set)) {
+                  deps.hostState.dreamRoamInFlight = new Set()
+                }
+                deps.hostState.dreamRoamInFlight.add(rootId)
+                mutateChiefState((s) => {
+                  const wsD = ensureWorkspace(s, rootId)
+                  if (!wsD.runtimeGuard || typeof wsD.runtimeGuard !== 'object') wsD.runtimeGuard = {}
+                  wsD.runtimeGuard.lastDreamRoamAt = now
+                })
+                Promise.resolve()
+                  .then(() => runManagedDreamRoam(hygieneDeps, { sessionId: rootId }))
+                  .catch(() => {})
+                  .finally(() => {
+                    try { deps.hostState.dreamRoamInFlight.delete(rootId) } catch {}
+                  })
+              }
+            } catch {}
+          }
           const managedActive = Boolean(effCfg.runMode === 'managed' && !effCfg.stopped)
           if (!tactical.intervention && !managedActive) continue
           if (hasRunningChild) continue
           if (hostJobsMonitor && typeof hostJobsMonitor.hasActiveJobs === 'function' && hostJobsMonitor.hasActiveJobs(rootId)) continue
 
-          const ws = state.workspaces && state.workspaces[rootId] ? state.workspaces[rootId] : null
-          const rg = (ws && ws.runtimeGuard) || {}
           if (rg.circuitBroken || rg.hazardAlert) continue
           const hasPendingApr = Array.isArray(ws && ws.pendingApprovals) && ws.pendingApprovals.some(a => a && a.status === 'pending')
           if (hasPendingApr || (ws && ws.pendingElevation)) continue

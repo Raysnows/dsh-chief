@@ -14,5 +14,6 @@ export {
 } from './chief-archives-ops.js'
 
 export {
+  findPendingWikiClusterInfo,
   runManagedDreamRoam,
 } from './chief-archives-dream.js'

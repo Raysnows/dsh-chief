@@ -15,7 +15,7 @@ import { SIDE_ID, BRAND_NAME } from './constants.js'
 import { bi } from './i18n.js'
 import { store, patch, subscribe, service, seedRightbarIfEmpty, bridgeOptionalHostPluginFaces, runtimeRefs } from './store.js'
 import { refresh } from './api.js'
-import { disposeChiefTtsClient } from './tts.js'
+import { initChiefTtsBus, disposeChiefTtsClient } from './tts.js'
 import { Panel, SessionProbe, ChiefIcon, ComposerEntry, CornerTrigger, MainPanel, ConversationChiefView, SidebarChiefTab } from './components/Panel.js'
 import { ChiefSettingsSection } from './v3/settings-section.js'
 import { AdvisorTurnTail } from './v3/advisor-turn-tail.js'
@@ -36,9 +36,7 @@ export function createClientPlugin() {
       bridgeOptionalHostPluginFaces(ctx)
       try { if (typeof ctx.provide === 'function') ctx.provide('dshChiefUi', createChiefUiBus()) } catch {}
 
-      ctx.effect(() => () => {
-        try { disposeChiefTtsClient() } catch {}
-      }, 'dsh-chief: stop tts on dispose')
+      ctx.effect(() => { initChiefTtsBus(); return () => { try { disposeChiefTtsClient() } catch {} } }, 'dsh-chief: stop tts on dispose')
 
       ctx.effect(() => {
         void refresh()

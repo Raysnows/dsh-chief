@@ -4522,7 +4522,8 @@ return allPool[Math.floor(Math.random() * allPool.length)] || '小鲸鱼'
 // === [module: src/client/tts.js] ===
 
 const TTS_CACHE_MAX = 12
-const TTS_AUTO_ALERT_COOLDOWN_MS = 2000
+const TTS_AUTO_ALERT_COOLDOWN_MS = 3500
+const TTS_CONTENT_DEDUPE_TTL_MS = 12 * 1000
 const TTS_HOST_GLOBAL_KEY = '__DSH_CHIEF_TTS_HOST__'
 const TTS_BUS_CHANNEL_NAME = 'dsh-chief:tts-bus'
 const TTS_BUS_STORAGE_KEY = 'dsh-chief:tts-bus-msg'
@@ -4639,6 +4640,10 @@ const host = ttsGetHostController()
 return Number(host.seq) === token && (host.activeStopper === null || host.activeStopper === ttsStopLocalOnly)
 }
 
+function initChiefTtsBus() {
+ttsEnsureBroadcastBus()
+}
+
 function ttsPruneSpokenAlerts(map, nowMs) {
 const out = {}
 const entries = Object.entries(map && typeof map === 'object' ? map : {})
@@ -4649,7 +4654,7 @@ for (const [k, ts] of entries) out[k] = Number(ts)
 return out
 }
 
-function ttsTryClaimAutoAlert(claimKey, nowMs = Date.now()) {
+function ttsTryClaimAutoAlert(claimKey, nowMs = Date.now(), ttlMs = TTS_SPOKEN_ALERT_TTL_MS) {
 const cleanKey = String(claimKey || '').trim()
 if (!cleanKey) return true
 const host = ttsGetHostController()
@@ -4664,7 +4669,8 @@ merged = { ...parsed, ...merged }
 } catch {}
 }
 merged = ttsPruneSpokenAlerts(merged, nowMs)
-if (merged[cleanKey]) {
+const prevAt = Number(merged[cleanKey]) || 0
+if (prevAt > 0 && nowMs - prevAt < ttlMs) {
 host.spokenAlerts = merged
 return false
 }
@@ -5206,7 +5212,8 @@ if (!spoken) return false
 const claimKey = (ev && (ev.id || ev.dedupeKey))
 ? String(ev.id || ev.dedupeKey)
 : `text:${spoken.slice(0, 80)}`
-if (!ttsTryClaimAutoAlert(claimKey, now)) {
+const contentKey = `kind:${String((ev && ev.kind) || 'alert')}:${spoken.slice(0, 60)}`
+if (!ttsTryClaimAutoAlert(claimKey, now) || !ttsTryClaimAutoAlert(contentKey, now, TTS_CONTENT_DEDUPE_TTL_MS)) {
 return false
 }
 runtimeRefs.ttsLastAutoAlertAt = now
@@ -111166,9 +111173,7 @@ runtimeRefs.layout = ctx.layout || null
 bridgeOptionalHostPluginFaces(ctx)
 try { if (typeof ctx.provide === 'function') ctx.provide('dshChiefUi', createChiefUiBus()) } catch {}
 
-ctx.effect(() => () => {
-try { disposeChiefTtsClient() } catch {}
-}, 'dsh-chief: stop tts on dispose')
+ctx.effect(() => { initChiefTtsBus(); return () => { try { disposeChiefTtsClient() } catch {} } }, 'dsh-chief: stop tts on dispose')
 
 ctx.effect(() => {
 void refresh()

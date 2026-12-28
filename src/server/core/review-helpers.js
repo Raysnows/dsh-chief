@@ -2,6 +2,7 @@
  * Turn review prompt constants, digest helpers, prompt builder, and compact/dispatch executors.
  */
 import { loadArchiveStore, mutateArchive } from '../memory/archives.js'
+import { ACTIVE_DOSSIER_SOFT_LIMIT } from '../memory/archive-core.js'
 import { buildCapabilityScope } from '../chief-executor.js'
 import {
   CHAT_CAP,
@@ -15,6 +16,7 @@ import {
   normalizeSuggestion,
   queueChiefApproval,
   loadChiefState,
+  resolveWorkspaceConfig,
   mutateChiefState,
   ensureWorkspace,
   ensureMissionWorkspace,
@@ -23,7 +25,7 @@ import {
   updateChiefActiveWork,
 } from './chief-state.js'
 import { deliverCrossMessage } from './chief-network.js'
-import { runManagedDreamRoam } from './chief-archives.js'
+import { findPendingWikiClusterInfo, runManagedDreamRoam } from './chief-archives.js'
 import { waitUntilAgentIdle, recordSmartCompactionChatReceipt, executeHarvestAndCompact } from './chief-compaction.js'
 import { executeChiefArchiveInjectionOp } from './command-ops.js'
 import { executeBatchSuggestions } from './chief-approvals.js'
@@ -312,8 +314,8 @@ export function buildTurnReviewPromptAndContext({
     ? ''
     : (smartLiveTokens <= 0
       ? '暂未取得精确占用（按消息数与噪音综合评估）'
-      : ((smartLivePct < 20 && smartLiveTokens < 35_000)
-        ? '轻载（<20% 且 <35K · 禁压）'
+      : ((smartLiveCtxWin >= 500_000 ? (smartLivePct < 15 && smartLiveTokens < 120_000) : (smartLivePct < 20 && smartLiveTokens < 35_000))
+        ? (smartLiveCtxWin >= 500_000 ? '轻载（1M 窗口 <15% 且 <120K · 禁压）' : '轻载（<20% 且 <35K · 禁压）')
         : ((smartLivePct >= 50 || smartLiveTokens >= 200_000)
           ? '🔥 高水位（≥50% 或 ≥200K · 除空转外默认应立即设 shouldCompactNow: true）'
           : ((smartLivePct >= 35 || smartLiveTokens >= 150_000)
@@ -470,8 +472,8 @@ export async function applyReviewCompactAndDispatches({
     && !hasAbnormal
     && !hazardStopped
     && !(hazardInfo && hazardInfo.triggered)
-    && liveRatioPct >= 40
-    && (digest.msgCount >= 4 || liveRatioPct >= 45)
+    && (liveRatioPct >= 40 || (liveCtxWin >= 500_000 && liveTokens >= 260_000))
+    && (digest.msgCount >= 4 || liveRatioPct >= 45 || (liveCtxWin >= 500_000 && liveTokens >= 300_000))
     && (!lastCompactedAtForGate || sinceLastCompact >= 60_000)
   const shouldExecuteSmartCompact = compactRequestedNow || smartHighPressureFallback
 
@@ -510,7 +512,7 @@ export async function applyReviewCompactAndDispatches({
       const compactReason = (compactRequestedNow && parsed.compactReason)
         ? clamp(parsed.compactReason, 220)
         : (smartHighPressureFallback
-          ? clamp(`当前上下文已达 ${Math.round(liveRatioPct)}%（约 ${Math.round(liveTokens / 1000)}K tokens），智选共管按高水位兜底自动抢救归档并压缩`, 220)
+          ? clamp(`当前上下文已达 ${Math.round(liveRatioPct)}%（约 ${Math.round(liveTokens / 1000)}K tokens${liveCtxWin >= 500_000 && liveTokens >= 260_000 ? '，命中 1M 窗口 260K+ 高水位' : ''}），智选共管按高水位兜底自动抢救归档并压缩`, 220)
           : clamp('助手评估当前阶段已收口，执行智选归档压缩', 220))
       if (permRankNow === 2) {
         queueChiefApproval(rootId, {
@@ -714,7 +716,11 @@ export async function applyReviewCompactAndDispatches({
   }
 
   let dreamRoamRes = null
-  if (autoPilot && permRankNow >= 1 && !hazardStopped && !blockerPaused && rootId && rootId !== 'global') {
+  const stForDream = loadChiefState()
+  const cfgForDream = resolveWorkspaceConfig(stForDream, rootId)
+  const wsForDream = ensureWorkspace(stForDream, rootId)
+  const dreamEligibleMode = autoPilot || Boolean(cfgForDream && cfgForDream.runMode === 'patrol' && !cfgForDream.stopped)
+  if (dreamEligibleMode && permRankNow >= 1 && !hazardStopped && !blockerPaused && rootId && rootId !== 'global') {
     try {
       const sessOpt = archiveTargetForRoot(deps, rootId, { vaultScope: 'session' })
       const globOpt = archiveTargetForRoot(deps, rootId, { vaultScope: 'global' })
@@ -723,15 +729,26 @@ export async function applyReviewCompactAndDispatches({
       const hasWatch = Array.isArray(stSess.recentlyUnpinnedWatch) && stSess.recentlyUnpinnedWatch.length > 0
       const hasUnhookedSess = (stSess.items || []).some(it => !it.hasHook || it.folder === 'inbox' || it.organizedBy !== 'chief' || (it.points || []).length <= 1)
       const hasUnhookedGlob = (stGlob.items || []).some(it => !it.hasHook || it.folder === 'inbox' || it.organizedBy !== 'chief' || (it.points || []).length <= 1)
-      if (hasWatch || ((shouldAutoOrganizeSession || force) && (hasUnhookedSess || hasUnhookedGlob))) {
+      const hasPendingWikiSess = findPendingWikiClusterInfo(stSess, 4).clusters.length > 0
+      const hasPendingWikiGlob = findPendingWikiClusterInfo(stGlob, 4).clusters.length > 0
+      const sessActiveCnt = (stSess.items || []).filter(it => it && it.status !== 'archived' && !it.supersededBy && it.dossierKind !== 'wiki').length
+      const globActiveCnt = (stGlob.items || []).filter(it => it && it.status !== 'archived' && !it.supersededBy && it.dossierKind !== 'wiki').length
+      const hasPrune = sessActiveCnt > ACTIVE_DOSSIER_SOFT_LIMIT || globActiveCnt > ACTIVE_DOSSIER_SOFT_LIMIT
+      const lastDreamAt = Number(wsForDream && wsForDream.runtimeGuard && wsForDream.runtimeGuard.lastDreamRoamAt) || 0
+      const dreamCooldownMs = autoPilot ? 90_000 : 5 * 60_000
+      const dreamCooldownReady = !lastDreamAt || (Date.now() - lastDreamAt >= dreamCooldownMs)
+      if (hasWatch || ((force || shouldAutoOrganizeSession || dreamCooldownReady) && (hasUnhookedSess || hasUnhookedGlob || hasPendingWikiSess || hasPendingWikiGlob || hasPrune))) {
         updateChiefActiveWork(rootId, reviewWorkId, {
           tone: 'dream',
           tab: 'archive',
-          label: '🌙 助手正在梦境漫游 · 轻拢卷宗与织就钩子中...',
+          label: '🌙 助手正在梦境漫游 · 编纂 Wiki 与归整卷宗中...',
         })
+        const roamStamp = Date.now()
         mutateChiefState((s) => {
           const ws = ensureWorkspace(s, rootId)
-          ws.runtimeGuard.lastAutoArchiveOrgAt = Date.now()
+          if (!ws.runtimeGuard || typeof ws.runtimeGuard !== 'object') ws.runtimeGuard = {}
+          ws.runtimeGuard.lastAutoArchiveOrgAt = roamStamp
+          ws.runtimeGuard.lastDreamRoamAt = roamStamp
         })
         dreamRoamRes = await runManagedDreamRoam(deps, { sessionId: rootId }).catch(() => null)
       }

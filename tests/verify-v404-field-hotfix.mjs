@@ -386,3 +386,138 @@ test('v4.0.4: internal inquiry receipts are filtered, chat completion preserves 
     try { fs.rmSync(tmpHome, { recursive: true, force: true }) } catch {}
   }
 })
+
+test('v4.0.4: TTS bus initializes at startup and deduplicates rapid same-content alerts within 12s', async () => {
+  const entrySrc = fs.readFileSync(path.join(PKG, 'src/client/entry.js'), 'utf8')
+  assert.ok(entrySrc.includes('initChiefTtsBus'), 'entry.js must import and call initChiefTtsBus')
+  assert.ok(entrySrc.includes('initChiefTtsBus()'), 'entry.js must initialize TTS broadcast bus on plugin apply')
+
+  const ttsMod = await import('../src/client/tts.js')
+  assert.equal(typeof ttsMod.initChiefTtsBus, 'function')
+  ttsMod.resetTtsSessionBaselines()
+
+  const storeMod = await import('../src/client/store.js')
+  const prevMeta = storeMod.store.chiefMeta
+  const prevRefs = {
+    lastAt: storeMod.runtimeRefs.ttsLastAutoAlertAt,
+  }
+  storeMod.patch({
+    chiefMeta: {
+      ...(prevMeta || {}),
+      chatterMode: 'keypoint',
+      tts: { enabled: true, provider: 'browser', autoSpeakAlerts: true, fallbackToBrowser: false },
+    },
+  })
+  try {
+    const first = ttsMod.maybeAutoSpeakAlert(
+      { id: 'alt-dedupe-1', kind: 'safety_guard_blocked', level: 'danger' },
+      { title: '安全拦截已拦下操作', body: '已阻断敏感凭据读取' },
+    )
+    assert.equal(first, true, 'first safety block alert should trigger TTS')
+
+    // Move past cooldown (3.5s) while staying inside 12s content-dedupe window, using a DIFFERENT alert id
+    storeMod.runtimeRefs.ttsLastAutoAlertAt = Date.now() - 4000
+    const dup = ttsMod.maybeAutoSpeakAlert(
+      { id: 'alt-dedupe-2', kind: 'safety_guard_blocked', level: 'danger' },
+      { title: '安全拦截已拦下操作', body: '已阻断敏感凭据读取' },
+    )
+    assert.equal(dup, false, 'same-content safety alert with distinct ID inside 12s must be deduplicated')
+  } finally {
+    storeMod.patch({ chiefMeta: prevMeta })
+    storeMod.runtimeRefs.ttsLastAutoAlertAt = prevRefs.lastAt
+    ttsMod.resetTtsSessionBaselines()
+  }
+})
+
+test('v4.0.4: dream roam triggers on >=4 organized notes for Wiki in patrol mode, stamps lastDreamRoamAt, and tunes 1M compact guards', async () => {
+  const reviewHelperSrc = fs.readFileSync(path.join(PKG, 'src/server/core/review-helpers.js'), 'utf8')
+  assert.ok(reviewHelperSrc.includes('findPendingWikiClusterInfo'), 'review-helpers must check pending Wiki clusters before dream roam')
+  assert.ok(reviewHelperSrc.includes('dreamEligibleMode = autoPilot || Boolean(cfgForDream && cfgForDream.runMode === \'patrol\''), 'review-helpers must enable dream roam in patrol mode')
+  assert.ok(reviewHelperSrc.includes('liveCtxWin >= 500_000 && liveTokens >= 260_000'), '1M context fallback must trigger at 260K+')
+  assert.ok(reviewHelperSrc.includes('liveCtxWin >= 500_000 && liveTokens >= 300_000'), '1M context low-msg fallback must trigger at 300K+')
+
+  const reviewSrc = fs.readFileSync(path.join(PKG, 'src/server/core/chief-review.js'), 'utf8')
+  assert.ok(reviewSrc.includes('liveTokensForLight < 160_000'), 'chief-review must not skip 160K+ turns as smart-compact-light')
+  assert.ok(reviewSrc.includes("cfgNow.runMode === 'patrol' && !cfgNow.stopped"), 'chief-review must permit patrol auto archive organization')
+
+  const hooksSrc = fs.readFileSync(path.join(PKG, 'src/server/core/runtime-hooks.js'), 'utf8')
+  assert.ok(hooksSrc.includes('findPendingWikiClusterInfo'), 'watchdog must check pending Wiki clusters for idle patrol/managed sessions')
+  assert.ok(hooksSrc.includes('dreamRoamInFlight'), 'watchdog must guard dream roam with in-flight set')
+
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'chief-v404-wiki-'))
+  const origHome = process.env.DSH_HOME
+  const origData = process.env.DSH_CHIEF_DATA_DIR
+  process.env.DSH_HOME = tmpHome
+  process.env.DSH_CHIEF_DATA_DIR = path.join(tmpHome, 'chief')
+  try {
+    const stateMod = await import('../src/server/core/chief-state.js')
+    const archMemMod = await import('../src/server/memory/archives.js')
+    const archMod = await import('../src/server/core/chief-archives.js')
+    const sid = 'sess-v404-wiki-' + Date.now()
+    const sharedBoardFile = path.join(tmpHome, 'chief', 'board.json')
+    const targetOpt = {
+      customSharedBoardFile: sharedBoardFile,
+      cwd: tmpHome,
+      rootSessionId: sid,
+      vaultScope: 'session',
+    }
+    stateMod.updateChiefConfig({
+      session: sid,
+      runMode: 'patrol',
+      permissionMode: 'chief',
+      confirmedChiefRisk: true,
+    })
+    for (let i = 1; i <= 4; i += 1) {
+      archMemMod.mutateArchive({
+        op: 'save',
+        vaultScope: 'session',
+        rootSessionId: sid,
+        folder: 'incidents',
+        paperclip: 'silver',
+        title: `故障复盘 ${i}`,
+        summary: `记录第 ${i} 次关键根因与修复验证`,
+        body: `详细排查过程与修复验证步骤 ${i}。`,
+        points: [
+          { title: '根因', cue: `根因 ${i}`, detail: `细节 ${i}` },
+          { title: '验证', cue: `验证 ${i}`, detail: `实测通过 ${i}` },
+        ],
+        hasHook: true,
+        hookKeywords: [`故障${i}`],
+        hookCue: `故障${i}复盘`,
+        organizedBy: 'chief',
+        by: 'chief',
+      }, targetOpt)
+    }
+    const storeBefore = archMemMod.loadArchiveStore(targetOpt)
+    const pending = archMod.findPendingWikiClusterInfo(storeBefore, 4)
+    assert.equal(pending.clusters.length, 1, '4 organized notes in one drawer must trigger pending Wiki cluster')
+
+    const roamRes = await archMod.runManagedDreamRoam({
+      resolveRootSessionId: id => id,
+      getSessionCwd: () => tmpHome,
+      sharedBoardFile,
+      offlineHeuristicOnly: true,
+    }, {
+      sessionId: sid,
+      enableAudit: false,
+      enableMemoryAudit: false,
+      enablePrune: false,
+      enableConsolidate: false,
+      enableWiki: true,
+    })
+    assert.equal(roamRes.ok, true)
+    assert.ok(roamRes.wikiCompiledCount >= 1, 'dream roam must compile Topic Wiki for >=4 organized notes')
+
+    const wsAfter = stateMod.ensureWorkspace(stateMod.loadChiefState(), sid)
+    assert.ok(Number(wsAfter.runtimeGuard && wsAfter.runtimeGuard.lastDreamRoamAt) > 0, 'runManagedDreamRoam must stamp lastDreamRoamAt')
+
+    const storeAfter = archMemMod.loadArchiveStore(targetOpt)
+    assert.ok(storeAfter.items.some(it => it && it.dossierKind === 'wiki'), 'cabinet must contain compiled Wiki item')
+  } finally {
+    if (origHome === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = origHome
+    if (origData === undefined) delete process.env.DSH_CHIEF_DATA_DIR
+    else process.env.DSH_CHIEF_DATA_DIR = origData
+    try { fs.rmSync(tmpHome, { recursive: true, force: true }) } catch {}
+  }
+})

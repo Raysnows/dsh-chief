@@ -261,9 +261,10 @@ export async function runTurnReview(deps, { agent, sessionId, turn, force = fals
   // when ONLY smartCoManaged is enabled in manual pace, evaluate only after enough turns or context pressure.
   if (!force && !isGoalMode && !tactical.intervention && !tactical.redlineSentinel && !tactical.strictVerify && !hasAbnormal) {
     if (smartCoManaged && runMode === 'off') {
-      const ratio = liveUsage && liveUsage.contextWindow ? (Number(liveUsage.totalTokens) || 0) / Number(liveUsage.contextWindow) : 0
+      const liveTokensForLight = Number(liveUsage && liveUsage.totalTokens) || 0
+      const ratio = liveUsage && liveUsage.contextWindow ? liveTokensForLight / Number(liveUsage.contextWindow) : 0
       const sinceCompact = now - ((wsBefore.runtimeGuard && wsBefore.runtimeGuard.lastCompactedAt) || 0)
-      if ((digest.msgCount < 4 && ratio < 0.25) || sinceCompact < 20_000) {
+      if ((digest.msgCount < 4 && ratio < 0.25 && liveTokensForLight < 160_000) || sinceCompact < 20_000) {
         return { ok: false, skipped: 'smart-compact-light' }
       }
     } else if (runMode === 'managed' && !chattyChannel) {
@@ -630,9 +631,11 @@ export async function runTurnReview(deps, { agent, sessionId, turn, force = fals
         }
       }
 
-      if (autoPilot && permRankNow >= 1 && rootId && rootId !== 'global') {
+      const dreamEligibleMode = autoPilot || (cfgNow.runMode === 'patrol' && !cfgNow.stopped)
+      if (dreamEligibleMode && permRankNow >= 1 && rootId && rootId !== 'global') {
         const lastOrgAt = Number(ws.runtimeGuard.lastAutoArchiveOrgAt || 0)
-        if (!lastOrgAt || Date.now() - lastOrgAt > 60_000) {
+        const orgCooldownMs = autoPilot ? 60_000 : 5 * 60_000
+        if (!lastOrgAt || Date.now() - lastOrgAt > orgCooldownMs) {
           shouldAutoOrganizeSession = true
         }
       }

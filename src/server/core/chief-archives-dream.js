@@ -96,7 +96,7 @@ function tokenJaccardSim(aTokens = [], bTokens = []) {
   return union > 0 ? inter / union : 0
 }
 
-function findPendingWikiClusterInfo(store, minClusterSize = 4) {
+export function findPendingWikiClusterInfo(store, minClusterSize = 4) {
   const items = Array.isArray(store && store.items) ? store.items : []
   const active = items.filter(it => it && !it.supersededBy)
   const activeWikis = active.filter(it => it.dossierKind === 'wiki')
@@ -629,6 +629,16 @@ export async function runManagedDreamRoam(
   const dreamWorkId = getChiefActiveWork(rootId)
     ? ''
     : beginChiefActiveWork(rootId, { tone: 'dream', tab: 'archive', label: '🌙 助手正在梦境漫游 3.0 · 全域纠错、聚类整合与归整卷宗中...' })
+
+  if (hasOwnSession) {
+    try {
+      mutateChiefState((s) => {
+        const ws = ensureWorkspace(s, rootId)
+        if (!ws.runtimeGuard || typeof ws.runtimeGuard !== 'object') ws.runtimeGuard = {}
+        ws.runtimeGuard.lastDreamRoamAt = Date.now()
+      })
+    } catch {}
+  }
 
   emitChiefLifecycleEvent('chief:dream-state', {
     sessionId: rootId,
