@@ -265,24 +265,35 @@ test('v4.0.4: rewriteBlockedDispatchReply and applyChiefAskPostActions neutraliz
 })
 
 test('v4.0.4: formatSimpleChatText preserves blocked/channel/budget alerts while keeping legacy elevation sanitization', async () => {
+  const { setRuntimeUiLang } = await import('../src/client/i18n.js')
   const { formatSimpleChatText } = await import('../src/client/tabs/chief.js')
+  setRuntimeUiLang('zh')
+  try {
+    const blocked = formatSimpleChatText('说明文字。\n- 【派单未发出 · 拦截回执】发往 @lead 的工作流递话已被安全/权限策略拦截。')
+    assert.ok(blocked.includes('安全红线拦截'))
+    assert.ok(!/派单未发出|relay/i.test(blocked))
 
-  const blocked = formatSimpleChatText('说明文字。\n- 【派单未发出 · 拦截回执】发往 @lead 的工作流递话已被安全/权限策略拦截。')
-  assert.ok(blocked.includes('安全红线拦截'))
-  assert.ok(!/派单未发出|relay/i.test(blocked))
+    const chan = formatSimpleChatText('- 【⚠️ 主对话通道受阻】连接超时')
+    assert.ok(chan.includes('通道暂时受阻'))
 
-  const chan = formatSimpleChatText('- 【⚠️ 主对话通道受阻】连接超时')
-  assert.ok(chan.includes('通道暂时受阻'))
+    const budget = formatSimpleChatText('- 【🛑 托管硬预算熔断】已达到预算上限')
+    assert.ok(budget.includes('预算上限'))
+    assert.ok(!budget.includes('后台协同整理'))
 
-  const budget = formatSimpleChatText('- 【🛑 托管硬预算熔断】已达到预算上限')
-  assert.ok(budget.includes('预算上限'))
-  assert.ok(!budget.includes('后台协同整理'))
+    // Legacy mixed elevation case must remain free of internal terms
+    const mixed = formatSimpleChatText(
+      '收到，准备开工。\n- 【派单未发出 · 拦截回执】发往 @lead 的工作流递话已被拦截（当前处于「相关位置 · 顾问模式」(relay)）。\n- 【🔐 已申请提权】当前为「相关位置 · 顾问模式」。',
+    )
+    assert.ok(!/派单未发出|相关位置|顾问模式|relay/i.test(mixed))
 
-  // Legacy mixed elevation case must remain free of internal terms
-  const mixed = formatSimpleChatText(
-    '收到，准备开工。\n- 【派单未发出 · 拦截回执】发往 @lead 的工作流递话已被拦截（当前处于「相关位置 · 顾问模式」(relay)）。\n- 【🔐 已申请提权】当前为「相关位置 · 顾问模式」。',
-  )
-  assert.ok(!/派单未发出|相关位置|顾问模式|relay/i.test(mixed))
+    // Also verify English locale under Ubuntu CI runners
+    setRuntimeUiLang('en')
+    const blockedEn = formatSimpleChatText('Note.\n- 【派单未发出 · 拦截回执】发往 @lead 的工作流递话已被安全/权限策略拦截。')
+    assert.ok(blockedEn.includes('blocked by a safety rule'))
+    assert.ok(!/派单未发出|relay/i.test(blockedEn))
+  } finally {
+    setRuntimeUiLang('auto')
+  }
 
   const chiefLines = fs.readFileSync(path.join(PKG, 'src/client/tabs/chief.js'), 'utf8').split(/\r?\n/).length
   assert.ok(chiefLines < 1750, `src/client/tabs/chief.js must stay < 1750 lines (got ${chiefLines})`)
