@@ -729,7 +729,9 @@ export function ChiefTab({ board, view, themeId = '', conversation = null }) {
           ]
         })()
       : visibleChat
-    const allSimpleTurnsNewest = groupChatHistoryTurnsNewestFirst(simpleBaseChat).filter(t => t.kind === 'turn')
+    const allSimpleTurnsNewest = groupChatHistoryTurnsNewestFirst(simpleBaseChat).filter(t => (
+      t.kind === 'turn' || (t.kind === 'system' && Array.isArray(t.replies) && t.replies.some(r => r && r.kind === 'completion'))
+    ))
     const simpleTurns = allSimpleTurnsNewest.slice(0, 30)
     const isEmptyFirstRun = Boolean(isZeroTokenEmptyPlaceholder && simpleTasks.length === 0 && simpleTurns.length === 0)
     const simpleVisibleBriefRows = simpleProgressExpanded ? mainBriefRows : mainBriefRows.slice(0, 4)

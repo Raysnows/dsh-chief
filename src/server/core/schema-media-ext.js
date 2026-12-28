@@ -389,7 +389,7 @@ export const DEFAULT_TTS_CONFIG = {
   autoSpeakAlerts: false,
   autoSpeakReplies: false,
   speechStyle: 'brief',
-  fallbackToBrowser: true,
+  fallbackToBrowser: false,
   timeoutMs: 18000,
   handsFreeVad: false,
   vadSilenceMs: 1300,

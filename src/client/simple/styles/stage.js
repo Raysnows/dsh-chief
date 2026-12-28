@@ -1370,7 +1370,7 @@ export const C4_STYLE_STAGE = `/* Visual stage: pipeline, topology, metrics */
 .c4-root .c4-metrics-stats { grid-template-columns: 1.6fr 1fr 1fr; min-width: min(100%,190px); }
 .c4-root .c4-stat-chip { padding: 7px 2px; border-radius: min(10px,var(--c4-radius-card)); }
 .c4-root .c4-stat-v { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; max-width: 100%; }
-.c4-root .c4-dur-bars { min-width: 0; gap: 7px; padding-top: 9px; }
+.c4-root .c4-dur-bars { min-width: 0; row-gap: 7px; padding-top: 9px; }
 .c4-root .c4-dur-row { grid-template-columns: minmax(0,30%) minmax(0,1fr) max-content; }
 .c4-root .c4-dur-fill { background: linear-gradient(90deg,var(--c4-accent-edge),var(--c4-accent)); }
 .c4-root .c4-dur-row[data-running="true"] .c4-dur-fill,

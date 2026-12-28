@@ -110,15 +110,14 @@ export function sanitizeConciseBriefText(text) {
   const src = String(text || '')
   if (!src.trim()) return ''
   return src
-    .replace(/!?\[([^\]\n]{1,120})\]\(\s*<?(?:[A-Za-z]:[\\/][^)\r\n>]+|\/(?:[\w.-]+\/)+[^)\r\n>]+)>?\s*\)/g, '$1')
-    .replace(/!?\[([^\]\n]{1,120})\]\(\s*<?(?:[A-Za-z]:[\\/][^\r\n]+|\/(?:[\w.-]+\/)+[^\r\n]+)(?:…|\.\.\.)\s*$/gm, '$1')
-    .replace(/<[A-Za-z]:[\\/][^>\r\n]+>/g, '本地相关目录')
+    .replace(/!?\[([^\]\n]{1,120})\]\(\s*<?(?:(?:file:\/\/)?\/?[A-Za-z]:[\\/][^)\r\n>]+|\/(?:[\w.-]+\/)+[^)\r\n>]+)>?\s*\)/gi, '$1')
+    .replace(/!?\[([^\]\n]{1,120})\]\(\s*<?(?:(?:file:\/\/)?\/?[A-Za-z]:[\\/][^\r\n]+|\/(?:[\w.-]+\/)+[^\r\n]+)(?:…|\.\.\.)\s*$/gim, '$1')
+    .replace(/<(?:file:\/\/)?\/?[A-Za-z]:[\\/][^>\r\n]+>/gi, '本地相关目录')
     .replace(/[A-Za-z]:[\\/](?:(?:[^\s"'`<>()\[\]（）【】，,。;；：:\\/]| (?![A-Za-z]:[\\/])(?=[A-Za-z0-9._-]+(?:[\\/]|(?:\.[A-Za-z0-9]{1,8}\b))))+[\\/])*(?:[^\s"'`<>()\[\]（）【】，,。;；：:\\/]| (?=[A-Za-z0-9._-]+\.[A-Za-z0-9]{1,8}\b))+/g, '本地相关目录')
     .replace(/(?:^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' 相关路径')
     .replace(/`([^`\n]{1,96})`/g, '$1')
     .replace(/\bL(?:[4-9]|\d{2,})(?:\s*[-~–]\s*L?\d+)?\b|\bL[0-3]\s*[-~–]\s*L?\d+\b/g, '相关位置')
     .replace(/(?:端口|port)\s*\d{2,5}/gi, '对应端口')
-    .replace(/\b\d+(?:\.\d+)?\s*(?:ms|毫秒|KB|MB|GB|bytes?)(?![a-z0-9_])/gi, '相应规模')
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
@@ -248,8 +247,8 @@ export function buildConclusionSummary({
     const nar = String(narrativeText || '').trim()
     const narClean = cleanTextForConclusion(nar).normalized
     const narHasSignal = narClean
-      .split(/(?<=[。！？!?])\s*|(?=\s+-\s+)/)
-      .map(s => s.replace(/^[-•\s]+/, '').trim())
+      .split(/(?<=[。！？!?])\s*(?:-\s+)?|(?<![A-Za-z0-9_)\]])\s+-\s+(?![A-Za-z0-9_(])/)
+      .map(s => s.replace(/^(?:[-•]\s+|\s+)/, '').trim())
       .some(s => s.length >= 4 && !NOISE_SENTENCE_RE.test(s))
     sourceText = narHasSignal ? nar : pickSubstantiveChiefChat(chat)
   }
@@ -304,8 +303,8 @@ export function buildConclusionSummary({
   if (!normalized) return null
 
   const rawSentences = normalized
-    .split(/(?<=[。！？!?])\s*|(?=\s+-\s+)/)
-    .map(s => s.replace(/^[-•\s]+/, '').trim())
+    .split(/(?<=[。！？!?])\s*(?:-\s+)?|(?<![A-Za-z0-9_)\]])\s+-\s+(?![A-Za-z0-9_(])/)
+    .map(s => s.replace(/^(?:[-•]\s+|\s+)/, '').trim())
     .filter(s => s.length >= 4 && !NOISE_SENTENCE_RE.test(s))
   const maxLen = detailLevel === 'plain' ? 115 : 155
   let picked = []
@@ -672,6 +671,8 @@ const PROGRESS_TITLE_PLACEHOLDERS = [
   /^当前会话刚启动/,
   /^按你的当前指令推进任务/,
   /^未命名/,
+  /^(?:只在指定(?:任务)?目录|指定工作目录|主对话(?:刚起步|正按要求|正在)|哈基米(?:记录到|确认)|计划.*步全部完成|五步计划全部收口|目录与日志模型已确认)/,
+  /哈基米(?:记录到|确认)|\blead\b/i,
 ]
 
 function cleanProgressTitleCandidate(raw) {
@@ -692,7 +693,7 @@ function cleanProgressTitleCandidate(raw) {
   s = s.replace(/[，,、：:；;。.\-—\s]+$/, '').trim()
   if (!s || s.length < 2) return ''
   if (PROGRESS_TITLE_PLACEHOLDERS.some(re => re.test(s))) return ''
-  return s.length > 28 ? `${s.slice(0, 27).trim()}…` : s
+  return s.length > 28 ? trimAtReadableBoundary(s, 28) : s
 }
 
 /** Derive a concise, up-to-date conversation title from the latest refreshed progress summary. */
@@ -921,6 +922,7 @@ export async function getChiefView(deps, sessionId, { regenerate = false, autoSu
           narrativeText: finalNarText,
           board,
           liveDigest,
+          onlyIfUnnamed: true,
         })
       }
     })().finally(() => {
@@ -947,6 +949,7 @@ export async function getChiefView(deps, sessionId, { regenerate = false, autoSu
       narrativeText,
       board,
       liveDigest,
+      onlyIfUnnamed: true,
     })
   }
 

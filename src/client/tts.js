@@ -652,7 +652,7 @@ export async function speakChiefText(
     }
 
     const errMsg = (payload && payload.error) || `HTTP ${resp.status}`
-    if (allowFallback && cfg.fallbackToBrowser !== false && ttsIsBrowserSpeechSupported()) {
+    if (allowFallback && !isAuto && cfg.fallbackToBrowser === true && ttsIsBrowserSpeechSupported()) {
       if (!isAuto) {
         patch({ notice: bi('云端语音暂不可用，已自动改用本机系统语音：', 'Cloud TTS unavailable; using browser voice: ') + errMsg.slice(0, 60) })
       }
@@ -669,7 +669,7 @@ export async function speakChiefText(
       return { ok: false, cancelled: true }
     }
     const errMsg = String((err && err.message) || err || '语音请求失败')
-    if (allowFallback && cfg.fallbackToBrowser !== false && ttsIsBrowserSpeechSupported()) {
+    if (allowFallback && !isAuto && cfg.fallbackToBrowser === true && ttsIsBrowserSpeechSupported()) {
       if (!isAuto) {
         patch({ notice: bi('云端语音请求异常，已改用本机系统语音', 'Cloud TTS error; using browser voice') })
       }

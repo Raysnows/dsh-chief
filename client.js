@@ -2440,7 +2440,7 @@ volume: 0.9,
 autoSpeakAlerts: false,
 autoSpeakReplies: false,
 speechStyle: 'brief',
-fallbackToBrowser: true,
+fallbackToBrowser: false,
 timeoutMs: 18000,
 handsFreeVad: false,
 vadSilenceMs: 1300,
@@ -5158,7 +5158,7 @@ return ttsSpeakWithBrowser(payload.textUsed, { itemId, label, cfg, token, isAuto
 }
 
 const errMsg = (payload && payload.error) || `HTTP ${resp.status}`
-if (allowFallback && cfg.fallbackToBrowser !== false && ttsIsBrowserSpeechSupported()) {
+if (allowFallback && !isAuto && cfg.fallbackToBrowser === true && ttsIsBrowserSpeechSupported()) {
 if (!isAuto) {
 patch({ notice: bi('云端语音暂不可用，已自动改用本机系统语音：', 'Cloud TTS unavailable; using browser voice: ') + errMsg.slice(0, 60) })
 }
@@ -5175,7 +5175,7 @@ if (!ttsIsCurrentToken(token) || (ac && ac.signal.aborted)) {
 return { ok: false, cancelled: true }
 }
 const errMsg = String((err && err.message) || err || '语音请求失败')
-if (allowFallback && cfg.fallbackToBrowser !== false && ttsIsBrowserSpeechSupported()) {
+if (allowFallback && !isAuto && cfg.fallbackToBrowser === true && ttsIsBrowserSpeechSupported()) {
 if (!isAuto) {
 patch({ notice: bi('云端语音请求异常，已改用本机系统语音', 'Cloud TTS error; using browser voice') })
 }
@@ -53461,7 +53461,9 @@ ref: pageGridRef,
 style: { '--c4-split-left': splitPct.toFixed(1) + '%' },
 },
 h('section', { className: 'c4-page-chat', 'aria-label': bi('任务对话', 'Task conversation') },
-h('div', { className: 'c4-feed', ref: feedRef, tabIndex: -1, onScroll: handleFeedScroll }, feed),
+h('div', { className: 'c4-feed', ref: feedRef, tabIndex: -1, onScroll: handleFeedScroll },
+feed || (consoleState.busy && h('p', { role: 'status', className: 'c4-empty-hint c4-native-sync-hint' },
+bi('主对话正在推进当前任务，右侧实时同步进展；完成后会在这里自动汇报结论，你也可以直接输入补充要求。', 'Lead chat is running this task — live progress is on the right, and a summary will appear here once finished.')))),
 jumpLatest,
 !sid && !composer?.props?.allowNewSession && h('p', { role: 'status', className: 'c4-empty-hint' }, bi('请先打开一个对话，草稿会保留。', 'Open a chat to send. Your draft is kept.')),
 decisionNode && h('div', { ref: decisionRef, className: 'c4-decision-anchor', tabIndex: -1 }, decisionNode),
@@ -57918,7 +57920,7 @@ const C4_STYLE_STAGE = `/* Visual stage: pipeline, topology, metrics */
 .c4-root .c4-metrics-stats { grid-template-columns: 1.6fr 1fr 1fr; min-width: min(100%,190px); }
 .c4-root .c4-stat-chip { padding: 7px 2px; border-radius: min(10px,var(--c4-radius-card)); }
 .c4-root .c4-stat-v { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; max-width: 100%; }
-.c4-root .c4-dur-bars { min-width: 0; gap: 7px; padding-top: 9px; }
+.c4-root .c4-dur-bars { min-width: 0; row-gap: 7px; padding-top: 9px; }
 .c4-root .c4-dur-row { grid-template-columns: minmax(0,30%) minmax(0,1fr) max-content; }
 .c4-root .c4-dur-fill { background: linear-gradient(90deg,var(--c4-accent-edge),var(--c4-accent)); }
 .c4-root .c4-dur-row[data-running="true"] .c4-dur-fill,
@@ -82942,7 +82944,9 @@ _optimistic: true,
 ]
 })()
 : visibleChat
-const allSimpleTurnsNewest = groupChatHistoryTurnsNewestFirst(simpleBaseChat).filter(t => t.kind === 'turn')
+const allSimpleTurnsNewest = groupChatHistoryTurnsNewestFirst(simpleBaseChat).filter(t => (
+t.kind === 'turn' || (t.kind === 'system' && Array.isArray(t.replies) && t.replies.some(r => r && r.kind === 'completion'))
+))
 const simpleTurns = allSimpleTurnsNewest.slice(0, 30)
 const isEmptyFirstRun = Boolean(isZeroTokenEmptyPlaceholder && simpleTasks.length === 0 && simpleTurns.length === 0)
 const simpleVisibleBriefRows = simpleProgressExpanded ? mainBriefRows : mainBriefRows.slice(0, 4)

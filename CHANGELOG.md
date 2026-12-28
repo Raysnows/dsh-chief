@@ -25,6 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **修复耗时明细进度条在 Flex 容器中被压窄成小圆点**：修复 `src/client/simple/styles/stage-extras.js` 中 `.c4-dur-fold` 缺失 `flex: 1 0 100%; width: 100%` 导致的窄列坍缩，恢复 `6px` 饱满轨道与宽敞标签比例；`src/client/simple/stage-visuals.js` 恢复默认展开（仍支持手动折叠），并对运行中阶段按 `nowTick` 实时叠加流逝时间平滑涨条。
 - **修复无头 Chrome 启动超时孤儿进程挂起**：`tests/verify-v400-dom-geometry.mjs` 的 `launchCdp` 在超时或提前退出时立即 `SIGKILL` 并清理临时目录，同时支持一次冷启动重试。
 - **新增 `tests/verify-v404-field-hotfix.mjs` 专项回归**：覆盖托管自动续跑、同戳唤醒、死循环熔断、拦截假报喜改写、精简模式回执显示及 10 个安全内核 MD5 锁定校验，并接入 `test` / `test:ci`。
+- **实机三任务排查热修（第 3 批）**：
+  - 修复原生「对话」页签发起的任务（`hasUserMsg === false`）完成后精简模式左侧栏空白与无完成播报（`runtime-hooks-events.js` 移除门禁并按 `stamp` 去重，`chief.js` 展示独立完成轮次，`home.js` 空且忙时显示同步提示）。
+  - 修复自动摘要与 `regenerate` 反复用 `narrative` 首行覆盖原生好标题（`chief-view.js` 补传 `onlyIfUnnamed: true`，屏蔽内部视角词并按标点边界截断）。
+  - 修复 `sanitizeConciseBriefText` 对 `</D:/...>` / `<file:///D:/...>` 链接的坏脱敏、删除把 `P95 5,430 ms` 洗成 `5,相应规模` 的替换规则，并修正 `buildConclusionSummary` 分句正则以免吞掉 `(a, b) => a - b` 减号。
+  - 修复回收复用旧空白槽位继承历史 `safetyGuardEnabled: false`（`chief-state.js` 仅在无本轮人类显式关闭记录时自动恢复开启，保留 `modelRef` 与 `auditLog`）。
+  - 默认关闭 `fallbackToBrowser`（服务端与客户端），且自动告警（`isAuto: true`）失败时绝不掉回系统机械语音。
+  - 修复 `.c4-dur-bars` 用 `gap: 7px` 覆盖 `@container stage (min-width: 480px)` 双列 `18px` 列间距（改为 `row-gap: 7px`）。
 
 ## [4.0.3] - 2026-12-27
 

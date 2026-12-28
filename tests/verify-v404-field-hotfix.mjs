@@ -521,3 +521,121 @@ test('v4.0.4: dream roam triggers on >=4 organized notes for Wiki in patrol mode
     try { fs.rmSync(tmpHome, { recursive: true, force: true }) } catch {}
   }
 })
+
+
+test('v4.0.4 batch3 (BUG #1): pruneStaleBlankSessionWorkspace restores stale safetyGuardEnabled=false on recycled blank slot', async () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'chief-v404-b1-'))
+  const origHome = process.env.DSH_HOME
+  const origData = process.env.DSH_CHIEF_DATA_DIR
+  process.env.DSH_HOME = tmpHome
+  process.env.DSH_CHIEF_DATA_DIR = path.join(tmpHome, 'chief')
+  try {
+    const stateMod = await import('../src/server/core/chief-state.js')
+    const sid = 'sess-recycled-blank-' + Date.now()
+    const oldTs = stateMod.CHIEF_SERVER_BOOT_AT - 10_000
+    stateMod.mutateChiefState(s => {
+      const ws = stateMod.ensureWorkspace(s, sid)
+      ws.config = { ...(ws.config || {}), modelRef: 'keep/model', tacticalModes: { ...((ws.config && ws.config.tacticalModes) || {}), safetyGuardEnabled: false } }
+      ws.auditLog = [{ id: 'old-a', stage: 'permission_gate', decision: 'mode_changed', operation: '切换权限等级', summary: 'old', at: oldTs }]
+    })
+    const fakeRt = {
+      get(name) {
+        if (name === 'sessions') return { get: () => ({ id: sid, blank: true, turns: 0 }) }
+        return null
+      },
+    }
+    stateMod.pruneStaleBlankSessionWorkspace(fakeRt, sid)
+    const after = stateMod.loadChiefState().workspaces[sid]
+    assert.equal(after.config.tacticalModes.safetyGuardEnabled, true, 'stale recycled blank slot must restore safetyGuardEnabled=true')
+    assert.equal(after.config.modelRef, 'keep/model', 'modelRef must be preserved')
+    assert.equal(after.auditLog.length, 1, 'auditLog must be preserved')
+
+    stateMod.mutateChiefState(s => {
+      const ws = stateMod.ensureWorkspace(s, sid)
+      ws.config.tacticalModes.safetyGuardEnabled = false
+      ws.auditLog.push({ id: 'new-toggle', stage: 'safety_guard_toggle', decision: 'executed', operation: '切换会话安全拦截开关', summary: 'human off', at: stateMod.CHIEF_SERVER_BOOT_AT + 1000 })
+    })
+    stateMod.pruneStaleBlankSessionWorkspace(fakeRt, sid)
+    assert.equal(stateMod.loadChiefState().workspaces[sid].config.tacticalModes.safetyGuardEnabled, false, 'current-boot explicit disable must stay false')
+  } finally {
+    if (origHome === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = origHome
+    if (origData === undefined) delete process.env.DSH_CHIEF_DATA_DIR
+    else process.env.DSH_CHIEF_DATA_DIR = origData
+    try { fs.rmSync(tmpHome, { recursive: true, force: true }) } catch {}
+  }
+})
+
+test('v4.0.4 batch3 (BUG #2): title sync rejects internal chief narration and auto-summary/regenerate pass onlyIfUnnamed', async () => {
+  const viewMod = await import('../src/server/core/chief-view.js')
+  const viewSrc = fs.readFileSync(path.join(PKG, 'src/server/core/chief-view.js'), 'utf8')
+  const bgIdx = viewSrc.indexOf('narrativeText: finalNarText')
+  assert.ok(bgIdx > 0 && viewSrc.slice(bgIdx, bgIdx + 120).includes('onlyIfUnnamed: true'), 'bg summary must pass onlyIfUnnamed: true')
+  const regIdx = viewSrc.indexOf('if (regenerate) {\r\n    await syncHostSessionTitleFromProgress') >= 0
+    ? viewSrc.indexOf('if (regenerate) {\r\n    await syncHostSessionTitleFromProgress')
+    : viewSrc.indexOf('if (regenerate) {\n    await syncHostSessionTitleFromProgress')
+  assert.ok(regIdx > 0 && viewSrc.slice(regIdx, regIdx + 180).includes('onlyIfUnnamed: true'), 'regenerate must pass onlyIfUnnamed: true')
+
+  assert.equal(
+    viewMod.deriveSessionTitleFromProgress({
+      narrativeText: '## 当前进展\n- 【进行中】只在指定任务目录内施工，哈基米记录到 lead 正检查目录现状。',
+    }),
+    '',
+    'internal chief narration must be rejected as session title',
+  )
+  assert.equal(
+    viewMod.deriveSessionTitleFromProgress({
+      narrativeText: '## 当前进展\n- 计划五步全部完成，任务已收口。',
+    }),
+    '',
+    'generic 5-step narration must be rejected as session title',
+  )
+})
+
+test('v4.0.4 batch3 (BUG #3/#6/#8): sanitizeConciseBriefText strips </D:/...> links, preserves ms/KB metrics and a - b formulas', async () => {
+  const { sanitizeConciseBriefText, buildConclusionSummary } = await import('../src/server/core/chief-view.js')
+  const s1 = sanitizeConciseBriefText('交付 [observatory.html](</D:/Agents WorkSpace/task1/observatory.html>) 与 [verify.mjs](<file:///D:/a/verify.mjs>)，P95 5,430 ms（基线 362 ms），大小 88 KB')
+  assert.equal(s1.includes('本地相关目录'), false, 'markdown link with leading slash Windows path must unwrap to label')
+  assert.equal(s1.includes('相应规模'), false, 'ms/KB metrics must NOT be replaced with 相应规模')
+  assert.ok(s1.includes('observatory.html') && s1.includes('verify.mjs') && s1.includes('5,430 ms') && s1.includes('362 ms') && s1.includes('88 KB'))
+
+  const conc = buildConclusionSummary({
+    liveConversations: [{
+      kind: 'lead',
+      status: 'idle',
+      lastAssistant: '已完成修复：metrics.js 排序改为数值升序 `(a, b) => a - b`，错误率 29.51%、P95 **5,430 ms**（基线 362 ms），交付 [observatory.html](</D:/tmp/observatory.html>)。',
+    }],
+    board: { tasks: [] },
+    conciseBrief: true,
+    deliveredFiles: [],
+    liveToolActivity: { running: false, endedAt: Date.now() },
+  })
+  assert.ok(conc && conc.chatSummary, 'must return conclusion summary')
+  assert.ok(conc.chatSummary.includes('a - b'), 'arithmetic subtraction must not be eaten')
+  assert.ok(conc.chatSummary.includes('5,430 ms'), 'P95 ms value must stay intact')
+  assert.equal(conc.chatSummary.includes('相应规模'), false)
+  assert.equal(conc.chatSummary.includes('本地相关目录'), false)
+})
+
+test('v4.0.4 batch3 (BUG #4/#5/UI): native completion push, browser TTS fallback off by default, dur-bars row-gap', async () => {
+  const hookSrc = fs.readFileSync(path.join(PKG, 'src/server/core/runtime-hooks-events.js'), 'utf8')
+  assert.equal(hookSrc.includes('if (hasUserMsg) {'), true)
+  assert.ok(hookSrc.includes('m.receiptEvent && m.receiptEvent.stamp && m.receiptEvent.stamp === turnDigest.stamp'), 'native turn completion must dedupe by stamp')
+
+  const chiefSrc = fs.readFileSync(path.join(PKG, 'src/client/tabs/chief.js'), 'utf8')
+  assert.ok(chiefSrc.includes("r && r.kind === 'completion'"), 'Simple Mode must surface standalone completion turns')
+  assert.ok(chiefSrc.split(/\r?\n/).length < 1750, 'chief.js must stay under 1750 lines')
+
+  const homeSrc = fs.readFileSync(path.join(PKG, 'src/client/simple/home.js'), 'utf8')
+  assert.ok(homeSrc.includes('c4-native-sync-hint'), 'Simple Mode feed must display native-run sync hint when empty and busy')
+
+  const schemaSrc = fs.readFileSync(path.join(PKG, 'src/server/core/schema-media-ext.js'), 'utf8')
+  const storeSrc = fs.readFileSync(path.join(PKG, 'src/client/store.js'), 'utf8')
+  const ttsSrc = fs.readFileSync(path.join(PKG, 'src/client/tts.js'), 'utf8')
+  assert.ok(schemaSrc.includes('fallbackToBrowser: false'), 'server default fallbackToBrowser must be false')
+  assert.ok(storeSrc.includes('fallbackToBrowser: false'), 'client default fallbackToBrowser must be false')
+  assert.ok(ttsSrc.includes('!isAuto && cfg.fallbackToBrowser === true'), 'auto TTS alerts must never fall back to browser speech')
+
+  const stageCss = fs.readFileSync(path.join(PKG, 'src/client/simple/styles/stage.js'), 'utf8')
+  assert.ok(stageCss.includes('min-width: 0; row-gap: 7px; padding-top: 9px;'), 'dur-bars must use row-gap so 2-col gap is preserved')
+})

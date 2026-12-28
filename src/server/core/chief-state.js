@@ -1287,6 +1287,29 @@ function hasSessionResultBooks(rootId) {
   }
 }
 
+function restoreStaleBlankSafetyGuard(clean, maxTimestampExclusive) {
+  let restored = false
+  try {
+    const pre = loadChiefState()
+    const preWs = pre && pre.workspaces && pre.workspaces[clean]
+    if (!preWs || !preWs.config || !preWs.config.tacticalModes) return false
+    if (preWs.config.tacticalModes.safetyGuardEnabled !== false) return false
+    const globalGuard = pre.config && pre.config.tacticalModes ? pre.config.tacticalModes.safetyGuardEnabled : true
+    if (globalGuard === false) return false
+    const logs = Array.isArray(preWs.auditLog) ? preWs.auditLog : []
+    const disabledInCurrentBoot = logs.some(a => a && a.stage === 'safety_guard_toggle' && Number(a.at) >= maxTimestampExclusive)
+    if (disabledInCurrentBoot) return false
+    mutateChiefState((state) => {
+      const ws = state.workspaces && state.workspaces[clean]
+      if (!ws || !ws.config || !ws.config.tacticalModes) return
+      if (ws.config.tacticalModes.safetyGuardEnabled !== false) return
+      ws.config.tacticalModes.safetyGuardEnabled = true
+      restored = true
+    })
+  } catch {}
+  return restored
+}
+
 export function pruneStaleBlankSessionWorkspace(runtime, rootId, { maxTimestampExclusive = CHIEF_SERVER_BOOT_AT, force = false, onCleared = null } = {}) {
   const clean = String(rootId || '').trim()
   if (!clean || clean === 'global') return { ok: true, cleared: false, reason: 'invalid_session' }
@@ -1307,6 +1330,7 @@ export function pruneStaleBlankSessionWorkspace(runtime, rootId, { maxTimestampE
   }
   const hasFacts = Array.isArray(ws.facts) && ws.facts.length > 0
   if (!hasWorkspaceScratchData(ws) && !hasFacts) {
+    if (!force) restoreStaleBlankSafetyGuard(clean, maxTimestampExclusive)
     if (force && typeof onCleared === 'function') {
       try {
         const extra = onCleared(clean)
@@ -1326,6 +1350,7 @@ export function pruneStaleBlankSessionWorkspace(runtime, rootId, { maxTimestampE
     }
   }
   const res = clearSessionScratchState(clean, { clearFacts: true })
+  if (!force) restoreStaleBlankSafetyGuard(clean, maxTimestampExclusive)
   if (res.cleared && typeof onCleared === 'function') {
     try { onCleared(clean) } catch {}
   }

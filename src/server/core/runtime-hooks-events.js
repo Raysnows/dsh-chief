@@ -905,31 +905,40 @@ export function registerRuntimeHookEvents(env) {
                       && ws.runtimeGuard.lastCompletionChatStamp !== turnDigest.stamp
                     ) {
                       const hasUserMsg = Array.isArray(ws.chat) && ws.chat.some(m => m && m.role === 'user')
+                      const chatText = String(turnConclusion.chatSummary || turnConclusion.summary || '').trim()
+                      let alreadyCompleted = false
                       if (hasUserMsg) {
                         let lastUserIdx = -1
                         for (let ci = ws.chat.length - 1; ci >= 0; ci -= 1) {
                           if (ws.chat[ci] && ws.chat[ci].role === 'user') { lastUserIdx = ci; break }
                         }
                         const tailAfterUser = lastUserIdx >= 0 ? ws.chat.slice(lastUserIdx + 1) : []
-                        const chatText = String(turnConclusion.chatSummary || turnConclusion.summary || '').trim()
-                        const alreadyCompleted = tailAfterUser.some(m => {
+                        alreadyCompleted = tailAfterUser.some(m => {
                           if (!m) return false
                           if (m.kind === 'completion') return true
                           const mText = String(m.text || '').trim()
                           return Boolean(mText && (mText === chatText || mText === turnConclusion.summary))
                         })
-                        if (!alreadyCompleted && chatText) {
-                          ws.runtimeGuard.lastCompletionChatStamp = turnDigest.stamp
-                          ws.chat.push({
-                            id: nextId('chat'),
-                            role: 'chief',
-                            kind: 'completion',
-                            text: chatText,
-                            receiptEvent: { kind: 'completion', headline: turnConclusion.headline },
-                            at: endNow,
-                          })
-                          if (ws.chat.length > CHAT_CAP) ws.chat = ws.chat.slice(-CHAT_CAP)
-                        }
+                      } else {
+                        const recentTail = Array.isArray(ws.chat) ? ws.chat.slice(-6) : []
+                        alreadyCompleted = recentTail.some(m => {
+                          if (!m) return false
+                          if (m.receiptEvent && m.receiptEvent.stamp && m.receiptEvent.stamp === turnDigest.stamp) return true
+                          const mText = String(m.text || '').trim()
+                          return Boolean(mText && (mText === chatText || mText === turnConclusion.summary))
+                        })
+                      }
+                      if (!alreadyCompleted && chatText) {
+                        ws.runtimeGuard.lastCompletionChatStamp = turnDigest.stamp
+                        ws.chat.push({
+                          id: nextId('chat'),
+                          role: 'chief',
+                          kind: 'completion',
+                          text: chatText,
+                          receiptEvent: { kind: 'completion', headline: turnConclusion.headline, stamp: turnDigest.stamp },
+                          at: endNow,
+                        })
+                        if (ws.chat.length > CHAT_CAP) ws.chat = ws.chat.slice(-CHAT_CAP)
                       }
                     }
                   })
