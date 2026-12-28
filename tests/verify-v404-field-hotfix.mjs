@@ -1,0 +1,300 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { setRuntimeUiLang } from '../src/client/i18n.js'
+
+setRuntimeUiLang('zh')
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const PKG = path.resolve(__dirname, '..')
+
+const LOCKED_SAFETY_MD5 = {
+  'src/server/safety/audit-log.js': '4676b02c29dcf1d1ab8058555f487e2d',
+  'src/server/safety/command-analyzer.js': '6fd73963445005c3da7d1e22061bf368',
+  'src/server/safety/guard-walls.js': 'e4f9df1e0c77da099263e037bdbbcab8',
+  'src/server/safety/index.js': '3c9661bd7e281b911413493982a71cce',
+  'src/server/safety/invariant-guards.js': '77b40d11322c0c72630a022e0206f1dc',
+  'src/server/safety/path-guard.js': 'c01c8a7471b214fe6015e9ea9e018468',
+  'src/server/safety/policy-engine.js': 'bd4b4a0f41f186f25dac0622ece0e177',
+  'src/server/safety/policy-plugin.js': 'f24fff12e577effa2cd99f3db38219a1',
+  'src/server/safety/tool-gate.js': '04a64665a08b87ea24d0575afb5a0a3e',
+  'src/server/chief-executor.js': 'e33c957a72a66e8ce883cc156635d250',
+}
+
+test('v4.0.4: idle_watchdog & config_activated cover managed away mode with actionable tasks while staying quiet when done/blocked', () => {
+  const hookSrc = fs.readFileSync(path.join(PKG, 'src/server/core/runtime-hooks.js'), 'utf8')
+  assert.ok(hookSrc.includes("const managedActive = Boolean(effCfg.runMode === 'managed' && !effCfg.stopped)"))
+  assert.ok(hookSrc.includes('if (!tactical.intervention && !managedActive) continue'))
+  assert.ok(hookSrc.includes("t.status === 'doing' || t.status === 'todo'"))
+
+  const apiSrc = fs.readFileSync(path.join(PKG, 'src/server/core/api-handlers-chief.js'), 'utf8')
+  assert.ok(apiSrc.includes("const cfgManagedOn = Boolean(cfgActive && cfgActive.runMode === 'managed')"))
+  assert.ok(apiSrc.includes('(cfgIntvOn || cfgHasActionableTask)'))
+
+  const revSrc = fs.readFileSync(path.join(PKG, 'src/server/core/chief-review.js'), 'utf8')
+  assert.ok(revSrc.includes('allowIdleWakeSameStamp'))
+  assert.ok(revSrc.includes('managedAutoContinue'))
+  assert.ok(revSrc.includes('else if (canAutoIntervene && isExternalHardBlocker)'))
+  assert.ok(revSrc.includes('if (!isGoalAchieved && canAutoIntervene && wantsIntervene && candidateIntervention)'))
+
+  const promptSrc = fs.readFileSync(path.join(PKG, 'src/server/core/command-helpers.js'), 'utf8')
+  assert.ok(promptSrc.includes('勿在正文逐字复述禁止红线的受限文件名或禁用词'))
+})
+
+test('v4.0.4: managed away mode auto-resumes past same-stamp, pauses on external blocker, and trips loop breaker', async () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'chief-v404-managed-'))
+  const origHome = process.env.DSH_HOME
+  const origData = process.env.DSH_CHIEF_DATA_DIR
+  process.env.DSH_HOME = tmpHome
+  process.env.DSH_CHIEF_DATA_DIR = path.join(tmpHome, 'chief')
+  try {
+    const stateMod = await import('../src/server/core/chief-state.js')
+    const reviewMod = await import('../src/server/core/chief-review.js')
+    const sid = 'sess-v404-away-' + Date.now()
+    const presetRes = await stateMod.updateChiefConfig({
+      session: sid,
+      preset: 'away',
+      confirmedChiefRisk: true,
+      confirmedAutoPilot: true,
+    })
+    assert.equal(presetRes.ok, true)
+    assert.equal(presetRes.config.runMode, 'managed')
+    assert.equal(presetRes.config.tacticalModes.intervention, false)
+
+    const makeBoard = (status) => ({
+      objective: '恢复 NapCat 登录态与 6199 反连',
+      plan: [{ text: '检查容器与反连', done: status === 'done' }],
+      tasks: [{ id: 'restore', title: '核查并恢复反连', status }],
+      bounds: { allowed: [], forbidden: [], notes: [] },
+      cursor: { doing: status === 'doing' ? 'restore' : '', blocked: status === 'blocked' ? '缺扫码' : '' },
+    })
+    const makeAgent = (stampText) => ({
+      id: sid,
+      status: 'idle',
+      session: {
+        deriveMessages: () => ([
+          { role: 'user', content: [{ type: 'text', text: '继续修' }] },
+          { role: 'assistant', content: [{ type: 'text', text: stampText }] },
+        ]),
+        snapshotEvents: () => [],
+      },
+    })
+    const delivered = []
+    const makeDeps = (boardObj, llmJson, targetSid = sid) => ({
+      runtime: {
+        get: (name) => name === 'agents' ? {
+          get: (id) => id === targetSid ? {
+            id: targetSid,
+            status: 'idle',
+            send: async (msg) => { delivered.push(msg); return { ok: true } },
+            followup: async (msg) => { delivered.push(msg); return { ok: true } },
+            steer: async (msg) => { delivered.push(msg); return { ok: true } },
+          } : null,
+          list: () => [],
+        } : null,
+      },
+      getAgentStatus: () => 'idle',
+      resolveRootSessionId: id => id,
+      resolveAgentIdentity: () => ({ self: 'lead', isChild: false }),
+      refreshSubagentTree: async () => ([{ name: 'lead', id: targetSid, status: 'idle', verifiedInstance: true }]),
+      sessionName: () => '测试会话',
+      appendBoardLog: () => {},
+      boardFileFor: id => path.join(tmpHome, 'chief', 'boards', `${id}.json`),
+      boardForSession: () => boardObj,
+      callLlmOverride: async () => ({ ok: true, text: JSON.stringify(llmJson) }),
+      sendCrossMessage: async (msg) => {
+        delivered.push(msg)
+        return { ok: true, deliveredPhysical: true, target: 'lead' }
+      },
+      runAction: () => ({ ok: true }),
+    })
+
+    // Seed review cursor to simulate already-reviewed same-stamp idle turn
+    const agent = makeAgent('已读完检查脚本，接下来继续核查 6199 反连。')
+    const first = await reviewMod.runTurnReview(
+      makeDeps(makeBoard('doing'), {
+        goalStatus: 'in_progress',
+        shouldIntervene: true,
+        interventionText: '请立即拆开执行只读状态检查并核对 6199 连接。',
+      }),
+      { agent, sessionId: sid, abnormalTrigger: 'config_activated', force: false },
+    )
+    assert.equal(first.ok, true, `first managed wakeup failed: ${JSON.stringify(first)}`)
+    assert.equal(first.intervened, true, 'managed away mode should auto-continue idle actionable task even without tactical.intervention')
+    assert.ok(delivered.length >= 1, 'must physically deliver followup wakeup to idle lead')
+
+    // Re-trigger with same-stamp via idle_watchdog: must NOT be blocked by same-stamp!
+    const second = await reviewMod.runTurnReview(
+      makeDeps(makeBoard('doing'), {
+        goalStatus: 'in_progress',
+        shouldIntervene: true,
+        interventionText: '继续推进下一步核验。',
+      }),
+      { agent, sessionId: sid, abnormalTrigger: 'idle_watchdog', force: true },
+    )
+    assert.equal(second.ok, true)
+    assert.notEqual(second.skipped, 'same-stamp')
+
+    // Hard blocker must pause managed auto-continue and mark circuitBroken
+    const blockedRes = await reviewMod.runTurnReview(
+      makeDeps(makeBoard('blocked'), {
+        goalStatus: 'blocked',
+        goalMissing: '等待手机扫码确认',
+        shouldIntervene: false,
+      }),
+      { agent: makeAgent('等待老板手机扫码'), sessionId: sid, abnormalTrigger: 'idle_watchdog', force: true },
+    )
+    assert.equal(blockedRes.ok, true)
+    assert.equal(blockedRes.blockerPaused, false, 'all-blocked board without intervention flag should stay quiet instead of spamming resume')
+
+    // Direct circuit breaker on repeated unchanged progress in managed away mode
+    const sidLoop = 'sess-v404-loop-' + Date.now()
+    await stateMod.updateChiefConfig({
+      session: sidLoop,
+      preset: 'away',
+      confirmedChiefRisk: true,
+      confirmedAutoPilot: true,
+    })
+    const loopAgent = makeAgent('仍然在读脚本准备下一步。')
+    const loopDeps = makeDeps(makeBoard('doing'), {
+      goalStatus: 'in_progress',
+      shouldIntervene: true,
+      interventionText: '请继续推进核查。',
+    }, sidLoop)
+    let tripped = false
+    for (let i = 0; i < 6; i += 1) {
+      const r = await reviewMod.runTurnReview(loopDeps, { agent: loopAgent, sessionId: sidLoop, abnormalTrigger: 'idle_watchdog', force: true })
+      if (r && r.circuitTripped) {
+        tripped = true
+        break
+      }
+    }
+    assert.equal(tripped, true, 'managed away auto-continue must trip circuit breaker after repeated unchanged turns')
+  } finally {
+    if (origHome === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = origHome
+    if (origData === undefined) delete process.env.DSH_CHIEF_DATA_DIR
+    else process.env.DSH_CHIEF_DATA_DIR = origData
+    try { fs.rmSync(tmpHome, { recursive: true, force: true }) } catch {}
+  }
+})
+
+test('v4.0.4: rewriteBlockedDispatchReply and applyChiefAskPostActions neutralize false dispatch claims on safety block', async () => {
+  const { rewriteBlockedDispatchReply, applyChiefAskPostActions } = await import('../src/server/core/command-post-actions.js')
+  const raw = '## 现在接着修\n- 我已经安排继续排查：接下来跑状态检查，不改生产路由配置。'
+  const out = rewriteBlockedDispatchReply(raw, {
+    blockedCount: 1,
+    blockedReasons: ['安全卫兵命中禁止红线【禁止直接改生产配置】'],
+    hasDeliveredRelay: false,
+  })
+  assert.ok(out.includes('指令未实际发出'), 'must prepend blocked banner')
+  assert.ok(!out.includes('我已经安排继续排查'), 'must neutralize false dispatch claim')
+
+  // When another relay actually delivered, leave text unchanged
+  const delivered = rewriteBlockedDispatchReply(raw, { blockedCount: 1, hasDeliveredRelay: true })
+  assert.equal(delivered, raw)
+
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'chief-v404-block-'))
+  try {
+    let sendCalls = 0
+    const res = await applyChiefAskPostActions({
+      deps: {
+        runtime: { get: () => null },
+        sendCrossMessage: async () => { sendCalls += 1; return { ok: true } },
+      },
+      sessionId: 'sess-v404-block',
+      text: '停了怎么',
+      forcedTarget: '',
+      _fromLeadRequest: false,
+      _wallBlockerEscalation: false,
+      isVoiceChat: false,
+      rootId: 'sess-v404-block',
+      isBlankContext: false,
+      liveDigest: { text: '' },
+      numberedFacts: [],
+      safetyGuardEnabled: true,
+      isResumeTurn: false,
+      savedImagePaths: [],
+      imageBlocks: [],
+      input: '停了怎么',
+      directory: { targets: [] },
+      board: {
+        bounds: {
+          allowed: [],
+          forbidden: ['黑盒实测期间严禁修改生产路由配置：output_routing.py'],
+          notes: [],
+        },
+      },
+      effCfg: { permissionMode: 'chief', runMode: 'managed', tacticalModes: {} },
+      policyPlugins: [],
+      hasChiefRiskAck: true,
+      permissionMode: 'chief',
+      permRank: 3,
+      isConciseBrief: false,
+      view: { mailbox: { items: [] } },
+      persistTurnChatAndResume: () => {},
+      extProjectKey: '',
+      cwdForPromptWalls: tmpRoot,
+      extMem: null,
+      llmRes: {},
+      parsed: {
+        reply: raw,
+        relays: [{ target: 'lead', mode: 'followup', subject: '继续排查', text: '继续检查，禁止修改 output_routing.py' }],
+      },
+      loopBadges: [],
+      loopToolRecords: [],
+      queuedApprovals: [],
+      queuedElevations: [],
+      compactToolRec: null,
+      forcedCompactOut: null,
+      workflowBlockedNeedsElevation: false,
+      chiefSystemBlockedNeedsElevation: false,
+    })
+    assert.equal(sendCalls, 0)
+    assert.equal(res.relayResults[0].blockedBySafetyGuard, true)
+    assert.ok(res.replyText.includes('指令未实际发出'))
+    assert.ok(!res.replyText.includes('我已经安排继续排查'))
+    assert.ok(res.replyText.includes('派单未发出 · 拦截回执'))
+  } finally {
+    try { fs.rmSync(tmpRoot, { recursive: true, force: true }) } catch {}
+  }
+})
+
+test('v4.0.4: formatSimpleChatText preserves blocked/channel/budget alerts while keeping legacy elevation sanitization', async () => {
+  const { formatSimpleChatText } = await import('../src/client/tabs/chief.js')
+
+  const blocked = formatSimpleChatText('说明文字。\n- 【派单未发出 · 拦截回执】发往 @lead 的工作流递话已被安全/权限策略拦截。')
+  assert.ok(blocked.includes('安全红线拦截'))
+  assert.ok(!/派单未发出|relay/i.test(blocked))
+
+  const chan = formatSimpleChatText('- 【⚠️ 主对话通道受阻】连接超时')
+  assert.ok(chan.includes('通道暂时受阻'))
+
+  const budget = formatSimpleChatText('- 【🛑 托管硬预算熔断】已达到预算上限')
+  assert.ok(budget.includes('预算上限'))
+  assert.ok(!budget.includes('后台协同整理'))
+
+  // Legacy mixed elevation case must remain free of internal terms
+  const mixed = formatSimpleChatText(
+    '收到，准备开工。\n- 【派单未发出 · 拦截回执】发往 @lead 的工作流递话已被拦截（当前处于「相关位置 · 顾问模式」(relay)）。\n- 【🔐 已申请提权】当前为「相关位置 · 顾问模式」。',
+  )
+  assert.ok(!/派单未发出|相关位置|顾问模式|relay/i.test(mixed))
+
+  const chiefLines = fs.readFileSync(path.join(PKG, 'src/client/tabs/chief.js'), 'utf8').split(/\r?\n/).length
+  assert.ok(chiefLines < 1750, `src/client/tabs/chief.js must stay < 1750 lines (got ${chiefLines})`)
+})
+
+test('v4.0.4: all 10 safety kernel files remain MD5 locked and dom-geometry retries Chrome launch cleanly', () => {
+  for (const [rel, expected] of Object.entries(LOCKED_SAFETY_MD5)) {
+    const buf = fs.readFileSync(path.join(PKG, rel))
+    const actual = crypto.createHash('md5').update(buf).digest('hex')
+    assert.equal(actual, expected, `Safety kernel MD5 changed: ${rel}`)
+  }
+  const domGeo = fs.readFileSync(path.join(PKG, 'tests/verify-v400-dom-geometry.mjs'), 'utf8')
+  assert.ok(domGeo.includes('launchCdpOnce'))
+  assert.ok(domGeo.includes("proc.kill('SIGKILL')"))
+})

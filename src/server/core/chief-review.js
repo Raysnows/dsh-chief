@@ -212,7 +212,14 @@ export async function runTurnReview(deps, { agent, sessionId, turn, force = fals
   }
 
   const cursorKey = `${sid}`
-  if (!force && wsBefore.reviewCursors[cursorKey] === digest.stamp) {
+  const boardTasksForStamp = Array.isArray(board && board.tasks) ? board.tasks : []
+  const hasActionableForWake = boardTasksForStamp.some(t => t && (t.status === 'doing' || t.status === 'todo'))
+  const allowIdleWakeSameStamp = Boolean(
+    (abnormalTrigger === 'config_activated' || abnormalTrigger === 'idle_watchdog')
+    && (interventionChannel || (runMode === 'managed' && hasActionableForWake))
+    && !(wsBefore.runtimeGuard && (wsBefore.runtimeGuard.circuitBroken || wsBefore.runtimeGuard.hazardAlert)),
+  )
+  if (!force && !allowIdleWakeSameStamp && wsBefore.reviewCursors[cursorKey] === digest.stamp) {
     return { ok: false, skipped: 'same-stamp' }
   }
 
@@ -412,6 +419,13 @@ export async function runTurnReview(deps, { agent, sessionId, turn, force = fals
   const permNow = normalizePermissionMode(cfgNow.permissionMode, { requireAck: true, hasChiefRiskAck: hasAckNow })
   const permRankNow = permissionRank(permNow)
   const autoPilot = Boolean(cfgNow.runMode === 'managed' && !cfgNow.stopped)
+  const managedAutoContinue = Boolean(
+    autoPilot
+    && permRankNow >= 3
+    && hasAckNow
+    && tasks.some(t => t && (t.status === 'doing' || t.status === 'todo')),
+  )
+  const canAutoIntervene = Boolean(tactical.intervention || managedAutoContinue)
   const chatterModeNow = normalizeChatterMode(cfgNow.chatterMode)
   const rawSuggestions = (Array.isArray(parsed.suggestions) ? parsed.suggestions : [])
     .map(raw => normalizeSuggestion({ ...raw, fromAgent: raw?.fromAgent || speaker }))
@@ -757,7 +771,7 @@ export async function runTurnReview(deps, { agent, sessionId, turn, force = fals
         dedupeKey: 'haz:' + hazardAlertCreated.id,
         at: hazardAlertCreated.at || Date.now(),
       })
-    } else if (tactical.intervention && isExternalHardBlocker) {
+    } else if (canAutoIntervene && isExternalHardBlocker) {
       blockerPaused = true
       blockerPauseReason = cleanMultiline(
         stripModelControlMarkup(stripToolCallMarkup(
@@ -829,7 +843,7 @@ export async function runTurnReview(deps, { agent, sessionId, turn, force = fals
           || Boolean(prematureCue && !hasRunningChild)
         ))
       )
-      if (!isGoalAchieved && tactical.intervention && wantsIntervene && candidateIntervention) {
+      if (!isGoalAchieved && canAutoIntervene && wantsIntervene && candidateIntervention) {
         const sig = crypto
           .createHash('sha1')
           .update(JSON.stringify({

@@ -5,6 +5,24 @@ All notable changes to **`dsh-chief`** (**DSH 参谋长**) will be documented in
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.4] - 2026-12-28
+
+> 离桌托管续跑热修版：打通主对话先停摆再切「离桌托管」的自动唤醒与续推、堵住安全红线拦截派单后的假报喜、修复精简模式吞掉拦截与预算熔断回执，并消除 CI 无头浏览器启动超时挂起。
+
+### 🛠️ 一、离桌托管空闲自动续跑修复
+- **打通 `managed` 托管空闲看门狗**：`src/server/core/runtime-hooks.js` 的 `idle_watchdog` 不再只看 `tactical.intervention`，现在当会话处于「离桌托管（`runMode: 'managed'`）」且看板仍有 `doing` / `todo` 未完成任务时，同样会巡检空闲主对话并自动拉起（全部 `done` 或全 `blocked` 时保持静默，不无故烧额度）。
+- **切入「离桌托管」立刻唤醒已停摆主对话**：`src/server/core/api-handlers-chief.js` 在切到 `managed` 后若主对话已处于空闲且看板存在待推进任务，立即触发 `config_activated` 巡检。
+- **绕过 `same-stamp` 卡死并保留硬阻塞与死循环熔断**：`src/server/core/chief-review.js` 允许 `config_activated` / `idle_watchdog` 对未完成托管任务绕过一次同戳跳过，并同步复用硬阻塞暂停与无进展死循环熔断（`circuitBroken = true`）。
+
+### 🛡️ 二、堵住安全拦截「假报喜」与回执透出
+- **新增拦截回复中和改写 `rewriteBlockedDispatchReply`**：当 `relay` 被安全卫兵命中禁止红线拦截且无任何成功送达时，强制中和「我已经安排继续排查 / 已下发」等提前报喜表述，并在回复顶部醒目提示「指令未实际发出」。
+- **精简模式不再吞掉拦截、通道受阻与预算熔断回执**：修复 `src/client/tabs/chief.js` 的 `formatSimpleChatText`——非提权场景下就地转译为清晰人话警示，不再把「托管硬预算熔断」误翻为「已完成一次后台协同整理」（旧混合提权场景仍严格不泄露内部术语）。
+- **递话提示词防自拦**：在 `src/server/core/command-helpers.js` 的 `relays` 约束中提醒模型勿逐字复述禁止红线的受限文件名或禁用词，降低“叮嘱别改 X”误撞红线的概率。
+
+### 🧪 三、回归门禁与 CI 稳定性加固
+- **修复无头 Chrome 启动超时孤儿进程挂起**：`tests/verify-v400-dom-geometry.mjs` 的 `launchCdp` 在超时或提前退出时立即 `SIGKILL` 并清理临时目录，同时支持一次冷启动重试。
+- **新增 `tests/verify-v404-field-hotfix.mjs` 专项回归**：覆盖托管自动续跑、同戳唤醒、死循环熔断、拦截假报喜改写、精简模式回执显示及 10 个安全内核 MD5 锁定校验，并接入 `test` / `test:ci`。
+
 ## [4.0.3] - 2026-12-27
 
 > 新版交付单独复核，提醒可以逐条确认。改进多目录工作区的隔离、后台任务状态同步和跨屏显示。

@@ -963,6 +963,12 @@ export async function handleChiefConfig(ctx, req, res) {
       || body?.paceMode === 'smart'
       || body?.autoPilot === true,
     )
+    const cfgIntvOn = Boolean(cfgActive && cfgActive.tacticalModes && cfgActive.tacticalModes.intervention === true)
+    const cfgManagedOn = Boolean(cfgActive && cfgActive.runMode === 'managed')
+    const cfgHasActionableTask = !cfgIntvOn && cfgManagedOn && targetSessionForBoard
+      ? (Array.isArray(boardForSession(boardFileFor(targetSessionForBoard))?.tasks)
+        && boardForSession(boardFileFor(targetSessionForBoard)).tasks.some(t => t && (t.status === 'doing' || t.status === 'todo')))
+      : false
     if (
       updated
       && updated.ok !== false
@@ -970,8 +976,7 @@ export async function handleChiefConfig(ctx, req, res) {
       && !(immediateKickoff && immediateKickoff.triggered)
       && cfgActive
       && !cfgActive.stopped
-      && cfgActive.tacticalModes
-      && cfgActive.tacticalModes.intervention === true
+      && (cfgIntvOn || cfgHasActionableTask)
       && switchedToActiveRunOrIntv
     ) {
       const agentsSvcNow = runtime && typeof runtime.get === 'function' ? runtime.get('agents') : null

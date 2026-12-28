@@ -48,7 +48,7 @@ export const ASK_CHIEF_SYSTEM = [
   '    "requestedActionSummary": "拟执行的核心动作简述"',
   '  },',
   '  "relays": [',
-  '    { "target": "成员 key 或名字（如 lead / 子代理名 / session-xxx / all / 或协同水泡中的外部工具 provider 如 claude-code、codex）", "mode": "steer|followup|silent", "subject": "简短事由", "text": "替用户转化好的清晰可执行执行请求" }',
+  '    { "target": "成员 key 或名字（如 lead / 子代理名 / session-xxx / all / 或协同水泡中的外部工具 provider 如 claude-code、codex）", "mode": "steer|followup|silent", "subject": "简短事由", "text": "替用户转化好的清晰可执行请求（只写目标与动作；勿在正文逐字复述禁止红线的受限文件名或禁用词，宿主物理卫兵会自动拦截）" }',
   '  ],',
   '  "inquiries": [',
   '    { "target": "lead", "question": "缺情报时向主对话提出的优先问询（禁止凭空瞎猜）", "context": "简短问询背景" }',

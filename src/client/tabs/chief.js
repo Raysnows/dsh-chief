@@ -199,17 +199,35 @@ export function formatSimpleChatText(rawText, receiptEvent = null) {
   if (/^(?:-\s*)?【[^】]*(?:已申请提权|已发起提权请示)[^】]*】/.test(s)) {
     return bi('需要你的授权确认，同意后会立即继续。', 'Needs your approval to proceed.')
   }
-  if (/^(?:-\s*)?【[^】]*(?:主动取档上桌|梦境漫游|强介入督导|一站式战报回执|逐项授权|已完成抢救与上下文压缩|压缩未完成|托管硬预算熔断)[^】]*】/.test(s)) {
+  if (/^(?:-\s*)?【[^】]*托管硬预算熔断[^】]*】/.test(s)) {
+    return bi('⚠️ 离桌托管已触达安全预算上限并暂停，确认后可手动继续。', '⚠️ Away mode paused at safety budget limit — confirm to resume.')
+  }
+  if (/^(?:-\s*)?【[^】]*(?:主动取档上桌|梦境漫游|强介入督导|一站式战报回执|逐项授权|已完成抢救与上下文压缩)[^】]*】/.test(s)) {
     return bi('已完成一次后台协同整理。', 'Completed a background sync step.')
   }
+  const hasElevationPrompt = /已申请提权|已发起提权请示/.test(s)
   const cleanedLines = stripLeakedToolCallsText(s)
     .split(/\r?\n/)
-    .filter(line => !/^\s*(?:-\s*)?【(?:派单未发出\s*·\s*拦截回执|🔐?\s*(?:已申请提权|已发起提权请示)|🔒?\s*权限受限[^】]*|⚠️?\s*主对话通道受阻|🛑?\s*托管硬预算熔断)】/.test(line))
-    .map(line => line
-      .replace(/（relay）/gi, '')
-      .replace(/\(relay\)/gi, '')
-      .replace(/【(?:⚠️?\s*主对话通道受阻|🔒?\s*权限受限[^】]*)】\s*/g, '')
-      .replace(/「(?:L[0-3]|相关位置)\s*·\s*[^」]+」/g, '当前模式'))
+    .map(line => {
+      if (/^\s*(?:-\s*)?【派单未发出\s*·\s*拦截回执】/.test(line)) {
+        return hasElevationPrompt ? '' : bi('⚠️ 指令被安全红线拦截，未实际发出，请检查安全边界后重试。', '⚠️ Dispatch was blocked by a safety rule and was not sent — check boundaries and retry.')
+      }
+      if (/^\s*(?:-\s*)?【⚠️?\s*主对话通道受阻】/.test(line)) {
+        return bi('⚠️ 主对话通道暂时受阻，刚才的指令未能送达，请稍后重试。', '⚠️ Main chat channel is temporarily blocked — dispatch was not delivered.')
+      }
+      if (/^\s*(?:-\s*)?【🛑?\s*托管硬预算熔断】/.test(line)) {
+        return bi('⚠️ 离桌托管已触达安全预算上限并暂停，确认后可手动继续。', '⚠️ Away mode paused at safety budget limit — confirm to resume.')
+      }
+      if (/^\s*(?:-\s*)?【(?:🔐?\s*(?:已申请提权|已发起提权请示)|🔒?\s*权限受限[^】]*)】/.test(line)) {
+        return ''
+      }
+      return line
+        .replace(/（relay）/gi, '')
+        .replace(/\(relay\)/gi, '')
+        .replace(/【(?:⚠️?\s*主对话通道受阻|🔒?\s*权限受限[^】]*)】\s*/g, '')
+        .replace(/「(?:L[0-3]|相关位置)\s*·\s*[^」]+」/g, '当前模式')
+    })
+    .filter(line => line !== '')
     .join('\n')
     .replace(/^\s*#{1,6}\s*$/gm, '')
     .replace(/\n{3,}/g, '\n\n')

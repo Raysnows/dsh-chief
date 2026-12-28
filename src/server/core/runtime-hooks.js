@@ -1161,7 +1161,8 @@ export function createRuntimeHooks(deps) {
               }
             } catch {}
           }
-          if (!tactical.intervention) continue
+          const managedActive = Boolean(effCfg.runMode === 'managed' && !effCfg.stopped)
+          if (!tactical.intervention && !managedActive) continue
           if (hasRunningChild) continue
           if (hostJobsMonitor && typeof hostJobsMonitor.hasActiveJobs === 'function' && hostJobsMonitor.hasActiveJobs(rootId)) continue
 
@@ -1172,6 +1173,11 @@ export function createRuntimeHooks(deps) {
           if (hasPendingApr || (ws && ws.pendingElevation)) continue
           const hasPendingGoalSug = Array.isArray(ws && ws.suggestions) && ws.suggestions.some(s => s && s.status === 'pending' && s.kind === 'goal_approval')
           if (hasPendingGoalSug) continue
+          if (!tactical.intervention && managedActive) {
+            const b = rootId !== 'global' ? boardForSession(boardFileFor(rootId)) : loadBoard(boardFile())
+            const bTasks = Array.isArray(b && b.tasks) ? b.tasks : []
+            if (!bTasks.some(t => t && (t.status === 'doing' || t.status === 'todo'))) continue
+          }
 
           const refAt = Math.max(Number(rg.lastActivityAt) || 0, Number(lastWatchdogByRoot.get(rootId)) || 0)
           if (now - refAt < 22_000) continue

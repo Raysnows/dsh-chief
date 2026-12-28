@@ -81,6 +81,34 @@ export function rewritePrematurePendingReply(reply, { queuedCount = 0, hasDelive
   return rewritten
 }
 
+export function rewriteBlockedDispatchReply(reply, { blockedCount = 0, blockedReasons = [], hasDeliveredRelay = false } = {}) {
+  const text = String(reply || '')
+  if (!blockedCount || hasDeliveredRelay || !text.trim()) return text
+  const hasPrematureTag = /【(?:已执行|已下发|已下达|执行|派发|已下单|已放行)】/.test(text)
+  if (!REPLY_CLAIMED_SENT_RE.test(text) && !hasPrematureTag) return text
+  const reasonBrief = Array.isArray(blockedReasons)
+    ? blockedReasons
+        .map(r => String(r || '')
+          .replace(/[，,]\s*坚决拦截[：:]\s*relay\b/gi, '')
+          .replace(/[（(]\s*relay\s*[)）]/gi, '')
+          .replace(/\brelay\b/gi, '工作流递话')
+          .trim())
+        .filter(Boolean)
+        .slice(0, 1)
+        .join('；')
+        .slice(0, 140)
+    : ''
+  const rewritten = text
+    .replace(/【(?:已执行|已下发|已下达|执行|派发|已下单|已放行)】/g, '【已被拦截】')
+    .replace(/我已经(?:安排|派发|下发|下达|通知|催办)[^。；;\n]*/g, '刚才尝试派发但已被安全规则拦截，指令尚未发出')
+    .replace(/已(?:经)?(?:整包)?(?:下令|下达|下发|交办|发下去|放行|下单)/g, '被安全规则拦截（尚未发出）：')
+    .replace(/已(?:经)?标为完成/g, '尚未标为完成（被拦截）')
+  if (!/指令未实际发出/.test(rewritten.slice(0, 140))) {
+    return `> ⚠️ **指令未实际发出**：刚才派往主对话的指令被安全/红线规则拦截${reasonBrief ? `（${reasonBrief}）` : ''}，请调整指令或检查安全边界后重试。\n\n${rewritten}`
+  }
+  return rewritten
+}
+
 const FACT_TO_EXTMEM_CATEGORY = {
   discipline: 'boundary',
   architecture: 'decision',
@@ -886,9 +914,17 @@ export async function applyChiefAskPostActions({
       }
     }
   }
-  const pendingSafeReply = (!replaceWithHonestDispatchReply && !voiceBlockedLipService && queuedApprovals.length > 0 && !hasDeliveredRelay)
-    ? rewritePrematurePendingReply(honestVoiceReply, { queuedCount: queuedApprovals.length, hasDeliveredRelay })
+  const safetyBlockedRelays = relayResults.filter(r => r && (r.blockedBySafetyGuard || r.blockedBySetting))
+  const blockedSafeReply = (!replaceWithHonestDispatchReply && !voiceBlockedLipService && !finalElevation && safetyBlockedRelays.length > 0 && !hasDeliveredRelay)
+    ? rewriteBlockedDispatchReply(honestVoiceReply, {
+        blockedCount: safetyBlockedRelays.length,
+        blockedReasons: safetyBlockedRelays.map(br => humanizeDeliveryErr(br.error || '受控拦截')),
+        hasDeliveredRelay,
+      })
     : honestVoiceReply
+  const pendingSafeReply = (!replaceWithHonestDispatchReply && !voiceBlockedLipService && queuedApprovals.length > 0 && !hasDeliveredRelay)
+    ? rewritePrematurePendingReply(blockedSafeReply, { queuedCount: queuedApprovals.length, hasDeliveredRelay })
+    : blockedSafeReply
   const baseParsedReply = replaceWithHonestDispatchReply
     ? lazyLeadReply
     : (pendingSafeReply || buildSmartFallbackReply({ input, board, liveDigest, directory, facts: numberedFacts, mailbox: view.mailbox, conciseBrief: isConciseBrief }) || (queuedApprovals.length > 0 && !hasDeliveredRelay ? '已提交待确认操作，请在确认窗口点击「允许本次操作」后执行。' : '- 【已执行】已按你的吩咐安排妥当。'))

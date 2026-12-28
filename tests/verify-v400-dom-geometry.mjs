@@ -163,7 +163,7 @@ function buildHtmlDoc({ theme, isPage, view, board, deliveredFiles, drawerOpen =
   return `<!doctype html><html lang="zh"><head><meta charset="utf-8"><style>${FULL_CSS}</style></head><body>${body}</body></html>`
 }
 
-async function launchCdp(browserPath) {
+async function launchCdpOnce(browserPath) {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'chief-dom-geo-'))
   const proc = spawn(browserPath, [
     '--headless=new',
@@ -178,32 +178,51 @@ async function launchCdp(browserPath) {
     'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'] })
 
-  const port = await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Chrome DevTools startup timeout')), 12000)
-    let buf = ''
-    proc.stderr.on('data', chunk => {
-      buf += chunk.toString()
-      const m = buf.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//)
-      if (m) {
+  const killAndClean = () => {
+    try { proc.kill('SIGKILL') } catch {}
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }) } catch {}
+  }
+
+  let port
+  try {
+    port = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Chrome DevTools startup timeout')), 12000)
+      let buf = ''
+      proc.stderr.on('data', chunk => {
+        buf += chunk.toString()
+        const m = buf.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//)
+        if (m) {
+          clearTimeout(timer)
+          resolve(Number(m[1]))
+        }
+      })
+      proc.once('exit', code => {
         clearTimeout(timer)
-        resolve(Number(m[1]))
-      }
+        reject(new Error(`Browser exited early (${code}): ${buf.slice(0, 400)}`))
+      })
     })
-    proc.once('exit', code => {
-      clearTimeout(timer)
-      reject(new Error(`Browser exited early (${code}): ${buf.slice(0, 400)}`))
+  } catch (err) {
+    killAndClean()
+    throw err
+  }
+
+  let targets
+  let ws
+  try {
+    targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
+    const pageTarget = targets.find(t => t.type === 'page')
+    if (!pageTarget?.webSocketDebuggerUrl) throw new Error('No page target found in headless browser')
+
+    ws = new WebSocket(pageTarget.webSocketDebuggerUrl)
+    await new Promise((resolve, reject) => {
+      ws.addEventListener('open', resolve, { once: true })
+      ws.addEventListener('error', reject, { once: true })
     })
-  })
-
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
-  const pageTarget = targets.find(t => t.type === 'page')
-  if (!pageTarget?.webSocketDebuggerUrl) throw new Error('No page target found in headless browser')
-
-  const ws = new WebSocket(pageTarget.webSocketDebuggerUrl)
-  await new Promise((resolve, reject) => {
-    ws.addEventListener('open', resolve, { once: true })
-    ws.addEventListener('error', reject, { once: true })
-  })
+  } catch (err) {
+    try { ws?.close() } catch {}
+    killAndClean()
+    throw err
+  }
   let seq = 0
   const pending = new Map()
   const eventWaiters = new Map()
@@ -295,6 +314,18 @@ async function launchCdp(browserPath) {
     try { fs.rmSync(tmpDir, { recursive: true, force: true }) } catch {}
   }
   return { send, navigateAndWait, close }
+}
+
+async function launchCdp(browserPath) {
+  let lastErr = null
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      return await launchCdpOnce(browserPath)
+    } catch (err) {
+      lastErr = err
+    }
+  }
+  throw lastErr
 }
 
 test('Poteto Blink DOM Geometry Gate: 5 themes, 358px narrow & 1680px Full-Page zero overflow/wrapping/clipping', async (t) => {
