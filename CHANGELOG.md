@@ -54,7 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 兼容 `0.4.0-rc.1` 异步 `workspaceRegistry.resolveByPath`、同步 `resolveBySession` 及客户端 `WorkspaceBaseline.workspaceId` 字段，过滤 `.dsh/profiles` 内部工作区，防止未捕获拒绝或误选内部目录。
 - 对齐 `0.4.0-rc.1` `data-composer-overlay` 与 `data-dockkit-host` / `data-dockkit-surface` DOM 属性，修复瞬时 `A→B→A` 切回导致的等待中心误锁，并统一 `state-media` 工作区根目录分桶。
 - 将兼容性专项 `tests/verify-v403-dsh04-compat.mjs` 接入持续集成。
-- **协作者致谢**：感谢 `gluztm`（设计、实测与版本把控）、`codex`（`v4.0.3` 文档与 R1/R2 集成修复）与 `gemini-code-assist[bot]`（交叉审计、R3 收尾与 DSH `0.4.0-rc.1` 兼容修复）。
+- **协作者致谢**：感谢 `gluztm`（设计、实测与版本把控）与 `gemini-code-assist[bot]`（文档重构、交叉审计、R3 收尾与 DSH `0.4.0-rc.1` 兼容修复）。
 
 ### 📐 一、自动化文档指标门禁（告别手工同步）
 - **新增 `scripts/sync-doc-metrics.mjs`（`npm run sync:docs` / `npm run check:docs`）**：直接从源码计算版本号、前后端模块数、目录分布、同源 API 路由数、模型工具数与 `verify-*.mjs` 测试总量，通过显式锚点自动同步 `README.md`、`README.en.md`、`docs/ARCHITECTURE.md`、`docs/EVOLUTION.md`、`docs/EVOLUTION.en.md`、`CONTRIBUTING.md` 与 `docs/visual-guide.html`。
