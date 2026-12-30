@@ -111,6 +111,36 @@
     "LICENSE"
   ],
   "dsh": {
+    "dataDirsVersion": 2,
+    "dataDirs": [
+      {
+        "id": "chief-data",
+        "root": "dshHome",
+        "path": "chief",
+        "role": "config",
+        "label": {
+          "zh": "参谋长档案与任务看板",
+          "en": "DSH Chief archives & boards"
+        },
+        "exclude": [
+          "*.lock",
+          "*.tmp",
+          "*.tmp.*",
+          "*.bak"
+        ],
+        "children": [
+          {
+            "id": "chief-indexes-cache",
+            "path": "indexes",
+            "role": "cache",
+            "label": {
+              "zh": "档案派生索引缓存",
+              "en": "Archive derived index cache"
+            }
+          }
+        ]
+      }
+    ],
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
